@@ -21,7 +21,7 @@ import lombok.experimental.Accessors;
 @Builder
 @Accessors(chain = true)
 @TableName("t_department")
-public class Department extends BaseEntity {
+public class Department extends BaseEntity<Department> {
     /**
      * the identification of parent department.
      */
