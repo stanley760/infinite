@@ -1,6 +1,6 @@
 package io.adana.infinite.admin.exception;
 
-import io.adana.infinite.common.web.domain.enums.ResultCode;
+import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.exception.ServerException;
 import org.slf4j.Logger;
@@ -43,7 +43,7 @@ public class ServerExceptionHandler {
     @ExceptionHandler(NoHandlerFoundException.class)
     public BaseResponse handlerNoFoundException(Exception e) {
         log.error(e.getMessage(), e);
-        return BaseResponse.error(ResultCode.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
+        return BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
     }
 
     /**
@@ -55,7 +55,7 @@ public class ServerExceptionHandler {
     @ExceptionHandler(DuplicateKeyException.class)
     public BaseResponse handleDuplicateKeyException(DuplicateKeyException e) {
         log.error(e.getMessage(), e);
-        return BaseResponse.error(ResultCode.RESULT_EXIST, "数据库中已存在该记录");
+        return BaseResponse.error(ResultCodeEnum.RESULT_EXIST, "数据库中已存在该记录");
     }
 
     /**
@@ -67,6 +67,6 @@ public class ServerExceptionHandler {
     @ExceptionHandler(Exception.class)
     public BaseResponse handleException(Exception e) {
         log.error(e.getMessage(), e);
-        return BaseResponse.error(ResultCode.RESULT_ERROR, e.getCause());
+        return BaseResponse.error(ResultCodeEnum.RESULT_ERROR, e.getCause());
     }
 }

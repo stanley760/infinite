@@ -10,9 +10,7 @@ public class HeaderConstant {
 
     public static final String REQ_HEAD_CONS = "token";
 
-    public static final String TOKEN_HEADER = "inf-x-Auth";
+    public static final String TOKEN_HEADER = "Authorization";
 
-    public static final String TOKEN_PREFIX = "INF";
-
-
+    public static final String TOKEN_PREFIX = "Bearer ";
 }

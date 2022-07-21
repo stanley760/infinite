@@ -1,6 +1,6 @@
 package io.adana.infinite.common.web.controller;
 
-import io.adana.infinite.common.web.domain.enums.ResultCode;
+import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.BaseResponse;
 
 /**
@@ -24,7 +24,7 @@ public abstract class InfiniteCommonController<T> {
         return BaseResponse.success(data);
     }
 
-    protected BaseResponse<T> success(ResultCode rc, T data) {
+    protected BaseResponse<T> success(ResultCodeEnum rc, T data) {
         return BaseResponse.success(rc, data);
     }
 
@@ -41,12 +41,12 @@ public abstract class InfiniteCommonController<T> {
         return BaseResponse.error(data);
     }
 
-    protected BaseResponse<T> error(ResultCode rc, T data) {
+    protected BaseResponse<T> error(ResultCodeEnum rc, T data) {
         return BaseResponse.error(rc, data);
     }
 
     protected BaseResponse<T> error(Exception e) {
-        BaseResponse<T> error = error(ResultCode.RESULT_ERROR, null);
+        BaseResponse<T> error = error(ResultCodeEnum.RESULT_ERROR, null);
         error.setMsg(String.format("%s: %s", e.getClass().getSimpleName(), e.getLocalizedMessage()));
         return error;
     }

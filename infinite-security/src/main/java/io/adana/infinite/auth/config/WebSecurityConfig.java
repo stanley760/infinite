@@ -1,19 +1,11 @@
 package io.adana.infinite.auth.config;
 
-import io.adana.infinite.admin.handler.ILogoutSuccessHandler;
-import io.adana.infinite.auth.exception.JwtAuthenticationEntryPoint;
 import io.adana.infinite.auth.filter.JwtAuthorizationFilter;
-import io.adana.infinite.auth.handler.JwtAccessDeniedHandler;
-import io.adana.infinite.auth.service.UserAuthenticationProvider;
-import io.adana.infinite.user.api.IUserDetailApi;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
@@ -21,8 +13,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import javax.annotation.Resource;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * @author Lenovo
@@ -30,20 +23,15 @@ import javax.annotation.Resource;
  * @description
  */
 @Configuration
-@EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
+@RequiredArgsConstructor
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
-    @Resource
-    private ILogoutSuccessHandler iLogoutSuccessHandler;
 
-    @Resource
-    private AuthenticationManager authenticationManager;
+    private final AuthenticationEntryPoint point;
 
-    @Resource
-    private IUserDetailApi iUserDetailApi;
+    private final AccessDeniedHandler accessDeniedHandler;
 
-    @Autowired
-    private StringRedisTemplate stringRedisTemplate;
+    private final JwtAuthorizationFilter jwtFilter;
 
     /**
      * configure the permission controller of urls.
@@ -53,70 +41,19 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
      */
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-        http.formLogin()
-                // 登录页面
-                .loginPage("/login.html")
-                .loginProcessingUrl("/login")
-                .successHandler(null)
-                .failureHandler(null)
+        http.csrf().disable()
+                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
-                .antMatchers("/",
-                        "/index.html",
-                        "/login",
-                        "/resources",
-                        "/favicon.ico",
-                        "/**/*.html",
-                        "/**/*.css",
-                        "/**/*.js",
-                        "/swagger-resources/**"
-                ).permitAll()
-                // send every requests with the method type of options
-                .antMatchers(HttpMethod.OPTIONS)
-                .permitAll()
-                .anyRequest()       //access every requests.
-                .authenticated()    //need to authenticate identity
-                .and()
-                .logout()
-                // logout
-                .logoutSuccessHandler(iLogoutSuccessHandler)
-                .and()
-                // configure the expired time that is one hour.
-                .rememberMe()
-                .tokenValiditySeconds(3600)
-                .and()
-                // close csrf
-                .csrf().disable()
-                // 基于token
-                .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .headers()
-                .frameOptions()
-                .disable()
-                .and();
-        http.cors(Customizer.withDefaults())
-                // close csrf
-                .csrf().disable()
-                // add filter related about jwt
-                .addFilter(new JwtAuthorizationFilter(authenticationManager(), stringRedisTemplate))
-                .exceptionHandling().authenticationEntryPoint(new JwtAuthenticationEntryPoint())
-                .accessDeniedHandler(new JwtAccessDeniedHandler());
-        //disabled cache.
-        http.headers().cacheControl();
-    }
+                .antMatchers("/admin/user/login.do").anonymous()
+                .antMatchers(HttpMethod.GET, "/info/*").permitAll()
+                .antMatchers(HttpMethod.GET, "/other/*").permitAll()
+                .anyRequest().authenticated();
 
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        /**
-         * the function of the provider which authenticate user according the context of name and password.
-         */
-        auth.authenticationProvider(new UserAuthenticationProvider(iUserDetailApi));
-        /**
-         * the customer's provider is used for signing in.
-         */
-        // todo 编写对应的提供类
-        auth.authenticationProvider(null);
+        http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+        http.exceptionHandling().accessDeniedHandler(accessDeniedHandler)
+                .authenticationEntryPoint(point);
+        http.cors();
     }
 
     @Override

@@ -9,6 +9,10 @@ public class ServerException extends RuntimeException {
     private String msg = "server errors,try again please";
     private int code = 5000;
 
+    public ServerException() {
+        super();
+    }
+
     public ServerException(String msg) {
         super(msg);
         this.msg = msg;

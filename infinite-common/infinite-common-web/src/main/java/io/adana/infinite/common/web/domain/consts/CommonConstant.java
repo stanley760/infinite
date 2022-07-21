@@ -38,4 +38,7 @@ public class CommonConstant {
 
 
     public static final String COMMON_ACCESS_FORBIDDEN = "COMMON_ACCESS_FORBIDDEN";
+
+
+    public static final String PROJECT_COMMON_NAME = "infinite";
 }

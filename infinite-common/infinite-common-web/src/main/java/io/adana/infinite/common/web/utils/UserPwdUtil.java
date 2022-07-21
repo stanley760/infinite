@@ -1,7 +1,7 @@
 package io.adana.infinite.common.web.utils;
 
 
-import io.adana.infinite.common.web.encrypted.Md5Util;
+import io.adana.infinite.common.web.utils.encrypted.Md5Util;
 
 /**
  * the util class about user's password
