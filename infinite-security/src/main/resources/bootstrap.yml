@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: infinite-security
+  profiles:
+    active: dev
+
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        file-extension: yml
+        group: dev
+        namespace: 04eb5bcc-8f57-435d-93b1-ace12b2f4bcd
+      discovery:
+        enabled: true
+        server-addr: 127.0.0.1:8848

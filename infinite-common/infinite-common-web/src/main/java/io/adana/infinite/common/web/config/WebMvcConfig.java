@@ -1,11 +1,14 @@
 package io.adana.infinite.common.web.config;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import io.adana.infinite.common.web.interceptor.InterfaceLimitInterceptor;
+import io.adana.infinite.common.web.utils.type.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,8 +20,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.io.IOException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -88,66 +89,20 @@ public class WebMvcConfig implements WebMvcConfigurer {
                             public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription beanDesc,
                                                                              List<BeanPropertyWriter> beanProperties) {
                                 for (BeanPropertyWriter beanProperty : beanProperties) {
-                                    JavaType type = beanProperty.getType();
-                                    if (type.isArrayType() || type.isCollectionLikeType()) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeStartArray();
-                                                jsonGenerator.writeEndArray();
-                                            }
-                                        });
-                                    }
-                                    if (type.isTypeOrSubTypeOf(String.class)) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeString("");
-                                            }
-                                        });
-                                    }
-                                    if (type.isTypeOrSubTypeOf(Boolean.class)) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeBoolean(false);
-                                            }
-                                        });
-                                    }
-                                    if (type.isMapLikeType()) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeStartObject();
-                                                jsonGenerator.writeEndObject();
-                                            }
-                                        });
-                                    }
-                                    if (type.isTypeOrSubTypeOf(Integer.class) ||
-                                            type.isTypeOrSubTypeOf(Long.class) ||
-                                            type.isTypeOrSubTypeOf(Double.class) ||
-                                            type.isTypeOrSubTypeOf(Float.class)) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeNumber(0);
-                                            }
-                                        });
-                                    }
-                                    if (type.isTypeOrSuperTypeOf(LocalDateTime.class) || type.isTypeOrSuperTypeOf(LocalDate.class)) {
-                                        beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
-                                            @Override
-                                            public void serialize(Object o, JsonGenerator jsonGenerator,
-                                                                  SerializerProvider serializerProvider) throws IOException {
-                                                jsonGenerator.writeString("");
-                                            }
-                                        });
-                                    }
+
+                                    TypeDealContext arrayCtx = new TypeDealContext(new ArrayType());
+                                    TypeDealContext boolCtx = new TypeDealContext(new BoolType());
+                                    TypeDealContext dateCtx = new TypeDealContext(new DateTimeType());
+                                    TypeDealContext mapCtx = new TypeDealContext(new MapType());
+                                    TypeDealContext numbCtx = new TypeDealContext(new NumberType());
+                                    TypeDealContext strCtx = new TypeDealContext(new StringType());
+
+                                    arrayCtx.dealType(beanProperty);
+                                    boolCtx.dealType(beanProperty);
+                                    dateCtx.dealType(beanProperty);
+                                    mapCtx.dealType(beanProperty);
+                                    numbCtx.dealType(beanProperty);
+                                    strCtx.dealType(beanProperty);
                                 }
                                 return beanProperties;
                             }

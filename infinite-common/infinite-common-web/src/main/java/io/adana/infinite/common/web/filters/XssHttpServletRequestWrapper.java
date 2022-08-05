@@ -1,6 +1,5 @@
 package io.adana.infinite.common.web.filters;
 
-import io.adana.infinite.common.web.filters.HTMLFilter;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpHeaders;
@@ -18,6 +17,7 @@ import java.util.Map;
 
 /**
  * XSS过滤处理
+ * @author sakura
  */
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
@@ -40,7 +40,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         }
 
         //为空，直接返回
-        String json = IOUtils.toString(super.getInputStream(), StandardCharsets.UTF_8);
+        String json = IOUtils.toString(super.getInputStream(), String.valueOf(StandardCharsets.UTF_8));
         if (StringUtils.isBlank(json)) {
             return super.getInputStream();
         }

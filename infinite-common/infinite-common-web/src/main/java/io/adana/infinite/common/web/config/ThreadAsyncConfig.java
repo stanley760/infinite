@@ -44,6 +44,9 @@ public class ThreadAsyncConfig implements AsyncConfigurer {
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return null;
+        return (throwable, method, objects) -> {
+            log.error("*****" + throwable.getMessage() + "*****", throwable);
+            log.error("the method: " + method.getName() + " which occurred some exceptions.");
+        };
     }
 }

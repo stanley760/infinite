@@ -1,6 +1,7 @@
 package io.adana.infinite.user.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Builder;
 import lombok.Data;
@@ -22,6 +23,9 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 @TableName("t_department")
 public class Department extends BaseEntity<Department> {
+
+    @TableId
+    private Long id;
     /**
      * the identification of parent department.
      */

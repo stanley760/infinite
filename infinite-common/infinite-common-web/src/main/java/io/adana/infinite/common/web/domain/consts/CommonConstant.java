@@ -41,4 +41,12 @@ public class CommonConstant {
 
 
     public static final String PROJECT_COMMON_NAME = "infinite";
+
+    public static final Long SYSTEM_USER_ID = 1L;
+
+    public static final String SYSTEM_USER_NAME = "system_user";
+
+    public static final Long SYSTEM_DEPT_ID = 1L;
+
+    public static final String SERVICE_VERSION = "1.0.0";
 }

@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * @date 2020-10-22 16:58
  */
 @Configuration
-@MapperScan("io.adana.infinite.admin.mapper")
+@MapperScan("io.adana.infinite.*.dao")
 public class MybatisPlusConfig {
 
 
