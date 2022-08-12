@@ -22,11 +22,18 @@ spring:
       name: root
       password: 123456
 
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: 127.0.0.1:8848
+        group: @profiles.active@
+        namespace: @nacos.namespace@
 dubbo:
+  scan:
+    base-packages: io.adana.infinite.auth.service
   registry:
-    address: nacos://127.0.0.1:8848?username=nacos&password=nacos
-    parameters:
-      namespace: infinite-security
+    address: nacos://127.0.0.1:8848
 
   protocol:
     port: 20884
@@ -39,3 +46,5 @@ dubbo:
     qos-accept-foreign-ip: false
   provider:
     host: 192.168.101.3
+  cloud:
+    subscribed-services: /

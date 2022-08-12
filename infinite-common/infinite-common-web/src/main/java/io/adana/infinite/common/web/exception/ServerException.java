@@ -18,6 +18,11 @@ public class ServerException extends RuntimeException {
         this.msg = msg;
     }
 
+    public ServerException(int code, Throwable e) {
+        super(e);
+        this.code = code;
+    }
+
     public ServerException(String msg, Throwable e) {
         super(msg, e);
         this.msg = msg;
