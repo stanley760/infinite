@@ -1,7 +1,6 @@
 package io.adana.infinite.common.web.config;
 
-import com.baomidou.mybatisplus.extension.plugins.PaginationInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.pagination.optimize.JsqlParserCountOptimize;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,12 +23,10 @@ public class MybatisPlusConfig {
      * mybatis-plus分页插件
      */
     @Bean
-    public PaginationInterceptor paginationInterceptor() {
-        PaginationInterceptor interceptor = new PaginationInterceptor();
+    public PaginationInnerInterceptor paginationInterceptor() {
+        PaginationInnerInterceptor interceptor = new PaginationInnerInterceptor();
         // 设置最大单页数量
-        interceptor.setLimit(500);
-        // 开启count 的join优化
-        interceptor.setCountSqlParser(new JsqlParserCountOptimize(true));
+        interceptor.setMaxLimit(500L);
         return interceptor;
     }
 }

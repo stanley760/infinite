@@ -1,0 +1,45 @@
+package io.adana.infinite.common.web.utils;
+
+import io.adana.infinite.common.web.nacos.domain.DefinedNacosConfigProperties.Config;
+
+/**
+ * @author sakura
+ * @date 2022-08-21 00:00
+ */
+public class NacosUtils {
+
+    private NacosUtils() {
+    }
+
+    /**
+     * get a instance of DefinedNacosConfigProperties.Config
+     *
+     * @return {@link Config}
+     */
+    public static Config create() {
+        return new Config();
+    }
+
+    /**
+     *
+     * @param dataId
+     * @return
+     */
+    public static Config create(String dataId) {
+        return create()
+                .dataId(dataId);
+    }
+
+    public static Config create(String dataId, String group) {
+        return create()
+                .dataId(dataId)
+                .group(group);
+    }
+
+    public static Config create(String dataId, String group, Boolean refresh) {
+        return create()
+                .dataId(dataId)
+                .group(group)
+                .refresh(refresh);
+    }
+}

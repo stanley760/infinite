@@ -2,12 +2,20 @@ package io.adana.infinite.common.web.domain.consts;
 
 /**
  * @author sakura
- * @descprition
+ * @descprition the constant class about some english symbols.
  * @function SymbolConstant
  * @date 2022/7/17 23:43
  */
-public final class SymbolConstant {
+public class SymbolConstant {
 
-    public static String SYMBOL_COLON = ":";
+    /**
+     * Colon
+     */
+    public static final String SYMBOL_COLON = ":";
+
+    /**
+     * dot
+     */
+    public static final String SYMBOL_DOT = ".";
 
 }
