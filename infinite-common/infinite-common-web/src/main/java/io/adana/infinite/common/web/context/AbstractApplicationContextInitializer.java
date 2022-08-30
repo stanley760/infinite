@@ -41,7 +41,7 @@ public abstract class AbstractApplicationContextInitializer
      * @param bean      the subclass.
      * @param beanName  the Object name.
      */
-    protected void afterInitiation(ConfigurableApplicationContext applicationContext, Object bean, String beanName) {
+    protected Object afterInitiation(ConfigurableApplicationContext applicationContext, Object bean, String beanName) {
         ConfigurableEnvironment environment = applicationContext.getEnvironment();
         String[] activeProfiles = environment.getActiveProfiles();
         log.error("the abstractApplicationContextInitializer load the environment which active {}", activeProfiles[0]);
@@ -49,6 +49,7 @@ public abstract class AbstractApplicationContextInitializer
         Map<String, Object> system = environment.getSystemProperties();
         log.info("current environment info: JVM: {} | OS: {} - {} | PID: {}"
                 , system.get("java.vm.name"),system.get("os.name"), system.get("os.arch"), system.get("PID"));
+        return bean;
     }
 
     @Override

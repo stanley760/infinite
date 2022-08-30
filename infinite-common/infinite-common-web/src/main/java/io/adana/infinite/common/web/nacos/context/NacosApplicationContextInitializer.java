@@ -3,8 +3,8 @@ package io.adana.infinite.common.web.nacos.context;
 import com.alibaba.cloud.nacos.NacosConfigManager;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
 import io.adana.infinite.common.web.context.AbstractApplicationContextInitializer;
-import io.adana.infinite.common.web.nacos.client.DefinedNacosPropertySourceLocator;
-import io.adana.infinite.common.web.nacos.domain.DefinedNacosConfigProperties;
+import io.adana.infinite.common.web.nacos.client.CustomerNacosPropertySourceLocator;
+import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -24,13 +24,13 @@ public class NacosApplicationContextInitializer extends AbstractApplicationConte
 
 
     @Override
-    protected Object afterInitialization(ConfigurableApplicationContext application, Object bean, String beanName) {
+    protected Object afterInitiation(ConfigurableApplicationContext applicationContext, Object bean, String beanName) {
         Objects.requireNonNull(bean, "bean must be not null");
         if (bean instanceof NacosPropertySourceLocator) {
-            DefinedNacosConfigProperties definedNacosConfigProperties = application.getBean(DefinedNacosConfigProperties.class);
-            if (definedNacosConfigProperties.getNacosEnabled()) {
-                NacosConfigManager nacosConfigManager = application.getBean(NacosConfigManager.class);
-                return new DefinedNacosPropertySourceLocator(definedNacosConfigProperties, nacosConfigManager);
+            CustomerNacosConfigProperties properties = applicationContext.getBean(CustomerNacosConfigProperties.class);
+            if (properties.getNacosEnabled()) {
+                NacosConfigManager nacosConfigManager = applicationContext.getBean(NacosConfigManager.class);
+                return new CustomerNacosPropertySourceLocator(properties, nacosConfigManager);
             }
         }
         return bean;

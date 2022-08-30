@@ -1,6 +1,6 @@
 package io.adana.infinite.common.web.utils;
 
-import io.adana.infinite.common.web.nacos.domain.DefinedNacosConfigProperties.Config;
+import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties.Config;
 
 /**
  * @author sakura

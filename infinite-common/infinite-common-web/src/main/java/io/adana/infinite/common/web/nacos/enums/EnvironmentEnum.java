@@ -1,7 +1,7 @@
 package io.adana.infinite.common.web.nacos.enums;
 
 import io.adana.infinite.common.web.domain.consts.CommonConstant;
-import io.adana.infinite.common.web.nacos.domain.DefinedNacosConfigProperties.Config;
+import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties.Config;
 import io.adana.infinite.common.web.utils.NacosUtils;
 import lombok.Getter;
 

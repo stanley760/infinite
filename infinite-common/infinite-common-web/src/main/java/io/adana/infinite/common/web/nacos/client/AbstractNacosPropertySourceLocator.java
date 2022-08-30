@@ -1,14 +1,16 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
-import com.alibaba.cloud.nacos.NacosConfigProperties;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceBuilder;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
-import io.adana.infinite.common.web.nacos.domain.DefinedNacosConfigProperties;
+import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.core.env.CompositePropertySource;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
 
@@ -20,18 +22,18 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
 
     protected NacosPropertySourceBuilder nacosPropertySourceBuilder;
 
-    protected DefinedNacosConfigProperties definedNacosConfigProperties;
+    protected CustomerNacosConfigProperties customNacosConfigProperties;
 
 
-    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, NacosPropertySourceBuilder nacosPropertySourceBuilder, DefinedNacosConfigProperties customNacosConfigProperties) {
+    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, NacosPropertySourceBuilder nacosPropertySourceBuilder, CustomerNacosConfigProperties customNacosConfigProperties) {
         super(nacosConfigManager);
         this.nacosPropertySourceBuilder = nacosPropertySourceBuilder;
-        this.definedNacosConfigProperties = customNacosConfigProperties;
+        this.customNacosConfigProperties = customNacosConfigProperties;
     }
 
-    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, DefinedNacosConfigProperties customNacosConfigProperties) {
+    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, CustomerNacosConfigProperties customNacosConfigProperties) {
         super(nacosConfigManager);
-        this.definedNacosConfigProperties = customNacosConfigProperties;
+        this.customNacosConfigProperties = customNacosConfigProperties;
     }
 
 
@@ -40,12 +42,12 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
      */
     protected void loadSharedConfiguration(
             CompositePropertySource compositePropertySource) {
-        List<NacosConfigProperties.Config> sharedConfigs = definedNacosConfigProperties
+        List<CustomerNacosConfigProperties.Config> sharedConfigs = customNacosConfigProperties
                 .getSharedConfigs();
         if (!CollectionUtils.isEmpty(sharedConfigs)) {
 
-            checkConfiguration(sharedConfigs, "shared-configs");
-            loadNacosConfiguration(compositePropertySource, sharedConfigs);
+//            checkConfiguration(sharedConfigs, "shared-configs");
+//            loadNacosConfiguration(compositePropertySource, sharedConfigs);
         }
     }
 
@@ -53,31 +55,24 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
      * load extensional configuration.
      */
     protected void loadExtConfiguration(CompositePropertySource compositePropertySource) {
-        List<DefinedNacosConfigProperties.Config> extConfigs = definedNacosConfigProperties
+        List<CustomerNacosConfigProperties.Config> extConfigs = customNacosConfigProperties
                 .getConfigs();
         if (!CollectionUtils.isEmpty(extConfigs)) {
-            getSuperMethodByReflect("checkConfiguration", );
-
-            checkConfiguration(extConfigs, "extension-configs");
-            loadNacosConfiguration(compositePropertySource, extConfigs);
+//            checkConfiguration(extConfigs, "extension-configs");
+//            loadNacosConfiguration(compositePropertySource, extConfigs);
         }
     }
 
 
-    private void getSuperMethodByReflect(String methodName, Class[] args) {
-        Class<? extends AbstractNacosPropertySourceLocator> clazz = this.getClass();
-        Class<?> superclass = clazz.getSuperclass();
-
-        Method[] methods = superclass.getMethods();
+    public static void main(String[] args) throws InstantiationException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
+        Class<NacosPropertySourceLocator> locatorClass = NacosPropertySourceLocator.class;
+        Method[] methods = ReflectionUtils.getDeclaredMethods(locatorClass);
         for (Method method : methods) {
-            try {
-                Method declaredMethod = superclass.getDeclaredMethod(methodName,null);
-                declaredMethod.setAccessible(true);
-                declaredMethod.invoke(superclass, (Object) args);
-            } catch (Exception e) {
-                e.printStackTrace();
+            String name = method.getName();
+            if (StringUtils.equals(name, "checkConfiguration")) {
+//                NacosPropertySourceLocator nacosPropertySourceLocator = locatorClass.newInstance();
+//                method.invoke(nacosPropertySourceLocator, "extension-configs");
             }
         }
-
     }
 }

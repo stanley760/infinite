@@ -7,7 +7,6 @@ import io.adana.infinite.common.web.nacos.enums.EnvironmentEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -26,8 +25,8 @@ import java.util.Properties;
 @Data
 @Component
 @NoArgsConstructor
-@ConfigurationProperties(DefinedNacosConfigProperties.PREFIX)
-public class DefinedNacosConfigProperties {
+@ConfigurationProperties(CustomerNacosConfigProperties.PREFIX)
+public class CustomerNacosConfigProperties {
 
     /**
      * the yml settings which about a common prefix.
@@ -82,6 +81,8 @@ public class DefinedNacosConfigProperties {
 
     private List<Config> configs;
 
+    private List<Config> sharedConfigs;
+
     private ConfigService configService;
 
     public ConfigService configServiceInstance() {
@@ -118,7 +119,6 @@ public class DefinedNacosConfigProperties {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
-    @RequiredArgsConstructor
     public static class Config {
 
         /**
