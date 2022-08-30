@@ -7,6 +7,7 @@
 *[ ] 3.security framework 
 
 *[ ] 4.dubbo-cloud framework and call some service methods
+*[ ] 5. configure the centra of configuration and service which in nacos.
 ### Reference Documentation
 For further reference, please consider the following sections:
 
