@@ -1,4 +1,6 @@
+org.springframework.cloud.bootstrap.BootstrapConfiguration=\
+io.adana.infinite.common.web.nacos.CustomerNacosConfigBootstrapConfiguration
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
 io.adana.infinite.common.web.CommonWebConfig
 org.springframework.context.ApplicationContextInitializer=\
-io.adana.infinite.common.web.nacos.context.NacosApplicationContextInitializer
+io.adana.infinite.common.web.nacos.NacosApplicationContextInitializer

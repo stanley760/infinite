@@ -18,4 +18,15 @@ public class SymbolConstant {
      */
     public static final String SYMBOL_DOT = ".";
 
+
+    /**
+     * commas
+     */
+    public static final String SYMBOL_COMMAS = ",";
+
+
+    /**
+     * underline
+     */
+    public static final String SYMBOL_UNDERLINE = "_";
 }

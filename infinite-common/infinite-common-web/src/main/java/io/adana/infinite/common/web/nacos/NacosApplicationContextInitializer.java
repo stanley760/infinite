@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.nacos.context;
+package io.adana.infinite.common.web.nacos;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
@@ -27,8 +27,9 @@ public class NacosApplicationContextInitializer extends AbstractApplicationConte
     protected Object afterInitiation(ConfigurableApplicationContext applicationContext, Object bean, String beanName) {
         Objects.requireNonNull(bean, "bean must be not null");
         if (bean instanceof NacosPropertySourceLocator) {
+            super.afterInitiation(applicationContext, bean, beanName);
             CustomerNacosConfigProperties properties = applicationContext.getBean(CustomerNacosConfigProperties.class);
-            if (properties.getNacosEnabled()) {
+            if (Boolean.TRUE.equals(properties.getNacosEnabled())) {
                 NacosConfigManager nacosConfigManager = applicationContext.getBean(NacosConfigManager.class);
                 return new CustomerNacosPropertySourceLocator(properties, nacosConfigManager);
             }

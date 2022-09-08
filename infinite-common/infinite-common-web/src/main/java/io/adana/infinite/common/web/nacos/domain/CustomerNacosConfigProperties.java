@@ -1,20 +1,24 @@
 package io.adana.infinite.common.web.nacos.domain;
 
+import cn.hutool.core.util.IdUtil;
 import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.config.ConfigService;
+import io.adana.infinite.common.web.domain.consts.NacosConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
+import io.adana.infinite.common.web.nacos.enums.ConfigEnv;
 import io.adana.infinite.common.web.nacos.enums.EnvironmentEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Properties;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * defined a property which add some fields customarily.
@@ -25,15 +29,10 @@ import java.util.Properties;
 @Data
 @Component
 @NoArgsConstructor
-@ConfigurationProperties(CustomerNacosConfigProperties.PREFIX)
+@ConfigurationProperties(NacosConstant.CLOUD_NACOS_CONFIG_PREFIX)
 public class CustomerNacosConfigProperties {
 
-    /**
-     * the yml settings which about a common prefix.
-     */
-    public static final String PREFIX = "spring.cloud.nacos.config";
-
-    private EnvironmentEnum envs;
+    private EnvironmentEnum env;
 
     @Value("${spring.cloud.nacos.config.enabled:}")
     private Boolean nacosEnabled = true;
@@ -79,11 +78,48 @@ public class CustomerNacosConfigProperties {
 
     private String refreshableDataids;
 
-    private List<Config> configs;
+    private List<Config> extConfigs;
 
     private List<Config> sharedConfigs;
 
     private ConfigService configService;
+
+
+    /**
+     * the configuration inititation in different environment.
+     */
+    public void envConfigInit() {
+        if (this.env != null) {
+            getConfigSorted(this.extConfigs, ConfigEnv::getExtendConfig);
+            getConfigSorted(this.sharedConfigs, ConfigEnv::getSharedConfig);
+        }
+    }
+
+    private void getConfigSorted(List<Config> configs, Function<ConfigEnv, Config> mapper) {
+        Map<String, Config> configMap = new LinkedHashMap<>();
+        if (configs == null) {
+            return;
+        }
+        configs.forEach(ext -> configMap.put(ext.getDataId(), ext));
+
+        configs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
+
+        if (configMap.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < configs.size(); i++) {
+            Config config = configs.get(i);
+            String id = config.getId();
+            Config configObj = configMap.get(id);
+            if (Objects.nonNull(configObj)) {
+                configs.remove(i);
+                configs.add(i, config);
+                configMap.remove(id);
+            }
+        }
+        Collection<Config> values = configMap.values();
+        this.extConfigs.addAll(values);
+    }
 
     public ConfigService configServiceInstance() {
         if (null != this.configService) {
@@ -122,6 +158,11 @@ public class CustomerNacosConfigProperties {
     public static class Config {
 
         /**
+         * the data of which is an identification in config.
+         */
+        private String id;
+
+        /**
          * the data id of extended configuration.
          */
         private String dataId;
@@ -138,6 +179,9 @@ public class CustomerNacosConfigProperties {
 
         public Config dataId(String dataId) {
             this.dataId = dataId;
+            if (StringUtils.isNotBlank(dataId)) {
+                this.id = IdUtil.randomUUID();
+            }
             return this;
         }
 

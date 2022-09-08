@@ -1,17 +1,16 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
-import com.alibaba.cloud.nacos.client.NacosPropertySourceBuilder;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
+import com.alibaba.cloud.nacos.parser.NacosDataParserHandler;
+import com.alibaba.cloud.nacos.refresh.NacosContextRefresher;
+import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
+import io.adana.infinite.common.web.nacos.repository.CustomerNacosPropertySourceRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.core.env.CompositePropertySource;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ReflectionUtils;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.List;
 
 /**
@@ -20,20 +19,17 @@ import java.util.List;
 @Slf4j
 public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySourceLocator {
 
-    protected NacosPropertySourceBuilder nacosPropertySourceBuilder;
+    protected CustomerNacosPropertySourceBuilder nacosPropertySourceBuilder;
 
-    protected CustomerNacosConfigProperties customNacosConfigProperties;
+    protected CustomerNacosConfigProperties customerNacosConfigProperties;
 
-
-    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, NacosPropertySourceBuilder nacosPropertySourceBuilder, CustomerNacosConfigProperties customNacosConfigProperties) {
+    protected AbstractNacosPropertySourceLocator(CustomerNacosConfigProperties customerNacosConfigProperties, NacosConfigManager nacosConfigManager) {
         super(nacosConfigManager);
-        this.nacosPropertySourceBuilder = nacosPropertySourceBuilder;
-        this.customNacosConfigProperties = customNacosConfigProperties;
-    }
+        this.customerNacosConfigProperties = customerNacosConfigProperties;
 
-    protected AbstractNacosPropertySourceLocator(NacosConfigManager nacosConfigManager, CustomerNacosConfigProperties customNacosConfigProperties) {
-        super(nacosConfigManager);
-        this.customNacosConfigProperties = customNacosConfigProperties;
+        // load the file of common configuration and microservice configuration,
+        // and do something about initializing processes.
+        this.customerNacosConfigProperties.envConfigInit();
     }
 
 
@@ -42,12 +38,12 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
      */
     protected void loadSharedConfiguration(
             CompositePropertySource compositePropertySource) {
-        List<CustomerNacosConfigProperties.Config> sharedConfigs = customNacosConfigProperties
+        List<CustomerNacosConfigProperties.Config> sharedConfigs = customerNacosConfigProperties
                 .getSharedConfigs();
         if (!CollectionUtils.isEmpty(sharedConfigs)) {
 
-//            checkConfiguration(sharedConfigs, "shared-configs");
-//            loadNacosConfiguration(compositePropertySource, sharedConfigs);
+            checkConfiguration(sharedConfigs, "shared-configs");
+            loadNacosConfiguration(compositePropertySource, sharedConfigs);
         }
     }
 
@@ -55,24 +51,78 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
      * load extensional configuration.
      */
     protected void loadExtConfiguration(CompositePropertySource compositePropertySource) {
-        List<CustomerNacosConfigProperties.Config> extConfigs = customNacosConfigProperties
-                .getConfigs();
+        List<CustomerNacosConfigProperties.Config> extConfigs = customerNacosConfigProperties
+                .getExtConfigs();
         if (!CollectionUtils.isEmpty(extConfigs)) {
-//            checkConfiguration(extConfigs, "extension-configs");
-//            loadNacosConfiguration(compositePropertySource, extConfigs);
+            checkConfiguration(extConfigs, "extension-configs");
+            loadNacosConfiguration(compositePropertySource, extConfigs);
         }
     }
 
+    private void loadNacosConfiguration(final CompositePropertySource composite,
+                                        List<CustomerNacosConfigProperties.Config> configs) {
+        for (CustomerNacosConfigProperties.Config config : configs) {
+            String dataId = config.getDataId();
+            String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
+            loadNacosDataIfPresent(composite, dataId, config.getGroup(), fileExtension,
+                    config.isRefresh());
+        }
+    }
 
-    public static void main(String[] args) throws InstantiationException, IllegalAccessException, InvocationTargetException, NoSuchMethodException {
-        Class<NacosPropertySourceLocator> locatorClass = NacosPropertySourceLocator.class;
-        Method[] methods = ReflectionUtils.getDeclaredMethods(locatorClass);
-        for (Method method : methods) {
-            String name = method.getName();
-            if (StringUtils.equals(name, "checkConfiguration")) {
-//                NacosPropertySourceLocator nacosPropertySourceLocator = locatorClass.newInstance();
-//                method.invoke(nacosPropertySourceLocator, "extension-configs");
+    private void checkConfiguration(List<CustomerNacosConfigProperties.Config> configs,
+                                    String tips) {
+        String[] dataIds = new String[configs.size()];
+        for (int i = 0; i < configs.size(); i++) {
+            String dataId = configs.get(i).getDataId();
+            if (dataId == null || dataId.trim().length() == 0) {
+                throw new IllegalStateException(String.format(
+                        "the [ spring.cloud.nacos.config.%s[%s] ] must give a dataId",
+                        tips, i));
+            }
+            dataIds[i] = dataId;
+        }
+        // Just decide that the current dataId must have a suffix
+        NacosDataParserHandler.getInstance().checkDataId(dataIds);
+    }
+
+    private void loadNacosDataIfPresent(final CompositePropertySource composite,
+                                        final String dataId, final String group, String fileExtension,
+                                        boolean isRefreshable) {
+        if (null == dataId || dataId.trim().length() < 1) {
+            return;
+        }
+        if (null == group || group.trim().length() < 1) {
+            return;
+        }
+        CustomerNacosPropertySource propertySource = this.loadNacosPropertySource(dataId, group,
+                fileExtension, isRefreshable);
+        this.addFirstPropertySource(composite, propertySource, false);
+    }
+
+    private CustomerNacosPropertySource loadNacosPropertySource(final String dataId,
+                                                        final String group, String fileExtension, boolean isRefreshable) {
+        if (NacosContextRefresher.getRefreshCount() != 0) {
+            if (!isRefreshable) {
+                return CustomerNacosPropertySourceRepository.getNacosPropertySource(dataId,
+                        group);
             }
         }
+        return nacosPropertySourceBuilder.build(dataId, group, fileExtension,
+                isRefreshable);
+    }
+
+    /**
+     * Add the nacos configuration to the first place and maybe ignore the empty
+     * configuration.
+     */
+    private void addFirstPropertySource(final CompositePropertySource composite,
+                                        CustomerNacosPropertySource nacosPropertySource, boolean ignoreEmpty) {
+        if (null == nacosPropertySource || null == composite) {
+            return;
+        }
+        if (ignoreEmpty && nacosPropertySource.getSource().isEmpty()) {
+            return;
+        }
+        composite.addFirstPropertySource(nacosPropertySource);
     }
 }
