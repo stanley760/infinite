@@ -9,6 +9,7 @@ import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.common.web.nacos.repository.CustomerNacosPropertySourceRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.CompositePropertySource;
+import org.springframework.core.env.PropertySource;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -35,6 +36,8 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
 
     /**
      * load shared configuration.
+     * @param compositePropertySource Composite {@link PropertySource} implementation that iterates over a set of
+     * {@link PropertySource} instances.
      */
     protected void loadSharedConfiguration(
             CompositePropertySource compositePropertySource) {

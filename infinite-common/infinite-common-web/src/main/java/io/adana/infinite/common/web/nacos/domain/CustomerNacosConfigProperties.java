@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @Data
 @Component
-@NoArgsConstructor
 @ConfigurationProperties(NacosConstant.CLOUD_NACOS_CONFIG_PREFIX)
 public class CustomerNacosConfigProperties {
 
@@ -84,24 +83,27 @@ public class CustomerNacosConfigProperties {
 
     private ConfigService configService;
 
+    public CustomerNacosConfigProperties() {
+        // TODO document why this constructor is empty
+    }
 
     /**
      * the configuration inititation in different environment.
      */
     public void envConfigInit() {
         if (this.env != null) {
+            // load the extension configuration.
             getConfigSorted(this.extConfigs, ConfigEnv::getExtendConfig);
+            // load the shared configuration.
             getConfigSorted(this.sharedConfigs, ConfigEnv::getSharedConfig);
         }
     }
 
     private void getConfigSorted(List<Config> configs, Function<ConfigEnv, Config> mapper) {
         Map<String, Config> configMap = new LinkedHashMap<>();
-        if (configs == null) {
-            return;
+        if (configs != null) {
+            configs.forEach(ext -> configMap.put(ext.getDataId(), ext));
         }
-        configs.forEach(ext -> configMap.put(ext.getDataId(), ext));
-
         configs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
 
         if (configMap.isEmpty()) {
