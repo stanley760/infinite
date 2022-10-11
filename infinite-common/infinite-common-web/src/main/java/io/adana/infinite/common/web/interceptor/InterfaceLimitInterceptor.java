@@ -1,6 +1,6 @@
 package io.adana.infinite.common.web.interceptor;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import io.adana.infinite.common.web.annotation.RateLimit;
 import io.adana.infinite.common.web.config.RedisConfig;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
@@ -28,16 +28,18 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 public class InterfaceLimitInterceptor extends HandlerInterceptorAdapter {
-
     @Autowired
     @Qualifier("redisCusTemplate")
-    private RedisTemplate redisTemplate;
+    private RedisTemplate<String, Object> redisTemplate;
 
     @Autowired
     private RedisConfig redisConfig;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        Objects.requireNonNull(request, "the param of request must be not null");
+        Objects.requireNonNull(response, "the param of response must be not null");
+        Objects.requireNonNull(handler, "the param of handler must be not null");
         if (handler instanceof HandlerMethod) {
             RateLimit rateLimit = ((HandlerMethod) handler).getMethodAnnotation(RateLimit.class);
             if (Objects.isNull(rateLimit)) {
@@ -53,7 +55,7 @@ public class InterfaceLimitInterceptor extends HandlerInterceptorAdapter {
             }
             String ip = request.getRemoteAddr();
             String key = request.getServletPath() + ":" + ip;
-            ValueOperations operations = redisConfig.valueOperations(redisTemplate);
+            ValueOperations<String, Object> operations = redisConfig.valueOperations(redisTemplate);
             Integer count = (Integer) operations.get(key);
             if (Objects.isNull(count) || count == -1) {
                 operations.set(key, 1, expireTime, TimeUnit.SECONDS);
@@ -73,8 +75,8 @@ public class InterfaceLimitInterceptor extends HandlerInterceptorAdapter {
     private void responseInfo(HttpServletResponse response, ResultCodeEnum code) throws IOException {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=utf-8");
-        BaseResponse baseResponse = new BaseResponse<>(code,null);
-        Object obj = JSONObject.toJSON(baseResponse);
-        response.getWriter().write(JSONObject.toJSONString(obj));
+        BaseResponse<Object> baseResponse = new BaseResponse<>(code,null);
+        Object obj = JSON.toJSON(baseResponse);
+        response.getWriter().write(JSON.toJSONString(obj));
     }
 }
