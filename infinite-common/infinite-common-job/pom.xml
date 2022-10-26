@@ -12,7 +12,8 @@
     <artifactId>infinite-common-job</artifactId>
 
     <properties>
-        <elastic-job.version>3.0.0-alpha</elastic-job.version>
+        <elastic-job.version>3.0.1</elastic-job.version>
+        <xxl.job.core.version>2.3.1</xxl.job.core.version>
         <maven.compiler.source>8</maven.compiler.source>
         <maven.compiler.target>8</maven.compiler.target>
         <spring-boot.version>2.3.7.RELEASE</spring-boot.version>
@@ -24,14 +25,23 @@
             <version>${elastic-job.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-context</artifactId>
+            <groupId>com.xuxueli</groupId>
+            <artifactId>xxl-job-core</artifactId>
+            <version>${xxl.job.core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

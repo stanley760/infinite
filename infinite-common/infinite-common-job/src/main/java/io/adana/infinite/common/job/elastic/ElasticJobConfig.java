@@ -1,4 +1,4 @@
-package io.adana.infinite.common.job;
+package io.adana.infinite.common.job.elastic;
 
 
 import org.apache.commons.lang3.StringUtils;
@@ -7,6 +7,8 @@ import org.apache.shardingsphere.elasticjob.reg.zookeeper.ZookeeperRegistryCente
 import org.apache.shardingsphere.elasticjob.simple.job.SimpleJob;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -24,11 +26,12 @@ import java.util.Objects;
  */
 @ComponentScan(basePackageClasses = ElasticJobConfig.class)
 @Configuration
+@ConditionalOnProperty(value = "job.startup.check", havingValue = "elastic")
 public class ElasticJobConfig implements InitializingBean {
 
     private ElasticJobProperties jobProperties;
 
-    private ApplicationContext ctx;
+    private final ApplicationContext ctx;
 
     @Autowired
     public ElasticJobConfig(ElasticJobProperties jobProperties, ApplicationContext ctx) {

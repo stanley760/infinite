@@ -1,4 +1,4 @@
-package io.adana.infinite.common.job;
+package io.adana.infinite.common.job.elastic;
 
 
 import org.apache.commons.lang3.StringUtils;

@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-io.adana.infinite.common.job.ElasticJobConfig
+io.adana.infinite.common.job.elastic.ElasticJobConfig
