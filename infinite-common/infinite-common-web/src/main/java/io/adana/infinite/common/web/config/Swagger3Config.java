@@ -8,11 +8,11 @@ import org.springframework.context.annotation.Configuration;
 import springfox.documentation.builders.ApiInfoBuilder;
 import springfox.documentation.builders.PathSelectors;
 import springfox.documentation.builders.RequestHandlerSelectors;
-import springfox.documentation.oas.annotations.EnableOpenApi;
 import springfox.documentation.service.*;
 import springfox.documentation.spi.DocumentationType;
 import springfox.documentation.spi.service.contexts.SecurityContext;
 import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +28,7 @@ import java.util.List;
  * @date 2020/10/23 14:58
  */
 @Configuration
-@EnableOpenApi
+@EnableSwagger2WebMvc
 public class Swagger3Config {
 
     /**
@@ -39,7 +39,7 @@ public class Swagger3Config {
      */
     @Bean
     public Docket createRestApi() {
-        return new Docket(DocumentationType.OAS_30)
+        return new Docket(DocumentationType.SWAGGER_2)
                 .apiInfo(apiInfo())
                 .select()
                 .apis(RequestHandlerSelectors.withMethodAnnotation(ApiOperation.class))
@@ -59,9 +59,9 @@ public class Swagger3Config {
      */
     private ApiInfo apiInfo() {
         return new ApiInfoBuilder()
-                .title("Infinite—Swagger3.0.0接口文档")
+                .title("# Infinite—knife4j restful 接口文档")
                 .description("注意当前接口仅提供给开发测试环境,产线环境应禁用该访问路径")
-                .contact(new Contact("Sakura", "https://github.com/singularnost/infinite.git", "merin@outlook.com"))
+                .contact(new Contact("Sakura", "https://github.com/sakurasis/infinite.git", "merin@outlook.com"))
                 .version("1.1.0")
                 .build();
     }
