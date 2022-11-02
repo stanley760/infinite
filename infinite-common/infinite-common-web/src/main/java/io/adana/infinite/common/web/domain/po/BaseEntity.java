@@ -1,8 +1,7 @@
 package io.adana.infinite.common.web.domain.po;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.base.RichEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -17,13 +16,13 @@ import java.time.LocalDateTime;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class BaseEntity<T extends Model<?>> extends Model<T> {
+public class BaseEntity extends RichEntity {
 
     private static final long serialVersionUID = 4933533988518907212L;
     /**
      * the dateTime which generated the creator operated the record.
      */
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
+    @TableField(value = "create_time", insert = "now()")
     protected LocalDateTime createTime;
 
     /**
@@ -47,7 +46,7 @@ public class BaseEntity<T extends Model<?>> extends Model<T> {
     /**
      * the dateTime which generated the updater update the record.
      */
-    @TableField(value = "update_time", fill = FieldFill.UPDATE)
+    @TableField(value = "update_time", update = "now()")
     protected LocalDateTime updateTime;
 
     /**

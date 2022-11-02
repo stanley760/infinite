@@ -1,8 +1,9 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -21,18 +22,14 @@ import javax.validation.constraints.NotNull;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName("t_menu")
+@FluentMybatis(table = "t_menu")
 public class Menu extends BaseEntity {
     /**
      * parent_id,一级为0
      */
     @TableField("f_parent_id")
     private Long parentId;
-    /**
-     * the parent menu‘s name
-     */
-    @TableField(exist = false)
-    private String parentMenuNameStr;
+
     /**
      * menu level
      */

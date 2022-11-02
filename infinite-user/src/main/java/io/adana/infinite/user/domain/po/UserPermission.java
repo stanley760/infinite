@@ -1,7 +1,7 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -16,8 +16,11 @@ import java.io.Serializable;
  */
 @Data
 @Accessors(chain = true)
-@TableName("t_user_permission")
+@FluentMybatis(table = "t_user_permission")
 public class UserPermission implements Serializable {
+
+
+    private static final long serialVersionUID = 6956891377877144928L;
 
     private Long id;
 

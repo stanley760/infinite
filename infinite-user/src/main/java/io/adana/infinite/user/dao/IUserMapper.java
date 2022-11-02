@@ -1,6 +1,5 @@
 package io.adana.infinite.user.dao;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.adana.infinite.user.domain.po.User;
 
 /**
@@ -11,5 +10,5 @@ import io.adana.infinite.user.domain.po.User;
  * </pre>
  * @date 2020/10/21 18:55
  */
-public interface IUserMapper extends BaseMapper<User> {
+public interface IUserMapper {
 }

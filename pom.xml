@@ -33,6 +33,7 @@
         <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.24</lombok.version>
         <hutool.all.version>5.8.1</hutool.all.version>
+        <fluent-mybatis.version>1.8.7</fluent-mybatis.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -110,6 +111,17 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.all.version}</version>
+            </dependency>
+            <!-- 引入fluent-mybatis 运行依赖包, scope为compile -->
+            <dependency>
+                <groupId>com.github.atool</groupId>
+                <artifactId>fluent-mybatis</artifactId>
+                <version>${fluent-mybatis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.atool</groupId>
+                <artifactId>fluent-mybatis-processor</artifactId>
+                <version>${fluent-mybatis.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

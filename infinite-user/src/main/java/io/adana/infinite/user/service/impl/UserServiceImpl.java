@@ -1,9 +1,6 @@
 package io.adana.infinite.user.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.adana.infinite.user.api.IUserDetailApi;
-import io.adana.infinite.user.dao.IUserMapper;
-import io.adana.infinite.user.domain.po.User;
 import io.adana.infinite.user.domain.vo.UserVo;
 import io.adana.infinite.user.service.IUserService;
 import org.apache.dubbo.config.annotation.Service;
@@ -17,7 +14,7 @@ import org.apache.dubbo.config.annotation.Service;
  * @date 2020/10/21 19:01
  */
 @Service(version = "1.0.0", group = "user")
-public class UserServiceImpl extends ServiceImpl<IUserMapper, User> implements IUserService, IUserDetailApi {
+public class UserServiceImpl implements IUserService, IUserDetailApi {
 
     @Override
     public Boolean verifyUser(String name, String password, String salt) {

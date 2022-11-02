@@ -1,8 +1,9 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.annotation.TableId;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,8 +22,8 @@ import lombok.experimental.Accessors;
 @Data
 @Builder
 @Accessors(chain = true)
-@TableName("t_department")
-public class Department extends BaseEntity<Department> {
+@FluentMybatis(table = "t_department")
+public class Department extends BaseEntity {
 
     @TableId
     private Long id;

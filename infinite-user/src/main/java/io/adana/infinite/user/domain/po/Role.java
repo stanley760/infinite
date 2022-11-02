@@ -1,15 +1,15 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.util.List;
 
 /**
  * @author sakura
@@ -21,7 +21,7 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName("t_role")
+@FluentMybatis(table = "t_role")
 public class Role extends BaseEntity {
 
     @TableField("f_role_name")
@@ -38,13 +38,5 @@ public class Role extends BaseEntity {
     @NotNull(message = "部门id不能为空")
     private Long deptId;
 
-    @TableField(exist = false)
-    private String deptNameStr;
-
-    @TableField(exist = false)
-    private List<Long> menuIds;
-
-    @TableField(exist = false)
-    private List<Long> deptIds;
 
 }

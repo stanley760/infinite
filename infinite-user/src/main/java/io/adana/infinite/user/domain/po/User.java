@@ -1,9 +1,9 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.annotation.TableId;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -13,7 +13,6 @@ import lombok.experimental.Accessors;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * @author simon
@@ -25,9 +24,9 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName("t_user")
+@FluentMybatis(table = "t_user")
 @ApiModel(description = "用户记录表")
-public class User extends BaseEntity<User> {
+public class User extends BaseEntity {
 
     @TableId
     private Long id;
@@ -68,7 +67,7 @@ public class User extends BaseEntity<User> {
     /**
      * the time when login in the system.
      */
-    @TableField(value = "last_login_time", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "last_login_time", insert = "now()", update = "now()")
     private LocalDateTime lastLoginTime;
 
     /**
@@ -115,13 +114,7 @@ public class User extends BaseEntity<User> {
      */
     @TableField("dept_id")
     private Long deptId;
-    /**
-     * translate to display its name by the department identification
-     */
-    @TableField(exist = false)
-    private String deptNameStr;
 
-    @TableField(exist = false)
-    private List<Long> roleIds;
+
 
 }

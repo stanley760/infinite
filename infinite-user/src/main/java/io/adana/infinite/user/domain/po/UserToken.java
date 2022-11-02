@@ -1,9 +1,8 @@
 package io.adana.infinite.user.domain.po;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
+import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.annotation.TableId;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -16,10 +15,10 @@ import java.time.LocalDateTime;
  * @date 2020/12/7 18:46
  */
 @Data
-@TableName("user_token")
+@FluentMybatis(table = "user_token")
 public class UserToken implements Serializable {
 
-    @TableId(value = "id", type = IdType.ASSIGN_ID)
+    @TableId()
     private Long id;
 
     @TableField(value = "user_id")
