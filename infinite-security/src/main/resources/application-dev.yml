@@ -45,6 +45,6 @@ dubbo:
     qos-enable: false
     qos-accept-foreign-ip: false
   provider:
-    host: 192.168.101.3
+    host: 127.0.0.1
   cloud:
     subscribed-services: /

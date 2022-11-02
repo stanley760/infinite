@@ -75,7 +75,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
         ObjectMapper build = new Jackson2ObjectMapperBuilder()
-                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                .propertyNamingStrategy(PropertyNamingStrategy.SNAKE_CASE)
                 .serializerByType(LocalDateTime.class, localDateTimeSerializer())
                 .build();
         // 处理Null

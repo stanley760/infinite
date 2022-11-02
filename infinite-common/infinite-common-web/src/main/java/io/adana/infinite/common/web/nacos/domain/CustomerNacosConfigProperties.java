@@ -91,6 +91,7 @@ public class CustomerNacosConfigProperties {
      * the configuration inititation in different environment.
      */
     public void envConfigInit() {
+        // TODO 赋值env时机
         if (this.env != null) {
             // load the extension configuration.
             getConfigSorted(this.extConfigs, ConfigEnv::getExtendConfig);
@@ -145,6 +146,7 @@ public class CustomerNacosConfigProperties {
             }
 
             try {
+                // TODO fixed InvocationTargetException about the nacosFactory
                 this.configService = NacosFactory.createConfigService(properties);
                 return this.configService;
             } catch (Exception ex) {

@@ -18,13 +18,12 @@
 
     <properties>
         <java.version>1.8</java.version>
-        <spring.cloud.version>Hoxton.SR12</spring.cloud.version>
+        <spring.cloud.version>Hoxton.SR8</spring.cloud.version>
         <spring-cloud-alibaba.version>2.2.1.RELEASE</spring-cloud-alibaba.version>
         <spring-boot.version>2.3.7.RELEASE</spring-boot.version>
         <servlet.api.version>4.0.1</servlet.api.version>
-        <slf4j.api.version>2.0.3</slf4j.api.version>
         <apache.common.lang3.version>3.12.0</apache.common.lang3.version>
-        <jackson.databind.version>2.13.4.2</jackson.databind.version>
+        <jackson.version>2.11.3</jackson.version>
         <jjwt.version>0.9.1</jjwt.version>
         <hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
@@ -34,6 +33,7 @@
         <lombok.version>1.18.24</lombok.version>
         <hutool.all.version>5.8.1</hutool.all.version>
         <fluent-mybatis.version>1.8.7</fluent-mybatis.version>
+        <maven.resources.version>3.1.0</maven.resources.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
@@ -85,17 +85,17 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
-                <version>${jackson.databind.version}</version>
+                <version>${jackson.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-api</artifactId>
-                <version>${slf4j.api.version}</version>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.slf4j</groupId>
-                <artifactId>slf4j-nop</artifactId>
-                <version>${slf4j.api.version}</version>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-annotations</artifactId>
+                <version>${jackson.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -142,7 +142,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>3.1.0</version>
+                <version>${maven.resources.version}</version>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
