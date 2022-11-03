@@ -15,4 +15,8 @@ public class CacheConstant {
 
 
     public static final long DEFAULT_NO_EXPIRE = -1;
+
+    private CacheConstant() {
+        // nothing
+    }
 }

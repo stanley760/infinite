@@ -9,4 +9,8 @@ package io.adana.infinite.common.web.domain.consts;
 public class KeyConstant {
 
     public static final String REDIS_LOGIN_KEY = "login";
+
+    private KeyConstant() {
+        // nothing
+    }
 }

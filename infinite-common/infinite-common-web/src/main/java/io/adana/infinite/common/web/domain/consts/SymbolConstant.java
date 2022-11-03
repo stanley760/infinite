@@ -29,4 +29,8 @@ public class SymbolConstant {
      * underline
      */
     public static final String SYMBOL_UNDERLINE = "_";
+
+    private SymbolConstant() {
+        // nothing to do.
+    }
 }

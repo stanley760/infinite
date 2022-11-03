@@ -8,4 +8,7 @@ public class NacosConstant extends PropertyKeyConst {
 
     public static final String NACOS = "nacos";
 
+    private NacosConstant() {
+        // nothing
+    }
 }

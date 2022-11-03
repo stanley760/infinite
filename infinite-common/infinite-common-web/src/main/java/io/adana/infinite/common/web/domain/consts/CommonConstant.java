@@ -7,6 +7,8 @@ package io.adana.infinite.common.web.domain.consts;
  * @date 2020/12/21 11:22
  */
 public class CommonConstant {
+
+
     /**
      * algorithm's name
      */

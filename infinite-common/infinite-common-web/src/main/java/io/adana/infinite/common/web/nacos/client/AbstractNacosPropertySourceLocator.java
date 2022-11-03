@@ -39,40 +39,40 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
      * @param compositePropertySource Composite {@link PropertySource} implementation that iterates over a set of
      * {@link PropertySource} instances.
      */
-    protected void loadSharedConfiguration(
+    protected void loadSharedConfigurationCopy(
             CompositePropertySource compositePropertySource) {
         List<CustomerNacosConfigProperties.Config> sharedConfigs = customerNacosConfigProperties
                 .getSharedConfigs();
         if (!CollectionUtils.isEmpty(sharedConfigs)) {
 
-            checkConfiguration(sharedConfigs, "shared-configs");
-            loadNacosConfiguration(compositePropertySource, sharedConfigs);
+            checkConfigurationCopy(sharedConfigs, "shared-configs");
+            loadNacosConfigurationCopy(compositePropertySource, sharedConfigs);
         }
     }
 
     /**
      * load extensional configuration.
      */
-    protected void loadExtConfiguration(CompositePropertySource compositePropertySource) {
+    protected void loadExtConfigurationCopy(CompositePropertySource compositePropertySource) {
         List<CustomerNacosConfigProperties.Config> extConfigs = customerNacosConfigProperties
                 .getExtConfigs();
         if (!CollectionUtils.isEmpty(extConfigs)) {
-            checkConfiguration(extConfigs, "extension-configs");
-            loadNacosConfiguration(compositePropertySource, extConfigs);
+            checkConfigurationCopy(extConfigs, "extension-configs");
+            loadNacosConfigurationCopy(compositePropertySource, extConfigs);
         }
     }
 
-    private void loadNacosConfiguration(final CompositePropertySource composite,
+    private void loadNacosConfigurationCopy(final CompositePropertySource composite,
                                         List<CustomerNacosConfigProperties.Config> configs) {
         for (CustomerNacosConfigProperties.Config config : configs) {
             String dataId = config.getDataId();
             String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
-            loadNacosDataIfPresent(composite, dataId, config.getGroup(), fileExtension,
+            loadNacosDataIfPresentCopy(composite, dataId, config.getGroup(), fileExtension,
                     config.isRefresh());
         }
     }
 
-    private void checkConfiguration(List<CustomerNacosConfigProperties.Config> configs,
+    private void checkConfigurationCopy(List<CustomerNacosConfigProperties.Config> configs,
                                     String tips) {
         String[] dataIds = new String[configs.size()];
         for (int i = 0; i < configs.size(); i++) {
@@ -88,7 +88,7 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         NacosDataParserHandler.getInstance().checkDataId(dataIds);
     }
 
-    private void loadNacosDataIfPresent(final CompositePropertySource composite,
+    private void loadNacosDataIfPresentCopy(final CompositePropertySource composite,
                                         final String dataId, final String group, String fileExtension,
                                         boolean isRefreshable) {
         if (null == dataId || dataId.trim().length() < 1) {
@@ -97,18 +97,16 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         if (null == group || group.trim().length() < 1) {
             return;
         }
-        CustomerNacosPropertySource propertySource = this.loadNacosPropertySource(dataId, group,
+        CustomerNacosPropertySource propertySource = this.loadNacosPropertySourceCopy(dataId, group,
                 fileExtension, isRefreshable);
         this.addFirstPropertySource(composite, propertySource, false);
     }
 
-    private CustomerNacosPropertySource loadNacosPropertySource(final String dataId,
+    private CustomerNacosPropertySource loadNacosPropertySourceCopy(final String dataId,
                                                         final String group, String fileExtension, boolean isRefreshable) {
-        if (NacosContextRefresher.getRefreshCount() != 0) {
-            if (!isRefreshable) {
-                return CustomerNacosPropertySourceRepository.getNacosPropertySource(dataId,
-                        group);
-            }
+        if ((NacosContextRefresher.getRefreshCount() != 0) && (!isRefreshable)) {
+            return CustomerNacosPropertySourceRepository.getNacosPropertySource(dataId,
+                    group);
         }
         return nacosPropertySourceBuilder.build(dataId, group, fileExtension,
                 isRefreshable);

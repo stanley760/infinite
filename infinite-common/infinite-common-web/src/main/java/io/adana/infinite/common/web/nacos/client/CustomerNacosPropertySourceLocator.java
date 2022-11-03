@@ -17,11 +17,11 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
-import com.alibaba.nacos.api.config.ConfigService;
 import io.adana.infinite.common.web.domain.consts.CommonConstant;
 import io.adana.infinite.common.web.domain.consts.NacosConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
+import io.adana.infinite.common.web.nacos.service.CustomerNacosConfigService;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,19 +47,19 @@ public class CustomerNacosPropertySourceLocator extends AbstractNacosPropertySou
 
 	@Override
 	public PropertySource<?> locate(Environment env) {
-		ConfigService configService = this.customerNacosConfigProperties.configServiceInstance();
+		CustomerNacosConfigService configService = this.customerNacosConfigProperties.configServiceInstance();
 
 		if (null == configService) {
-			log.warn("no instance of config service found, can't load config from nacos");
+			log.error("no instance of config service found, can't load config from nacos");
 			return null;
 		} else {
 			this.nacosPropertySourceBuilder = new CustomerNacosPropertySourceBuilder(configService, this.customerNacosConfigProperties.getTimeout());
 			String name = CommonConstant.PROJECT_COMMON_NAME + SymbolConstant.SYMBOL_UNDERLINE + NacosConstant.NACOS;
 			CompositePropertySource composite = new CompositePropertySource(StringUtils.upperCase(name));
 			// load shared configuration.
-			this.loadSharedConfiguration(composite);
+			this.loadSharedConfigurationCopy(composite);
 			// load extension configuration.
-			this.loadExtConfiguration(composite);
+			this.loadExtConfigurationCopy(composite);
 			return composite;
 		}
 	}

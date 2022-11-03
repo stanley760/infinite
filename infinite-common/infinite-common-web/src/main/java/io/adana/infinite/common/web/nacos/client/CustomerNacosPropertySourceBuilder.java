@@ -2,9 +2,9 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.parser.NacosDataParserHandler;
-import com.alibaba.nacos.api.config.ConfigService;
 import com.alibaba.nacos.api.exception.NacosException;
 import io.adana.infinite.common.web.nacos.repository.CustomerNacosPropertySourceRepository;
+import io.adana.infinite.common.web.nacos.service.CustomerNacosConfigService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StringUtils;
@@ -24,11 +24,11 @@ public class CustomerNacosPropertySourceBuilder {
 
 	private static final Map<String, Object> EMPTY_MAP = new LinkedHashMap();
 
-	private ConfigService configService;
+	private CustomerNacosConfigService configService;
 
 	private long timeout;
 
-	public CustomerNacosPropertySourceBuilder(ConfigService configService, long timeout) {
+	public CustomerNacosPropertySourceBuilder(CustomerNacosConfigService configService, long timeout) {
 		this.configService = configService;
 		this.timeout = timeout;
 	}
@@ -41,11 +41,11 @@ public class CustomerNacosPropertySourceBuilder {
 		this.timeout = timeout;
 	}
 
-	public ConfigService getConfigService() {
+	public CustomerNacosConfigService getConfigService() {
 		return configService;
 	}
 
-	public void setConfigService(ConfigService configService) {
+	public void setConfigService(CustomerNacosConfigService configService) {
 		this.configService = configService;
 	}
 

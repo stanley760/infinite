@@ -1,12 +1,12 @@
 package io.adana.infinite.common.web.nacos.domain;
 
 import cn.hutool.core.util.IdUtil;
-import com.alibaba.nacos.api.NacosFactory;
-import com.alibaba.nacos.api.config.ConfigService;
 import io.adana.infinite.common.web.domain.consts.NacosConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.nacos.enums.ConfigEnv;
 import io.adana.infinite.common.web.nacos.enums.EnvironmentEnum;
+import io.adana.infinite.common.web.nacos.factory.CustomerNacosFactory;
+import io.adana.infinite.common.web.nacos.service.CustomerNacosConfigService;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -81,7 +81,7 @@ public class CustomerNacosConfigProperties {
 
     private List<Config> sharedConfigs;
 
-    private ConfigService configService;
+    private CustomerNacosConfigService configService;
 
     public CustomerNacosConfigProperties() {
         // TODO document why this constructor is empty
@@ -124,7 +124,7 @@ public class CustomerNacosConfigProperties {
         this.extConfigs.addAll(values);
     }
 
-    public ConfigService configServiceInstance() {
+    public CustomerNacosConfigService configServiceInstance() {
         if (null != this.configService) {
             return this.configService;
         } else {
@@ -136,18 +136,17 @@ public class CustomerNacosConfigProperties {
             properties.put("secretKey", Objects.toString(this.secretKey, ""));
             properties.put("contextPath", Objects.toString(this.contextPath, ""));
             properties.put("clusterName", Objects.toString(this.clusterName, ""));
-            String endpoint = Objects.toString(this.endpoint, "");
-            if (endpoint.contains(SymbolConstant.SYMBOL_COLON)) {
-                int index = endpoint.indexOf(SymbolConstant.SYMBOL_COLON);
-                properties.put("endpoint", endpoint.substring(0, index));
-                properties.put("endpointPort", endpoint.substring(index + 1));
+            String endpointStr = Objects.toString(this.endpoint, "");
+            if (endpointStr.contains(SymbolConstant.SYMBOL_COLON)) {
+                int index = endpointStr.indexOf(SymbolConstant.SYMBOL_COLON);
+                properties.put("endpoint", endpointStr.substring(0, index));
+                properties.put("endpointPort", endpointStr.substring(index + 1));
             } else {
-                properties.put("endpoint", endpoint);
+                properties.put("endpoint", endpointStr);
             }
 
             try {
-                // TODO fixed InvocationTargetException about the nacosFactory
-                this.configService = NacosFactory.createConfigService(properties);
+                this.configService = CustomerNacosFactory.createNacosConfigService(properties);
                 return this.configService;
             } catch (Exception ex) {
                 log.error("create config service error!properties={},e=,", this, ex);
