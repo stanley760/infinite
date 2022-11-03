@@ -1,11 +1,16 @@
 package io.adana.infinite.common.web.utils.cache;
 
+import io.adana.infinite.common.web.domain.consts.CacheConstant;
+import io.adana.infinite.common.web.utils.DateUtil;
 import org.apache.commons.lang3.ObjectUtils;
+import org.joda.time.DateTimeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -20,13 +25,13 @@ import java.util.stream.Stream;
 @Component
 public class RedisCache {
 
-    @Autowired
-    @Qualifier("redisCusTemplate")
     private RedisTemplate redisTemplate;
 
-    public static final long DEFAULT_EXPIRE = 60 * 60 * 24;
-
-    public static final long NOT_EXPIRE = -1;
+    @Autowired
+    @Qualifier("redisCusTemplate")
+    public void setRedisTemplate(RedisTemplate redisTemplate) {
+        this.redisTemplate = redisTemplate;
+    }
 
     /**
      * get the key is existed or not.
@@ -35,7 +40,7 @@ public class RedisCache {
      * @return {@link Boolean}
      */
     public boolean hasKey(String key) {
-        return redisTemplate.hasKey(key);
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
     }
 
     /**
@@ -100,7 +105,30 @@ public class RedisCache {
     }
 
     /**
+     * the same function above the method
+     *
+     * @param key   the caching's key.
+     * @param localDate the time with the type of localDate.
+     */
+    public void expireKeyInTime(String key, LocalDate localDate) {
+        Objects.requireNonNull(localDate, "the date object must not be null.");
+        redisTemplate.expireAt(key, DateUtil.covertToDate(localDate));
+    }
+
+    /**
+     * the same function above the method
+     *
+     * @param key   the caching's key.
+     * @param localDateTime the time with the type of localDateTime.
+     */
+    public void expireKeyInTime(String key, LocalDateTime localDateTime) {
+        ObjectUtils.requireNonEmpty(localDateTime, "the localDateTime must not be null.");
+        redisTemplate.expireAt(key, DateUtil.covertToDate(localDateTime));
+    }
+
+    /**
      * get the value of the special key.
+     *
      * @param key the key must be not null.
      * @return  the value related of the key.
      * @param <T> the generic type.
@@ -128,7 +156,7 @@ public class RedisCache {
      * @param <T> generic type.
      */
     public <T> void setCacheObj(final String key, final T obj) {
-        redisTemplate.opsForValue().set(key, (String) obj);
+        redisTemplate.opsForValue().set(key, obj, CacheConstant.DEFAULT_EXPIRE, TimeUnit.SECONDS);
     }
 
     /**
@@ -141,7 +169,7 @@ public class RedisCache {
      * @param <T>   generic type
      */
     public <T> void setCacheObj(String key, T obj, long time, TimeUnit unit) {
-        redisTemplate.opsForValue().set(key, (String) obj, time, unit);
+        redisTemplate.opsForValue().set(key, obj, time, unit);
     }
 
     /**
@@ -165,7 +193,7 @@ public class RedisCache {
      * @param <T> generic type
      */
     public <T> List<T> getCacheValList(String key) {
-        return redisTemplate.opsForList().range(key, 0, -1);
+        return redisTemplate.opsForList().range(key, 0, CacheConstant.DEFAULT_NO_EXPIRE);
     }
 
     /**
@@ -185,7 +213,6 @@ public class RedisCache {
      *
      * @param key   key must be not null
      * @return      {@link Map}
-     * @param <T>   generic key.
      */
     public <T> Map<String, T> getCacheObjMap(String key) {
         return redisTemplate.opsForHash().entries(key);

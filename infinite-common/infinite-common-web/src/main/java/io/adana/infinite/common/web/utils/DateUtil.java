@@ -2,11 +2,14 @@ package io.adana.infinite.common.web.utils;
 
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
+import org.joda.time.DateTimeUtils;
 import org.joda.time.LocalDate;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +33,7 @@ public class DateUtil {
     /**
      * 锁对象
      */
-    private static final Object lockObj = new Object();
+    private static final Object LOCK_OBJ = new Object();
     /**
      * 存放不同的日期模板格式的sdf的Map
      */
@@ -187,22 +190,67 @@ public class DateUtil {
 
         // 此处的双重判断和同步是为了防止sdfMap这个单例被多次put重复的sdf
         if (tl == null) {
-            synchronized (lockObj) {
+            synchronized (LOCK_OBJ) {
                 tl = sdfMap.get(pattern);
                 if (tl == null) {
                     // 只有Map中还没有这个pattern的sdf才会生成新的sdf并放入map
                     // 这里是关键,使用ThreadLocal<SimpleDateFormat>替代原来直接new SimpleDateFormat
-                    tl = new ThreadLocal<SimpleDateFormat>() {
-                        @Override
-                        protected SimpleDateFormat initialValue() {
-                            return new SimpleDateFormat(pattern);
-                        }
-                    };
+                    tl = ThreadLocal.withInitial(() -> new SimpleDateFormat(pattern));
                     sdfMap.put(pattern, tl);
                 }
             }
         }
 
         return tl.get();
+    }
+
+    /**
+     * the function is which the object localDate convert to date.
+     *
+     * @param localDate the param's object is LocalDate.
+     * @return  {@link java.util.Date}
+     */
+    public static Date covertToDate(java.time.LocalDate localDate) {
+        return Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+    }
+
+    /**
+     * the different point that is the param's type which is localDateTime with the previous method.
+     *
+     * @param localDateTime the input param's type.
+     * @return  {@link java.util.Date}
+     */
+    public static Date covertToDate(LocalDateTime localDateTime) {
+        return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    /**
+     * the object of date convert to the object of localDate.
+     *
+     * @param date  the input param which is Date.
+     * @return  {@link java.time.LocalDate}
+     */
+    public static java.time.LocalDate covertToLocalDate(Date date) {
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+    }
+
+    /**
+     * the covertor turns java.util.Date to java.time.LocalDateTime.
+     *
+     * @param date  the input param
+     * @return  {@link java.time.LocalDateTime}
+     */
+    public static LocalDateTime covertToLocalDateTime(Date date) {
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+
+    /**
+     * the convert turns java.time.LocalDate to java.time.LocalDateTime.
+     *
+     * @param localDate the param's type is LocalDate.
+     * @return  {@link java.time.LocalDateTime}
+     */
+    public static LocalDateTime covertToLocalDateTime(java.time.LocalDate localDate) {
+        return localDate.atStartOfDay();
     }
 }
