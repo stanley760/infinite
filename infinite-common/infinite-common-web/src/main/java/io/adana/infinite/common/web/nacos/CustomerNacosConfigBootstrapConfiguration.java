@@ -1,7 +1,9 @@
 package io.adana.infinite.common.web.nacos;
 
 
+import com.alibaba.cloud.nacos.NacosConfigProperties;
 import io.adana.infinite.common.web.nacos.client.CustomerNacosPropertySourceLocator;
+import io.adana.infinite.common.web.nacos.client.ProjectNacosPropertySourceLocator;
 import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -27,8 +29,8 @@ public class CustomerNacosConfigBootstrapConfiguration{
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnProperty(name = {"spring.cloud.nacos.config.enabled"}, havingValue = "false")
-    public CustomerNacosPropertySourceLocator customerNacosPropertySourceLocator(
+    public ProjectNacosPropertySourceLocator customerNacosPropertySourceLocator(
             CustomerNacosConfigProperties nacosConfigProperties) {
-        return new CustomerNacosPropertySourceLocator(nacosConfigProperties, null);
+        return new ProjectNacosPropertySourceLocator(nacosConfigProperties, (NacosConfigProperties) null);
     }
 }

@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
  * @date 2022-08-19 17:44
  */
 @Slf4j
-@Data
 @Component
 @ConfigurationProperties(NacosConstant.CLOUD_NACOS_CONFIG_PREFIX)
 public class CustomerNacosConfigProperties {
@@ -84,7 +83,7 @@ public class CustomerNacosConfigProperties {
     private CustomerNacosConfigService configService;
 
     public CustomerNacosConfigProperties() {
-        // TODO document why this constructor is empty
+        // document why this constructor is empty
     }
 
     /**
@@ -153,6 +152,158 @@ public class CustomerNacosConfigProperties {
                 return null;
             }
         }
+    }
+
+    public EnvironmentEnum getEnv() {
+        return env;
+    }
+
+    public void setEnv(EnvironmentEnum env) {
+        this.env = env;
+    }
+
+    public Boolean getNacosEnabled() {
+        return nacosEnabled;
+    }
+
+    public void setNacosEnabled(Boolean nacosEnabled) {
+        this.nacosEnabled = nacosEnabled;
+    }
+
+    public String getServerAddr() {
+        return serverAddr;
+    }
+
+    public void setServerAddr(String serverAddr) {
+        this.serverAddr = serverAddr;
+    }
+
+    public String getEncode() {
+        return encode;
+    }
+
+    public void setEncode(String encode) {
+        this.encode = encode;
+    }
+
+    public String getGroup() {
+        return group;
+    }
+
+    public void setGroup(String group) {
+        this.group = group;
+    }
+
+    public String getPrefix() {
+        return prefix;
+    }
+
+    public void setPrefix(String prefix) {
+        this.prefix = prefix;
+    }
+
+    public String getFileExtension() {
+        return fileExtension;
+    }
+
+    public void setFileExtension(String fileExtension) {
+        this.fileExtension = fileExtension;
+    }
+
+    public int getTimeout() {
+        return timeout;
+    }
+
+    public void setTimeout(int timeout) {
+        this.timeout = timeout;
+    }
+
+    public String getEndpoint() {
+        return endpoint;
+    }
+
+    public void setEndpoint(String endpoint) {
+        this.endpoint = endpoint;
+    }
+
+    public String getNamespace() {
+        return namespace;
+    }
+
+    public void setNamespace(String namespace) {
+        this.namespace = namespace;
+    }
+
+    public String getAccessKey() {
+        return accessKey;
+    }
+
+    public void setAccessKey(String accessKey) {
+        this.accessKey = accessKey;
+    }
+
+    public String getSecretKey() {
+        return secretKey;
+    }
+
+    public void setSecretKey(String secretKey) {
+        this.secretKey = secretKey;
+    }
+
+    public String getContextPath() {
+        return contextPath;
+    }
+
+    public void setContextPath(String contextPath) {
+        this.contextPath = contextPath;
+    }
+
+    public String getClusterName() {
+        return clusterName;
+    }
+
+    public void setClusterName(String clusterName) {
+        this.clusterName = clusterName;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getSharedDataids() {
+        return sharedDataids;
+    }
+
+    public void setSharedDataids(String sharedDataids) {
+        this.sharedDataids = sharedDataids;
+    }
+
+    public String getRefreshableDataids() {
+        return refreshableDataids;
+    }
+
+    public void setRefreshableDataids(String refreshableDataids) {
+        this.refreshableDataids = refreshableDataids;
+    }
+
+    public List<Config> getExtConfigs() {
+        return extConfigs;
+    }
+
+    public void setExtConfigs(List<Config> extConfigs) {
+        this.extConfigs = extConfigs;
+    }
+
+    public List<Config> getSharedConfigs() {
+        return sharedConfigs;
+    }
+
+    public void setSharedConfigs(List<Config> sharedConfigs) {
+        this.sharedConfigs = sharedConfigs;
     }
 
     @Data

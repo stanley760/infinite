@@ -17,6 +17,7 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
+import com.alibaba.cloud.nacos.NacosConfigProperties;
 import io.adana.infinite.common.web.domain.consts.CommonConstant;
 import io.adana.infinite.common.web.domain.consts.NacosConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
@@ -44,9 +45,13 @@ public class CustomerNacosPropertySourceLocator extends AbstractNacosPropertySou
 		super(customerNacosConfigProperties, nacosConfigManager);
 	}
 
+	public CustomerNacosPropertySourceLocator(CustomerNacosConfigProperties customerNacosConfigProperties, NacosConfigProperties nacosConfigProperties) {
+		super(customerNacosConfigProperties, nacosConfigProperties);
+	}
 
 	@Override
 	public PropertySource<?> locate(Environment env) {
+		CompositePropertySource composite = (CompositePropertySource)super.locate(env);
 		CustomerNacosConfigService configService = this.customerNacosConfigProperties.configServiceInstance();
 
 		if (null == configService) {
@@ -54,8 +59,6 @@ public class CustomerNacosPropertySourceLocator extends AbstractNacosPropertySou
 			return null;
 		} else {
 			this.nacosPropertySourceBuilder = new CustomerNacosPropertySourceBuilder(configService, this.customerNacosConfigProperties.getTimeout());
-			String name = CommonConstant.PROJECT_COMMON_NAME + SymbolConstant.SYMBOL_UNDERLINE + NacosConstant.NACOS;
-			CompositePropertySource composite = new CompositePropertySource(StringUtils.upperCase(name));
 			// load shared configuration.
 			this.loadSharedConfigurationCopy(composite);
 			// load extension configuration.

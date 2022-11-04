@@ -1,6 +1,7 @@
 package io.adana.infinite.common.web.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigManager;
+import com.alibaba.cloud.nacos.NacosConfigProperties;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
 import com.alibaba.cloud.nacos.parser.NacosDataParserHandler;
 import com.alibaba.cloud.nacos.refresh.NacosContextRefresher;
@@ -12,6 +13,8 @@ import org.springframework.core.env.CompositePropertySource;
 import org.springframework.core.env.PropertySource;
 import org.springframework.util.CollectionUtils;
 
+import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -33,6 +36,11 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         this.customerNacosConfigProperties.envConfigInit();
     }
 
+    protected AbstractNacosPropertySourceLocator(CustomerNacosConfigProperties customerNacosConfigProperties, NacosConfigProperties nacosConfigProperties) {
+        super(new NacosConfigManager(nacosConfigProperties));
+        this.customerNacosConfigProperties = customerNacosConfigProperties;
+        this.customerNacosConfigProperties.envConfigInit();
+    }
 
     /**
      * load shared configuration.
@@ -85,7 +93,33 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
             dataIds[i] = dataId;
         }
         // Just decide that the current dataId must have a suffix
-        NacosDataParserHandler.getInstance().checkDataId(dataIds);
+        checkDataIdFileExtension(dataIds);
+    }
+
+    protected static void checkDataIdFileExtension(String[] dataIdArray) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        List<String> extensionName = Arrays.asList("properties", "yaml", "yml");
+
+        for (String s : dataIdArray) {
+            boolean isLegal = false;
+
+            for (String fileExtension : extensionName) {
+                if (s.contains(fileExtension)) {
+                    isLegal = true;
+                    break;
+                }
+            }
+
+            if (!isLegal) {
+                stringBuilder.append(s).append(",");
+            }
+        }
+
+        if (stringBuilder.length() > 0) {
+            String result = stringBuilder.substring(0, stringBuilder.length() - 1);
+            throw new IllegalStateException(String.format("[%s] must contains file extension with properties|yaml|yml", result));
+        }
     }
 
     private void loadNacosDataIfPresentCopy(final CompositePropertySource composite,
