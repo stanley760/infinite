@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 @ConfigurationProperties(NacosConstant.CLOUD_NACOS_CONFIG_PREFIX)
 public class CustomerNacosConfigProperties {
 
+    @Value("${spring.profiles.active:}")
     private EnvironmentEnum env;
 
     @Value("${spring.cloud.nacos.config.enabled:}")
@@ -90,7 +91,7 @@ public class CustomerNacosConfigProperties {
      * the configuration inititation in different environment.
      */
     public void envConfigInit() {
-        // TODO 赋值env时机
+        // set value through the annotation of @Value.
         if (this.env != null) {
             // load the extension configuration.
             getConfigSorted(this.extConfigs, ConfigEnv::getExtendConfig);
@@ -102,7 +103,7 @@ public class CustomerNacosConfigProperties {
     private void getConfigSorted(List<Config> configs, Function<ConfigEnv, Config> mapper) {
         Map<String, Config> configMap = new LinkedHashMap<>();
         if (configs != null) {
-            configs.forEach(ext -> configMap.put(ext.getDataId(), ext));
+            configs.forEach(ext -> configMap.put(ext.getId(), ext));
         }
         configs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
 
@@ -114,13 +115,14 @@ public class CustomerNacosConfigProperties {
             String id = config.getId();
             Config configObj = configMap.get(id);
             if (Objects.nonNull(configObj)) {
-                configs.remove(i);
+                configs.remove(config);
                 configs.add(i, config);
                 configMap.remove(id);
             }
         }
+
         Collection<Config> values = configMap.values();
-        this.extConfigs.addAll(values);
+        configs.addAll(values);
     }
 
     public CustomerNacosConfigService configServiceInstance() {
