@@ -9,8 +9,8 @@ spring:
       allow-override: true
       override-system-properties: true
     nacos:
-      server-addr: 127.0.0.1:8848
       config:
         file-extension: yml
         group: @profiles.active@
         namespace: @nacos.namespace@
+        server-addr: 127.0.0.1:8848

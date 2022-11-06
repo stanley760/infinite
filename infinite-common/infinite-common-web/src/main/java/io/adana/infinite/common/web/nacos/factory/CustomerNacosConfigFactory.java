@@ -4,7 +4,6 @@ import com.alibaba.nacos.api.config.ConfigFactory;
 import com.alibaba.nacos.api.exception.NacosException;
 import io.adana.infinite.common.web.domain.consts.CommonBzConstant;
 import io.adana.infinite.common.web.nacos.service.CustomerNacosConfigService;
-import io.adana.infinite.common.web.nacos.service.impl.CustomerConfigServiceImpl;
 
 import java.lang.reflect.Constructor;
 import java.util.Properties;
@@ -19,17 +18,17 @@ public class CustomerNacosConfigFactory extends ConfigFactory{
 
 
     public CustomerNacosConfigFactory() {
+        // document why this constructor is empty
     }
 
     public static CustomerNacosConfigService createNacosConfigService(Properties properties) throws NacosException {
-        Class<CustomerConfigServiceImpl> clazz = CustomerConfigServiceImpl.class;
         try {
-            Constructor<CustomerConfigServiceImpl> constructor = clazz.getConstructor(Properties.class);
-            return constructor.newInstance(properties);
+            Class<?> clazz = Class.forName("io.adana.infinite.common.web.nacos.service.impl.CustomerConfigServiceImpl");
+            Constructor<?> constructor = clazz.getConstructor(Properties.class);
+            return (CustomerNacosConfigService) constructor.newInstance(properties);
         } catch (Exception e) {
             throw new NacosException(CommonBzConstant.SERVER_ERROR_CODE, e);
         }
-
     }
 
     public static CustomerNacosConfigService createNacosConfigService(String serverAddr) throws NacosException {

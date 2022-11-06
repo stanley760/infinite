@@ -22,7 +22,10 @@ import org.apache.commons.lang.StringUtils;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Properties;
 
 /**
  * The function changes to customer service to satisfy the platorm.
@@ -49,14 +52,14 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         String encodeStr = properties.getProperty("encode");
         this.encode = StringUtils.isBlank(encodeStr) ? StandardCharsets.UTF_8.name() : encodeStr.trim();
 
-        this.init(properties);
+        this.initNamespace(properties);
         this.agent = new MetricsHttpAgent(new ServerHttpAgent(properties));
         this.agent.start();
         this.manager = new ConfigFilterChainManager();
         this.clientWorker = new ClientWorker(this.agent, this.manager, properties);
     }
 
-    private void init(Properties properties) {
+    private void initNamespace(Properties properties) {
         String namespaceStr = InitUtils.initNamespaceForNaming(properties);
         this.namespace = StringUtils.defaultIfBlank(namespaceStr, StringUtils.EMPTY);
         properties.put("namespace", this.namespace);
@@ -67,10 +70,12 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         return this.getConfig(dataId, group, this.namespace, timeoutMs);
     }
 
+    @Override
     public String getConfig(String dataId, String group, String namespace, long timeoutMs) throws NacosException {
         return getConfigInner(dataId, group, namespace, timeoutMs);
     }
 
+    @Override
     public String getConfigAndSignListener(String dataId, String group, String namespace, long timeoutMs, Listener listener) throws NacosException {
         String config = getConfig(dataId, group, namespace, timeoutMs);
         this.clientWorker.addTenantListenersWithContent(dataId,group, config, Collections.singletonList(listener));
@@ -87,6 +92,7 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         this.clientWorker.addTenantListeners(dataId, group, Collections.singletonList(listener));
     }
 
+    @Override
     public boolean publishConfig(String dataId, String group, String namespace, String content) throws NacosException {
         return publishConfigInner(namespace, dataId, group, null, null, null,  content);
     }
@@ -96,6 +102,7 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         return publishConfig(dataId, group, this.namespace, content);
     }
 
+    @Override
     public boolean removeConfig(String dataId, String group, String namespace) throws NacosException {
         return removeConfigInner(namespace, dataId, group, null);
     }
