@@ -36,10 +36,18 @@ public class NacosUtils {
                 .group(group);
     }
 
-    public static Config create(String dataId, String group, Boolean refresh) {
+    public static Config create(String dataId, String group, String namespace) {
         return create()
                 .dataId(dataId)
                 .group(group)
+                .namespace(namespace);
+    }
+
+    public static Config create(String dataId, String group,String namespace, Boolean refresh) {
+        return create()
+                .dataId(dataId)
+                .group(group)
+                .namespace(namespace)
                 .refresh(refresh);
     }
 }

@@ -53,20 +53,22 @@ public class CustomerNacosPropertySourceBuilder {
 	 * @param dataId Nacos dataId
 	 * @param group Nacos group
 	 */
-	CustomerNacosPropertySource build(String dataId, String group, String fileExtension,
+	CustomerNacosPropertySource build(String dataId, String group,String namespace, String fileExtension,
 									  boolean isRefreshable) {
-		Map<String, Object> p = loadNacosData(dataId, group, fileExtension);
+		Map<String, Object> p = loadNacosData(dataId, group, namespace, fileExtension);
 		CustomerNacosPropertySource nacosPropertySource = new CustomerNacosPropertySource(group, dataId,
 				p, new Date(), isRefreshable);
 		CustomerNacosPropertySourceRepository.collectNacosPropertySource(nacosPropertySource);
 		return nacosPropertySource;
 	}
 
-	private Map<String, Object> loadNacosData(String dataId, String group,
+	private Map<String, Object> loadNacosData(String dataId, String group, String namespace,
 			String fileExtension) {
 		String data = null;
+
+		// TODO 这里存在一些问题，需要修改
 		try {
-			data = configService.getConfig(dataId, group, timeout);
+			data = configService.getConfig(dataId, group,namespace, timeout);
 			if (StringUtils.isEmpty(data)) {
 				log.warn(
 						"Ignore the empty nacos configuration and get it based on dataId[{}] & group[{}]",

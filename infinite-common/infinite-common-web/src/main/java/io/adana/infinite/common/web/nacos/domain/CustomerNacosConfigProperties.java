@@ -94,18 +94,29 @@ public class CustomerNacosConfigProperties {
         // set value through the annotation of @Value.
         if (this.env != null) {
             // load the extension configuration.
-            getConfigSorted(this.extConfigs, ConfigEnv::getExtendConfig);
+            assembleExtraConfigs(this.extConfigs, ConfigEnv::getExtendConfig);
             // load the shared configuration.
-            getConfigSorted(this.sharedConfigs, ConfigEnv::getSharedConfig);
+            assembleExtraConfigs(this.sharedConfigs, ConfigEnv::getSharedConfig);
         }
     }
 
-    private void getConfigSorted(List<Config> configs, Function<ConfigEnv, Config> mapper) {
-        Map<String, Config> configMap = new LinkedHashMap<>();
+    /**
+     * get all configuration files
+     *
+     * @param configs   different configures.
+     * @param mapper    different type mapper.
+     */
+    private void assembleExtraConfigs(List<Config> configs, Function<ConfigEnv, Config> mapper) {
+        Map<String, Config> configMap = new LinkedHashMap<>(16);
+
         if (configs != null) {
             configs.forEach(ext -> configMap.put(ext.getId(), ext));
+        } else {
+            configs = new ArrayList<>();
         }
-        configs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
+
+        List<Config> newConfigs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
+        configs.addAll(newConfigs);
 
         if (configMap.isEmpty()) {
             return;
@@ -333,6 +344,8 @@ public class CustomerNacosConfigProperties {
          */
         private boolean refresh = false;
 
+        private String namespace;
+
         public Config dataId(String dataId) {
             this.dataId = dataId;
             if (StringUtils.isNotBlank(dataId)) {
@@ -348,6 +361,11 @@ public class CustomerNacosConfigProperties {
 
         public Config refresh(Boolean refresh) {
             this.refresh = refresh;
+            return this;
+        }
+
+        public Config namespace(String namespace) {
+            this.namespace = namespace;
             return this;
         }
     }

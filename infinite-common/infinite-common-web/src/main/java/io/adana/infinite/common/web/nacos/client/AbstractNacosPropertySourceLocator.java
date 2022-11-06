@@ -3,7 +3,6 @@ package io.adana.infinite.common.web.nacos.client;
 import com.alibaba.cloud.nacos.NacosConfigManager;
 import com.alibaba.cloud.nacos.NacosConfigProperties;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
-import com.alibaba.cloud.nacos.parser.NacosDataParserHandler;
 import com.alibaba.cloud.nacos.refresh.NacosContextRefresher;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
@@ -14,7 +13,6 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -75,7 +73,7 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         for (CustomerNacosConfigProperties.Config config : configs) {
             String dataId = config.getDataId();
             String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
-            loadNacosDataIfPresentCopy(composite, dataId, config.getGroup(), fileExtension,
+            loadNacosDataIfPresentCopy(composite, dataId, config.getGroup(), config.getNamespace(), fileExtension,
                     config.isRefresh());
         }
     }
@@ -123,7 +121,7 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
     }
 
     private void loadNacosDataIfPresentCopy(final CompositePropertySource composite,
-                                        final String dataId, final String group, String fileExtension,
+                                        final String dataId, final String group, String namespace, String fileExtension,
                                         boolean isRefreshable) {
         if (null == dataId || dataId.trim().length() < 1) {
             return;
@@ -131,18 +129,18 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         if (null == group || group.trim().length() < 1) {
             return;
         }
-        CustomerNacosPropertySource propertySource = this.loadNacosPropertySourceCopy(dataId, group,
+        CustomerNacosPropertySource propertySource = this.loadNacosPropertySourceCopy(dataId, group, namespace,
                 fileExtension, isRefreshable);
         this.addFirstPropertySource(composite, propertySource, false);
     }
 
     private CustomerNacosPropertySource loadNacosPropertySourceCopy(final String dataId,
-                                                        final String group, String fileExtension, boolean isRefreshable) {
+                                                        final String group,String namespace, String fileExtension, boolean isRefreshable) {
         if ((NacosContextRefresher.getRefreshCount() != 0) && (!isRefreshable)) {
             return CustomerNacosPropertySourceRepository.getNacosPropertySource(dataId,
                     group);
         }
-        return nacosPropertySourceBuilder.build(dataId, group, fileExtension,
+        return nacosPropertySourceBuilder.build(dataId, group,namespace, fileExtension,
                 isRefreshable);
     }
 
