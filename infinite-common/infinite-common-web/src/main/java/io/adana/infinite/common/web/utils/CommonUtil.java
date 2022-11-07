@@ -13,6 +13,11 @@ import java.util.UUID;
  */
 public class CommonUtil {
 
+
+    private CommonUtil() {
+
+    }
+
     public static String getUUID() {
         return UUID.randomUUID().toString().replaceAll("-", StringUtils.EMPTY);
     }

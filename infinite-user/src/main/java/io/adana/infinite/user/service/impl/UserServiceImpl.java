@@ -1,7 +1,7 @@
 package io.adana.infinite.user.service.impl;
 
 import io.adana.infinite.user.api.IUserDetailApi;
-import io.adana.infinite.user.domain.vo.UserVo;
+import io.adana.infinite.user.domain.vo.UserVO;
 import io.adana.infinite.user.service.IUserService;
 import org.apache.dubbo.config.annotation.Service;
 
@@ -28,7 +28,7 @@ public class UserServiceImpl implements IUserService, IUserDetailApi {
      * @return 用户对象
      */
     @Override
-    public UserVo getUserDetail(String userName){
+    public UserVO getUserDetail(String userName){
         return null;
     }
 }

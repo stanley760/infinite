@@ -17,13 +17,16 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @FluentMybatis(table = "t_user_role")
-public class UserRole implements Serializable {
+public class UserRolePO implements Serializable {
+
+
+    private static final long serialVersionUID = -754178785818038420L;
 
     private Long id;
 
-    @TableField("f_user_id")
+    @TableField("user_id")
     private Long userId;
 
-    @TableField("f_role_id")
+    @TableField("role_id")
     private Long roleId;
 }

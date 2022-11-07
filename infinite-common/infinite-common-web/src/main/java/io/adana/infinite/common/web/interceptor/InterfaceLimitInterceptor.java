@@ -3,6 +3,7 @@ package io.adana.infinite.common.web.interceptor;
 import com.alibaba.fastjson.JSON;
 import io.adana.infinite.common.web.annotation.RateLimit;
 import io.adana.infinite.common.web.config.RedisConfig;
+import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +55,7 @@ public class InterfaceLimitInterceptor extends HandlerInterceptorAdapter {
 
             }
             String ip = request.getRemoteAddr();
-            String key = request.getServletPath() + ":" + ip;
+            String key = request.getServletPath() + SymbolConstant.SYMBOL_COLON + ip;
             ValueOperations<String, Object> operations = redisConfig.valueOperations(redisTemplate);
             Integer count = (Integer) operations.get(key);
             if (Objects.isNull(count) || count == -1) {

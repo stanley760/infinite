@@ -1,6 +1,6 @@
 package io.adana.infinite.user.api;
 
-import io.adana.infinite.user.domain.vo.UserVo;
+import io.adana.infinite.user.domain.vo.UserVO;
 
 /**
  * @author sakura
@@ -24,5 +24,5 @@ public interface IUserDetailApi {
      * @param userName 用户名
      * @return 用户对象
      */
-    UserVo getUserDetail(String userName);
+    UserVO getUserDetail(String userName);
 }

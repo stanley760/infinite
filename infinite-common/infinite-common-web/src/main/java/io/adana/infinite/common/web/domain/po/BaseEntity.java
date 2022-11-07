@@ -38,12 +38,6 @@ public class BaseEntity extends RichEntity {
     protected String creatorName;
 
     /**
-     * the department's identification which is the creator.
-     */
-    @TableField("creator_dept_id")
-    protected Long creatorDeptId;
-
-    /**
      * the dateTime which generated the updater update the record.
      */
     @TableField(value = "update_time", update = "now()")
@@ -60,12 +54,6 @@ public class BaseEntity extends RichEntity {
      */
     @TableField("updater_name")
     protected String updaterName;
-
-    /**
-     * the department's identification which is the updater.
-     */
-    @TableField("updater_dept_id")
-    protected Long updaterDeptId;
 
     /**
      * the detail description of the record

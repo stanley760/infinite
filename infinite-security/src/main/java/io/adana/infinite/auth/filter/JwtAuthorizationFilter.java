@@ -9,8 +9,6 @@ import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.CommonBzException;
 import io.adana.infinite.common.web.utils.JwtUtil;
 import io.adana.infinite.common.web.utils.cache.RedisCache;
-import io.adana.infinite.user.domain.dto.UserDto;
-import io.adana.infinite.user.domain.po.CusUserDetail;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,11 +59,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 KeyConstant.REDIS_LOGIN_KEY, userId);
 
         String cacheKey = list.stream().collect(Collectors.joining(SymbolConstant.SYMBOL_COLON));
-        CusUserDetail userDetail = redisCache.getCacheObj(cacheKey);
-        Asserts.success(Objects.isNull(userDetail), CommonBzException.USER_INFO_NOT_NULL);
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userDetail,
-                null, userDetail.getAuthorities());
-        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+//        CusUserDetail userDetail = redisCache.getCacheObj(cacheKey);
+//        Asserts.success(Objects.isNull(userDetail), CommonBzException.USER_INFO_NOT_NULL);
+//        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userDetail,
+//                null, userDetail.getAuthorities());
+//        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
         chain.doFilter(request, response);
 
     }

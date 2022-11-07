@@ -1,5 +1,7 @@
 package io.adana.infinite.user.domain.vo;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.Email;
@@ -11,84 +13,83 @@ import java.time.LocalDateTime;
  * @author sakura
  * @version 1.1
  * @date 2021-02-08 11:00
- * @description UserVo
+ * @description UserVO
  * @Scope
  */
 @Data
-public class UserVo implements Serializable {
+@ApiModel(value = "用户基本信息实体")
+public class UserVO implements Serializable {
 
 
     private static final long serialVersionUID = -3891272406862850234L;
+    @ApiModelProperty(value = "用户id")
     private Long id;
 
+    @ApiModelProperty(value = "用户编号")
     private Long userNo;
     /**
      * user_name
      */
+    @ApiModelProperty(value = "用户名称")
     private String userName;
     /**
      * nick_name
      */
-    @NotBlank(message = "用户名不能为空")
+    @NotBlank(message = "用户昵称不能为空")
+    @ApiModelProperty(value = "用户昵称")
     private String nickName;
     /**
      * password
      */
     @NotBlank(message = "密码不能为空")
+    @ApiModelProperty(value = "用户密码")
     private String password;
     /**
      * gender: 0 -----> male
      * 1 -----> female
      */
+    @ApiModelProperty(value = "用户性别")
     private Integer gender;
     /**
      * head portrait
      */
+    @ApiModelProperty(value = "头像")
     private String avatar;
 
     /**
      * the time when login in the system.
      */
+    @ApiModelProperty(value = "最近登录时间")
     private LocalDateTime lastLoginTime;
 
     /**
      * user_status
-     * 0 ----> enabled
-     * 1 ----> disabled
+     * 0 ----> disabled
+     * 1 ----> enabled
      * 2 ----> locked
      */
+    @ApiModelProperty(value = "用户状态")
     private Integer status;
     /**
      * get the ip address when login out.
      */
+    @ApiModelProperty(value = "ip地址")
     private String ipAddress;
     /**
      * e-mail
      */
-    @Email(message = "邮箱格式不正确")
+    @ApiModelProperty(value = "用户邮箱地址")
     private String email;
     /**
      * tel-phone number.
      */
+    @ApiModelProperty(value = "用户电话号码")
     private String telPhone;
-    /**
-     * mobile-phone number.
-     */
-    private String mobilePhone;
-    /**
-     * QQ
-     */
-    private String qq;
+
     /**
      * Address
      */
-    private String connectAddress;
-    /**
-     * the department identification
-     */
-    private Long deptId;
-    /**
-     * translate to display its name by the department identification
-     */
-    private String deptNameStr;
+    @ApiModelProperty(value = "详情地址")
+    private String detailAddress;
+
 }

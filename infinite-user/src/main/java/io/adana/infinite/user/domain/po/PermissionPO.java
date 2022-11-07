@@ -16,27 +16,8 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @FluentMybatis(table = "t_permission")
-public class Permission extends BaseEntity {
+public class PermissionPO extends BaseEntity {
 
-    @TableField("f_parent_pid")
-    private Long parentPid;
-
-    @TableField("f_permission_name")
-    private String permsName;
-
-    @TableField("f_permission_value")
-    private String permsVal;
-
-    @TableField("f_icon")
-    private String icon;
-
-    @TableField("f_type")
-    private Integer type;
-
-    @TableField("f_url")
-    private String url;
-
-    @TableField("f_order_num")
-    private Integer orderNum;
-
+    @TableField("name")
+    private String name;
 }

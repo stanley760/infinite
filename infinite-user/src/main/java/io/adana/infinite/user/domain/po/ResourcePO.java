@@ -11,6 +11,7 @@ import lombok.experimental.Accessors;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
  * @author sakura
@@ -22,44 +23,24 @@ import javax.validation.constraints.NotNull;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_menu")
-public class Menu extends BaseEntity {
-    /**
-     * parent_id,一级为0
-     */
-    @TableField("f_parent_id")
-    private Long parentId;
+@FluentMybatis(table = "t_resource")
+public class ResourcePO extends BaseEntity {
 
-    /**
-     * menu level
-     */
-    @TableField("f_level")
-    @NotEmpty(message = "菜单等级不能为空")
-    private Integer level;
-    /**
-     * the order number is used by query the data of department in page.
-     */
-    @TableField("f_order_num")
-    @NotEmpty(message = "排序不能为空")
-    private Integer orderNum;
     /**
      * the menu name.
      */
-    @TableField("f_name")
+    @TableField("name")
     @NotBlank(message = "菜单名称不能为空")
     private String name;
     /**
      * the menu's icon.
      */
     @JsonIgnore
-    @TableField("f_icon")
-    private String icon;
-    /**
-     * display or not.
-     */
-    @JsonIgnore
-    @TableField("f_reveal")
-    @NotNull(message = "显示标志不能为空")
-    private Integer reveal;
+    @TableField("url")
+    private String url;
 
+    /**
+     * the permission which need to access some interface address.
+     */
+    private List<PermissionPO> permissions;
 }

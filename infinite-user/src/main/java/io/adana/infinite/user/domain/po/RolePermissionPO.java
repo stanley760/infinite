@@ -2,6 +2,7 @@ package io.adana.infinite.user.domain.po;
 
 import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
 import cn.org.atool.fluent.mybatis.annotation.TableField;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -16,20 +17,19 @@ import java.io.Serializable;
  */
 @Data
 @Accessors(chain = true)
-@FluentMybatis(table = "t_user_permission")
-public class UserPermission implements Serializable {
+@FluentMybatis(table = "t_role_permission")
+public class RolePermissionPO implements Serializable {
 
 
     private static final long serialVersionUID = 6956891377877144928L;
 
     private Long id;
 
-    @TableField("f_user_id")
+    @ApiModelProperty(value = "角色id")
+    @TableField("role_id")
     private Long userId;
 
-    @TableField("f_permission_id")
-    private Long permsId;
-
-    @TableField("f_type")
-    private Integer type;
+    @ApiModelProperty(value = "权限id")
+    @TableField("permission_id")
+    private Long permissionId;
 }

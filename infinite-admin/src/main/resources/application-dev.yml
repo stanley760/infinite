@@ -13,7 +13,7 @@ spring:
       connection-timeout: 60000  #连接超时时间：毫秒，小于250毫秒，否则被重置为默认值30秒
       auto-commit: true
       pool-name: HikariCPDataSource
-  #    schema: classpath:db/admin_schema.sql
+  #    schema: classpath:db/user_schema.sql
 #    data: classpath:db/admin_data.sql
 springfox:
   documentation:
