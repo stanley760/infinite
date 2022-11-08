@@ -110,6 +110,8 @@ public class CustomerNacosPropertySourceBuilder {
                 if (ConfigFilePatternEnum.XML.getVal().equalsIgnoreCase(fileExtension)) {
                     dataMap = parseXmlToMap(data);
                 }
+            } else {
+                log.warn("no instance nacos data, dataId: {}, group: {}, namespace:{}", dataId, group, namespace);
             }
             return dataMap.isEmpty() ? EMPTY_MAP : dataMap;
         } catch (NacosException e) {

@@ -75,6 +75,9 @@ public class CustomerNacosConfigProperties {
 
     private String sharedDataids;
 
+    /**
+     * todo 该字段需要利用起来
+     */
     private String refreshableDataids;
 
     private List<Config> extConfigs;

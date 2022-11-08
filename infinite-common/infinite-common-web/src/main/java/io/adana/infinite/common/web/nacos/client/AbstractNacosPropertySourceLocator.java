@@ -8,6 +8,7 @@ import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.common.web.nacos.repository.CustomerNacosPropertySourceRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.env.CompositePropertySource;
 import org.springframework.core.env.PropertySource;
 import org.springframework.util.CollectionUtils;
@@ -73,7 +74,12 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
         for (CustomerNacosConfigProperties.Config config : configs) {
             String dataId = config.getDataId();
             String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
-            loadNacosDataIfPresentCopy(composite, dataId, config.getGroup(), config.getNamespace(), fileExtension,
+            String group = config.getGroup();
+            String namespace = config.getNamespace();
+            namespace = StringUtils.isBlank(namespace) ? customerNacosConfigProperties.getNamespace() : namespace;
+            // ovrride the Config's property which is namespace.
+            config.namespace(namespace);
+            loadNacosDataIfPresentCopy(composite, dataId, group, namespace, fileExtension,
                     config.isRefresh());
         }
     }
@@ -140,7 +146,7 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
             return CustomerNacosPropertySourceRepository.getNacosPropertySource(dataId,
                     group);
         }
-        return nacosPropertySourceBuilder.build(dataId, group,namespace, fileExtension,
+        return nacosPropertySourceBuilder.build(dataId, group, namespace, fileExtension,
                 isRefreshable);
     }
 

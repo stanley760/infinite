@@ -21,9 +21,10 @@ public class NacosUtils {
     }
 
     /**
+     * make a instance
      *
-     * @param dataId
-     * @return
+     * @param dataId the parameter
+     * @return  {@link io.adana.infinite.common.web.nacos.domain.CustomerNacosConfigProperties.Config}
      */
     public static Config create(String dataId) {
         return create()
