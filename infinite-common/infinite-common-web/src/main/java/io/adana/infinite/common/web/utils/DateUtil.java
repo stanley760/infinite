@@ -2,11 +2,11 @@ package io.adana.infinite.common.web.utils;
 
 import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
-import org.joda.time.DateTimeUtils;
 import org.joda.time.LocalDate;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -45,27 +45,65 @@ public class DateUtil {
      * @param date 日期
      * @return 返回yyyy-MM-dd格式日期
      */
-    public static String format(Date date) {
+    public static String formatDate(Date date) {
         return format(date, DATE_PATTERN);
     }
 
     /**
-     * 日期格式化 日期格式为：yyyy-MM-dd
+     * 日期格式化 日期格式为：yyyy-MM-dd HH:mm:ss
+     *
+     * @param date 日期
+     * @return 返回yyyy-MM-dd HH:mm:ss格式日期
+     */
+    public static String formatDateTime(Date date) {
+        return format(date, DATE_TIME_PATTERN);
+    }
+
+    /**
+     * 日期字符串转日期对象 日期格式为：yyyy-MM-dd
+     *
+     * @param date 字符串
+     * @return {@link java.util.Date}
+     * @throws ParseException parse引发异常抛出
+     */
+    public static Date parseToDate(String date) throws ParseException {
+        return parse(date, DATE_PATTERN);
+    }
+
+    /**
+     * 日期字符串转日期对象 日期格式为：yyyy-MM-dd HH:mm:ss
+     *
+     * @param date  日期字符串
+     * @return  {@link java.util.Date}
+     * @throws ParseException
+     */
+    public static Date parseToDateTime(String date) throws ParseException {
+        return parse(date, DATE_TIME_PATTERN);
+    }
+    /**
+     * 日期指定格式化转为字符串
      *
      * @param date    日期
      * @param pattern 格式，如：DateUtils.DATE_TIME_PATTERN
      * @return 返回yyyy-MM-dd格式日期
      */
     public static String format(Date date, String pattern) {
-        if (date != null) {
-            SimpleDateFormat df = new SimpleDateFormat(pattern);
-            return df.format(date);
-        }
-        return null;
+        return getSdf(pattern).format(date);
     }
 
     /**
-     * 字符串转换成日期
+     * 字符串转为指定格式化的日期 【SimpleDateFormat】
+     *
+     * @param date    日期字符串
+     * @param pattern 格式，如：DateUtils.DATE_TIME_PATTERN
+     * @return 返回yyyy-MM-dd格式日期
+     */
+    public static Date parse(String date, String pattern) throws ParseException {
+        return getSdf(pattern).parse(date);
+    }
+
+    /**
+     * 字符串转换成日期 【DateTimeFormat转化】
      *
      * @param strDate 日期字符串
      * @param pattern 日期的格式，如：DateUtils.DATE_TIME_PATTERN
