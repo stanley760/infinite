@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class CustomerNacosPropertySourceRepository {
 
-	private final static ConcurrentHashMap<String, CustomerNacosPropertySource> NACOS_PROPERTY_SOURCE_REPOSITORY = new ConcurrentHashMap<>();
+	private static final ConcurrentHashMap<String, CustomerNacosPropertySource> NACOS_PROPERTY_SOURCE_REPOSITORY = new ConcurrentHashMap<>();
 
 	private CustomerNacosPropertySourceRepository() {
 
@@ -43,7 +43,8 @@ public final class CustomerNacosPropertySourceRepository {
 	}
 
 	/**
-	 * recommend to use {@link CustomerNacosPropertySourceRepository#collectNacosPropertySource}.
+	 * @deprecated recommend to use {@link CustomerNacosPropertySourceRepository#collectNacosPropertySource}.
+	 *
 	 * @param nacosPropertySource nacosPropertySource
 	 */
 	@Deprecated
@@ -54,7 +55,7 @@ public final class CustomerNacosPropertySourceRepository {
 	}
 
 	/**
-	 * recommend to use
+	 * @deprecated  recommend to use
 	 * {@link CustomerNacosPropertySourceRepository#getNacosPropertySource(String, String)}.
 	 * @param dataId dataId
 	 * @return NacosPropertySource

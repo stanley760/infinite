@@ -94,9 +94,11 @@ public class CustomerNacosConfigProperties {
         // set value through the annotation of @Value.
         if (this.env != null) {
             // load the extension configuration.
-            assembleExtraConfigs(this.extConfigs, ConfigEnv::getExtendConfig);
+            List<Config> extConfigList = assembleExtraConfigs(this.extConfigs, ConfigEnv::getExtendConfig);
+            this.setExtConfigs(extConfigList);
             // load the shared configuration.
-            assembleExtraConfigs(this.sharedConfigs, ConfigEnv::getSharedConfig);
+            List<Config> sharedConfigList = assembleExtraConfigs(this.sharedConfigs, ConfigEnv::getSharedConfig);
+            this.setSharedConfigs(sharedConfigList);
         }
     }
 
@@ -106,7 +108,7 @@ public class CustomerNacosConfigProperties {
      * @param configs   different configures.
      * @param mapper    different type mapper.
      */
-    private void assembleExtraConfigs(List<Config> configs, Function<ConfigEnv, Config> mapper) {
+    private List<Config> assembleExtraConfigs(List<Config> configs, Function<ConfigEnv, Config> mapper) {
         Map<String, Config> configMap = new LinkedHashMap<>(16);
 
         if (configs != null) {
@@ -115,11 +117,11 @@ public class CustomerNacosConfigProperties {
             configs = new ArrayList<>();
         }
 
-        List<Config> newConfigs = Arrays.stream(this.env.getConfigs()).map(mapper).collect(Collectors.toList());
+        List<Config> newConfigs = Arrays.stream(this.env.getConfigs()).map(mapper).filter(ls -> Objects.nonNull(ls.getDataId())).collect(Collectors.toList());
         configs.addAll(newConfigs);
 
         if (configMap.isEmpty()) {
-            return;
+            return configs;
         }
         for (int i = 0; i < configs.size(); i++) {
             Config config = configs.get(i);
@@ -134,6 +136,7 @@ public class CustomerNacosConfigProperties {
 
         Collection<Config> values = configMap.values();
         configs.addAll(values);
+        return configs;
     }
 
     public CustomerNacosConfigService configServiceInstance() {

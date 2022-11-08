@@ -111,7 +111,7 @@ public class CustomerNacosPropertySourceBuilder {
                     dataMap = parseXmlToMap(data);
                 }
             }
-            return dataMap == null || dataMap.isEmpty() ? EMPTY_MAP : dataMap;
+            return dataMap.isEmpty() ? EMPTY_MAP : dataMap;
         } catch (NacosException e) {
             log.error("get data from Nacos error,dataId:{}, ", dataId, e);
         } catch (Exception e) {
