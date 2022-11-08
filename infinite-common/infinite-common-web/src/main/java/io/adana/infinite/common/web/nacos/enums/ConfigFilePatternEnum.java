@@ -10,9 +10,19 @@ import lombok.Getter;
 @Getter
 public enum ConfigFilePatternEnum {
 
+    /**
+     * properties
+     */
     PROPERTIES("properties"),
+    /**
+     * xml
+     */
     XML("xml"),
+    /**
+     * json
+     */
     JSON("json"),
+
     YML("yml"),
     YAML("yaml"),
     TXT("txt");
