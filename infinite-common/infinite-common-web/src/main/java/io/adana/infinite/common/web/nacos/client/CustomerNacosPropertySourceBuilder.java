@@ -82,7 +82,7 @@ public class CustomerNacosPropertySourceBuilder {
 
         try {
             data = configService.getConfig(dataId, group, namespace, timeout);
-            Map<String, Object> dataMap = new HashMap<>(32);
+            Map<String, Object> dataMap = new LinkedHashMap<>(32);
             if (!StringUtils.isEmpty(data)) {
                 log.info("Loading nacos data, dataId: {}, group: {}, namespace:{}", dataId, group, namespace);
                 // the file pattern of properties.
@@ -100,7 +100,7 @@ public class CustomerNacosPropertySourceBuilder {
                 // the file pattern of json
                 if (ConfigFilePatternEnum.JSON.getVal().equalsIgnoreCase(fileExtension)) {
                     ObjectMapper mapper = new ObjectMapper();
-                    Map<String, Object> nacosDataMap = mapper.readValue(data, Map.class);
+                    Map<String, Object> nacosDataMap = mapper.readValue(data, LinkedHashMap.class);
 
                     if (!CollectionUtils.isEmpty(nacosDataMap)) {
                         DocumentUtil.flattenedMap(dataMap, nacosDataMap, Strings.EMPTY);
