@@ -17,19 +17,18 @@ import java.util.Map;
 /**
  * 日期处理
  *
- * @author chenshun
- * @email sunlightcs@gmail.com
- * @date 2016年12月21日 下午12:53:33
+ * @author sakura
+ * @date 2020/2/11 12:53:33
  */
 public class DateUtil {
     /**
      * 时间格式(yyyy-MM-dd)
      */
-    public final static String DATE_PATTERN = "yyyy-MM-dd";
+    public static final String DATE_PATTERN = "yyyy-MM-dd";
     /**
      * 时间格式(yyyy-MM-dd HH:mm:ss)
      */
-    public final static String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
+    public static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
     /**
      * 锁对象
      */
@@ -37,7 +36,11 @@ public class DateUtil {
     /**
      * 存放不同的日期模板格式的sdf的Map
      */
-    private static Map<String, ThreadLocal<SimpleDateFormat>> sdfMap = new HashMap<String, ThreadLocal<SimpleDateFormat>>();
+    private static final Map<String, ThreadLocal<SimpleDateFormat>> SDF_MAP = new HashMap<>();
+
+    private DateUtil() {
+
+    }
 
     /**
      * 日期格式化 日期格式为：yyyy-MM-dd
@@ -224,17 +227,17 @@ public class DateUtil {
      * @return SimpleDateFormat
      */
     public static SimpleDateFormat getSdf(final String pattern) {
-        ThreadLocal<SimpleDateFormat> tl = sdfMap.get(pattern);
+        ThreadLocal<SimpleDateFormat> tl = SDF_MAP.get(pattern);
 
         // 此处的双重判断和同步是为了防止sdfMap这个单例被多次put重复的sdf
         if (tl == null) {
             synchronized (LOCK_OBJ) {
-                tl = sdfMap.get(pattern);
+                tl = SDF_MAP.get(pattern);
                 if (tl == null) {
                     // 只有Map中还没有这个pattern的sdf才会生成新的sdf并放入map
                     // 这里是关键,使用ThreadLocal<SimpleDateFormat>替代原来直接new SimpleDateFormat
                     tl = ThreadLocal.withInitial(() -> new SimpleDateFormat(pattern));
-                    sdfMap.put(pattern, tl);
+                    SDF_MAP.put(pattern, tl);
                 }
             }
         }
