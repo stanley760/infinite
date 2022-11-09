@@ -76,7 +76,7 @@ public class CustomerNacosConfigProperties {
     private String sharedDataids;
 
     /**
-     * todo 该字段需要利用起来
+     * 该属性已弃用，建议仅在开发环境使用
      */
     private String refreshableDataids;
 

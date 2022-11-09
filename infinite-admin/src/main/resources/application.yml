@@ -3,10 +3,6 @@ server:
   servlet:
     context-path: /infinite-admin
 spring:
-  profiles:
-    active: dev
-  application:
-    name: infinite-admin
   jackson:
     time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss

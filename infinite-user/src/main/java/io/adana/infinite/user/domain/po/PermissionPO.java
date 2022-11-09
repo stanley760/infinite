@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
  * @description the entity of permission
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @FluentMybatis(table = "t_permission")
 public class PermissionPO extends BaseEntity {

@@ -27,7 +27,7 @@ import java.util.Objects;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @FluentMybatis(table = "t_user")
 @ApiModel(description = "用户记录表")

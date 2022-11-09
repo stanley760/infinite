@@ -20,7 +20,7 @@ import java.util.List;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
 @FluentMybatis(table = "t_role")
 public class RolePO extends BaseEntity {
