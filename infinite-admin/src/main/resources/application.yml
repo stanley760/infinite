@@ -7,12 +7,6 @@ spring:
     active: dev
   application:
     name: infinite-admin
-  cloud:
-    #nacos 注册中心
-    nacos:
-      discovery:
-        server-addr: 127.0.0.1:8848
-        namespace: #nacos namespace
   jackson:
     time-zone: GMT+8
     date-format: yyyy-MM-dd HH:mm:ss

@@ -72,13 +72,13 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
     @Override
     public String getConfig(String dataId, String group, String namespace, long timeoutMs) throws NacosException {
-        return getConfigInner(dataId, group, namespace, timeoutMs);
+        return getConfigInner(namespace, dataId, group, timeoutMs);
     }
 
     @Override
     public String getConfigAndSignListener(String dataId, String group, String namespace, long timeoutMs, Listener listener) throws NacosException {
         String config = getConfig(dataId, group, namespace, timeoutMs);
-        this.clientWorker.addTenantListenersWithContent(dataId,group, config, Collections.singletonList(listener));
+        this.clientWorker.addTenantListenersWithContent(dataId, group, config, Collections.singletonList(listener));
         return config;
     }
 
