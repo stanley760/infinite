@@ -121,6 +121,19 @@ public class CustomerNacosConfigProperties {
         }
 
         List<Config> newConfigs = Arrays.stream(this.env.getConfigs()).map(mapper).filter(ls -> Objects.nonNull(ls.getDataId())).collect(Collectors.toList());
+        newConfigs.forEach(ls -> {
+            String namespaceConfig = ls.getNamespace();
+            namespaceConfig = StringUtils.isBlank(namespaceConfig) ? getNamespace() : namespaceConfig;
+            // ovrride the Config's property which is namespace.
+            ls.namespace(namespaceConfig);
+            String dataId = ls.getDataId();
+            boolean refresh = ls.refresh;
+            // refresh configurations dynamically
+            if (StringUtils.isNotBlank(this.refreshableDataids) && !refresh && this.refreshableDataids.contains(dataId)) {
+                ls.refresh(Boolean.TRUE);
+            }
+        });
+
         configs.addAll(newConfigs);
 
         if (configMap.isEmpty()) {

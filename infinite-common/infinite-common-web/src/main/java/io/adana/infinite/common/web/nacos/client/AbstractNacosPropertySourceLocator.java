@@ -76,9 +76,7 @@ public abstract class AbstractNacosPropertySourceLocator extends NacosPropertySo
             String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
             String group = config.getGroup();
             String namespace = config.getNamespace();
-            namespace = StringUtils.isBlank(namespace) ? customerNacosConfigProperties.getNamespace() : namespace;
-            // ovrride the Config's property which is namespace.
-            config.namespace(namespace);
+
             loadNacosDataIfPresentCopy(composite, dataId, group, namespace, fileExtension,
                     config.isRefresh());
         }
