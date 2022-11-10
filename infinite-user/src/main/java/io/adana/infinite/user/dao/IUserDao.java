@@ -1,9 +1,8 @@
 package io.adana.infinite.user.dao;
 
 import cn.org.atool.fluent.mybatis.base.IBaseDao;
-import cn.org.atool.fluent.mybatis.base.mapper.IEntityMapper;
-import io.adana.infinite.user.domain.po.RolePO;
-import io.adana.infinite.user.domain.po.UserPO;
+import io.adana.infinite.user.domain.po.Role;
+import io.adana.infinite.user.domain.po.User;
 import io.adana.infinite.user.domain.vo.UserVO;
 
 import java.util.List;
@@ -16,7 +15,7 @@ import java.util.List;
  * </pre>
  * @date 2020/10/21 18:55
  */
-public interface IUserDao extends IBaseDao<UserPO> {
+public interface IUserDao extends IBaseDao<User> {
 
     /**
      * 根据真实名称查询用户基本信息列表
@@ -32,7 +31,7 @@ public interface IUserDao extends IBaseDao<UserPO> {
      * @param id    用户id
      * @return  {@link java.util.List}
      */
-    List<RolePO> getRolesByUserId(Long id);
+    List<Role> getRolesByUserId(Long id);
 
     /**
      * 根据用户工号获取用户的角色列表信息
@@ -40,6 +39,6 @@ public interface IUserDao extends IBaseDao<UserPO> {
      * @param userNo    用户工号
      * @return  {@link java.util.List}
      */
-    List<RolePO> getRolesByUserNo(String userNo);
+    List<Role> getRolesByUserNo(String userNo);
 
  }

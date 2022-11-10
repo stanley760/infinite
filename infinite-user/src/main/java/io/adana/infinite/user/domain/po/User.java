@@ -31,7 +31,7 @@ import java.util.Objects;
 @Accessors(chain = true)
 @FluentMybatis(table = "t_user")
 @ApiModel(description = "用户记录表")
-public class UserPO extends BaseEntity implements UserDetails {
+public class User extends BaseEntity implements UserDetails {
 
     @TableId
     private Long id;
@@ -121,22 +121,26 @@ public class UserPO extends BaseEntity implements UserDetails {
     private String detailAddress;
 
 
-    private List<RolePO> roles;
+    private List<Role> roles;
 
     private Boolean credentialNonExpired;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        for (RolePO role : roles) {
+        for (Role role : roles) {
             List<SimpleGrantedAuthority> rolesAuthorities = new ArrayList<>();
-            List<PermissionPO> permissions = role.getPermissions();
-            for (PermissionPO permission : permissions) {
+            List<Permission> permissions = role.getPermissions();
+            for (Permission permission : permissions) {
                 rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
             }
             authorities.addAll(rolesAuthorities);
         }
         return authorities;
+    }
+
+    public String getUserName() {
+        return this.userName;
     }
 
     @Override

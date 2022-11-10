@@ -1,9 +1,8 @@
 package io.adana.infinite.auth;
 
+import io.adana.infinite.common.web.annotation.CloudDubboApplication;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
 
 /**
  * @author admin
@@ -12,8 +11,7 @@ import org.springframework.cloud.client.SpringCloudApplication;
  * @date 2020/11/4 13:24
  */
 @Slf4j
-@EnableDubbo
-@SpringCloudApplication
+@CloudDubboApplication
 public class SecurityApplication {
 
     public static void main(String[] args) {

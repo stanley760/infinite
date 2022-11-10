@@ -1,12 +1,9 @@
 package io.adana.infinite.user.domain.vo;
 
-import cn.org.atool.fluent.mybatis.base.crud.IQuery;
-import io.adana.infinite.user.domain.po.UserPO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.time.LocalDateTime;

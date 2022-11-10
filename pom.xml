@@ -23,7 +23,9 @@
         <spring-boot.version>2.3.7.RELEASE</spring-boot.version>
         <servlet.api.version>4.0.1</servlet.api.version>
         <apache.common.lang3.version>3.12.0</apache.common.lang3.version>
-        <jackson.version>2.11.3</jackson.version>
+        <gson.version>2.8.9</gson.version>
+        <jackson.version>2.12.7.1</jackson.version>
+        <jackson.core.version>2.12.7</jackson.core.version>
         <jjwt.version>0.9.1</jjwt.version>
         <hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
@@ -90,12 +92,12 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
+                <version>${jackson.core.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-annotations</artifactId>
-                <version>${jackson.version}</version>
+                <version>${jackson.core.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.commons</groupId>
@@ -122,6 +124,11 @@
                 <groupId>com.github.atool</groupId>
                 <artifactId>fluent-mybatis-processor</artifactId>
                 <version>${fluent-mybatis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>${gson.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

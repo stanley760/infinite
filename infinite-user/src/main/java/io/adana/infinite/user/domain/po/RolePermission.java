@@ -2,6 +2,7 @@ package io.adana.infinite.user.domain.po;
 
 import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
 import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.base.RichEntity;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -18,7 +19,7 @@ import java.io.Serializable;
 @Data
 @Accessors(chain = true)
 @FluentMybatis(table = "t_role_permission")
-public class RolePermissionPO implements Serializable {
+public class RolePermission extends RichEntity implements Serializable {
 
 
     private static final long serialVersionUID = 6956891377877144928L;

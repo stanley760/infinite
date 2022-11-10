@@ -1,10 +1,9 @@
 package io.adana.infinite.user;
 
+import io.adana.infinite.common.web.annotation.CloudDubboApplication;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * @author sakura
@@ -15,8 +14,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * </p>
  * @date 2020/10/30 16:49
  */
-@SpringBootApplication
-@EnableDubbo
+@CloudDubboApplication
 @MapperScan("io.adana.infinite.user.dao")
 @Slf4j
 public class InfiniteUserApplication {
