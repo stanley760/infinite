@@ -46,37 +46,37 @@ public class ResourceEntity extends RichEntity {
      * the dateTime which generated the creator operated the record.
      */
     @TableField(value = "create_time", insert = "now()")
-    protected LocalDateTime createTime;
+    private LocalDateTime createTime;
 
     /**
      * the identification of the creator.
      */
     @TableField("creator_id")
-    protected Long creatorId;
+    private Long creatorId;
 
     /**
      * the creator's name
      */
     @TableField("creator_name")
-    protected String creatorName;
+    private String creatorName;
 
     /**
      * the dateTime which generated the updater update the record.
      */
     @TableField(value = "update_time", update = "now()")
-    protected LocalDateTime updateTime;
+    private LocalDateTime updateTime;
 
     /**
      * the identification of the updater.
      */
     @TableField("updater_id")
-    protected Long updaterId;
+    private Long updaterId;
 
     /**
      * the updater's name
      */
     @TableField("updater_name")
-    protected String updaterName;
+    private String updaterName;
 
     /**
      * the flag which represents that is deleted.

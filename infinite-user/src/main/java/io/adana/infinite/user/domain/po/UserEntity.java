@@ -31,7 +31,7 @@ import java.util.Objects;
 @Accessors(chain = true)
 @FluentMybatis(table = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")
-public class UserEntity extends RichEntity implements UserDetails {
+public class UserEntity extends RichEntity{
 
     @TableId
     private Long id;
@@ -124,91 +124,43 @@ public class UserEntity extends RichEntity implements UserDetails {
      * the dateTime which generated the creator operated the record.
      */
     @TableField(value = "create_time", insert = "now()")
-    protected LocalDateTime createTime;
+    private LocalDateTime createTime;
 
     /**
      * the identification of the creator.
      */
     @TableField("creator_id")
-    protected Long creatorId;
+    private Long creatorId;
 
     /**
      * the creator's name
      */
     @TableField("creator_name")
-    protected String creatorName;
+    private String creatorName;
 
     /**
      * the dateTime which generated the updater update the record.
      */
     @TableField(value = "update_time", update = "now()")
-    protected LocalDateTime updateTime;
+    private LocalDateTime updateTime;
 
     /**
      * the identification of the updater.
      */
     @TableField("updater_id")
-    protected Long updaterId;
+    private Long updaterId;
 
     /**
      * the updater's name
      */
     @TableField("updater_name")
-    protected String updaterName;
+    private String updaterName;
 
     /**
      * the flag which represents that is deleted.
      */
     @TableField("del_flag")
     private Integer delFlag;
-
-
-    private List<RoleEntity> roles;
-
-    private Boolean credentialNonExpired;
-
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        for (RoleEntity role : roles) {
-            List<SimpleGrantedAuthority> rolesAuthorities = new ArrayList<>();
-            List<PermissionEntity> permissions = role.getPermissions();
-            for (PermissionEntity permission : permissions) {
-                rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
-            }
-            authorities.addAll(rolesAuthorities);
-        }
-        return authorities;
-    }
-
-    public String getUserName() {
-        return this.userName;
-    }
-
-    @Override
-    public String getUsername() {
-        return this.nickName;
-    }
-
-    @Override
-    public boolean isAccountNonExpired() {
-        return !Objects.equals(this.status, 0) && Objects.equals(this.getDelFlag(), 1);
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return !Objects.equals(this.status, 2) && Objects.equals(this.getDelFlag(), 1);
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return Boolean.TRUE.equals(credentialNonExpired);
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return Objects.equals(this.status, 1) && Objects.equals(this.getDelFlag(), 1);
-    }
 
     @Override
     public final Class<UserEntity> entityClass() {
