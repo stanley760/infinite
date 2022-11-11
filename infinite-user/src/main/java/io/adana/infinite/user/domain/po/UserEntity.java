@@ -3,7 +3,7 @@ package io.adana.infinite.user.domain.po;
 import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
 import cn.org.atool.fluent.mybatis.annotation.TableField;
 import cn.org.atool.fluent.mybatis.annotation.TableId;
-import io.adana.infinite.common.web.domain.po.BaseEntity;
+import cn.org.atool.fluent.mybatis.base.RichEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -29,9 +29,9 @@ import java.util.Objects;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_user")
+@FluentMybatis(table = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")
-public class User extends BaseEntity implements UserDetails {
+public class UserEntity extends RichEntity implements UserDetails {
 
     @TableId
     private Long id;
@@ -120,18 +120,60 @@ public class User extends BaseEntity implements UserDetails {
     @TableField("detail_address")
     private String detailAddress;
 
+    /**
+     * the dateTime which generated the creator operated the record.
+     */
+    @TableField(value = "create_time", insert = "now()")
+    protected LocalDateTime createTime;
 
-    private List<Role> roles;
+    /**
+     * the identification of the creator.
+     */
+    @TableField("creator_id")
+    protected Long creatorId;
+
+    /**
+     * the creator's name
+     */
+    @TableField("creator_name")
+    protected String creatorName;
+
+    /**
+     * the dateTime which generated the updater update the record.
+     */
+    @TableField(value = "update_time", update = "now()")
+    protected LocalDateTime updateTime;
+
+    /**
+     * the identification of the updater.
+     */
+    @TableField("updater_id")
+    protected Long updaterId;
+
+    /**
+     * the updater's name
+     */
+    @TableField("updater_name")
+    protected String updaterName;
+
+    /**
+     * the flag which represents that is deleted.
+     */
+    @TableField("del_flag")
+    private Integer delFlag;
+
+
+    private List<RoleEntity> roles;
 
     private Boolean credentialNonExpired;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        for (Role role : roles) {
+        for (RoleEntity role : roles) {
             List<SimpleGrantedAuthority> rolesAuthorities = new ArrayList<>();
-            List<Permission> permissions = role.getPermissions();
-            for (Permission permission : permissions) {
+            List<PermissionEntity> permissions = role.getPermissions();
+            for (PermissionEntity permission : permissions) {
                 rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
             }
             authorities.addAll(rolesAuthorities);
@@ -166,5 +208,10 @@ public class User extends BaseEntity implements UserDetails {
     @Override
     public boolean isEnabled() {
         return Objects.equals(this.status, 1) && Objects.equals(this.getDelFlag(), 1);
+    }
+
+    @Override
+    public final Class<UserEntity> entityClass() {
+        return UserEntity.class;
     }
 }

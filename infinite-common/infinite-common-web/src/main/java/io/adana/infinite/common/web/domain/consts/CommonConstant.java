@@ -77,4 +77,14 @@ public class CommonConstant {
      */
     public static final String ENV_PROD = "prod";
 
+    /**
+     * the value represent it valid.
+     */
+    public static final int VALID_VALUE = 1;
+
+    /**
+     * diametrically with the previous constant.
+     */
+    public static final int INVALID_VALUE = 0;
+
 }

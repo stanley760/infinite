@@ -2,12 +2,15 @@ package io.adana.infinite.user.domain.po;
 
 import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
 import cn.org.atool.fluent.mybatis.annotation.TableField;
+import cn.org.atool.fluent.mybatis.annotation.TableId;
 import cn.org.atool.fluent.mybatis.base.RichEntity;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * @author sakura
@@ -16,14 +19,16 @@ import java.io.Serializable;
  * @version: 1.0
  */
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_permission_resource")
-public class PermissionResource extends RichEntity implements Serializable {
+@FluentMybatis(table = "t_permission_resource", schema = "infinite")
+public class PermissionResourceEntity extends RichEntity implements Serializable {
 
 
     private static final long serialVersionUID = -5948272701534217385L;
-    private Long id;
 
+    @TableId
+    private Long id;
 
     @ApiModelProperty(value = "权限id")
     @TableField("permission_id")

@@ -1,21 +1,20 @@
-package io.adana.infinite.user.dao;
+package io.adana.infinite.user.dao.intf;
 
 import cn.org.atool.fluent.mybatis.base.IBaseDao;
-import io.adana.infinite.user.domain.po.Role;
-import io.adana.infinite.user.domain.po.User;
+import io.adana.infinite.user.domain.po.RoleEntity;
+import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
 
 import java.util.List;
 
 /**
- * @author admin
- * @version 1.0
- * @description <pre>
- *   the interface of userMapper
- * </pre>
- * @date 2020/10/21 18:55
+ * UserDao: 数据操作接口
+ *
+ * 这只是一个减少手工创建的模板文件
+ * 可以任意添加方法和实现, 更改作者和重定义类名
+ * <p/>@author Powered By Fluent Mybatis
  */
-public interface IUserDao extends IBaseDao<User> {
+public interface UserDao extends IBaseDao<UserEntity> {
 
     /**
      * 根据真实名称查询用户基本信息列表
@@ -31,7 +30,7 @@ public interface IUserDao extends IBaseDao<User> {
      * @param id    用户id
      * @return  {@link java.util.List}
      */
-    List<Role> getRolesByUserId(Long id);
+    List<RoleEntity> getRolesByUserId(Long id);
 
     /**
      * 根据用户工号获取用户的角色列表信息
@@ -39,6 +38,5 @@ public interface IUserDao extends IBaseDao<User> {
      * @param userNo    用户工号
      * @return  {@link java.util.List}
      */
-    List<Role> getRolesByUserNo(String userNo);
-
- }
+    List<RoleEntity> getRolesByUserNo(String userNo);
+}
