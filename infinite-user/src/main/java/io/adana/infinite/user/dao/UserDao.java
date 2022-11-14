@@ -1,8 +1,6 @@
-package io.adana.infinite.user.dao.intf;
+package io.adana.infinite.user.dao;
 
-import cn.org.atool.fluent.mybatis.base.IBaseDao;
 import io.adana.infinite.user.domain.po.RoleEntity;
-import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
 
 import java.util.List;
@@ -14,7 +12,14 @@ import java.util.List;
  * 可以任意添加方法和实现, 更改作者和重定义类名
  * <p/>@author Powered By Fluent Mybatis
  */
-public interface UserDao extends IBaseDao<UserEntity> {
+public interface UserDao {
+
+    /**
+     * 根据唯一性条件查询用户基本信息
+     * @param condition 条件参数
+     * @return  {@link UserVO}
+     */
+    UserVO getUserInfoByCondition(String condition);
 
     /**
      * 根据真实名称查询用户基本信息列表

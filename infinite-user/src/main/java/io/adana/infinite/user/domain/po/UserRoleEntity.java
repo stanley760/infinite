@@ -1,9 +1,8 @@
 package io.adana.infinite.user.domain.po;
 
-import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
-import cn.org.atool.fluent.mybatis.annotation.TableField;
-import cn.org.atool.fluent.mybatis.annotation.TableId;
-import cn.org.atool.fluent.mybatis.base.RichEntity;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -20,8 +19,8 @@ import java.io.Serializable;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_user_role")
-public class UserRoleEntity extends RichEntity implements Serializable {
+@TableName(value = "t_user_role")
+public class UserRoleEntity implements Serializable {
 
 
     private static final long serialVersionUID = -754178785818038420L;

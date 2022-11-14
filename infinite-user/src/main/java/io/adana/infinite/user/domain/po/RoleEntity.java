@@ -1,15 +1,14 @@
 package io.adana.infinite.user.domain.po;
 
-import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
-import cn.org.atool.fluent.mybatis.annotation.TableField;
-import cn.org.atool.fluent.mybatis.annotation.TableId;
-import cn.org.atool.fluent.mybatis.base.RichEntity;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author sakura
@@ -21,59 +20,32 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_role", schema = "infinite")
-public class RoleEntity extends RichEntity {
-
-    @TableId
-    private Long id;
+@TableName(value = "t_role", schema = "infinite")
+public class RoleEntity extends Model<RoleEntity> {
 
     @TableField("role_name")
     private String roleName;
 
+    @TableField("permission")
+    private String permission;
+
+    @TableField("sort")
+    private String sort;
+
+    /**
+     * 数据可见范围：4.所有数据；3.自定义数据； 2.本部门数据  1.本部门及以下数据  0.本人可见
+     */
+    @TableField("data_scope")
+    private String dataScope;
+
+    @TableField("menu_ids")
+    private List<Long> menuIds;
+
+    @TableField("dept_ids")
+    private List<Long> deptIds;
+
     /**
      * all permissions of which the role belongs.
      */
-    private List<PermissionEntity> permissions;
-
-    /**
-     * the dateTime which generated the creator operated the record.
-     */
-    @TableField(value = "create_time", insert = "now()")
-    private LocalDateTime createTime;
-
-    /**
-     * the identification of the creator.
-     */
-    @TableField("creator_id")
-    private Long creatorId;
-
-    /**
-     * the creator's name
-     */
-    @TableField("creator_name")
-    private String creatorName;
-
-    /**
-     * the dateTime which generated the updater update the record.
-     */
-    @TableField(value = "update_time", update = "now()")
-    private LocalDateTime updateTime;
-
-    /**
-     * the identification of the updater.
-     */
-    @TableField("updater_id")
-    private Long updaterId;
-
-    /**
-     * the updater's name
-     */
-    @TableField("updater_name")
-    private String updaterName;
-
-    /**
-     * the flag which represents that is deleted.
-     */
-    @TableField("del_flag")
-    private Integer delFlag;
+    private Set<String> permissions;
 }

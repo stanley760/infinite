@@ -1,0 +1,40 @@
+package io.adana.infinite.user.exception;
+
+import io.adana.infinite.common.web.domain.consts.CommonBzConstant;
+import io.adana.infinite.common.web.exception.ResultCode;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @author sakura
+ * @date 2022/11/13 16:02
+ */
+
+@Getter
+@AllArgsConstructor
+public enum UserException implements ResultCode {
+    /**
+     * nickName is null.
+     */
+    USER_NICK_NAME_NULL(CommonBzConstant.PARAM_INVALID_CODE, "nick name must not be null."),
+    /**
+     * userName is null.
+     */
+    USER_NAME_NULL(CommonBzConstant.PARAM_INVALID_CODE, "username must not be null."),
+
+    /**
+     * password is null
+     */
+    USER_PASSWORD_NULL(CommonBzConstant.PARAM_INVALID_CODE, "password must not be null.")
+    ;
+
+    /**
+     * code
+     */
+    private final int code;
+
+    /**
+     * message
+     */
+    private final String msg;
+}

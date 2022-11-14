@@ -1,9 +1,21 @@
 package io.adana.infinite.user.service.impl;
 
+import io.adana.infinite.common.web.domain.consts.CacheConstant;
+import io.adana.infinite.common.web.domain.consts.SymbolConstant;
+import io.adana.infinite.common.web.exception.Asserts;
+import io.adana.infinite.common.web.utils.cache.RedisCache;
+import io.adana.infinite.user.exception.UserException;
 import io.adana.infinite.user.api.IUserDetailApi;
+import io.adana.infinite.user.dao.UserDao;
+import io.adana.infinite.user.domain.mapper.UserMapper;
 import io.adana.infinite.user.domain.vo.UserVO;
 import io.adana.infinite.user.service.IUserService;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.apache.dubbo.config.annotation.Service;
+
+import java.util.Objects;
+import java.util.StringJoiner;
 
 /**
  * @author sakura
@@ -14,21 +26,38 @@ import org.apache.dubbo.config.annotation.Service;
  * @date 2020/10/21 19:01
  */
 @Service(version = "1.0.0", group = "user")
+@RequiredArgsConstructor
 public class UserServiceImpl implements IUserService, IUserDetailApi {
+
+    private final RedisCache redisCache;
+
+    private final UserDao userDao;
+
 
     @Override
     public Boolean verifyUser(String name, String password, String salt) {
-        return null;
+        return Boolean.FALSE;
     }
 
     /**
      * 根据用户名获取用户详情
      *
-     * @param userName 用户名
+     * @param nickName 用户名
      * @return 用户对象
      */
     @Override
-    public UserVO getUserDetail(String userName){
-        return null;
+    public UserVO getUserDetail(String nickName){
+
+        Asserts.error(StringUtils.isBlank(nickName), UserException.USER_NICK_NAME_NULL);
+        StringJoiner joiner = new StringJoiner(SymbolConstant.SYMBOL_COLON)
+                .add(CacheConstant.USER_PREFIX_NAME).add(nickName);
+        String nickNameKey = joiner.toString();
+        UserVO userCache = redisCache.getCacheObj(nickNameKey);
+        if (Objects.isNull(userCache)) {
+            userCache = userDao.getUserInfoByCondition(nickName);
+            // 缓存为空，则重新将数据存入缓存中
+            redisCache.setCacheObj(nickNameKey, userCache);
+        }
+        return userCache;
     }
 }

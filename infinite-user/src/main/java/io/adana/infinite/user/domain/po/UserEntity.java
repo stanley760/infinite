@@ -1,23 +1,16 @@
 package io.adana.infinite.user.domain.po;
 
-import cn.org.atool.fluent.mybatis.annotation.FluentMybatis;
-import cn.org.atool.fluent.mybatis.annotation.TableField;
-import cn.org.atool.fluent.mybatis.annotation.TableId;
-import cn.org.atool.fluent.mybatis.base.RichEntity;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author simon
@@ -29,12 +22,9 @@ import java.util.Objects;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@FluentMybatis(table = "t_user", schema = "infinite")
+@TableName(value = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")
-public class UserEntity extends RichEntity{
-
-    @TableId
-    private Long id;
+public class UserEntity extends Model<UserEntity> {
 
     @ApiModelProperty(value = "用户编号")
     @TableField("user_no")
@@ -80,7 +70,7 @@ public class UserEntity extends RichEntity{
      * the time when login in the system.
      */
     @ApiModelProperty(value = "最近登录时间")
-    @TableField(value = "last_login_time", insert = "now()", update = "now()")
+    @TableField(value = "last_login_time")
     private LocalDateTime lastLoginTime;
 
     /**
@@ -120,50 +110,12 @@ public class UserEntity extends RichEntity{
     @TableField("detail_address")
     private String detailAddress;
 
-    /**
-     * the dateTime which generated the creator operated the record.
-     */
-    @TableField(value = "create_time", insert = "now()")
-    private LocalDateTime createTime;
+    @TableField("role_ids")
+    private List<Long> roleIds;
 
     /**
-     * the identification of the creator.
+     * the user located the department.
      */
-    @TableField("creator_id")
-    private Long creatorId;
-
-    /**
-     * the creator's name
-     */
-    @TableField("creator_name")
-    private String creatorName;
-
-    /**
-     * the dateTime which generated the updater update the record.
-     */
-    @TableField(value = "update_time", update = "now()")
-    private LocalDateTime updateTime;
-
-    /**
-     * the identification of the updater.
-     */
-    @TableField("updater_id")
-    private Long updaterId;
-
-    /**
-     * the updater's name
-     */
-    @TableField("updater_name")
-    private String updaterName;
-
-    /**
-     * the flag which represents that is deleted.
-     */
-    @TableField("del_flag")
-    private Integer delFlag;
-
-    @Override
-    public final Class<UserEntity> entityClass() {
-        return UserEntity.class;
-    }
+    @TableField("dept_id")
+    private Long deptId;
 }

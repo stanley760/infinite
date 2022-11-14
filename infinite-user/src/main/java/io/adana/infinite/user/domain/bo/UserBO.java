@@ -1,10 +1,6 @@
 package io.adana.infinite.user.domain.bo;
 
-import cn.org.atool.fluent.mybatis.annotation.TableField;
-import cn.org.atool.fluent.mybatis.annotation.TableId;
-import io.adana.infinite.user.domain.po.PermissionEntity;
 import io.adana.infinite.user.domain.po.RoleEntity;
-import io.adana.infinite.user.domain.vo.UserVO;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,7 +15,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * @author ywb
+ * @author sakura
  * @description: the entity for business
  * @datetime 2022-11-11 17:22
  * @version: 1.0
@@ -28,7 +24,7 @@ import java.util.Objects;
 @EqualsAndHashCode(callSuper = false)
 public class UserBO implements UserDetails {
 
-    @TableId
+    @ApiModelProperty(value = "用户id")
     private Long id;
 
     @ApiModelProperty(value = "用户编号")
@@ -147,10 +143,10 @@ public class UserBO implements UserDetails {
         List<SimpleGrantedAuthority> authorities = new ArrayList<>();
         for (RoleEntity role : roles) {
             List<SimpleGrantedAuthority> rolesAuthorities = new ArrayList<>();
-            List<PermissionEntity> permissions = role.getPermissions();
-            for (PermissionEntity permission : permissions) {
-                rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
-            }
+//            List<PermissionEntity> permissions = role.getPermissions();
+//            for (PermissionEntity permission : permissions) {
+//                rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
+//            }
             authorities.addAll(rolesAuthorities);
         }
         return authorities;
