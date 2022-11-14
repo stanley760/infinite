@@ -1,7 +1,9 @@
 package io.adana.infinite.common.web.domain.po;
 
-import cn.org.atool.fluent.mybatis.annotation.TableField;
-import cn.org.atool.fluent.mybatis.base.RichEntity;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -16,50 +18,49 @@ import java.time.LocalDateTime;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class BaseEntity extends RichEntity {
+public class BaseEntity<T extends Model<?>> extends Model<T> {
 
     private static final long serialVersionUID = 4933533988518907212L;
+
+    @TableId
+    private Long id;
+
     /**
      * the dateTime which generated the creator operated the record.
      */
-    @TableField(value = "create_time", insert = "now()")
+    @TableField(value = "create_time", fill = FieldFill.INSERT)
     protected LocalDateTime createTime;
 
     /**
      * the identification of the creator.
      */
-    @TableField("creator_id")
+    @TableField(value = "creator_id", fill = FieldFill.INSERT)
     protected Long creatorId;
 
     /**
      * the creator's name
      */
-    @TableField("creator_name")
+    @TableField(value = "creator_name", fill = FieldFill.INSERT)
     protected String creatorName;
 
     /**
      * the dateTime which generated the updater update the record.
      */
-    @TableField(value = "update_time", update = "now()")
+    @TableField(value = "update_time", fill = FieldFill.UPDATE)
     protected LocalDateTime updateTime;
 
     /**
      * the identification of the updater.
      */
-    @TableField("updater_id")
+    @TableField(value = "updater_id", fill = FieldFill.UPDATE)
     protected Long updaterId;
 
     /**
      * the updater's name
      */
-    @TableField("updater_name")
+    @TableField(value = "updater_name", fill = FieldFill.UPDATE)
     protected String updaterName;
 
-    /**
-     * the detail description of the record
-     */
-    @TableField("remark")
-    private String remark;
     /**
      * the flag which represents that is deleted.
      */

@@ -34,7 +34,7 @@
         <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.24</lombok.version>
         <hutool.all.version>5.8.1</hutool.all.version>
-        <fluent-mybatis.version>1.8.7</fluent-mybatis.version>
+        <fluent-mybatis.version>1.9.7</fluent-mybatis.version>
         <maven.resources.version>3.1.0</maven.resources.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -116,14 +116,9 @@
             </dependency>
             <!-- 引入fluent-mybatis 运行依赖包, scope为compile -->
             <dependency>
-                <groupId>com.github.atool</groupId>
-                <artifactId>fluent-mybatis</artifactId>
-                <version>${fluent-mybatis.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.atool</groupId>
-                <artifactId>fluent-mybatis-processor</artifactId>
-                <version>${fluent-mybatis.version}</version>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>3.5.2</version>
             </dependency>
             <dependency>
                 <groupId>com.google.code.gson</groupId>
