@@ -27,6 +27,7 @@ import java.util.*;
  * @author xiaojing
  * @author pbting
  */
+@SuppressWarnings("unchecked")
 public class CustomerNacosPropertySourceBuilder {
 
     private static final Logger log = LoggerFactory.getLogger(CustomerNacosPropertySourceBuilder.class);
