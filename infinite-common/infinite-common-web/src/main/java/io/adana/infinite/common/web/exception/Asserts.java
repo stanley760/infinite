@@ -1,5 +1,7 @@
 package io.adana.infinite.common.web.exception;
 
+import io.adana.infinite.common.web.function.ThrowExceptionFunction;
+
 /**
  * the function of which get some exception to front end.
  *
@@ -7,6 +9,10 @@ package io.adana.infinite.common.web.exception;
  * @date 2022/01/15 22:56
  */
 public final class Asserts {
+
+    private Asserts() {
+        // Empty
+    }
 
     /**
      * throw exception thought get the value of expression that result is true.
@@ -17,6 +23,17 @@ public final class Asserts {
         if (Boolean.TRUE.equals(expression)) {
             throw new ServerException();
         }
+    }
+
+    /**
+     * the funtion is same with success{@link public static void success(Boolean expression, ResultCode resultCode)}
+     * For example: Asserts.isTrue(expression).throwException(resultCode);
+     *
+     * @param expression boolean expression
+     * @return  {@link ThrowExceptionFunction}
+     */
+    public static ThrowExceptionFunction isTrue(Boolean expression) {
+        return resultCode -> success(expression, resultCode);
     }
 
     /**
@@ -39,7 +56,7 @@ public final class Asserts {
      * @param code       the code of response.
      * @param msg        the message of response.
      */
-    public static void success(Boolean expression, Integer code, String msg){
+    public static void success(Boolean expression, Integer code, String msg) {
         if (Boolean.TRUE.equals(expression)) {
             throw new ServerException(msg, code);
         }
@@ -55,6 +72,17 @@ public final class Asserts {
         if (Boolean.FALSE.equals(expression)) {
             throw new ServerException();
         }
+    }
+
+    /**
+     * the funtion is same with error{@link public static void success(Boolean expression, ResultCode resultCode)}
+     * For example: Asserts.isFalse(expression).throwException(resultCode);
+     *
+     * @param expression boolean expression
+     * @return  {@link ThrowExceptionFunction}
+     */
+    public static ThrowExceptionFunction isFalse(Boolean expression) {
+        return resultCode -> error(expression, resultCode);
     }
 
     /**
@@ -74,8 +102,8 @@ public final class Asserts {
      * throw exception if the result of expression is false
      *
      * @param expression the expression of the result is bool.
-     * @param code  the code.
-     * @param msg   the msg must not be null.
+     * @param code       the code.
+     * @param msg        the msg must not be null.
      */
     public static void error(Boolean expression, Integer code, String msg) {
         if (Boolean.FALSE.equals(expression)) {

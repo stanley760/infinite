@@ -1,17 +1,16 @@
-package io.adana.infinite.user.domain.bo;
+package io.adana.infinite.common.web.domain.bo;
 
-import io.adana.infinite.user.domain.po.RoleEntity;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -21,8 +20,11 @@ import java.util.Objects;
  * @version: 1.0
  */
 @Data
+@Accessors(chain = true)
 @EqualsAndHashCode(callSuper = false)
-public class UserBO implements UserDetails {
+public class UserBO implements UserDetails, Serializable {
+
+    private static final long serialVersionUID = 8855070410297133536L;
 
     @ApiModelProperty(value = "用户id")
     private Long id;
@@ -134,27 +136,18 @@ public class UserBO implements UserDetails {
      */
     private Integer delFlag;
 
-    private List<RoleEntity> roles;
-
     private Boolean credentialNonExpired;
+
+    private Collection<GrantedAuthority> authorities;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-        for (RoleEntity role : roles) {
-            List<SimpleGrantedAuthority> rolesAuthorities = new ArrayList<>();
-//            List<PermissionEntity> permissions = role.getPermissions();
-//            for (PermissionEntity permission : permissions) {
-//                rolesAuthorities.add(new SimpleGrantedAuthority(permission.getName()));
-//            }
-            authorities.addAll(rolesAuthorities);
-        }
         return authorities;
     }
 
     @Override
     public String getUsername() {
-        return this.nickName;
+        return this.userName;
     }
 
     @Override

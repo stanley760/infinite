@@ -7,7 +7,6 @@ import io.adana.infinite.common.web.utils.cache.RedisCache;
 import io.adana.infinite.user.exception.UserException;
 import io.adana.infinite.user.api.IUserDetailApi;
 import io.adana.infinite.user.dao.UserDao;
-import io.adana.infinite.user.domain.mapper.UserMapper;
 import io.adana.infinite.user.domain.vo.UserVO;
 import io.adana.infinite.user.service.IUserService;
 import lombok.RequiredArgsConstructor;

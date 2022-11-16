@@ -47,6 +47,38 @@ The following guides illustrate how to use some features concretely:
 
 ### 特点
 * 以nacos作为服务注册中心，dubbo提供服务调用，实现服务可视化
+
+### 工具API
+* io.adana.infinite.common.web.exception.Asserts
+  Asserts.isTrue(boolean expression).throwException(CommonBzException.PARAMS_NOT_NULL);
+  Asserts.isFalse(boolean expression).throwException(CommonBzException.PARAMS_NOT_NULL);
+    
+* io.adana.infinite.common.web.utils.FunctionUtils
+
+run
+~~~
+UserBO user = new UserBO();
+user.setId(1L);
+user.setNickName("adana");
+user.setGender(0);
+FunctionUtils.run(user.getId() == 1).handle(() -> user.setUserNo("NO1"), () -> user.setUserNo("NO999999"));
+~~~
+
+apply
+~~~
+UserBO user = new UserBO();
+user.setId(1L);
+user.setNickName("adana");
+user.setGender(0);
+FunctionUtils.apply(user.getGender() == 1, "lisi").callback((p) -> {
+            user.setNickName(p);
+            return user;
+        }, (p) -> {
+            user.setUserName(p);
+            return user;
+        });
+~~~
+
 ### 下载 && 运行
 
 
