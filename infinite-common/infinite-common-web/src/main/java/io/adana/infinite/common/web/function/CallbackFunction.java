@@ -17,6 +17,7 @@ public interface CallbackFunction<T, R> {
      *
      * @param trueFunc  the function which result is true.
      * @param falseFunc the function which result is false.
+     * @return {@link R}
      */
      R callback(Function<? super T, ? extends R> trueFunc, Function<? super T, ? extends R> falseFunc);
 }
