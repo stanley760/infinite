@@ -1,6 +1,6 @@
 package io.adana.infinite.auth;
 
-import io.adana.infinite.common.web.annotation.CloudDubboApplication;
+import io.adana.infinite.common.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 
@@ -11,7 +11,7 @@ import org.springframework.boot.SpringApplication;
  * @date 2020/11/4 13:24
  */
 @Slf4j
-@CloudDubboApplication
+@SpringDubboApplication
 public class SecurityApplication {
 
     public static void main(String[] args) {

@@ -19,5 +19,5 @@ import java.lang.annotation.*;
 @EnableDiscoveryClient
 @EnableCircuitBreaker
 @EnableDubbo
-public @interface CloudDubboApplication {
+public @interface SpringDubboApplication {
 }
