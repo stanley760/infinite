@@ -1,5 +1,6 @@
 package io.adana.infinite.admin;
 
+import io.adana.infinite.common.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.SpringApplication;
@@ -11,8 +12,7 @@ import springfox.documentation.oas.annotations.EnableOpenApi;
  * @author sakura
  */
 @EnableOpenApi
-@EnableDubbo
-@SpringCloudApplication
+@SpringDubboApplication
 @Slf4j
 public class AdminApplication {
 
