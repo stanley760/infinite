@@ -33,7 +33,8 @@ public class FunctionUtils {
     }
 
     /**
-     *
+     *  the function return an output argument with an input argument
+     *  throught processing in a bool condition.
      *
      * @param expression  the expression which is boolean
      * @param parameter   the input argument.

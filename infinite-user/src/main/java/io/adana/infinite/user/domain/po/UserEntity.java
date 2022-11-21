@@ -110,11 +110,15 @@ public class UserEntity extends Model<UserEntity> {
     @TableField("detail_address")
     private String detailAddress;
 
+    /**
+     * 角色列表
+     */
     @TableField("role_ids")
     private List<Long> roleIds;
 
     /**
      * the user located the department.
+     * the relationship is the one with the one.
      */
     @TableField("dept_id")
     private Long deptId;

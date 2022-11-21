@@ -1,12 +1,14 @@
 package io.adana.infinite.user.service.impl;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import io.adana.infinite.common.web.domain.consts.CacheConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.utils.cache.RedisCache;
+import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.exception.UserException;
 import io.adana.infinite.user.api.IUserDetailApi;
-import io.adana.infinite.user.dao.UserDao;
+import io.adana.infinite.user.mapper.UserMapper;
 import io.adana.infinite.user.domain.vo.UserVO;
 import io.adana.infinite.user.service.IUserService;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +32,7 @@ public class UserServiceImpl implements IUserService, IUserDetailApi {
 
     private final RedisCache redisCache;
 
-    private final UserDao userDao;
+    private final UserMapper userDao;
 
 
     @Override

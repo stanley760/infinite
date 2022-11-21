@@ -1,6 +1,8 @@
-package io.adana.infinite.user.dao;
+package io.adana.infinite.user.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.adana.infinite.user.domain.po.RoleEntity;
+import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
 
 import java.util.List;
@@ -12,7 +14,7 @@ import java.util.List;
  * 可以任意添加方法和实现, 更改作者和重定义类名
  * <p/>@author Powered By Fluent Mybatis
  */
-public interface UserDao {
+public interface UserMapper extends BaseMapper<UserEntity> {
 
     /**
      * 根据唯一性条件查询用户基本信息
