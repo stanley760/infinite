@@ -1,6 +1,7 @@
 package io.adana.infinite.common.web.utils;
 
 
+import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.utils.encrypted.Md5Util;
 
 /**
@@ -31,16 +32,18 @@ public class UserPwdUtil {
         return password.matches(CHECK_PASSWORD_LEGAL);
     }
 
-//    public static BaseRespVo verifyPassword(String password) {
-//        int numb = 6;
-//        String spaceStr = " ";
-//        if (password.length() < numb) {
-//            return BaseRespVo.error("密码长度必须大于6位");
-//        }else if (checkInputPassword(password)) {
-//            return BaseRespVo.error("密码必须包含数字、字母、符号中至少2种");
-//        }else if (password.contains(spaceStr)) {
-//            return BaseRespVo.error("不允许有空格");
-//        }
-//        return null;
-//    }
+    public static BaseResponse<String> verifyPassword(String password) {
+        int numb = 6;
+        String spaceStr = " ";
+        if (password.length() < numb) {
+            return BaseResponse.error("密码长度必须大于6位");
+        }else if (Boolean.TRUE.equals(checkInputPassword(password))) {
+            return BaseResponse.error("密码必须包含数字、字母、符号中至少2种");
+        }else if (password.contains(spaceStr)) {
+            return BaseResponse.error("不允许有空格");
+        } else {
+
+            return BaseResponse.success();
+        }
+    }
 }
