@@ -1,6 +1,6 @@
-package io.adana.infinite.auth.controller;
+package io.adana.infinite.security.controller;
 
-import io.adana.infinite.auth.domain.params.UserLoginParam;
+import io.adana.infinite.security.domain.params.UserLoginParam;
 import io.adana.infinite.common.web.controller.InfiniteCommonController;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.utils.JacksonUtil;

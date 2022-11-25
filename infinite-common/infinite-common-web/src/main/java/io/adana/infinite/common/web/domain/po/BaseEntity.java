@@ -3,6 +3,7 @@ package io.adana.infinite.common.web.domain.po;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -65,6 +66,7 @@ public class BaseEntity<T extends Model<?>> extends Model<T> {
      * the flag which represents that is deleted.
      */
     @TableField("del_flag")
+    @TableLogic
     private Integer delFlag;
 
 }

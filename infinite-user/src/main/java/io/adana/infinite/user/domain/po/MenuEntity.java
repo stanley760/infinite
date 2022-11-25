@@ -2,7 +2,7 @@ package io.adana.infinite.user.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -21,7 +21,7 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 @TableName(value = "t_menu", schema = "infinite")
 @ApiModel(value = "菜单实体", description = "权限系统中的资源")
-public class MenuEntity extends Model<MenuEntity> {
+public class MenuEntity extends BaseEntity<MenuEntity> {
 
     /**
      * the menu name.
@@ -39,8 +39,8 @@ public class MenuEntity extends Model<MenuEntity> {
     private String parentName;
 
     @ApiModelProperty("菜单排序")
-    @TableField("sort_num")
-    private Integer sortNum;
+    @TableField("sort")
+    private Integer sort;
 
     /**
      * the menu's path.
@@ -63,13 +63,6 @@ public class MenuEntity extends Model<MenuEntity> {
     @ApiModelProperty("菜单图标")
     @TableField("icon")
     private String icon;
-
-    /**
-     * 0: 无效； 1: 有效
-     */
-    @ApiModelProperty(value = "菜单状态", allowableValues = "0: 无效; 1: 有效;")
-    @TableField("status")
-    private Integer status;
 
     /**
      * 0:隐藏； 1: 显示

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.adana.infinite.user.domain.po.RoleEntity;
 import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
+import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
 
@@ -14,6 +15,7 @@ import java.util.List;
  * 可以任意添加方法和实现, 更改作者和重定义类名
  * <p/>@author Powered By Fluent Mybatis
  */
+@Mapper
 public interface UserMapper extends BaseMapper<UserEntity> {
 
     /**

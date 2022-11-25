@@ -1,4 +1,4 @@
-package io.adana.infinite.auth.handler;
+package io.adana.infinite.security.handler;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;

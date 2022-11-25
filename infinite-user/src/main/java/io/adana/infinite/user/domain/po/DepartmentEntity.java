@@ -76,11 +76,4 @@ public class DepartmentEntity extends BaseEntity<DepartmentEntity> {
     @ApiModelProperty("联系信息")
     @TableField("connect_info")
     private String connectInfo;
-
-    /**
-     * 部门状态 0: 停用； 1: 有效
-     */
-    @ApiModelProperty("部门状态")
-    @TableField("status")
-    private Integer status;
 }

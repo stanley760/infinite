@@ -1,4 +1,4 @@
-package io.adana.infinite.auth.domain.constant;
+package io.adana.infinite.security.domain.constant;
 
 public class SecurityComConst {
 

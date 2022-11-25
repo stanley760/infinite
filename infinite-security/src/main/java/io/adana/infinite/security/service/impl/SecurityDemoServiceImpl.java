@@ -1,6 +1,6 @@
-package io.adana.infinite.auth.service.impl;
+package io.adana.infinite.security.service.impl;
 
-import io.adana.infinite.auth.service.SecurityDemoService;
+import io.adana.infinite.security.service.SecurityDemoService;
 import org.apache.dubbo.config.annotation.Service;
 
 /**

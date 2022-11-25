@@ -1,4 +1,4 @@
-package io.adana.infinite.auth.service.impl;
+package io.adana.infinite.security.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.AuthenticationException;

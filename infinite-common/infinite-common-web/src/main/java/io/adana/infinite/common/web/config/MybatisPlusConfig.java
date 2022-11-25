@@ -1,4 +1,4 @@
-package io.adana.infinite.user.config;
+package io.adana.infinite.common.web.config;
 
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
  */
 
 @Configuration
-@MapperScan("io.adana.infinite.user.mapper")
+@MapperScan("io.adana.infinite.*.mapper")
 public class MybatisPlusConfig {
 
     @Bean

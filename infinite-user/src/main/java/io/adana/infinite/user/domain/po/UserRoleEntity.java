@@ -3,6 +3,7 @@ package io.adana.infinite.user.domain.po;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -23,14 +24,10 @@ import java.io.Serializable;
 @Accessors(chain = true)
 @TableName(value = "t_user_role", schema = "infinite")
 @ApiModel(value = "用户角色关联表", description = "用户与角色id关联关系")
-public class UserRoleEntity implements Serializable {
+public class UserRoleEntity extends BaseEntity<UserRoleEntity> implements Serializable {
 
 
     private static final long serialVersionUID = -754178785818038420L;
-
-    @ApiModelProperty("主键id")
-    @TableId
-    private Long id;
 
     @ApiModelProperty("用户主键id")
     @TableField("user_id")

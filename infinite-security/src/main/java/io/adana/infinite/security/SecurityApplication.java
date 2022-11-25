@@ -1,4 +1,4 @@
-package io.adana.infinite.auth;
+package io.adana.infinite.security;
 
 import io.adana.infinite.common.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;

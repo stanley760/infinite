@@ -1,4 +1,4 @@
-package io.adana.infinite.auth;
+package io.adana.infinite.security;
 
 import com.alibaba.cloud.nacos.NacosConfigProperties;
 

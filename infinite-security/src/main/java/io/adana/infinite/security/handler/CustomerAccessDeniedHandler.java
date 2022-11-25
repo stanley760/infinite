@@ -1,4 +1,4 @@
-package io.adana.infinite.auth.handler;
+package io.adana.infinite.security.handler;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;

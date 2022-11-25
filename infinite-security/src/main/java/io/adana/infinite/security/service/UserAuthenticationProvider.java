@@ -1,4 +1,4 @@
-package io.adana.infinite.auth.service;
+package io.adana.infinite.security.service;
 
 import io.adana.infinite.user.api.IUserDetailApi;
 import org.apache.dubbo.config.annotation.Reference;

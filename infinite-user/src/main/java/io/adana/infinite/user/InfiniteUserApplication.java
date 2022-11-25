@@ -2,7 +2,6 @@ package io.adana.infinite.user;
 
 import io.adana.infinite.common.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 
 /**
@@ -15,7 +14,6 @@ import org.springframework.boot.SpringApplication;
  * @date 2020/10/30 16:49
  */
 @SpringDubboApplication
-@MapperScan("io.adana.infinite.user.dao")
 @Slf4j
 public class InfiniteUserApplication {
     public static void main(String[] args) {

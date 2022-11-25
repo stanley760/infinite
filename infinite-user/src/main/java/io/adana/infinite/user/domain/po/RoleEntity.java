@@ -2,15 +2,12 @@ package io.adana.infinite.user.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-
-import java.util.List;
-import java.util.Set;
 
 /**
  * @author sakura
@@ -24,7 +21,7 @@ import java.util.Set;
 @Accessors(chain = true)
 @TableName(value = "t_role", schema = "infinite")
 @ApiModel(value = "角色实体", description = "用户角色")
-public class RoleEntity extends Model<RoleEntity> {
+public class RoleEntity extends BaseEntity<RoleEntity> {
 
     @ApiModelProperty("角色编码")
     @TableField("role_code")
@@ -42,7 +39,7 @@ public class RoleEntity extends Model<RoleEntity> {
 
     @ApiModelProperty("角色排序")
     @TableField("sort")
-    private String sort;
+    private Integer sort;
 
     @TableField("description")
     private String description;

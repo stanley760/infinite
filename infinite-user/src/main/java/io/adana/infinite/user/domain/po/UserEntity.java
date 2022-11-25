@@ -2,7 +2,7 @@ package io.adana.infinite.user.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
+import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -24,7 +24,7 @@ import java.util.List;
 @Accessors(chain = true)
 @TableName(value = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")
-public class UserEntity extends Model<UserEntity> {
+public class UserEntity extends BaseEntity<UserEntity> {
 
     @ApiModelProperty(value = "用户编号")
     @TableField("user_no")

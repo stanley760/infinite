@@ -1,10 +1,11 @@
 drop table if exists `t_user`;
 drop table if exists `t_role`;
-drop table if exists `t_permission`;
-drop table if exists `t_resource`;
+drop table if exists `t_menu`;
+drop table if exists `t_dept`;
+drop table if exists `t_dictionary`;
 drop table if exists `t_user_role`;
-drop table if exists `t_role_permission`;
-drop table if exists `t_permission_resources`;
+drop table if exists `t_role_menu`;
+drop table if exists `t_user_dept`;
 
 
 # 用户表
@@ -29,7 +30,6 @@ CREATE TABLE IF NOT EXISTS `t_user`
     `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
     `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
     `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
-    `remark`               VARCHAR(255)   DEFAULT NULL COMMENT '描述信息',
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
@@ -39,41 +39,52 @@ DEFAULT CHARSET = utf8 COMMENT '用户表';
 CREATE TABLE IF NOT EXISTS `t_role`
 (
     `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '角色id',
+    `role_code`            VARCHAR(50) DEFAULT NULL COMMENT '角色编码',
     `role_name`            VARCHAR(50) DEFAULT NULL COMMENT '角色名称',
+    `data_scope`           VARCHAR(100) DEFAULT NULL COMMENT '数据范围',
+    `sort`                 smallint(5) DEFAULT NULL COMMENT '角色排序',
     `create_time`          DATETIME   DEFAULT NULL COMMENT '创建时间',
     `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
     `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
     `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
     `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
     `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
-    `remark`               VARCHAR(255)   DEFAULT NULL COMMENT '描述信息',
+    `description`          VARCHAR(255)   DEFAULT NULL COMMENT '描述信息',
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
 DEFAULT CHARSET = utf8 COMMENT '角色表';
 
-# 权限表
-CREATE TABLE IF NOT EXISTS `t_permission`
+# 菜单表
+CREATE TABLE IF NOT EXISTS `t_menu`
 (
-    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '权限id',
-    `name`                 VARCHAR(32) DEFAULT NULL COMMENT '权限英文名',
+    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '菜单id',
+    `menu_name`            VARCHAR(32) DEFAULT NULL COMMENT '菜单名称',
+    `parentId`             BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '父级菜单id',
+    `parent_name`          VARCHAR(32) DEFAULT NULL COMMENT '父级菜单名称',
+    `sort`                 SMALLINT(5) DEFAULT NULL COMMENT '角色排序',
+    `url`                  VARCHAR(100) DEFAULT NULL COMMENT '菜单url',
+    `perms`                VARCHAR(100) DEFAULT NULL COMMENT '授权标识',
+    `type`                 TINYINT(1) DEFAULT NULL COMMENT '菜单类型 0:目录; 1:菜单; 2:按钮',
+    `icon`                 VARCHAR(200) DEFAULT NULL COMMENT '菜单图标',
+    `visible`              TINYINT(1) DEFAULT NULL COMMENT '是否可见 0:隐藏; 1: 显示;',
     `create_time`          DATETIME   DEFAULT NULL COMMENT '创建时间',
     `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
     `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
     `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
     `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
     `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
-    `remark`               VARCHAR(255)   DEFAULT NULL COMMENT '描述信息',
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
-DEFAULT CHARSET = utf8 COMMENT '权限表';
+DEFAULT CHARSET = utf8 COMMENT '菜单表';
 
 # 资源表
-CREATE TABLE IF NOT EXISTS `t_resources`
+CREATE TABLE IF NOT EXISTS `t_dept`
 (
-    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '权限id',
-    `name`                 VARCHAR(32) DEFAULT NULL COMMENT '权限中文名',
+    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '部门id',
+    `dept_name`            VARCHAR(32) DEFAULT NULL COMMENT '部门中文名',
+    `dept_no`              VARCHAR(32) DEFAULT NULL COMMENT '部门编号',
     `url`                  varchar(32) DEFAULT NULL COMMENT '接口地址',
     `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
     `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
@@ -84,7 +95,7 @@ CREATE TABLE IF NOT EXISTS `t_resources`
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
-DEFAULT CHARSET = utf8 COMMENT '资源表';
+DEFAULT CHARSET = utf8 COMMENT '部门表';
 
 
 # 用户角色关联表 1->N

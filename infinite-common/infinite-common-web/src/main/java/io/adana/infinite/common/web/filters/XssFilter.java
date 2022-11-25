@@ -1,5 +1,6 @@
 package io.adana.infinite.common.web.filters;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.*;
@@ -15,11 +16,12 @@ import java.io.IOException;
  */
 @WebFilter(filterName = "xssFilter", urlPatterns = {"/*"})
 @Component
+@Slf4j
 public class XssFilter implements Filter {
 
     @Override
     public void init(FilterConfig config) throws ServletException {
-        System.out.println("enable xssFilter.");
+        log.info("Enable xssFilter.");
     }
 
     @Override
@@ -32,7 +34,7 @@ public class XssFilter implements Filter {
 
     @Override
     public void destroy() {
-        System.out.println("close the filter");
+        log.info("Close the filter");
     }
 
 }
