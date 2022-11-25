@@ -1,15 +1,15 @@
 package io.adana.infinite.user.service.impl;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import io.adana.infinite.common.web.domain.consts.CacheConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.utils.cache.RedisCache;
-import io.adana.infinite.user.domain.po.UserEntity;
-import io.adana.infinite.user.exception.UserException;
 import io.adana.infinite.user.api.IUserDetailApi;
-import io.adana.infinite.user.mapper.UserMapper;
+import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
+import io.adana.infinite.user.exception.UserException;
+import io.adana.infinite.user.mapper.UserMapper;
 import io.adana.infinite.user.service.IUserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -28,7 +28,7 @@ import java.util.StringJoiner;
  */
 @Service(version = "1.0.0", group = "user")
 @RequiredArgsConstructor
-public class UserServiceImpl implements IUserService, IUserDetailApi {
+public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements IUserService, IUserDetailApi {
 
     private final RedisCache redisCache;
 
