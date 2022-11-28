@@ -49,7 +49,7 @@ public class DepartmentEntity extends BaseEntity<DepartmentEntity> {
      * 排序
      */
     @ApiModelProperty("排序")
-    @TableField("sort_num")
+    @TableField("sort")
     private Integer sortNum;
 
     /**
@@ -63,7 +63,7 @@ public class DepartmentEntity extends BaseEntity<DepartmentEntity> {
      * 部门负责人id
      */
     @ApiModelProperty("部门负责人id")
-    @TableField("leader_name")
+    @TableField("leader_id")
     private Long leaderId;
 
     /**

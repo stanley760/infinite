@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS `t_menu`
 (
     `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '菜单id',
     `menu_name`            VARCHAR(32) DEFAULT NULL COMMENT '菜单名称',
-    `parentId`             BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '父级菜单id',
+    `parentId`             BIGINT(30) DEFAULT NULL AUTO_INCREMENT COMMENT '父级菜单id',
     `parent_name`          VARCHAR(32) DEFAULT NULL COMMENT '父级菜单名称',
     `sort`                 SMALLINT(5) DEFAULT NULL COMMENT '角色排序',
     `url`                  VARCHAR(100) DEFAULT NULL COMMENT '菜单url',
@@ -79,19 +79,24 @@ CREATE TABLE IF NOT EXISTS `t_menu`
 ) ENGINE = InnoDB
 DEFAULT CHARSET = utf8 COMMENT '菜单表';
 
-# 资源表
+# 部门表
 CREATE TABLE IF NOT EXISTS `t_dept`
 (
     `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '部门id',
+    `parent_id`            BIGINT(30) DEFAULT NULL AUTO_INCREMENT COMMENT '父级部门id',
+    `parent_name`          VARCHAR(32) DEFAULT NULL COMMENT '父级部门名称',
     `dept_name`            VARCHAR(32) DEFAULT NULL COMMENT '部门中文名',
     `dept_no`              VARCHAR(32) DEFAULT NULL COMMENT '部门编号',
-    `url`                  varchar(32) DEFAULT NULL COMMENT '接口地址',
+    `sort`                 SMALLINT(5) DEFAULT NULL COMMENT '排序',
+    `leader_id`            BIGINT DEFAULT NULL  COMMENT '部门负责人id',
+    `leader_name`          VARCHAR(32)  DEFAULT NULL COMMENT '部门负责人名称',
+    `leader_no`            VARCHAR(32)  DEFAULT NULL COMMENT '部门负责人工号',
+    `connect_info`         VARCHAR(32)  DEFAULT NULL COMMENT '联系信息',
     `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
     `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
     `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
     `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
     `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
-    `remark`               VARCHAR(255)   DEFAULT NULL COMMENT '描述信息',
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
@@ -101,31 +106,49 @@ DEFAULT CHARSET = utf8 COMMENT '部门表';
 # 用户角色关联表 1->N
 CREATE TABLE IF NOT EXISTS `t_user_role`
 (
-    `id`      BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
-    `user_id` BIGINT(30) DEFAULT NULL COMMENT '用户id',
-    `role_id` BIGINT(30) DEFAULT NULL COMMENT '角色id',
+    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
+    `user_id`              BIGINT(30) DEFAULT NULL COMMENT '用户id',
+    `role_id`              BIGINT(30) DEFAULT NULL COMMENT '角色id',
+    `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
+    `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
+    `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
+    `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
+    `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
+    `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
 PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
 DEFAULT CHARSET = utf8 COMMENT '用户角色关联表';
 
-# 用户角色权限关联表 M -> N
-CREATE TABLE IF NOT EXISTS `t_role_permission`
+# 角色菜单关联表 N -> N
+CREATE TABLE IF NOT EXISTS `t_role_menu`
 (
-    `id`            BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
-    `role_id`       BIGINT(30) DEFAULT NULL COMMENT '角色id',
-    `permission_id` BIGINT(30) DEFAULT NULL COMMENT '权限id',
+    `id`                    BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
+    `role_id`               BIGINT(30) DEFAULT NULL COMMENT '角色id',
+    `menu_id`               BIGINT(30) DEFAULT NULL COMMENT '菜单id',
+    `creator_id`            BIGINT DEFAULT NULL  COMMENT '创建用户id',
+    `creator_name`          VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
+    `update_time`           DATETIME   DEFAULT NULL COMMENT '更新时间',
+    `updater_id`            BIGINT DEFAULT NULL  COMMENT '更新用户id',
+    `updater_name`          VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
+    `del_flag`              TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
-DEFAULT CHARSET = utf8 COMMENT '用户角色-权限关联表';
+DEFAULT CHARSET = utf8 COMMENT '角色-菜单关联表';
 
-# 用户权限-资源关联表 M -> N
+CREATE TABLE IF NOT EXISTS `t_user_dept`
+
+# 用户-部门关联表 N -> 1
 CREATE TABLE IF NOT EXISTS `t_permission_resources`
 (
-    `id`            BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
-    `permission_id` BIGINT(30) DEFAULT NULL COMMENT '权限id',
-    `resources_id`  BIGINT(30) DEFAULT NULL COMMENT '资源id',
+    `id`                    BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '表id',
+    `user_id`               BIGINT(30) DEFAULT NULL COMMENT '用户id',
+    `dept_id`               BIGINT(30) DEFAULT NULL COMMENT '部门id',
+    `creator_id`            BIGINT DEFAULT NULL  COMMENT '创建用户id',
+    `creator_name`          VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
+    `update_time`           DATETIME   DEFAULT NULL COMMENT '更新时间',
+    `updater_id`            BIGINT DEFAULT NULL  COMMENT '更新用户id',
+    `updater_name`          VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
+    `del_flag`              TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
-DEFAULT CHARSET = utf8 COMMENT '用户权限-资源关联表';
-
-
+DEFAULT CHARSET = utf8 COMMENT '用户-部门关联表';
