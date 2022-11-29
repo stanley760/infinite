@@ -53,16 +53,6 @@ public class CommonConstant {
     public static final String DUBBO_SERVICE_VERSION = "1.0.0";
 
     /**
-     * system's configuration file for microservice.
-     */
-    public static final String COMMON_EXT_CONFIG_NAME = "infinite-microservice.yml";
-
-    /**
-     * system's common configuration file.
-     */
-    public static final String COMMON_SHARED_CONFIG_NAME = "infinite-common.yml";
-
-    /**
      * development environment.
      */
     public static final String ENV_DEV = "dev";

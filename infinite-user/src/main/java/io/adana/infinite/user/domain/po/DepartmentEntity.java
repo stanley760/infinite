@@ -31,6 +31,10 @@ public class DepartmentEntity extends BaseEntity<DepartmentEntity> {
     @TableField("parent_name")
     private String parentName;
 
+    @ApiModelProperty("祖级部门id")
+    @TableField("ancestors")
+    private String ancestors;
+
     /**
      * 部门名称
      */

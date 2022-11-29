@@ -1,6 +1,6 @@
 package io.adana.infinite.security.service;
 
-import io.adana.infinite.user.api.IUserDetailApi;
+import io.adana.infinite.user.api.IUserService;
 import org.apache.dubbo.config.annotation.Reference;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
@@ -19,11 +19,11 @@ import java.util.List;
  */
 public class UserAuthenticationProvider implements AuthenticationProvider {
     @Reference(version = "1.0.0")
-    private IUserDetailApi iUserDetailApi;
+    private IUserService userService;
 
 
-    public UserAuthenticationProvider(IUserDetailApi iUserDetailApi) {
-        this.iUserDetailApi = iUserDetailApi;
+    public UserAuthenticationProvider(IUserService userService) {
+        this.userService = userService;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class UserAuthenticationProvider implements AuthenticationProvider {
         String password = authentication.getCredentials().toString();
         // TODO  add to get the data of salt
         String salt = "";
-        if (iUserDetailApi.verifyUser(name, password, salt)) {
+        if (userService.verifyUser(name, password, salt)) {
             List<GrantedAuthority> authorities = new ArrayList<>();
             authorities.add(new SimpleGrantedAuthority("user"));
 

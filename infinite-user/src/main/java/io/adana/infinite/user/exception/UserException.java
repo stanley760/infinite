@@ -25,7 +25,12 @@ public enum UserException implements ResultCode {
     /**
      * password is null
      */
-    USER_PASSWORD_NULL(CommonBzConstant.PARAM_INVALID_CODE, "password must not be null.")
+    USER_PASSWORD_NULL(CommonBzConstant.PARAM_INVALID_CODE, "password must not be null."),
+
+    /**
+     *
+     */
+    MENU_DATA_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the result must not be null"),
     ;
 
     /**

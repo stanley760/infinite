@@ -1,11 +1,11 @@
 package io.adana.infinite.common.web.interceptor;
 
-import com.alibaba.fastjson.JSON;
 import io.adana.infinite.common.web.annotation.RateLimit;
 import io.adana.infinite.common.web.config.RedisConfig;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.web.utils.GsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -77,7 +77,6 @@ public class InterfaceLimitInterceptor extends HandlerInterceptorAdapter {
         response.setCharacterEncoding("UTF-8");
         response.setContentType("application/json;charset=utf-8");
         BaseResponse<Object> baseResponse = new BaseResponse<>(code,null);
-        Object obj = JSON.toJSON(baseResponse);
-        response.getWriter().write(JSON.toJSONString(obj));
+        response.getWriter().write(GsonUtil.toJson(baseResponse));
     }
 }

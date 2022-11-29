@@ -5,6 +5,7 @@ logging:
     org.springframework.security: info
 
 mybatis-plus:
+  mapper-locations: classpath*:dao/*.xml,classpath*:mapper/*.xml
   global-config:
     db-config:
       logic-delete-field: delFlag

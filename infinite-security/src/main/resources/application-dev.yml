@@ -10,18 +10,6 @@ spring:
     username: root
     password: 123456
 
-  cloud:
-    nacos:
-      discovery:
-        enabled: true
-        server-addr: 127.0.0.1:8848
-        group: @profiles.active@
-        namespace: @nacos.namespace@
-logging:
-  level:
-    root: info                          #DEBUG,INFO,WARN,ERROR
-    com.alibaba.cloud.nacos.client: error
-    org.springframework.security: info
 dubbo:
   scan:
     base-packages: io.adana.infinite.auth.service

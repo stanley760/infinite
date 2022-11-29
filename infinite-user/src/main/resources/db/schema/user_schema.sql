@@ -58,45 +58,124 @@ DEFAULT CHARSET = utf8 COMMENT '角色表';
 # 菜单表
 CREATE TABLE IF NOT EXISTS `t_menu`
 (
-    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '菜单id',
-    `menu_name`            VARCHAR(32) DEFAULT NULL COMMENT '菜单名称',
-    `parentId`             BIGINT(30) DEFAULT NULL AUTO_INCREMENT COMMENT '父级菜单id',
-    `parent_name`          VARCHAR(32) DEFAULT NULL COMMENT '父级菜单名称',
-    `sort`                 SMALLINT(5) DEFAULT NULL COMMENT '角色排序',
-    `url`                  VARCHAR(100) DEFAULT NULL COMMENT '菜单url',
-    `perms`                VARCHAR(100) DEFAULT NULL COMMENT '授权标识',
-    `type`                 TINYINT(1) DEFAULT NULL COMMENT '菜单类型 0:目录; 1:菜单; 2:按钮',
-    `icon`                 VARCHAR(200) DEFAULT NULL COMMENT '菜单图标',
-    `visible`              TINYINT(1) DEFAULT NULL COMMENT '是否可见 0:隐藏; 1: 显示;',
-    `create_time`          DATETIME   DEFAULT NULL COMMENT '创建时间',
-    `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
-    `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
-    `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
-    `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
-    `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
-    `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
-    PRIMARY KEY (`id`)
-) ENGINE = InnoDB
+    `id` BIGINT
+(
+    30
+) NOT NULL AUTO_INCREMENT COMMENT '菜单id',
+    `menu_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '菜单名称',
+    `parent_id` BIGINT
+(
+    30
+) DEFAULT NULL AUTO_INCREMENT COMMENT '父级菜单id',
+    `parent_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '父级菜单名称',
+    `sort` SMALLINT
+(
+    5
+) DEFAULT NULL COMMENT '角色排序',
+    `url` VARCHAR
+(
+    100
+) DEFAULT NULL COMMENT '菜单url',
+    `perms` VARCHAR
+(
+    100
+) DEFAULT NULL COMMENT '授权标识',
+    `type` TINYINT
+(
+    1
+) DEFAULT NULL COMMENT '菜单类型 0:目录; 1:菜单; 2:按钮',
+    `icon` VARCHAR
+(
+    200
+) DEFAULT NULL COMMENT '菜单图标',
+    `visible` TINYINT
+(
+    1
+) DEFAULT NULL COMMENT '是否可见 0:隐藏; 1: 显示;',
+    `create_time` DATETIME DEFAULT NULL COMMENT '创建时间',
+    `creator_id` BIGINT DEFAULT NULL COMMENT '创建用户id',
+    `creator_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '创建用户名',
+    `update_time` DATETIME DEFAULT NULL COMMENT '更新时间',
+    `updater_id` BIGINT DEFAULT NULL COMMENT '更新用户id',
+    `updater_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '更新用户名',
+    `del_flag` TINYINT
+(
+    1
+) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
+    PRIMARY KEY
+(
+    `id`
+)
+    ) ENGINE = InnoDB
 DEFAULT CHARSET = utf8 COMMENT '菜单表';
 
 # 部门表
 CREATE TABLE IF NOT EXISTS `t_dept`
 (
-    `id`                   BIGINT(30) NOT NULL AUTO_INCREMENT COMMENT '部门id',
-    `parent_id`            BIGINT(30) DEFAULT NULL AUTO_INCREMENT COMMENT '父级部门id',
-    `parent_name`          VARCHAR(32) DEFAULT NULL COMMENT '父级部门名称',
-    `dept_name`            VARCHAR(32) DEFAULT NULL COMMENT '部门中文名',
-    `dept_no`              VARCHAR(32) DEFAULT NULL COMMENT '部门编号',
-    `sort`                 SMALLINT(5) DEFAULT NULL COMMENT '排序',
-    `leader_id`            BIGINT DEFAULT NULL  COMMENT '部门负责人id',
-    `leader_name`          VARCHAR(32)  DEFAULT NULL COMMENT '部门负责人名称',
-    `leader_no`            VARCHAR(32)  DEFAULT NULL COMMENT '部门负责人工号',
-    `connect_info`         VARCHAR(32)  DEFAULT NULL COMMENT '联系信息',
-    `creator_id`           BIGINT DEFAULT NULL  COMMENT '创建用户id',
-    `creator_name`         VARCHAR(32)  DEFAULT NULL COMMENT '创建用户名',
-    `update_time`          DATETIME   DEFAULT NULL COMMENT '更新时间',
-    `updater_id`           BIGINT DEFAULT NULL  COMMENT '更新用户id',
-    `updater_name`         VARCHAR(32)  DEFAULT NULL COMMENT '更新用户名',
+    `id` BIGINT
+(
+    30
+) NOT NULL AUTO_INCREMENT COMMENT '部门id',
+    `parent_id` BIGINT
+(
+    30
+) DEFAULT NULL AUTO_INCREMENT COMMENT '父级部门id',
+    `parent_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '父级部门名称',
+    `ancestors` VARCHAR
+(
+    100
+) DEFAULT NULL COMMENT '祖级部门id',
+    `dept_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '部门中文名',
+    `dept_no` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '部门编号',
+    `sort` SMALLINT
+(
+    5
+) DEFAULT NULL COMMENT '排序',
+    `leader_id` BIGINT DEFAULT NULL COMMENT '部门负责人id',
+    `leader_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '部门负责人名称',
+    `leader_no` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '部门负责人工号',
+    `connect_info` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '联系信息',
+    `creator_id` BIGINT DEFAULT NULL COMMENT '创建用户id',
+    `creator_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '创建用户名',
+    `update_time` DATETIME DEFAULT NULL COMMENT '更新时间',
+    `updater_id` BIGINT DEFAULT NULL COMMENT '更新用户id',
+    `updater_name` VARCHAR
+(
+    32
+) DEFAULT NULL COMMENT '更新用户名',
     `del_flag`             TINYINT(1) DEFAULT NULL COMMENT '逻辑删除：无效：0；有效：1',
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB
