@@ -1,12 +1,15 @@
 package io.adana.infinite.user.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import io.adana.infinite.common.web.domain.bo.UserBO;
 import io.adana.infinite.common.web.domain.consts.CacheConstant;
 import io.adana.infinite.common.web.domain.consts.SymbolConstant;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.utils.cache.RedisCache;
 import io.adana.infinite.user.api.IUserService;
 import io.adana.infinite.user.domain.constant.UserConstant;
+import io.adana.infinite.user.domain.dto.UserPageDto;
 import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
 import io.adana.infinite.user.exception.UserException;
@@ -32,7 +35,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
 
     private final RedisCache redisCache;
 
-    private final UserMapper userDao;
+    private final UserMapper userMapper;
 
 
     @Override
@@ -53,12 +56,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> impleme
         StringJoiner joiner = new StringJoiner(SymbolConstant.SYMBOL_COLON)
                 .add(CacheConstant.USER_PREFIX_NAME).add(nickName);
         String nickNameKey = joiner.toString();
+        // TODO 采用aop注解，需要修改web中缓存
         UserVO userCache = redisCache.getCacheObj(nickNameKey);
         if (Objects.isNull(userCache)) {
-            userCache = userDao.getUserInfoByCondition(nickName);
+            userCache = userMapper.getUserInfoByCondition(nickName);
             // 缓存为空，则重新将数据存入缓存中
             redisCache.setCacheObj(nickNameKey, userCache);
         }
         return userCache;
+    }
+
+    @Override
+    public IPage<UserBO> getUserDetailPage(UserPageDto userDto) {
+        // TODO sql
+        return null;
     }
 }

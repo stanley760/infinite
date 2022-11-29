@@ -6,9 +6,9 @@ import org.springframework.context.annotation.Configuration;
 /**
  * @author ywb
  * @version 1.1
- * @date ${DATE} ${TIME}
+ * @date 2022-11-29 16:15
  * @description CommonWebConfig
- * @Scope
+ * @Scope class
  */
 @ComponentScan(basePackageClasses = CommonWebConfig.class)
 @Configuration
