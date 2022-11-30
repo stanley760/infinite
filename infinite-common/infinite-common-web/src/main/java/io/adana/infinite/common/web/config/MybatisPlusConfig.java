@@ -11,13 +11,14 @@ import org.springframework.context.annotation.Configuration;
  */
 
 @Configuration
-@MapperScan("io.adana.infinite.*.mapper")
+@MapperScan({"io.adana.infinite.*.mapper", "io.adana.infinite.*.dao"})
 public class MybatisPlusConfig {
 
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         PaginationInnerInterceptor innerInterceptor = new PaginationInnerInterceptor();
+        // allow the max count which is 500.
         innerInterceptor.setMaxLimit(500L);
 
         interceptor.addInnerInterceptor(innerInterceptor);

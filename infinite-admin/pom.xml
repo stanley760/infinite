@@ -17,6 +17,11 @@
             <artifactId>infinite-common-web</artifactId>
             <version>${system.version}</version>
         </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-common-registercenter</artifactId>
+            <version>${system.version}</version>
+        </dependency>
     </dependencies>
     <build>
         <finalName>${project.artifactId}</finalName>
