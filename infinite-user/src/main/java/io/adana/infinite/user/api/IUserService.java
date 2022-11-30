@@ -3,6 +3,7 @@ package io.adana.infinite.user.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import io.adana.infinite.common.web.domain.bo.UserBO;
+import io.adana.infinite.user.domain.dto.UserDto;
 import io.adana.infinite.user.domain.dto.UserPageDto;
 import io.adana.infinite.user.domain.po.UserEntity;
 import io.adana.infinite.user.domain.vo.UserVO;
@@ -27,10 +28,10 @@ public interface IUserService extends IService<UserEntity> {
     /**
      * 根据用户名获取用户详情
      *
-     * @param userName 用户名
+     * @param userDto 用户传入参数实体
      * @return 用户对象
      */
-    UserVO getUserDetail(String userName);
+    UserVO getUserDetail(UserDto userDto);
 
     /**
      * 根据查询条件获取用户列表分页数据

@@ -1,7 +1,6 @@
 package io.adana.infinite.user.domain.dto;
 
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.adana.infinite.common.web.domain.po.Page;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -39,15 +38,8 @@ public class UserPageDto extends Page implements Serializable {
     private String nickName;
 
     /**
-     * e-mail
-     */
-    @ApiModelProperty(value = "电子邮箱")
-    @TableField("email")
-    private String email;
-    /**
      * tel-phone number.
      */
     @ApiModelProperty(value = "电话号码")
-    @TableField("telephone")
     private String telPhone;
 }

@@ -25,7 +25,7 @@ public class UserVO implements Serializable {
     private Long id;
 
     @ApiModelProperty(value = "用户编号")
-    private Long userNo;
+    private String userNo;
     /**
      * user_name
      */

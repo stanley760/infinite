@@ -1,15 +1,8 @@
 package io.adana.infinite.security.service;
 
-import io.adana.infinite.user.api.IUserService;
-import org.apache.dubbo.config.annotation.Reference;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * @author admin
@@ -18,25 +11,25 @@ import java.util.List;
  * @date 2020/10/22 19:02
  */
 public class UserAuthenticationProvider implements AuthenticationProvider {
-    @Reference(version = "1.0.0")
-    private IUserService userService;
-
-
-    public UserAuthenticationProvider(IUserService userService) {
-        this.userService = userService;
-    }
+//    @Reference(version = "1.0.0")
+//    private IUserService userService;
+//
+//
+//    public UserAuthenticationProvider(IUserService userService) {
+//        this.userService = userService;
+//    }
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-        String name = authentication.getName();
-        String password = authentication.getCredentials().toString();
-        // TODO  add to get the data of salt
-        String salt = "";
-        if (userService.verifyUser(name, password, salt)) {
-            List<GrantedAuthority> authorities = new ArrayList<>();
-            authorities.add(new SimpleGrantedAuthority("user"));
-
-        }
+//        String name = authentication.getName();
+//        String password = authentication.getCredentials().toString();
+//        // TODO  add to get the data of salt
+//        String salt = "";
+//        if (userService.verifyUser(name, password, salt)) {
+//            List<GrantedAuthority> authorities = new ArrayList<>();
+//            authorities.add(new SimpleGrantedAuthority("user"));
+//
+//        }
         return null;
     }
 
