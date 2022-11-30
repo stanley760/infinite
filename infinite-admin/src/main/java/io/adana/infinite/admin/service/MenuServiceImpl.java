@@ -2,10 +2,10 @@ package io.adana.infinite.admin.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import io.adana.infinite.user.api.IMenuService;
-import io.adana.infinite.user.domain.constant.UserConstant;
-import io.adana.infinite.user.domain.po.MenuEntity;
-import io.adana.infinite.user.mapper.MenuMapper;
+import io.adana.infinite.admin.api.IMenuService;
+import io.adana.infinite.admin.domain.constant.UserConstant;
+import io.adana.infinite.admin.domain.po.MenuEntity;
+import io.adana.infinite.admin.mapper.MenuMapper;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;

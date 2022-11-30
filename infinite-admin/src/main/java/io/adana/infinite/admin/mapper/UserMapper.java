@@ -1,7 +1,7 @@
 package io.adana.infinite.admin.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import io.adana.infinite.user.domain.po.UserEntity;
+import io.adana.infinite.admin.domain.po.UserEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
