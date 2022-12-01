@@ -19,7 +19,12 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-common-web</artifactId>
-            <version>1.0-SNAPSHOT</version>
+            <version>${system.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
     <build>

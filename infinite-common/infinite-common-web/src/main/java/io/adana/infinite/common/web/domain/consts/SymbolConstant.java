@@ -30,6 +30,13 @@ public class SymbolConstant {
      */
     public static final String SYMBOL_UNDERLINE = "_";
 
+    /**
+     * forward slash
+     */
+    public static final String SYMBOL_FORWARDSLASH = "/";
+
+    public static final String SYMBOL_BACKSLASH = "\\";
+
     private SymbolConstant() {
         // nothing to do.
     }
