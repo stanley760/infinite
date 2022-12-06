@@ -173,7 +173,7 @@ public class RsaUtil {
      */
     public static Map<String, Object> initKey() throws Exception {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(CommonConstant.KEY_ALGORITHM);
-        keyPairGenerator.initialize(1024);
+        keyPairGenerator.initialize(2048);
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
         RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
