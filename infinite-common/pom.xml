@@ -12,7 +12,7 @@
         <module>infinite-common-job</module>
         <module>infinite-common-registercenter</module>
         <module>infinite-common-security</module>
-        <module>infinite-common-user</module>
+        <module>infinite-common-system</module>
     </modules>
     <artifactId>infinite-common</artifactId>
     <packaging>pom</packaging>

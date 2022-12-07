@@ -10,7 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
     <packaging>jar</packaging>
     <artifactId>infinite-common-job</artifactId>
-
+    <name>${project.artifactId}</name>
     <properties>
         <elastic-job.version>3.0.1</elastic-job.version>
         <xxl.job.core.version>2.3.1</xxl.job.core.version>
