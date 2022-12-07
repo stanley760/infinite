@@ -1,7 +1,11 @@
 package io.adana.infinite.common.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.adana.infinite.common.user.domain.po.DepartmentEntity;
+import io.adana.infinite.common.user.domain.vo.DeptVO;
+import io.adana.infinite.common.user.param.DeptPageParam;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * @author sakura
@@ -10,4 +14,6 @@ import io.adana.infinite.common.user.domain.po.DepartmentEntity;
  * @version: 1.0
  */
 public interface DeptMapper extends BaseMapper<DepartmentEntity> {
+
+    IPage<DeptVO> getDeptPageByCondition(IPage<?> page, @Param("params") DeptPageParam params);
 }

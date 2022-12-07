@@ -3,6 +3,7 @@ package io.adana.infinite.common.user.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import io.adana.infinite.common.user.domain.po.MenuEntity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -20,5 +21,5 @@ public interface MenuMapper extends BaseMapper<MenuEntity> {
      * @param type      menu's type
      * @return {@link java.util.List}
      */
-    List<MenuEntity> getMenusByFuzzyCondition(String fuzzyName, Integer type);
+    List<MenuEntity> getMenusByFuzzyCondition(@Param("fuzzyName") String fuzzyName, @Param("type") Integer type);
 }

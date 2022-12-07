@@ -47,4 +47,7 @@ public class DeptPageParam extends Page implements Serializable {
      */
     @ApiModelProperty("部门编号")
     private String deptNo;
+
+    @ApiModelProperty("部门状态")
+    private Integer status;
 }

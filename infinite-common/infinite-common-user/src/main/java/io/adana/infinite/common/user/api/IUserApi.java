@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.adana.infinite.common.user.domain.dto.UserDto;
 import io.adana.infinite.common.user.domain.dto.UserPageDto;
 import io.adana.infinite.common.user.domain.vo.UserVO;
+import io.adana.infinite.common.user.service.IUserService;
 import io.adana.infinite.common.web.domain.bo.UserBO;
 
 /**
@@ -12,7 +13,7 @@ import io.adana.infinite.common.web.domain.bo.UserBO;
  * @description
  * @date 2020/10/21 18:59
  */
-public interface IUserApi {
+public interface IUserApi extends IUserService {
 
     /**
      * 验证用户身份

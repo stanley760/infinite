@@ -49,10 +49,8 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, DepartmentEntity> i
 
     @Override
     public IPage<DeptVO> getDeptPageByCondition(DeptPageParam params) {
-        Page<DepartmentEntity> page = new Page<>(params.getPage(), params.getSize());
-        //TODO
-        new LambdaQueryWrapper<DepartmentEntity>();
-        return null;
+        IPage<?> page = new Page<>(params.getPage(), params.getSize());
+        return deptMapper.getDeptPageByCondition(page, params);
     }
 
     /**
@@ -82,16 +80,31 @@ public class DeptServiceImpl extends ServiceImpl<DeptMapper, DepartmentEntity> i
 
     @Override
     public List<DeptVO> getDeptListByIds(List<Long> deptIds) {
-        return null;
+        Asserts.error(CollectionUtils.isEmpty(deptIds), UserException.DEPT_IDS_NULL);
+
+        List<DepartmentEntity> deptList = deptMapper.selectBatchIds(deptIds);
+        if (CollectionUtils.isEmpty(deptList)) {
+            return new ArrayList<>();
+        }
+        return BeanCopyConverUtil.convertListTo(deptList, DeptVO::new);
     }
 
     @Override
     public DeptVO getDeptByNo(String deptNo) {
-        return null;
+        LambdaQueryWrapper<DepartmentEntity> queryWrapper = new LambdaQueryWrapper<DepartmentEntity>()
+                .eq(StringUtils.isNotBlank(deptNo), DepartmentEntity::getDeptNo, deptNo)
+                .eq(true, DepartmentEntity::getDelFlag, UserConstant.BIZ_DATA_VALID);
+        DepartmentEntity dept = deptMapper.selectOne(queryWrapper);
+        return BeanCopyConverUtil.convertTo(dept, DeptVO::new);
     }
 
     @Override
     public List<DeptVO> getDeptListByNo(List<String> deptNoList) {
-        return null;
+        Asserts.error(CollectionUtils.isEmpty(deptNoList), UserException.DEPT_IDS_NULL);
+        LambdaQueryWrapper<DepartmentEntity> queryWrapper = new LambdaQueryWrapper<DepartmentEntity>()
+                .in(true, DepartmentEntity::getDeptNo, deptNoList)
+                .eq(true, DepartmentEntity::getDelFlag, UserConstant.BIZ_DATA_VALID);
+        List<DepartmentEntity> deptList = deptMapper.selectList(queryWrapper);
+        return BeanCopyConverUtil.convertListTo(deptList, DeptVO::new);
     }
 }

@@ -6,7 +6,7 @@
 
 
     <sql id="selectMenuEntity">
-        select m.id,
+        SELECT m.id,
                m.menu_name,
                m.parent_id,
                m.parent_name,
@@ -25,7 +25,7 @@
                m.updater_id,
                m.updater_name,
                m.del_flag
-        from t_menu m
+        FROM `t_menu` m
     </sql>
     <select id="getMenusByFuzzyCondition" resultType="io.adana.infinite.common.user.domain.po.MenuEntity">
         <include refid="selectMenuEntity"/>

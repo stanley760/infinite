@@ -38,7 +38,11 @@ public enum UserException implements ResultCode {
     MENU_DATA_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the result must not be null"),
 
 
-    DEPT_ID_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the department id must not be null.");
+    DEPT_ID_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the department id must not be null."),
+
+    DEPT_IDS_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the dept's id list must not be null."),
+
+    DEPT_NOS_NULL(CommonBzConstant.PARAM_INVALID_CODE, "the dept's no list must not be null.");
 
     /**
      * code
