@@ -4,20 +4,19 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import io.adana.infinite.common.system.api.IDeptApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
+import io.adana.infinite.common.system.domain.param.DeptPageParam;
+import io.adana.infinite.common.system.domain.param.DeptParam;
 import io.adana.infinite.common.system.domain.po.DepartmentEntity;
 import io.adana.infinite.common.system.domain.vo.DeptVO;
 import io.adana.infinite.common.system.exception.UserException;
 import io.adana.infinite.common.system.mapper.DeptMapper;
-import io.adana.infinite.common.system.param.DeptPageParam;
-import io.adana.infinite.common.system.param.DeptParam;
 import io.adana.infinite.common.system.service.IDeptService;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.utils.bean.BeanCopyConverUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
@@ -30,9 +29,9 @@ import java.util.Objects;
  * @datetime 2022-12-06 17:02
  * @version: 1.0
  */
-@Service(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
+@Service
 @RequiredArgsConstructor
-public class DeptServiceImpl extends ServiceImpl<DeptMapper, DepartmentEntity> implements IDeptService, IDeptApi {
+public class DeptServiceImpl extends ServiceImpl<DeptMapper, DepartmentEntity> implements IDeptService {
 
     private final DeptMapper deptMapper;
 

@@ -2,7 +2,6 @@ package io.adana.infinite.common.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import io.adana.infinite.common.system.api.IMenuApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
 import io.adana.infinite.common.system.domain.po.MenuEntity;
 import io.adana.infinite.common.system.mapper.MenuMapper;
@@ -11,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.common.utils.CollectionUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +23,9 @@ import java.util.stream.Collectors;
  * @datetime 2022-11-29 11:01
  * @version: 1.0
  */
-@Service(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
+@Service
 @RequiredArgsConstructor
-public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> implements IMenuService, IMenuApi {
+public class MenuServiceImpl extends ServiceImpl<MenuMapper, MenuEntity> implements IMenuService {
 
     private final MenuMapper menuMapper;
 

@@ -18,7 +18,7 @@ import java.io.Serializable;
  * @version: 1.0
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_role_menu", schema = "infinite")
 @ApiModel(value = "角色菜单关联表", description = "角色与菜单关系")

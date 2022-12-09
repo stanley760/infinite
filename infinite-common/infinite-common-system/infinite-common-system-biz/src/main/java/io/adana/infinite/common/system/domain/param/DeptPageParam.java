@@ -1,4 +1,4 @@
-package io.adana.infinite.common.system.param;
+package io.adana.infinite.common.system.domain.param;
 
 import io.adana.infinite.common.web.domain.po.Page;
 import io.swagger.annotations.ApiModelProperty;
@@ -16,7 +16,7 @@ import java.io.Serializable;
  */
 @Getter
 @Setter
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 public class DeptPageParam extends Page implements Serializable {
 
     private static final long serialVersionUID = -4940697674048274449L;

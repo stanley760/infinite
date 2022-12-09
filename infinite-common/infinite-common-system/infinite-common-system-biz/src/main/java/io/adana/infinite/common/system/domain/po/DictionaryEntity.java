@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
  * @author sakura
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_menu", schema = "infinite")
 @ApiModel(value = "字典实体", description = "数据字典")

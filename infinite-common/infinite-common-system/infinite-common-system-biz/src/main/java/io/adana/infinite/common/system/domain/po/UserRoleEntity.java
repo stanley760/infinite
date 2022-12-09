@@ -19,7 +19,7 @@ import java.io.Serializable;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_user_role", schema = "infinite")
 @ApiModel(value = "用户角色关联表", description = "用户与角色id关联关系")

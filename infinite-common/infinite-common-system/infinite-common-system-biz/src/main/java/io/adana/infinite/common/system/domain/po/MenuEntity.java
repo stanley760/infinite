@@ -17,7 +17,7 @@ import lombok.experimental.Accessors;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_menu", schema = "infinite")
 @ApiModel(value = "菜单实体", description = "权限系统中的资源")

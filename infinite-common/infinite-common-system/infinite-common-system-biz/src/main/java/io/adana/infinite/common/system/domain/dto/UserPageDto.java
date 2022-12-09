@@ -16,7 +16,7 @@ import java.io.Serializable;
  * @version: 1.0
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @ApiModel("用户分页查询参数实体")
 public class UserPageDto extends Page implements Serializable {
 

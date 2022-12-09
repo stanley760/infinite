@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="io.adana.infinite.common.user.mapper.MenuMapper">
+<mapper namespace="io.adana.infinite.common.system.mapper.MenuMapper">
 
 
     <sql id="selectMenuEntity">

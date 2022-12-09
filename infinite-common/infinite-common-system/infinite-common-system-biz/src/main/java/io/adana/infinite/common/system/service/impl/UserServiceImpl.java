@@ -3,7 +3,6 @@ package io.adana.infinite.common.system.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import io.adana.infinite.common.system.api.IUserApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
 import io.adana.infinite.common.system.domain.dto.UserDto;
 import io.adana.infinite.common.system.domain.dto.UserPageDto;
@@ -17,7 +16,7 @@ import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.utils.bean.BeanCopyConverUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.dubbo.config.annotation.Service;
+import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 
@@ -29,18 +28,12 @@ import java.util.Objects;
  * </p>
  * @date 2020/10/21 19:01
  */
-@Service(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
+@Service
 @RequiredArgsConstructor
-public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements IUserService, IUserApi {
+public class UserServiceImpl extends ServiceImpl<UserMapper, UserEntity> implements IUserService {
 
     private final UserMapper userMapper;
 
-
-    @Override
-    public Boolean verifyUser(String name, String password) {
-        // TODO sql
-        return Boolean.FALSE;
-    }
 
     /**
      * 根据用户名获取用户详情

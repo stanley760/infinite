@@ -2,10 +2,10 @@ package io.adana.infinite.common.system.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import io.adana.infinite.common.system.domain.param.DeptPageParam;
+import io.adana.infinite.common.system.domain.param.DeptParam;
 import io.adana.infinite.common.system.domain.po.DepartmentEntity;
 import io.adana.infinite.common.system.domain.vo.DeptVO;
-import io.adana.infinite.common.system.param.DeptPageParam;
-import io.adana.infinite.common.system.param.DeptParam;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;

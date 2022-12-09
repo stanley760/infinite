@@ -17,7 +17,7 @@ import lombok.experimental.Accessors;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_role", schema = "infinite")
 @ApiModel(value = "角色实体", description = "用户角色")

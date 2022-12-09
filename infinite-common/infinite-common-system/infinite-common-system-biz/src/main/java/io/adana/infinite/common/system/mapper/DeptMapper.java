@@ -2,9 +2,9 @@ package io.adana.infinite.common.system.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.adana.infinite.common.system.domain.param.DeptPageParam;
 import io.adana.infinite.common.system.domain.po.DepartmentEntity;
 import io.adana.infinite.common.system.domain.vo.DeptVO;
-import io.adana.infinite.common.system.param.DeptPageParam;
 import org.apache.ibatis.annotations.Param;
 
 /**

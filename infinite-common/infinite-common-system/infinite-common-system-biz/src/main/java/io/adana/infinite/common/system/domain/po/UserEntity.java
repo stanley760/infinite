@@ -20,7 +20,7 @@ import java.util.List;
  * </pre>
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")

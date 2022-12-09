@@ -5,6 +5,9 @@ import io.adana.infinite.common.system.domain.po.MenuEntity;
 
 import java.util.List;
 
+/**
+ * @author sakura
+ */
 public interface IMenuService extends IService<MenuEntity> {
     /**
      * get the menu's data list through the condition of name and type

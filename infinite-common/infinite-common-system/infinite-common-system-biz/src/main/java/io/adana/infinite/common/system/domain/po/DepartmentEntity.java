@@ -12,7 +12,7 @@ import lombok.EqualsAndHashCode;
  * @author sakura
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @TableName(value = "t_dept", schema = "infinite")
 @ApiModel(value = "部门实体", description = "部门信息")
 public class DepartmentEntity extends BaseEntity<DepartmentEntity> {

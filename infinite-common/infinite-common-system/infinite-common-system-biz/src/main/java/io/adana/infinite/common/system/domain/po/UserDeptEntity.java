@@ -18,7 +18,7 @@ import java.io.Serializable;
  * @version: 1.0
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName(value = "t_user_dept", schema = "infinite")
 @ApiModel(value = "用户部门关联表", description = "用户与部门关联关系")

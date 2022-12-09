@@ -1,4 +1,4 @@
-package io.adana.infinite.common.system.param;
+package io.adana.infinite.common.system.domain.param;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
