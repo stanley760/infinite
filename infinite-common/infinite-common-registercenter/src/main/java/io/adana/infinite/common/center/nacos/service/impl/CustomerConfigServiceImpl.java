@@ -1,30 +1,26 @@
 package io.adana.infinite.common.center.nacos.service.impl;
 
 import com.alibaba.nacos.api.common.Constants;
+import com.alibaba.nacos.api.config.ConfigType;
 import com.alibaba.nacos.api.config.listener.Listener;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.client.config.filter.impl.ConfigFilterChainManager;
 import com.alibaba.nacos.client.config.filter.impl.ConfigRequest;
 import com.alibaba.nacos.client.config.filter.impl.ConfigResponse;
-import com.alibaba.nacos.client.config.http.HttpAgent;
-import com.alibaba.nacos.client.config.http.MetricsHttpAgent;
 import com.alibaba.nacos.client.config.http.ServerHttpAgent;
 import com.alibaba.nacos.client.config.impl.ClientWorker;
-import com.alibaba.nacos.client.config.impl.HttpSimpleClient;
 import com.alibaba.nacos.client.config.impl.LocalConfigInfoProcessor;
+import com.alibaba.nacos.client.config.impl.LocalEncryptedDataKeyProcessor;
+import com.alibaba.nacos.client.config.impl.ServerListManager;
 import com.alibaba.nacos.client.config.utils.ContentUtils;
 import com.alibaba.nacos.client.config.utils.ParamUtils;
 import com.alibaba.nacos.client.naming.utils.InitUtils;
+import com.alibaba.nacos.client.utils.ValidatorUtils;
+import com.alibaba.nacos.common.utils.StringUtils;
 import io.adana.infinite.common.center.nacos.service.CustomerNacosConfigService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 
-import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Properties;
 
 /**
@@ -36,32 +32,30 @@ import java.util.Properties;
 @Slf4j
 public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
-    private static final long POST_TIMEOUT = 3000L;
-
-    private final HttpAgent agent;
-
-    private final ClientWorker clientWorker;
+    @Deprecated
+    ServerHttpAgent agent = null;
+    private final ClientWorker worker;
 
     private String namespace;
 
-    private final String encode;
 
-    private final ConfigFilterChainManager manager;
+    private final ConfigFilterChainManager configFilterChainManager;
 
     public CustomerConfigServiceImpl(Properties properties) throws NacosException {
-        String encodeStr = properties.getProperty("encode");
-        this.encode = StringUtils.isBlank(encodeStr) ? StandardCharsets.UTF_8.name() : encodeStr.trim();
+        ValidatorUtils.checkInitParam(properties);
 
         this.initNamespace(properties);
-        this.agent = new MetricsHttpAgent(new ServerHttpAgent(properties));
-        this.agent.start();
-        this.manager = new ConfigFilterChainManager();
-        this.clientWorker = new ClientWorker(this.agent, this.manager, properties);
+        this.configFilterChainManager = new ConfigFilterChainManager(properties);
+        ServerListManager serverListManager = new ServerListManager(properties);
+        serverListManager.start();
+
+        this.worker = new ClientWorker(this.configFilterChainManager, serverListManager, properties);
+        agent = new ServerHttpAgent(serverListManager);
     }
 
     private void initNamespace(Properties properties) {
         String namespaceStr = InitUtils.initNamespaceForNaming(properties);
-        this.namespace = StringUtils.defaultIfBlank(namespaceStr, StringUtils.EMPTY);
+        this.namespace = org.apache.commons.lang3.StringUtils.defaultIfBlank(namespaceStr, StringUtils.EMPTY);
         properties.put("namespace", this.namespace);
     }
 
@@ -78,7 +72,7 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
     @Override
     public String getConfigAndSignListener(String dataId, String group, String namespace, long timeoutMs, Listener listener) throws NacosException {
         String config = getConfig(dataId, group, namespace, timeoutMs);
-        this.clientWorker.addTenantListenersWithContent(dataId, group, config, Collections.singletonList(listener));
+        this.worker.addTenantListenersWithContent(dataId, group, config, Collections.singletonList(listener));
         return config;
     }
 
@@ -89,17 +83,33 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
     @Override
     public void addListener(String dataId, String group, Listener listener) throws NacosException {
-        this.clientWorker.addTenantListeners(dataId, group, Collections.singletonList(listener));
+        this.worker.addTenantListeners(dataId, group, Collections.singletonList(listener));
     }
 
     @Override
-    public boolean publishConfig(String dataId, String group, String namespace, String content) throws NacosException {
-        return publishConfigInner(namespace, dataId, group, null, null, null,  content);
+    public boolean publishConfig(String dataId, String group, String namespace, String content, String type) throws NacosException {
+        return publishConfigInner(namespace, dataId, group, null, null, null, content, type, null);
+    }
+
+    @Override
+    public boolean publishConfigCas(String dataId, String group, String content, String casMd5) throws NacosException {
+        return publishConfigInner(namespace, dataId, group, null, null, null, content,
+                ConfigType.getDefaultType().getType(), casMd5);
+    }
+
+    @Override
+    public boolean publishConfigCas(String dataId, String group, String content, String casMd5, String type) throws NacosException {
+        return publishConfigInner(namespace, dataId, group, null, null, null, content, type, casMd5);
     }
 
     @Override
     public boolean publishConfig(String dataId, String group, String content) throws NacosException {
-        return publishConfig(dataId, group, this.namespace, content);
+        return publishConfig(dataId, group, content, ConfigType.getDefaultType().getType());
+    }
+
+    @Override
+    public boolean publishConfig(String dataId, String group, String content, String type) throws NacosException {
+        return publishConfigInner(this.namespace, dataId, group, null, null, null, content, type, null);
     }
 
     @Override
@@ -114,20 +124,25 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
     @Override
     public void removeListener(String dataId, String group, Listener listener) {
-        this.clientWorker.removeTenantListener(dataId, group, listener);
+        this.worker.removeTenantListener(dataId, group, listener);
     }
 
     @Override
     public String getServerStatus() {
-        if (this.clientWorker.isHealthServer()) {
+        if (this.worker.isHealthServer()) {
             return "UP";
         } else {
             return "DOWN";
         }
     }
 
+    @Override
+    public void shutDown() throws NacosException {
+        worker.shutdown();
+    }
+
     private String getConfigInner(String tenant, String dataId, String group, long timeoutMs) throws NacosException {
-        group = null2defaultGroup(group);
+        group = blank2defaultGroup(group);
         ParamUtils.checkKeyParam(dataId, group);
         ConfigResponse cr = new ConfigResponse();
 
@@ -136,21 +151,24 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         cr.setGroup(group);
 
         // 优先使用本地配置
-        String content = LocalConfigInfoProcessor.getFailover(agent.getName(), dataId, group, tenant);
+        String content = LocalConfigInfoProcessor.getFailover(worker.getAgentName(), dataId, group, tenant);
         if (content != null) {
-            log.warn("[{}] [get-config] get failover ok, dataId={}, group={}, tenant={}, config={}", agent.getName(),
+            log.warn("[{}] [get-config] get failover ok, dataId={}, group={}, tenant={}, config={}", worker.getAgentName(),
                     dataId, group, tenant, ContentUtils.truncateContent(content));
             cr.setContent(content);
-            manager.doFilter(null, cr);
+            String encryptedDataKey = LocalEncryptedDataKeyProcessor
+                    .getEncryptDataKeyFailover(agent.getName(), dataId, group, tenant);
+            cr.setEncryptedDataKey(encryptedDataKey);
+            configFilterChainManager.doFilter(null, cr);
             content = cr.getContent();
             return content;
         }
 
         try {
-            String[] ct = clientWorker.getServerConfig(dataId, group, tenant, timeoutMs);
-            cr.setContent(ct[0]);
-
-            manager.doFilter(null, cr);
+            ConfigResponse response = worker.getServerConfig(dataId, group, tenant, timeoutMs, false);
+            cr.setContent(response.getContent());
+            cr.setEncryptedDataKey(response.getEncryptedDataKey());
+            configFilterChainManager.doFilter(null, cr);
             content = cr.getContent();
 
             return content;
@@ -159,64 +177,34 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
                 throw ioe;
             }
             log.warn("[{}] [get-config] get from server error, dataId={}, group={}, tenant={}, msg={}",
-                    agent.getName(), dataId, group, tenant, ioe.toString());
+                    worker.getAgentName(), dataId, group, tenant, ioe.toString());
         }
 
-        log.warn("[{}] [get-config] get snapshot ok, dataId={}, group={}, tenant={}, config={}", agent.getName(),
-                dataId, group, tenant, ContentUtils.truncateContent(content));
-        content = LocalConfigInfoProcessor.getSnapshot(agent.getName(), dataId, group, tenant);
+        log.warn("[{}] [get-config] get snapshot ok, dataId={}, group={}, tenant={}, config={}",
+                worker.getAgentName(), dataId, group, tenant, ContentUtils.truncateContent(content));
+        content = LocalConfigInfoProcessor.getSnapshot(worker.getAgentName(), dataId, group, tenant);
         cr.setContent(content);
-        manager.doFilter(null, cr);
+        String encryptedDataKey = LocalEncryptedDataKeyProcessor
+                .getEncryptDataKeyFailover(agent.getName(), dataId, group, tenant);
+        cr.setEncryptedDataKey(encryptedDataKey);
+        configFilterChainManager.doFilter(null, cr);
         content = cr.getContent();
         return content;
     }
 
-    private String null2defaultGroup(String group) {
-        return (null == group) ? Constants.DEFAULT_GROUP : group.trim();
+    private String blank2defaultGroup(String group) {
+        return (StringUtils.isBlank(group)) ? Constants.DEFAULT_GROUP : group.trim();
     }
 
     private boolean removeConfigInner(String tenant, String dataId, String group, String tag) throws NacosException {
-        group = null2defaultGroup(group);
+        group = blank2defaultGroup(group);
         ParamUtils.checkKeyParam(dataId, group);
-        String url = Constants.CONFIG_CONTROLLER_PATH;
-        List<String> params = new ArrayList<>();
-        params.add("dataId");
-        params.add(dataId);
-        params.add("group");
-        params.add(group);
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(tenant)) {
-            params.add("tenant");
-            params.add(tenant);
-        }
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(tag)) {
-            params.add("tag");
-            params.add(tag);
-        }
-        HttpSimpleClient.HttpResult result = null;
-        try {
-            result = agent.httpDelete(url, null, params, encode, POST_TIMEOUT);
-        } catch (IOException ioe) {
-            log.warn("[remove] error, " + dataId + ", " + group + ", " + tenant + ", msg: " + ioe.toString());
-            return false;
-        }
-
-        if (HttpURLConnection.HTTP_OK == result.code) {
-            log.info("[{}] [remove] ok, dataId={}, group={}, tenant={}", agent.getName(), dataId, group, tenant);
-            return true;
-        } else if (HttpURLConnection.HTTP_FORBIDDEN == result.code) {
-            log.warn("[{}] [remove] error, dataId={}, group={}, tenant={}, code={}, msg={}", agent.getName(), dataId,
-                    group, tenant, result.code, result.content);
-            throw new NacosException(result.code, result.content);
-        } else {
-            log.warn("[{}] [remove] error, dataId={}, group={}, tenant={}, code={}, msg={}", agent.getName(), dataId,
-                    group, tenant, result.code, result.content);
-            return false;
-        }
+        return worker.removeConfig(dataId, group, tenant, tag);
     }
 
     private boolean publishConfigInner(String tenant, String dataId, String group, String tag, String appName,
-                                       String betaIps, String content) throws NacosException {
-        group = null2defaultGroup(group);
+                                       String betaIps, String content, String type, String casMd5) throws NacosException {
+        group = blank2defaultGroup(group);
         ParamUtils.checkParam(dataId, group, content);
 
         ConfigRequest cr = new ConfigRequest();
@@ -224,58 +212,12 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         cr.setTenant(tenant);
         cr.setGroup(group);
         cr.setContent(content);
-        manager.doFilter(cr, null);
+        configFilterChainManager.doFilter(cr, null);
         content = cr.getContent();
+        String encryptedDataKey = (String) cr.getParameter("encryptedDataKey");
 
-        String url = Constants.CONFIG_CONTROLLER_PATH;
-        List<String> params = new ArrayList<>();
-        params.add("dataId");
-        params.add(dataId);
-        params.add("group");
-        params.add(group);
-        params.add("content");
-        params.add(content);
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(tenant)) {
-            params.add("tenant");
-            params.add(tenant);
-        }
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(appName)) {
-            params.add("appName");
-            params.add(appName);
-        }
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(tag)) {
-            params.add("tag");
-            params.add(tag);
-        }
-
-        List<String> headers = new ArrayList<>();
-        if (org.apache.commons.lang3.StringUtils.isNotEmpty(betaIps)) {
-            headers.add("betaIps");
-            headers.add(betaIps);
-        }
-
-        HttpSimpleClient.HttpResult result = null;
-        try {
-            result = agent.httpPost(url, headers, params, encode, POST_TIMEOUT);
-        } catch (IOException ioe) {
-            log.warn("[{}] [publish-single] exception, dataId={}, group={}, msg={}", agent.getName(), dataId,
-                    group, ioe.toString());
-            return false;
-        }
-
-        if (HttpURLConnection.HTTP_OK == result.code) {
-            log.info("[{}] [publish-single] ok, dataId={}, group={}, tenant={}, config={}", agent.getName(), dataId,
-                    group, tenant, ContentUtils.truncateContent(content));
-            return true;
-        } else if (HttpURLConnection.HTTP_FORBIDDEN == result.code) {
-            log.warn("[{}] [publish-single] error, dataId={}, group={}, tenant={}, code={}, msg={}", agent.getName(),
-                    dataId, group, tenant, result.code, result.content);
-            throw new NacosException(result.code, result.content);
-        } else {
-            log.warn("[{}] [publish-single] error, dataId={}, group={}, tenant={}, code={}, msg={}", agent.getName(),
-                    dataId, group, tenant, result.code, result.content);
-            return false;
-        }
+        return worker
+                .publishConfig(dataId, group, tenant, appName, tag, betaIps, content, encryptedDataKey, casMd5, type);
 
     }
 }

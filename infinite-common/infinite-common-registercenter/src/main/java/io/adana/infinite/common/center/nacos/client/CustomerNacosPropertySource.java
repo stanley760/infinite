@@ -27,7 +27,7 @@ import java.util.Map;
  * @author xiaojing
  * @author pbting
  */
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 public class CustomerNacosPropertySource extends MapPropertySource {
 
 	/**

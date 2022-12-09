@@ -22,6 +22,7 @@ import java.util.stream.Stream;
  * @date 2022/7/16 16:33
  */
 @Component
+@SuppressWarnings("unchecked")
 public class RedisCache {
 
     private RedisTemplate redisTemplate;

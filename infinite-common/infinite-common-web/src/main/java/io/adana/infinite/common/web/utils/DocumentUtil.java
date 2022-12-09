@@ -12,6 +12,7 @@ import java.util.*;
  * @author sakura
  * @date 2022-11-08 16:00
  */
+@SuppressWarnings("unchecked")
 public class DocumentUtil {
 
     private DocumentUtil() {}

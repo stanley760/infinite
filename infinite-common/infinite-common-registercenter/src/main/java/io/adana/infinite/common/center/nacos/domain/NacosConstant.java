@@ -38,7 +38,7 @@ public class NacosConstant extends PropertyKeyConst {
     /**
      * system errors.
      */
-    public static int SERVER_ERROR_CODE = 9999;
+    public static final int SERVER_ERROR_CODE = 9999;
 
     private NacosConstant() {
         // nothing

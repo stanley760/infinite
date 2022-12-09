@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
  * @date 2020-10-21 10:33
  */
 @Data
-@EqualsAndHashCode(callSuper = false)
+@EqualsAndHashCode(callSuper = true)
 public class BaseEntity<T extends Model<?>> extends Model<T> {
 
     private static final long serialVersionUID = 4933533988518907212L;

@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.adana</groupId>
     <artifactId>infinite</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>${revision}</version>
     <name>infinite</name>
     <description>a distributed and microservices project</description>
     <packaging>pom</packaging>
@@ -15,10 +15,14 @@
     </modules>
 
     <properties>
+        <revision>1.0-SNAPSHOT</revision>
         <java.version>1.8</java.version>
-        <spring.cloud.version>Hoxton.SR8</spring.cloud.version>
-        <spring-cloud-alibaba.version>2.2.1.RELEASE</spring-cloud-alibaba.version>
-        <spring-boot.version>2.3.7.RELEASE</spring-boot.version>
+        <knife4j.version>3.0.3</knife4j.version>
+        <swagger-annotations.version>1.6.8</swagger-annotations.version>
+        <mapstruct.version>1.5.3.Final</mapstruct.version>
+        <spring.cloud.version>Hoxton.SR12</spring.cloud.version>
+        <spring-cloud-alibaba.version>2.2.7.RELEASE</spring-cloud-alibaba.version>
+        <spring-boot.version>2.3.12.RELEASE</spring-boot.version>
         <servlet.api.version>4.0.1</servlet.api.version>
         <apache.common.lang3.version>3.12.0</apache.common.lang3.version>
         <gson.version>2.8.9</gson.version>
@@ -26,14 +30,14 @@
         <jackson.version>2.12.7.1</jackson.version>
         <jackson.core.version>2.12.7</jackson.core.version>
         <jjwt.version>0.9.1</jjwt.version>
-        <hibernate-validator.version>8.0.0.Final</hibernate-validator.version>
+        <hibernate-validator.version>7.0.1.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
         <joda.time.version>2.12.0</joda.time.version>
         <mysql.version>8.0.30</mysql.version>
         <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.24</lombok.version>
         <hutool.all.version>5.8.1</hutool.all.version>
-        <fluent-mybatis.version>1.9.7</fluent-mybatis.version>
+        <mybatis.plus.version>3.5.2</mybatis.plus.version>
         <maven.resources.version>3.1.0</maven.resources.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -57,7 +61,7 @@
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-parent</artifactId>
+                <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
@@ -113,11 +117,15 @@
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.all.version}</version>
             </dependency>
-            <!-- 引入fluent-mybatis 运行依赖包, scope为compile -->
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-boot-starter</artifactId>
-                <version>3.5.2</version>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
+                <version>${mybatis.plus.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.google.code.gson</groupId>
@@ -128,6 +136,32 @@
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson</artifactId>
                 <version>${redisson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <!-- jdk8以下就使用mapstruct -->
+                <artifactId>mapstruct-jdk8</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger</groupId>
+                <artifactId>swagger-annotations</artifactId>
+                <version>${swagger-annotations.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
