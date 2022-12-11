@@ -6,9 +6,10 @@ import io.adana.infinite.common.system.domain.param.UserCreateParam;
 import io.adana.infinite.common.system.domain.param.UserFuzzyQueryParam;
 import io.adana.infinite.common.system.domain.param.UserPasswordUpdateParam;
 import io.adana.infinite.common.system.domain.param.UserUpdateParam;
+import io.adana.infinite.common.system.domain.po.UserEntity;
 import io.adana.infinite.common.system.domain.vo.UserVO;
 import io.adana.infinite.common.system.service.IUserService;
-import org.apache.dubbo.config.annotation.DubboReference;
+import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
 import java.util.List;
@@ -19,15 +20,16 @@ import java.util.List;
  * @description
  * @date 2020/10/21 18:59
  */
+@RequiredArgsConstructor
 @DubboService(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
 public class IUserApiService implements IUserApi {
 
-    // todo add business to method.
-    @DubboReference
-    private IUserService userService;
+    private final IUserService userService;
 
     @Override
     public Integer saveNewUser(UserCreateParam params) {
+        // TODO 分布式id 美团leaf生成分布式id
+        //UserEntity.builder().id().build();
         return null;
     }
 
