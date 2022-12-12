@@ -7,8 +7,10 @@ import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import java.net.*;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -93,4 +95,68 @@ public class IpUtil {
         return macAddress;
     }
 
+    /**
+     * 获取当前ip地址
+     *
+     * @return  {@link java.lang.String}
+     */
+    public static String getIp() {
+        String ip;
+        try {
+            List<String> ipList = getHostAddress(null);
+            // default the first
+            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
+        } catch (Exception ex) {
+            ip = "";
+            log.warn("Utils get IP warn", ex);
+        }
+        return ip;
+    }
+
+    /**
+     * 根据指定的网卡名获取ip地址
+     *
+     * @param interfaceName 指定的网卡名称
+     * @return  {@link java.lang.String}
+     */
+    public static String getIp(String interfaceName) {
+        String ip;
+        interfaceName = interfaceName.trim();
+        try {
+            List<String> ipList = getHostAddress(interfaceName);
+            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
+        } catch (Exception ex) {
+            ip = "";
+            log.warn("Utils get IP warn", ex);
+        }
+        return ip;
+    }
+
+    /**
+     * 获取已激活网卡的IP地址
+     *
+     * @param interfaceName 可指定网卡名称,null则获取全部
+     * @return List<String>
+     */
+    private static List<String> getHostAddress(String interfaceName) throws SocketException {
+        List<String> ipList = new ArrayList<>(5);
+        Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+        while (interfaces.hasMoreElements()) {
+            NetworkInterface ni = interfaces.nextElement();
+            Enumeration<InetAddress> allAddress = ni.getInetAddresses();
+            while (allAddress.hasMoreElements()) {
+                InetAddress address = allAddress.nextElement();
+                if (address.isLoopbackAddress() || (address instanceof Inet6Address)) {
+                    // skip the loopback addr
+                    // skip the IPv6 addr
+                    continue;
+                }
+                String hostAddress = address.getHostAddress();
+                if ((null == interfaceName) || (interfaceName.equals(ni.getDisplayName())))  {
+                    ipList.add(hostAddress);
+                }
+            }
+        }
+        return ipList;
+    }
 }

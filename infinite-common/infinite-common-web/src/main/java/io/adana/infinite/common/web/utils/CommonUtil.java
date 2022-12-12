@@ -1,8 +1,13 @@
 package io.adana.infinite.common.web.utils;
 
+import com.alibaba.fastjson.JSON;
+import io.adana.infinite.common.web.domain.consts.CommonBzConstant;
+import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.web.exception.ServerException;
 import org.apache.commons.lang.StringUtils;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -49,5 +54,18 @@ public class CommonUtil {
      */
     public static boolean validMobile(String mobile) {
         return StringUtils.isNotBlank(mobile) && PATTERN_MOBILE.matcher(mobile).matches();
+    }
+
+    public static <T> T covert2Object(BaseResponse<?> response, Class<T> clazz) {
+        if (response == null || response.getCode() != CommonBzConstant.SERVER_SUCCESS_CODE) {
+            throw new ServerException();
+        }
+        Object data = response.getData();
+
+        return JSON.parseObject(JSON.toJSONString(data), clazz);
+    }
+    public static <T> List<T> covert2List(BaseResponse<T> response) {
+        // TODO 转list
+        return null;
     }
 }

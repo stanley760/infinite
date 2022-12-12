@@ -18,6 +18,8 @@ public class UserConstant {
      */
     public static final String SERVICE_GROUP = "user";
 
+    public static final String SYSTEM_USER_ID_NAME = "infinite_user";
+
     /**
      * business's data which is valid.
      */
