@@ -1,6 +1,6 @@
 package io.adana.infinite.common.web.utils;
 
-import com.alibaba.fastjson.JSON;
+import cn.hutool.json.JSONUtil;
 import io.adana.infinite.common.web.domain.consts.CommonBzConstant;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.exception.ServerException;
@@ -8,6 +8,7 @@ import org.apache.commons.lang.StringUtils;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -56,16 +57,66 @@ public class CommonUtil {
         return StringUtils.isNotBlank(mobile) && PATTERN_MOBILE.matcher(mobile).matches();
     }
 
+    /**
+     * 响应内容转指定对象
+     *
+     * @param response 响应实体参数
+     * @param clazz    对应类型类
+     * @param <T>      对应类型
+     * @return {@link T}
+     */
     public static <T> T covert2Object(BaseResponse<?> response, Class<T> clazz) {
-        if (response == null || response.getCode() != CommonBzConstant.SERVER_SUCCESS_CODE) {
-            throw new ServerException();
-        }
-        Object data = response.getData();
+        String data = getResponseBody(response);
 
-        return JSON.parseObject(JSON.toJSONString(data), clazz);
+        boolean jsonFlag = JSONUtil.isTypeJSONObject(data);
+        if (jsonFlag) {
+            return JSONUtil.toBean(data, clazz);
+        } else {
+            throw new ServerException("返回json格式错误");
+        }
     }
-    public static <T> List<T> covert2List(BaseResponse<T> response) {
-        // TODO 转list
-        return null;
+
+    /**
+     * 响应内容转List
+     *
+     * @param response 响应返回参数
+     * @param clazz    返回对应类型
+     * @param <T>      对应类型
+     * @return {@link java.util.List}
+     */
+    public static <T> List<T> covert2List(BaseResponse<?> response, Class<T> clazz) {
+        String data = getResponseBody(response);
+        boolean jsonArrayFlag = JSONUtil.isTypeJSONArray(data);
+
+        if (jsonArrayFlag) {
+            return JSONUtil.toList(data, clazz);
+        } else {
+            throw new ServerException("json格式错误");
+        }
+    }
+
+    /**
+     * 响应内容转map格式
+     *
+     * @param response 响应实体
+     * @return {@link java.util.Map}
+     */
+    public static Map covert2Map(BaseResponse<?> response) {
+        String body = getResponseBody(response);
+
+        Object data = response.getData();
+        boolean jsonFlag = JSONUtil.isTypeJSON(body);
+        if (jsonFlag && (data instanceof Map || data instanceof Map.Entry)) {
+            return JSONUtil.toBean(body, Map.class);
+        } else {
+            throw new ServerException("json格式错误");
+        }
+    }
+
+    private static String getResponseBody(BaseResponse<?> response) {
+        if (response == null || response.getCode() != CommonBzConstant.SERVER_SUCCESS_CODE) {
+            throw new ServerException("请求返回数据错误");
+        }
+        return JSONUtil.toJsonStr(response.getData());
     }
 }

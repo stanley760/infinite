@@ -15,4 +15,6 @@ public interface DistributedIdApi {
      * @return {@link BaseResponse}
      */
     BaseResponse<Object> getId(String key);
+
+
 }
