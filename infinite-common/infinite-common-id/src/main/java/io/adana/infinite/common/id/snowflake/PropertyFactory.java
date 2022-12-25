@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.snowflake;
+package io.adana.infinite.common.id.snowflake;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -6,6 +6,9 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.Properties;
 
+/**
+ * todo 使用不同配置文件加载配置
+ */
 public class PropertyFactory {
     private static final Logger log = LoggerFactory.getLogger(PropertyFactory.class);
 

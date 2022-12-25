@@ -1,9 +1,11 @@
-package io.adana.infinite.common.web.snowflake;
+package io.adana.infinite.common.id.snowflake;
 
 import com.google.common.base.Preconditions;
+import io.adana.infinite.common.id.exception.IdGenerationException;
+import io.adana.infinite.common.id.service.IdGenerator;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
-import io.adana.infinite.common.web.service.IdGen;
 import io.adana.infinite.common.web.utils.IpUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,58 +15,57 @@ import java.util.Random;
 /**
  * @author sakura
  */
-public class SnowflakeIDGenImpl implements IdGen {
+public class SnowflakeIdGenImpl implements IdGenerator {
 
-    @Override
-    public boolean init() {
-        return true;
-    }
+    private static final Logger LOGGER = LoggerFactory.getLogger(SnowflakeIdGenImpl.class);
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SnowflakeIDGenImpl.class);
 
     private final long twepoch;
-    private final long workerIdBits = 10L;
+    private static final long WORKER_ID_BITS = 10L;
     /**
      * 最大能够分配的workerid =1023
      */
-    private final long maxWorkerId = ~(-1L << workerIdBits);
-    private final long sequenceBits = 12L;
-    private final long workerIdShift = sequenceBits;
-    private final long timestampLeftShift = sequenceBits + workerIdBits;
-    private final long sequenceMask = ~(-1L << sequenceBits);
-    private long workerId;
+    private static final long MAX_WORKER_ID = ~(-1L << WORKER_ID_BITS);
+    private static final long SEQUENCE_BITS = 12L;
+    private static final long WORKER_ID_SHIFT = SEQUENCE_BITS;
+    private static final long TIMESTAMP_LEFT_SHIFT = SEQUENCE_BITS + WORKER_ID_BITS;
+    private static final long SEQUENCE_MASK = ~(-1L << SEQUENCE_BITS);
+    private final long workerId;
     private long sequence = 0L;
     private long lastTimestamp = -1L;
     private static final Random RANDOM = new Random();
 
-    public SnowflakeIDGenImpl(String zkAddress, int port) {
+    public SnowflakeIdGenImpl(String zkAddress, int port) {
         //Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间) 
         this(zkAddress, port, 1288834974657L);
     }
 
     /**
+     * snowflake 生成id相关逻辑
+     *
      * @param zkAddress zk地址
      * @param port      snowflake监听端口
      * @param twepoch   起始的时间戳
      */
-    public SnowflakeIDGenImpl(String zkAddress, int port, long twepoch) {
+    public SnowflakeIdGenImpl(String zkAddress, int port, long twepoch) {
         this.twepoch = twepoch;
-        Preconditions.checkArgument(timeGen() > twepoch, "Snowflake not support twepoch gt currentTime");
+        Asserts.isTrue(timeGen() > twepoch).throwException(IdGenerationException.TWEPOCH_BEHIND_CURRENT_TIME);
+
         final String ip = IpUtil.getIp();
         SnowflakeZookeeperHolder holder = new SnowflakeZookeeperHolder(ip, String.valueOf(port), zkAddress);
         LOGGER.info("twepoch:{} ,ip:{} ,zkAddress:{} port:{}", twepoch, ip, zkAddress, port);
-        boolean initFlag = holder.init();
-        if (initFlag) {
-            workerId = holder.getWorkerID();
-            LOGGER.info("START SUCCESS USE ZK WORKERID-{}", workerId);
-        } else {
-            Preconditions.checkArgument(false, "Snowflake Id Gen is not init successfully.");
-        }
-        Preconditions.checkArgument(workerId >= 0 && workerId <= maxWorkerId, "workerID must gte 0 and lte 1023");
+        Boolean initFlag = holder.init();
+        Asserts.isFalse(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
+
+        workerId = holder.getWorkerID();
+        LOGGER.info("START SUCCESS USE ZK WORKERID-{}", workerId);
+
+        Asserts.isTrue(workerId >= 0 && workerId <= MAX_WORKER_ID)
+                .throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
     }
 
     @Override
-    public synchronized BaseResponse<Object> get(String key) {
+    public synchronized BaseResponse<String> nextId(String key) {
         long timestamp = timeGen();
         if (timestamp < lastTimestamp) {
             long offset = lastTimestamp - timestamp;
@@ -73,30 +74,30 @@ public class SnowflakeIDGenImpl implements IdGen {
                     wait(offset << 1);
                     timestamp = timeGen();
                     if (timestamp < lastTimestamp) {
-                        return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, Boolean.FALSE);
+                        return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
                     }
-                } catch (InterruptedException e) {
+                } catch (Exception e) {
                     LOGGER.error("wait interrupted");
-                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, Boolean.FALSE);
+                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "wait interrupted.");
                 }
             } else {
-                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, Boolean.FALSE);
+                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "");
             }
         }
         if (lastTimestamp == timestamp) {
-            sequence = (sequence + 1) & sequenceMask;
+            sequence = (sequence + 1) & SEQUENCE_MASK;
             if (sequence == 0) {
                 //seq 为0的时候表示是下一毫秒时间开始对seq做随机
-                sequence = RANDOM.nextInt(100);
+                sequence = RANDOM.nextInt(30);
                 timestamp = tilNextMillis(lastTimestamp);
             }
         } else {
             //如果是新的ms开始
-            sequence = RANDOM.nextInt(100);
+            sequence = RANDOM.nextInt(30);
         }
         lastTimestamp = timestamp;
-        long id = ((timestamp - twepoch) << timestampLeftShift) | (workerId << workerIdShift) | sequence;
-        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, id);
+        long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
+        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, String.valueOf(id));
 
     }
 

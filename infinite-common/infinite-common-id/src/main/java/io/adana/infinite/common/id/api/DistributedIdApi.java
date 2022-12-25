@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.api;
+package io.adana.infinite.common.id.api;
 
 import io.adana.infinite.common.web.exception.BaseResponse;
 
@@ -14,7 +14,7 @@ public interface DistributedIdApi {
      * @param key 键名
      * @return {@link BaseResponse}
      */
-    BaseResponse<Object> getId(String key);
+    BaseResponse<String> getId(String key);
 
 
 }

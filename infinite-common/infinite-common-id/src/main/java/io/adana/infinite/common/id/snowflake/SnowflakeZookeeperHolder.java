@@ -1,10 +1,11 @@
-package io.adana.infinite.common.web.snowflake;
+package io.adana.infinite.common.id.snowflake;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import io.adana.infinite.common.web.exception.ServerException;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 import org.apache.curator.RetryPolicy;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
@@ -20,10 +21,13 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * @author sakura
+ */
 public class SnowflakeZookeeperHolder {
     private static final Logger LOGGER = LoggerFactory.getLogger(SnowflakeZookeeperHolder.class);
     /**
@@ -41,9 +45,9 @@ public class SnowflakeZookeeperHolder {
      * 保存所有数据持久的节点
      */
     private static final String PATH_FOREVER = PREFIX_ZK_PATH + "/forever";
-    private String ip;
-    private String port;
-    private String connectionString;
+    private final String ip;
+    private final String port;
+    private final String connectionString;
     private long lastUpdateTime;
 
     public SnowflakeZookeeperHolder(String ip, String port, String connectionString) {
@@ -58,7 +62,7 @@ public class SnowflakeZookeeperHolder {
      *
      * @return {@link java.lang.Boolean}
      */
-    public boolean init() {
+    public Boolean init() {
         try {
             CuratorFramework curator = createWithOptions(connectionString, new RetryUntilElapsed(1000, 4), 10000, 6000);
             curator.start();
@@ -127,18 +131,30 @@ public class SnowflakeZookeeperHolder {
         scheduledUploadData(curator, zk_AddressNode);
     }
 
+    /**
+     * 间隔3s上报zk数据
+     *
+     * @param curator   zk客户端操作框架
+     * @param zk_AddressNode    zk地址节点
+     */
     private void scheduledUploadData(final CuratorFramework curator, final String zk_AddressNode) {
 
-        ScheduledExecutorService executorService = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread thread = new Thread(r, "schedule-upload-time");
-            thread.setDaemon(true);
-            return thread;
-        });
-        //每3s上报数据
-        executorService.scheduleWithFixedDelay(() -> updateNewData(curator, zk_AddressNode), 1L, 3L, TimeUnit.SECONDS);
+        ScheduledExecutorService executorService = new  ScheduledThreadPoolExecutor(1,
+                new BasicThreadFactory.Builder().namingPattern("schedule-upload-time").daemon(true).build());
 
+        //每3s上报数据
+        executorService.scheduleWithFixedDelay(() -> updateNewData(curator, zk_AddressNode),
+                1L, 3L, TimeUnit.SECONDS);
     }
 
+    /**
+     * 检查初始化时间戳
+     *
+     * @param curator zk客户端操作框架
+     * @param zk_AddressNode    zk地址节点
+     * @return  {@link java.lang.Boolean}
+     * @throws Exception
+     */
     private boolean checkInitTimeStamp(CuratorFramework curator, String zk_AddressNode) throws Exception {
         byte[] bytes = curator.getData().forPath(zk_AddressNode);
         Endpoint endPoint = deBuildData(new String(bytes));
@@ -154,14 +170,19 @@ public class SnowflakeZookeeperHolder {
      * @throws Exception
      */
     private String createNode(CuratorFramework curator) throws Exception {
-        try {
-            return curator.create().creatingParentsIfNeeded().withMode(CreateMode.PERSISTENT_SEQUENTIAL).forPath(PATH_FOREVER + "/" + listenAddress + "-", buildData().getBytes());
-        } catch (Exception e) {
-            LOGGER.error("create node error msg {} ", e.getMessage());
-            throw e;
-        }
+
+            return curator.create().creatingParentsIfNeeded()
+                    .withMode(CreateMode.PERSISTENT_SEQUENTIAL)
+                    .forPath(PATH_FOREVER + "/" + listenAddress + "-", buildData().getBytes());
+
     }
 
+    /**
+     * zk更新数据
+     *
+     * @param curator   zk操作客户端
+     * @param path  路径
+     */
     private void updateNewData(CuratorFramework curator, String path) {
         try {
             if (System.currentTimeMillis() < lastUpdateTime) {

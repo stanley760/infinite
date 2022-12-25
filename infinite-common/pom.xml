@@ -8,6 +8,7 @@
         <version>${revision}</version>
     </parent>
     <modules>
+        <module>infinite-common-id</module>
         <module>infinite-common-web</module>
         <module>infinite-common-job</module>
         <module>infinite-common-registercenter</module>
