@@ -22,5 +22,10 @@
             <artifactId>infinite-common-system-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-common-id</artifactId>
+            <version>${revision}</version>
+        </dependency>
     </dependencies>
 </project>

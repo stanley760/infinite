@@ -1,6 +1,7 @@
 package io.adana.infinite.common.system.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
 import io.adana.infinite.common.system.domain.param.UserCreateParam;
 import io.adana.infinite.common.system.domain.param.UserFuzzyQueryParam;
@@ -9,7 +10,6 @@ import io.adana.infinite.common.system.domain.param.UserUpdateParam;
 import io.adana.infinite.common.system.domain.po.UserEntity;
 import io.adana.infinite.common.system.domain.vo.UserVO;
 import io.adana.infinite.common.system.service.IUserService;
-import io.adana.infinite.common.web.api.DistributedIdApi;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.utils.CommonUtil;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class IUserApiService implements IUserApi {
 
     @Override
     public Integer saveNewUser(UserCreateParam params) {
-        BaseResponse<Object> response = distributedIdApi.getId(UserConstant.SYSTEM_USER_ID_NAME);
+        BaseResponse<String> response = distributedIdApi.getId(UserConstant.SYSTEM_USER_ID_NAME);
         Long id = CommonUtil.covert2Object(response, Long.class);
         UserEntity.builder().id(id).build();
         return null;
