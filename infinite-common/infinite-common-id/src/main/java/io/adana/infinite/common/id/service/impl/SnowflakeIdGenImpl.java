@@ -1,5 +1,6 @@
-package io.adana.infinite.common.id.service.snowflake;
+package io.adana.infinite.common.id.service.impl;
 
+import io.adana.infinite.common.id.context.SnowflakeZookeeperHolder;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.id.service.IdGenerator;
@@ -23,7 +24,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
     private final long twepoch;
     private static final long WORKER_ID_BITS = 10L;
     /**
-     * 最大能够分配的workerid =1023
+     * 最大能够分配的workerId =1023
      */
     private static final long MAX_WORKER_ID = ~(-1L << WORKER_ID_BITS);
     private static final long SEQUENCE_BITS = 12L;
@@ -57,43 +58,51 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         Boolean initFlag = holder.init();
         Asserts.isFalse(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
 
-        workerId = holder.getWorkerID();
-        LOGGER.info("START SUCCESS USE ZK WORKERID-{}", workerId);
+        workerId = holder.getWorkerId();
+        LOGGER.info("start success use zk workerid-{}", workerId);
 
-        Asserts.isTrue(workerId >= 0 && workerId <= MAX_WORKER_ID)
-                .throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+        Asserts.isTrue(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
     }
 
     @Override
     public synchronized BaseResponse<String> nextId(String key) {
         long timestamp = timeGen();
+        // 1.当前时间戳 < 最新的时间戳时
         if (timestamp < lastTimestamp) {
             long offset = lastTimestamp - timestamp;
-            if (offset <= LeafConstant.DEFAULT_OFFSET) {
-                try {
-                    wait(offset << 1);
-                    timestamp = timeGen();
-                    if (timestamp < lastTimestamp) {
-                        return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
-                    }
-                } catch (Exception e) {
-                    LOGGER.error("wait interrupted");
-                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "wait interrupted.");
+
+            try {
+                // TODO 需要重新思考下该段代码
+                // ***************************************
+                while (offset <= LeafConstant.DEFAULT_OFFSET) {
+                    offset = offset << 1;
+                    wait(offset);
                 }
-            } else {
-                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "");
+                timestamp = timeGen();
+                if (timestamp < lastTimestamp) {
+                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
+                }
+                // ***************************************
+            } catch (InterruptedException e) {
+                LOGGER.error("wait interrupted", e);
+                Thread.currentThread().interrupt();
+                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "wait interrupted.");
+            } catch (Exception e) {
+                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "unknown exception occurred.");
             }
+
         }
+        // 2.当前时间戳 = 最新时间戳时
         if (lastTimestamp == timestamp) {
             sequence = (sequence + 1) & SEQUENCE_MASK;
             if (sequence == 0) {
                 //seq 为0的时候表示是下一毫秒时间开始对seq做随机
-                sequence = RANDOM.nextInt(30);
+                sequence = RANDOM.nextInt(100);
                 timestamp = tilNextMillis(lastTimestamp);
             }
         } else {
             //如果是新的ms开始
-            sequence = RANDOM.nextInt(30);
+            sequence = RANDOM.nextInt(100);
         }
         lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
@@ -101,7 +110,13 @@ public class SnowflakeIdGenImpl implements IdGenerator {
 
     }
 
-    protected long tilNextMillis(long lastTimestamp) {
+    /**
+     * 返回下一个最新的时间戳
+     *
+     * @param lastTimestamp 当前最新时间戳
+     * @return {@link java.lang.Long}
+     */
+    private long tilNextMillis(long lastTimestamp) {
         long timestamp = timeGen();
         while (timestamp <= lastTimestamp) {
             timestamp = timeGen();
@@ -109,12 +124,13 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         return timestamp;
     }
 
-    protected long timeGen() {
+    /**
+     * 当前时间转化为时间戳
+     *
+     * @return {@link java.lang.Long}
+     */
+    private long timeGen() {
         return System.currentTimeMillis();
-    }
-
-    public long getWorkerId() {
-        return workerId;
     }
 
 }

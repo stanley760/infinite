@@ -1,6 +1,6 @@
 package io.adana.infinite.common.id.domain;
 
-import io.adana.infinite.common.id.domain.constant.IdConstant;
+import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Getter
 @Setter
 @Component
-@ConfigurationProperties(IdConstant.LEAF_PROPERTY_PREFIX_NAME)
+@ConfigurationProperties(LeafConstant.LEAF_PROPERTY_PREFIX_NAME)
 public class LeafProperty {
 
     /**

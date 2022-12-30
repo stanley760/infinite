@@ -18,6 +18,11 @@ public enum IdGenerationException implements ResultCode {
     ID_GENERATOR_INIT_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "Snowflake Id Gen is not init successfully."),
 
     /**
+     * 初始化时间戳检查错误
+     */
+    INIT_TIMESTAMP_CHECK_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "init timestamp check error,forever node timestamp gt this node time"),
+
+    /**
      * workerid
      */
     WORKER_ID_VALUE_RANGE_OUTSIDE(ResultCodeEnum.RESULT_ERROR.getCode(), "workerID must be between >= 0 and <= 1023"),
