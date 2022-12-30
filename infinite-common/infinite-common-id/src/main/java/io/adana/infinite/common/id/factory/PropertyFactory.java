@@ -1,4 +1,4 @@
-package io.adana.infinite.common.id.snowflake;
+package io.adana.infinite.common.id.factory;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

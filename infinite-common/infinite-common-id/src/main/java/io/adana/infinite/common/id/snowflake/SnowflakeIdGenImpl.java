@@ -1,6 +1,6 @@
 package io.adana.infinite.common.id.snowflake;
 
-import com.google.common.base.Preconditions;
+import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.id.service.IdGenerator;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
@@ -69,7 +69,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         long timestamp = timeGen();
         if (timestamp < lastTimestamp) {
             long offset = lastTimestamp - timestamp;
-            if (offset <= 5) {
+            if (offset <= LeafConstant.DEFAULT_OFFSET) {
                 try {
                     wait(offset << 1);
                     timestamp = timeGen();

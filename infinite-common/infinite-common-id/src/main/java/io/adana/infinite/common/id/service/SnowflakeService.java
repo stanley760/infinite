@@ -2,24 +2,26 @@ package io.adana.infinite.common.id.service;
 
 import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.id.domain.constant.IdConstant;
+import io.adana.infinite.common.id.exception.IdGenerationException;
+import io.adana.infinite.common.id.factory.PropertyFactory;
+import io.adana.infinite.common.id.snowflake.SnowflakeIdGenImpl;
+import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.exception.ServerException;
-import io.adana.infinite.common.id.snowflake.PropertyFactory;
-import io.adana.infinite.common.id.snowflake.SnowflakeIdGenImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Properties;
 
 /**
  * todo 批量生成id以及id缓存实现
  * @author sakura
  */
+@Slf4j
 @Service("SnowflakeService")
 public class SnowflakeService implements DistributedIdApi {
-    private final Logger logger = LoggerFactory.getLogger(SnowflakeService.class);
 
     private IdGenerator idGen;
 
@@ -37,15 +39,18 @@ public class SnowflakeService implements DistributedIdApi {
         } else {
             // TODO 这里应该改为号段模式而不是直接返回0处理
 
-            logger.info("Zero ID Gen Service Init Successfully");
         }
     }
 
     @Override
     public BaseResponse<String> getId(String key) {
-        if (StringUtils.isBlank(key)) {
-            throw new ServerException("key must be a valid data.");
-        }
+        Asserts.isTrue(StringUtils.isBlank(key)).throwException(IdGenerationException.KEY_NOT_BE_EMPTY);
         return idGen.nextId(key);
+    }
+
+    @Override
+    public BaseResponse<List<String>> getId(String key, Long count) {
+        // TODO
+        return null;
     }
 }

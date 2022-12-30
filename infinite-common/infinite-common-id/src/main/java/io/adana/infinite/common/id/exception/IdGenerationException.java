@@ -26,6 +26,11 @@ public enum IdGenerationException implements ResultCode {
      * twepoch must be less than the currentTime.
      */
     TWEPOCH_BEHIND_CURRENT_TIME(ResultCodeEnum.RESULT_ERROR.getCode(), "Snowflake not support twepoch bigger than currentTime"),
+
+    /**
+     * key must not be empty.
+     */
+    KEY_NOT_BE_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "key must not be empty."),
     ;
 
     private final int code;
