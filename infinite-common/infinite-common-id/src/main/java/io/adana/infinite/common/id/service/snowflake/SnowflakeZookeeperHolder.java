@@ -1,4 +1,4 @@
-package io.adana.infinite.common.id.snowflake;
+package io.adana.infinite.common.id.service.snowflake;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -167,7 +167,6 @@ public class SnowflakeZookeeperHolder {
      *
      * @param curator zookeeper操作框架
      * @return {@link java.lang.String}
-     * @throws Exception
      */
     private String createNode(CuratorFramework curator) throws Exception {
 

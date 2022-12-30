@@ -1,4 +1,4 @@
-package io.adana.infinite.common.id.snowflake;
+package io.adana.infinite.common.id.service.snowflake;
 
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.exception.IdGenerationException;

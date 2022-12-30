@@ -33,7 +33,7 @@ public class IUserApiService implements IUserApi {
 
     @Override
     public Integer saveNewUser(UserCreateParam params) {
-        BaseResponse<String> response = distributedIdApi.getId(UserConstant.SYSTEM_USER_ID_NAME);
+        BaseResponse<String> response = distributedIdApi.getNextId(UserConstant.SYSTEM_USER_ID_NAME);
         Long id = CommonUtil.covert2Object(response, Long.class);
         UserEntity.builder().id(id).build();
         return null;

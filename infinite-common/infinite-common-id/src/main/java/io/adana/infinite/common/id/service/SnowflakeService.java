@@ -4,7 +4,7 @@ import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.id.domain.constant.IdConstant;
 import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.id.factory.PropertyFactory;
-import io.adana.infinite.common.id.snowflake.SnowflakeIdGenImpl;
+import io.adana.infinite.common.id.service.snowflake.SnowflakeIdGenImpl;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.exception.ServerException;
@@ -43,13 +43,13 @@ public class SnowflakeService implements DistributedIdApi {
     }
 
     @Override
-    public BaseResponse<String> getId(String key) {
+    public BaseResponse<String> getNextId(String key) {
         Asserts.isTrue(StringUtils.isBlank(key)).throwException(IdGenerationException.KEY_NOT_BE_EMPTY);
         return idGen.nextId(key);
     }
 
     @Override
-    public BaseResponse<List<String>> getId(String key, Long count) {
+    public BaseResponse<List<String>> getNextId(String key, Long count) {
         // TODO
         return null;
     }

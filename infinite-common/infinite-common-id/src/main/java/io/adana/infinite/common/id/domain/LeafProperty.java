@@ -17,26 +17,55 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(IdConstant.LEAF_PROPERTY_PREFIX_NAME)
 public class LeafProperty {
 
+    /**
+     * generator's switch
+     */
+    private String enable;
+
+    /**
+     * name
+     */
+    private String name;
+
+    /**
+     * the switch of which enable snowflake mode or not.
+     */
     @Value("${leaf.snowflake.enable:}")
     private Boolean snowflakeEnable;
 
+    /**
+     * the zookeeper's port.
+     */
     @Value("${leaf.snowflake.port:}")
     private String port;
 
+    /**
+     * zookeeper's address.
+     */
     @Value("${leaf.snowflake.zk.address:}")
     private String address;
 
-    private String name;
-
+    /**
+     * the switch of segment mode is enabled or not.
+     */
     @Value("${leaf.segment.enable:}")
     private Boolean segmentEnable;
 
+    /**
+     * database's url.
+     */
     @Value("${leaf.jdbc.url:}")
     private String url;
 
+    /**
+     * database's username.
+     */
     @Value("${leaf.jdbc.username:}")
     private String username;
 
+    /**
+     * database's password.
+     */
     @Value("${leaf.jdbc.password:}")
     private String password;
 }

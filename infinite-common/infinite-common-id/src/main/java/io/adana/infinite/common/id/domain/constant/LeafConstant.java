@@ -12,5 +12,8 @@ public class LeafConstant {
         // do nothing.
     }
 
+    /**
+     * the default value of offset.
+     */
     public static final Long DEFAULT_OFFSET = 5L;
 }
