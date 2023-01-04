@@ -23,6 +23,11 @@ public enum IdGenerationException implements ResultCode {
     INIT_TIMESTAMP_CHECK_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "init timestamp check error,forever node timestamp gt this node time"),
 
     /**
+     * 配置文件必须开启snowflake模式
+     */
+    SNOWFLAKE_MODE_ENABLE_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "the config must be enabled the mode of snowflake."),
+
+    /**
      * workerid
      */
     WORKER_ID_VALUE_RANGE_OUTSIDE(ResultCodeEnum.RESULT_ERROR.getCode(), "workerID must be between >= 0 and <= 1023"),

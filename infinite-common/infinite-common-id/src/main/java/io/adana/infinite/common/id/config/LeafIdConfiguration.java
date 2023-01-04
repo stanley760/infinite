@@ -34,7 +34,6 @@ public class LeafIdConfiguration implements InitializingBean {
     @Override
     public void afterPropertiesSet() throws Exception {
         // 根据注解类来给对应类的属性动态赋值
-        Objects.requireNonNull(leafProperties.getSegmentEnable() || leafProperties.getSnowflakeEnable(),
-                "the model must be choosed to open the one which is segment or snowflake.");
+        Objects.requireNonNull(leafProperties.getEnable(), "the switch of leaf must to be enabled");
     }
 }
