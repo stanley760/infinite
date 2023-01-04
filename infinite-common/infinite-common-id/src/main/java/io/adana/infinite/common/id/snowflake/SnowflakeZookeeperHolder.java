@@ -1,4 +1,4 @@
-package io.adana.infinite.common.id.context;
+package io.adana.infinite.common.id.snowflake;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -103,7 +103,7 @@ public class SnowflakeZookeeperHolder {
                     zkAddressNode = PATH_FOREVER + "/" + realNode.get(listenAddress);
                     //启动worder时使用会使用
                     workerId = workerid;
-                    Asserts.isFalse(checkInitTimeStamp(curator, zkAddressNode)).throwException(IdGenerationException.INIT_TIMESTAMP_CHECK_ERROR);
+                    Asserts.isFalse(!checkInitTimeStamp(curator, zkAddressNode)).throwException(IdGenerationException.INIT_TIMESTAMP_CHECK_ERROR);
                     //准备创建临时节点
                     doService(curator);
                     updateLocalWorkerId(workerId);

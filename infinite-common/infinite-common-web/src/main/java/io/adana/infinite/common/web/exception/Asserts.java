@@ -20,7 +20,7 @@ public final class Asserts {
      * @param expression the parameter
      */
     public static void success(Boolean expression) {
-        if (Boolean.TRUE.equals(expression)) {
+        if (Boolean.FALSE.equals(expression)) {
             throw new ServerException();
         }
     }
@@ -44,7 +44,7 @@ public final class Asserts {
      * @param resultCode the code
      */
     public static void success(Boolean expression, ResultCode resultCode) {
-        if (Boolean.TRUE.equals(expression)) {
+        if (Boolean.FALSE.equals(expression)) {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }
     }
@@ -57,7 +57,7 @@ public final class Asserts {
      * @param msg        the message of response.
      */
     public static void success(Boolean expression, Integer code, String msg) {
-        if (Boolean.TRUE.equals(expression)) {
+        if (Boolean.FALSE.equals(expression)) {
             throw new ServerException(msg, code);
         }
     }
@@ -69,7 +69,7 @@ public final class Asserts {
      * @throws ServerException {@link ServerException}
      */
     public static void error(Boolean expression) throws ServerException {
-        if (Boolean.FALSE.equals(expression)) {
+        if (Boolean.TRUE.equals(expression)) {
             throw new ServerException();
         }
     }
@@ -92,7 +92,7 @@ public final class Asserts {
      * @param resultCode the interface.
      */
     public static void error(Boolean expression, ResultCode resultCode) {
-        if (Boolean.FALSE.equals(expression)) {
+        if (Boolean.TRUE.equals(expression)) {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }
 
@@ -106,7 +106,7 @@ public final class Asserts {
      * @param msg        the msg must not be null.
      */
     public static void error(Boolean expression, Integer code, String msg) {
-        if (Boolean.FALSE.equals(expression)) {
+        if (Boolean.TRUE.equals(expression)) {
             throw new ServerException(msg, code);
         }
     }

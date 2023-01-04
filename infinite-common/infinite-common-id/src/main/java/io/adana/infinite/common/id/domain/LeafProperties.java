@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Setter
 @Component
 @ConfigurationProperties(LeafConstant.LEAF_PROPERTY_PREFIX_NAME)
-public class LeafProperty {
+public class LeafProperties {
 
     /**
      * generator's switch

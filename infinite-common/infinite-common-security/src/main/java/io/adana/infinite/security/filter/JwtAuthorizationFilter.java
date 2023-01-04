@@ -49,7 +49,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
         boolean flag = token.startsWith(HeaderConstant.TOKEN_PREFIX);
-        Asserts.error(flag, CommonBzException.TOKEN_ILLEGAL_IS_ERROR);
+        Asserts.error(!flag, CommonBzException.TOKEN_ILLEGAL_IS_ERROR);
 
         Claims claims = JwtUtil.parseToken(token.substring(7));
         String userId = claims.getSubject();

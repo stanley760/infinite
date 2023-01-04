@@ -1,9 +1,8 @@
-package io.adana.infinite.common.id.service.impl;
+package io.adana.infinite.common.id.snowflake;
 
-import io.adana.infinite.common.id.context.SnowflakeZookeeperHolder;
+import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.exception.IdGenerationException;
-import io.adana.infinite.common.id.service.IdGenerator;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
@@ -11,6 +10,7 @@ import io.adana.infinite.common.web.utils.IpUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -50,47 +50,43 @@ public class SnowflakeIdGenImpl implements IdGenerator {
      */
     public SnowflakeIdGenImpl(String zkAddress, int port, long twepoch) {
         this.twepoch = twepoch;
-        Asserts.isTrue(timeGen() > twepoch).throwException(IdGenerationException.TWEPOCH_BEHIND_CURRENT_TIME);
+        Asserts.isFalse(timeGen() > twepoch).throwException(IdGenerationException.TWEPOCH_BEHIND_CURRENT_TIME);
 
         final String ip = IpUtil.getIp();
         SnowflakeZookeeperHolder holder = new SnowflakeZookeeperHolder(ip, String.valueOf(port), zkAddress);
         LOGGER.info("twepoch:{} ,ip:{} ,zkAddress:{} port:{}", twepoch, ip, zkAddress, port);
         Boolean initFlag = holder.init();
-        Asserts.isFalse(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
+        Asserts.isTrue(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
 
         workerId = holder.getWorkerId();
         LOGGER.info("start success use zk workerid-{}", workerId);
 
-        Asserts.isTrue(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+        Asserts.isFalse(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
     }
 
     @Override
-    public synchronized BaseResponse<String> nextId(String key) {
+    public synchronized BaseResponse<String> getNextId(String key) {
         long timestamp = timeGen();
         // 1.当前时间戳 < 最新的时间戳时
         if (timestamp < lastTimestamp) {
             long offset = lastTimestamp - timestamp;
 
-            try {
-                // TODO 需要重新思考下该段代码
-                // ***************************************
-                while (offset <= LeafConstant.DEFAULT_OFFSET) {
-                    offset = offset << 1;
+            while (offset <= LeafConstant.DEFAULT_OFFSET) {
+                try {
+                    offset <<= 1;
                     wait(offset);
+                } catch (InterruptedException e) {
+                    LOGGER.error("wait interrupted", e);
+                    Thread.currentThread().interrupt();
+                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "wait interrupted.");
+                } catch (Exception e) {
+                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "unknown exception occurred.");
                 }
-                timestamp = timeGen();
-                if (timestamp < lastTimestamp) {
-                    return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
-                }
-                // ***************************************
-            } catch (InterruptedException e) {
-                LOGGER.error("wait interrupted", e);
-                Thread.currentThread().interrupt();
-                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "wait interrupted.");
-            } catch (Exception e) {
-                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "unknown exception occurred.");
             }
-
+            timestamp = timeGen();
+            if (timestamp < lastTimestamp) {
+                return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
+            }
         }
         // 2.当前时间戳 = 最新时间戳时
         if (lastTimestamp == timestamp) {
@@ -108,6 +104,13 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
         return new BaseResponse<>(ResultCodeEnum.RESULT_OK, String.valueOf(id));
 
+    }
+
+
+    @Override
+    public BaseResponse<List<String>> getNextId(String key, Long count) {
+        // TODO
+        return null;
     }
 
     /**
