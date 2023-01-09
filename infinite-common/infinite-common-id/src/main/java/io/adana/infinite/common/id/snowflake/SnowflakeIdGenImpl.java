@@ -9,6 +9,7 @@ import io.adana.infinite.common.web.exception.BaseResponse;
 import io.adana.infinite.common.web.utils.CommonUtil;
 import io.adana.infinite.common.web.utils.IpUtil;
 import org.apache.commons.lang.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
@@ -106,7 +107,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         }
         lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
-        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfEmpty(prefix, String.valueOf(id)));
+        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfBlank(prefix, Strings.EMPTY) + id);
 
     }
 

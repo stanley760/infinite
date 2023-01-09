@@ -8,7 +8,8 @@ import io.adana.infinite.common.id.domain.segment.SegmentBuffer;
 import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
-import org.jetbrains.annotations.Nullable;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.StopWatch;
@@ -169,10 +170,10 @@ public class SegmentIdGenImpl implements IdGenerator {
      * @param buffer 双buffer
      * @return {@link BaseResponse}
      */
-    public BaseResponse<String> getIdBySegmentBuffer(final SegmentBuffer buffer) {
-        readLock(buffer);
+    public BaseResponse<String> getIdBySegmentBuffer(String prefix, final SegmentBuffer buffer) {
+        readLock(prefix, buffer);
         waitAndSleep(buffer);
-        writeLock(buffer);
+        writeLock(prefix, buffer);
         return BaseResponse.error(IdGenerationException.GENERATE_ID_ERROR_FROM_SEGEMENT.getMsg());
     }
 
@@ -182,7 +183,7 @@ public class SegmentIdGenImpl implements IdGenerator {
      * @param buffer 双buffer
      * @return {@link BaseResponse}
      */
-    private BaseResponse<String> readLock(SegmentBuffer buffer) {
+    private BaseResponse<String> readLock(String prefix, SegmentBuffer buffer) {
         buffer.rLock().lock();
         try {
             final Segment segment = buffer.getCurrent();
@@ -213,7 +214,7 @@ public class SegmentIdGenImpl implements IdGenerator {
             }
             long value = segment.getValue().getAndIncrement();
             if (value < segment.getMax()) {
-                return BaseResponse.success(String.valueOf(value));
+                return BaseResponse.success(StringUtils.defaultIfBlank(prefix, Strings.EMPTY) + value);
             }
         } finally {
             buffer.rLock().unlock();
@@ -227,13 +228,13 @@ public class SegmentIdGenImpl implements IdGenerator {
      * @param buffer 双buffer
      * @return {@link BaseResponse}
      */
-    private static BaseResponse<String> writeLock(SegmentBuffer buffer) {
+    private static BaseResponse<String> writeLock(String prefix, SegmentBuffer buffer) {
         buffer.wLock().lock();
         try {
             final Segment segment = buffer.getCurrent();
             long value = segment.getValue().getAndIncrement();
             if (value < segment.getMax()) {
-                return BaseResponse.success(String.valueOf(value));
+                return BaseResponse.success(StringUtils.defaultIfBlank(prefix, Strings.EMPTY) + value);
             }
             if (buffer.isNextReady()) {
                 buffer.switchPos();
@@ -304,7 +305,7 @@ public class SegmentIdGenImpl implements IdGenerator {
                 }
             }
         }
-        return getIdBySegmentBuffer(cache.get(key));
+        return getIdBySegmentBuffer(prefix, cache.get(key));
 
     }
 
