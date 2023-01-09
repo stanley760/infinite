@@ -8,10 +8,12 @@ import io.adana.infinite.common.id.domain.segment.SegmentBuffer;
 import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.web.utils.CommonUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StopWatch;
 
 import java.util.*;
@@ -318,6 +320,14 @@ public class SegmentIdGenImpl implements IdGenerator {
 
     @Override
     public BaseResponse<List<String>> getNextId(String prefix, String key, Long count) {
-        return null;
+        BaseResponse<String> nextId = getNextId(prefix,key);
+        String idStr = CommonUtil.covert2Object(nextId, String.class);
+        long firstId = Long.parseLong(idStr.replaceAll("[^0-9]", ""));
+        List<String> list = new CopyOnWriteArrayList<>();
+        for (int i = 0; i < count; i++) {
+            list.add(prefix + (firstId + i));
+        }
+        Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(IdGenerationException.ID_GENERATION_ERROR);
+        return BaseResponse.success(list);
     }
 }
