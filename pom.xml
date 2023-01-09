@@ -68,6 +68,31 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-id</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-web</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-registercenter</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-job</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-security</artifactId>
+                <version>${revision}</version>
+            </dependency>
             <!--JWT(Json Web Token)-->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>

@@ -41,6 +41,17 @@ public enum IdGenerationException implements ResultCode {
      * key must not be empty.
      */
     KEY_NOT_BE_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "key must not be empty."),
+
+    /**
+     * fail to generate the id.
+     */
+    ID_GENERATION_ERROR(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "it was some errors within generating id"),
+
+    /**
+     * fail to generate id through the segment.
+     */
+    GENERATE_ID_ERROR_FROM_SEGEMENT(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "fail to generate id through the segment"),
+
     ;
 
     private final int code;

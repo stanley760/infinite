@@ -43,14 +43,24 @@ public class SnowflakeService implements DistributedIdApi {
 
     @Override
     public BaseResponse<String> getNextId(String key) {
-        checkSnowflakeMode(key);
-        return idGen.getNextId(key);
+        return getNextId(null, key);
     }
 
     @Override
     public BaseResponse<List<String>> getNextId(String key, Long count) {
-        // TODO
-        return null;
+        return getNextId(null, key, count);
+    }
+
+    @Override
+    public BaseResponse<String> getNextId(String prefix, String key) {
+        checkSnowflakeMode(key);
+        return idGen.getNextId(prefix, key);
+    }
+
+    @Override
+    public BaseResponse<List<String>> getNextId(String prefix, String key, Long count) {
+        checkSnowflakeMode(key);
+        return idGen.getNextId(prefix, key, count);
     }
 
     /**

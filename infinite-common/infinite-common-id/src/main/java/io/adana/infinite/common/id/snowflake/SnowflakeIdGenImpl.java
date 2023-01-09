@@ -6,12 +6,18 @@ import io.adana.infinite.common.id.exception.IdGenerationException;
 import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.web.exception.Asserts;
 import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.web.utils.CommonUtil;
 import io.adana.infinite.common.web.utils.IpUtil;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.CollectionUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Pattern;
 
 /**
  * @author sakura
@@ -65,7 +71,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
     }
 
     @Override
-    public synchronized BaseResponse<String> getNextId(String key) {
+    public synchronized BaseResponse<String> getNextId(String prefix, String key) {
         long timestamp = timeGen();
         // 1.当前时间戳 < 最新的时间戳时
         if (timestamp < lastTimestamp) {
@@ -102,15 +108,22 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         }
         lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
-        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, String.valueOf(id));
+        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfEmpty(prefix, String.valueOf(id)));
 
     }
 
 
     @Override
-    public BaseResponse<List<String>> getNextId(String key, Long count) {
-        // TODO
-        return null;
+    public BaseResponse<List<String>> getNextId(String prefix,String key, Long count) {
+        BaseResponse<String> nextId = getNextId(prefix,key);
+        String idStr = CommonUtil.covert2Object(nextId, String.class);
+        long firstId = Long.parseLong(idStr.replaceAll("[^0-9]", ""));
+        List<String> list = new CopyOnWriteArrayList<>();
+        for (int i = 0; i < count; i++) {
+            list.add(prefix + (firstId + i));
+        }
+        Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(IdGenerationException.ID_GENERATION_ERROR);
+        return BaseResponse.success(list);
     }
 
     /**

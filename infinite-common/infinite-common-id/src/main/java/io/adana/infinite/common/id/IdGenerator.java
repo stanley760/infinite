@@ -12,7 +12,7 @@ public interface IdGenerator {
      * @param key 键名
      * @return {@link BaseResponse<String>}
      */
-    BaseResponse<String> getNextId(String key);
+    BaseResponse<String> getNextId(String prefix,String key);
 
     /**
      * 根据键名和指定数量批量生成id
@@ -21,5 +21,5 @@ public interface IdGenerator {
      * @param count 数量
      * @return {@link java.util.List}
      */
-    BaseResponse<List<String>> getNextId(String key, Long count);
+    BaseResponse<List<String>> getNextId(String prefix, String key, Long count);
 }

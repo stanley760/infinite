@@ -13,6 +13,11 @@ import java.util.List;
 public interface IdAllocDao {
 
 
+    /**
+     * 获取全部数据列表
+     *
+     * @return  {@link java.util.List}
+     */
     List<LeafAlloc> getAllLeafAllocs();
 
     /**
