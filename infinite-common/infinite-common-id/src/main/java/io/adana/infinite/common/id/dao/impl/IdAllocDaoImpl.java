@@ -35,15 +35,15 @@ public class IdAllocDaoImpl implements IdAllocDao {
     @Override
     public List<LeafAlloc> getAllLeafAllocs() {
         try (SqlSession sqlSession = sqlSessionFactory.openSession(false)) {
-            return sqlSession.selectList("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.getAllLeafAllocs");
+            return sqlSession.selectList("io.adana.infinite.common.id.dao.IdAllocMapper.getAllLeafAllocs");
         }
     }
 
     @Override
     public LeafAlloc updateMaxIdAndGetLeafAlloc(String tag) {
         try (SqlSession sqlSession = sqlSessionFactory.openSession()) {
-            sqlSession.update("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.updateMaxId", tag);
-            LeafAlloc result = sqlSession.selectOne("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.getLeafAlloc", tag);
+            sqlSession.update("io.adana.infinite.common.id.dao.IdAllocMapper.updateMaxId", tag);
+            LeafAlloc result = sqlSession.selectOne("io.adana.infinite.common.id.dao.IdAllocMapper.getLeafAlloc", tag);
             sqlSession.commit();
             return result;
         }
@@ -52,8 +52,8 @@ public class IdAllocDaoImpl implements IdAllocDao {
     @Override
     public LeafAlloc updateMaxIdByCustomStepAndGetLeafAlloc(LeafAlloc leafAlloc) {
         try (SqlSession sqlSession = sqlSessionFactory.openSession()) {
-            sqlSession.update("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.updateMaxIdByCustomStep", leafAlloc);
-            LeafAlloc result = sqlSession.selectOne("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.getLeafAlloc", leafAlloc.getKey());
+            sqlSession.update("io.adana.infinite.common.id.dao.IdAllocMapper.updateMaxIdByCustomStep", leafAlloc);
+            LeafAlloc result = sqlSession.selectOne("io.adana.infinite.common.id.dao.IdAllocMapper.getLeafAlloc", leafAlloc.getKey());
             sqlSession.commit();
             return result;
         }
@@ -62,7 +62,7 @@ public class IdAllocDaoImpl implements IdAllocDao {
     @Override
     public List<String> getAllTags() {
         try (SqlSession sqlSession = sqlSessionFactory.openSession(false)) {
-            return sqlSession.selectList("com.sankuai.inf.leaf.segment.dao.IDAllocMapper.getAllTags");
+            return sqlSession.selectList("io.adana.infinite.common.id.dao.IdAllocMapper.getAllTags");
         }
     }
 }

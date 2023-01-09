@@ -50,7 +50,7 @@ public enum IdGenerationException implements ResultCode {
     /**
      * fail to generate id through the segment.
      */
-    GENERATE_ID_ERROR_FROM_SEGEMENT(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "fail to generate id through the segment"),
+    GENERATE_ID_ERROR_FROM_SEGEMENT(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to generate id through the segment"),
 
     ;
 
