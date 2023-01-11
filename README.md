@@ -2,12 +2,14 @@
 ### TODO
 *[ ] 1.service's name which about sys-user that is developed firstly
     -- token,findUserInfo,etc
-*[ ] 2.gateway interface
 
-*[ ] 3.security framework 
+*[ ] 2.gateway interface.
 
-*[ ] 4.dubbo-cloud framework and call some service methods
-*[ ] 5. configure the centra of configuration and service which in nacos.
+*[ ] 3.security framework.
+
+*[ ] 4.dubbo-cloud framework and call some service methods.
+
+*[ ] 5.add cache in system which can call in anywhere.
 ### Reference Documentation
 For further reference, please consider the following sections:
 
