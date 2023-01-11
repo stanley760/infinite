@@ -3,9 +3,8 @@ package io.adana.infinite.common.id.snowflake;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
-import io.adana.infinite.common.id.domain.constant.LeafConstant;
+import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.exception.IdGenerationException;
-import io.adana.infinite.common.id.factory.PropertyFactory;
 import io.adana.infinite.common.web.exception.Asserts;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -48,22 +47,19 @@ public class SnowflakeZookeeperHolder {
      */
     private String listenAddress;
     private int workerId;
-    private static final String PREFIX_ZK_PATH = "/snowflake/" + PropertyFactory.getProperties().getProperty(LeafConstant.LEAF_NAME);
-    private static final String PROP_PATH = System.getProperty("java.io.tmpdir") + File.separator + PropertyFactory.getProperties().getProperty(LeafConstant.LEAF_NAME) + "/leafconf/{port}/workerId.properties";
-    /**
-     * 保存所有数据持久的节点
-     */
-    private static final String PATH_FOREVER = PREFIX_ZK_PATH + "/forever";
     private final String ip;
     private final String port;
     private final String connectionString;
     private long lastUpdateTime;
 
-    public SnowflakeZookeeperHolder(String ip, String port, String connectionString) {
+    private LeafProperties leafProperties;
+
+    public SnowflakeZookeeperHolder(String ip, String port, String connectionString, LeafProperties leafProperties) {
         this.ip = ip;
         this.port = port;
         this.listenAddress = ip + ":" + port;
         this.connectionString = connectionString;
+        this.leafProperties = leafProperties;
     }
 
     /**
@@ -71,17 +67,20 @@ public class SnowflakeZookeeperHolder {
      *
      * @return {@link java.lang.Boolean}
      */
-    public Boolean init() {
+    public Boolean init(String key) {
+        //保存所有数据持久的节点
+        final String foreverPath = "/snowflake/" + leafProperties.getName() + "/" + key + "/forever";
+        final String propPath = System.getProperty("java.io.tmpdir") + File.separator + leafProperties.getName() + "/leafconf/{port}/workerId.properties";
         try {
             CuratorFramework curator = createWithOptions(connectionString,
-                    new RetryUntilElapsed(1000, 4), 10000, 6000);
+                    new RetryUntilElapsed(1000, 4));
             curator.start();
-            Stat stat = curator.checkExists().forPath(PATH_FOREVER);
+            Stat stat = curator.checkExists().forPath(foreverPath);
             if (stat == null) {
                 //不存在根节点,机器第一次启动,创建/snowflake/ip:port-000000000,并上传数据
-                zkAddressNode = createNode(curator);
+                zkAddressNode = createNode(curator, foreverPath);
                 //worker id 默认是0
-                updateLocalWorkerId(workerId);
+                updateLocalWorkerId(workerId, propPath);
                 //定时上报本机时间给forever节点
                 scheduledUploadData(curator, zkAddressNode);
                 return true;
@@ -91,40 +90,40 @@ public class SnowflakeZookeeperHolder {
                 //ip:port->(ipport-000001)
                 Map<String, String> realNode = Maps.newHashMap();
                 //存在根节点,先检查是否有属于自己的根节点
-                List<String> keys = curator.getChildren().forPath(PATH_FOREVER);
-                for (String key : keys) {
-                    String[] nodeKey = key.split("-");
-                    realNode.put(nodeKey[0], key);
+                List<String> nodes = curator.getChildren().forPath(foreverPath);
+                for (String node : nodes) {
+                    String[] nodeKey = node.split("-");
+                    realNode.put(nodeKey[0], node);
                     nodeMap.put(nodeKey[0], Integer.parseInt(nodeKey[1]));
                 }
                 Integer workerid = nodeMap.get(listenAddress);
                 if (workerid != null) {
                     //有自己的节点,zk_AddressNode=ip:port
-                    zkAddressNode = PATH_FOREVER + "/" + realNode.get(listenAddress);
+                    zkAddressNode = foreverPath + "/" + realNode.get(listenAddress);
                     //启动worder时使用会使用
                     workerId = workerid;
                     Asserts.isFalse(!checkInitTimeStamp(curator, zkAddressNode)).throwException(IdGenerationException.INIT_TIMESTAMP_CHECK_ERROR);
                     //准备创建临时节点
                     doService(curator);
-                    updateLocalWorkerId(workerId);
+                    updateLocalWorkerId(workerId, propPath);
                     LOGGER.info("[Old NODE]find forever node have this endpoint ip-{} port-{} workid-{} childnode and start SUCCESS", ip, port, workerId);
                 } else {
                     //表示新启动的节点,创建持久节点 ,不用check时间
-                    String newNode = createNode(curator);
+                    String newNode = createNode(curator, foreverPath);
                     zkAddressNode = newNode;
                     String[] nodeKey = newNode.split("-");
                     workerId = Integer.parseInt(nodeKey[1]);
                     doService(curator);
-                    updateLocalWorkerId(workerId);
+                    updateLocalWorkerId(workerId, propPath);
                     LOGGER.info("[New NODE]can not find node on forever node that endpoint ip-{} port-{} workid-{},create own node on forever node and start SUCCESS ", ip, port, workerId);
                 }
             }
         } catch (Exception e) {
             LOGGER.error("Start node ERROR", e);
-            try (FileInputStream fis = new FileInputStream(PROP_PATH.replace("{port}", port + ""))) {
+            try (FileInputStream fis = new FileInputStream(propPath.replace("{port}", port + ""))) {
                 Properties properties = new Properties();
                 properties.load(fis);
-                workerId = Integer.parseInt(properties.getProperty("workerID"));
+                workerId = Integer.parseInt(properties.getProperty("workerId"));
                 LOGGER.warn("START FAILED ,use local node file properties workerID-{}", workerId);
             } catch (Exception e1) {
                 LOGGER.error("Read file error ", e1);
@@ -175,11 +174,11 @@ public class SnowflakeZookeeperHolder {
      * @param curator zookeeper操作框架
      * @return {@link java.lang.String}
      */
-    private String createNode(CuratorFramework curator) throws Exception {
+    private String createNode(CuratorFramework curator, String foreverPath) throws Exception {
 
             return curator.create().creatingParentsIfNeeded()
                     .withMode(CreateMode.PERSISTENT_SEQUENTIAL)
-                    .forPath(PATH_FOREVER + "/" + listenAddress + "-", buildData().getBytes());
+                    .forPath(foreverPath + "/" + listenAddress + "-", buildData().getBytes());
 
     }
 
@@ -228,8 +227,8 @@ public class SnowflakeZookeeperHolder {
      *
      * @param workerId workid值
      */
-    private void updateLocalWorkerId(int workerId) {
-        File leafConfFile = new File(PROP_PATH.replace("{port}", port));
+    private void updateLocalWorkerId(int workerId, String propPath) {
+        File leafConfFile = new File(propPath.replace("{port}", port));
         boolean exists = leafConfFile.exists();
         LOGGER.info("file exists status is {}", exists);
         if (exists) {
@@ -263,17 +262,14 @@ public class SnowflakeZookeeperHolder {
      *
      * @param connectionString    连接zk服务节点列表
      * @param retryPolicy         重试策略
-     * @param connectionTimeoutMs 连接超时时间
-     * @param sessionTimeoutMs    会话超时时间
      * @return {@link CuratorFramework}
      */
-    private CuratorFramework createWithOptions(String connectionString, RetryPolicy retryPolicy,
-                                               int connectionTimeoutMs, int sessionTimeoutMs) {
+    private CuratorFramework createWithOptions(String connectionString, RetryPolicy retryPolicy) {
         return CuratorFrameworkFactory.builder()
                 .connectString(connectionString)
                 .retryPolicy(retryPolicy)
-                .connectionTimeoutMs(connectionTimeoutMs)
-                .sessionTimeoutMs(sessionTimeoutMs)
+                .connectionTimeoutMs(10000)
+                .sessionTimeoutMs(6000)
                 .build();
     }
 
