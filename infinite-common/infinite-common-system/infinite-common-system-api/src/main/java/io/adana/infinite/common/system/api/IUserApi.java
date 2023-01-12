@@ -22,9 +22,9 @@ public interface IUserApi {
      * 创建系统新用户
      *
      * @param params 传入参数
-     * @return {@link java.lang.Integer}
+     * @return {@link java.lang.Boolean}
      */
-    Integer saveNewUser(@Valid UserCreateParam params);
+    Boolean saveNewUser(@Valid UserCreateParam params);
 
     /**
      * 更新系统用户信息

@@ -5,8 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import io.adana.infinite.common.web.domain.po.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 import lombok.experimental.Accessors;
 
 import java.time.LocalDateTime;

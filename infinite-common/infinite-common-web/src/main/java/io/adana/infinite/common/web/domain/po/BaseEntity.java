@@ -17,9 +17,6 @@ import java.time.LocalDateTime;
  * @date 2020-10-21 10:33
  */
 @Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class BaseEntity<T extends Model<?>> extends Model<T> {
 
