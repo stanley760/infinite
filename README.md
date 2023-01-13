@@ -10,6 +10,9 @@
 *[ ] 4.dubbo-cloud framework and call some service methods.
 
 *[ ] 5.add cache in system which can call in anywhere.
+     ~~~
+     local cache and system's cache
+     ~~~
 ### Reference Documentation
 For further reference, please consider the following sections:
 
@@ -22,9 +25,6 @@ For further reference, please consider the following sections:
   </a>
   <a href="https://github.com/xiaozhu188/electron-vue-cloud-music/releases">
     <img src="https://img.shields.io/github/v/release/xiaozhu188/electron-vue-cloud-music.svg?style=flat-square" alt="release">
-  </a>
-  <a href="https://github.com/xiaozhu188/electron-vue-cloud-music/releases/latest">
-    <img src="https://img.shields.io/github/downloads/xiaozhu188/electron-vue-cloud-music/total.svg?style=flat-square" alt="">
   </a>
   <a href="https://travis-ci.org/xiaozhu188/electron-vue-cloud-music/builds">
     <img src="https://www.travis-ci.org/xiaozhu188/electron-vue-cloud-music.svg?branch=master" alt="travis">
@@ -57,7 +57,7 @@ The following guides illustrate how to use some features concretely:
     
 * io.adana.infinite.common.web.utils.FunctionUtils
 
-run
+#### run
 ~~~
 UserBO user = new UserBO();
 user.setId(1L);
@@ -66,7 +66,7 @@ user.setGender(0);
 FunctionUtils.run(user.getId() == 1).handle(() -> user.setUserNo("NO1"), () -> user.setUserNo("NO999999"));
 ~~~
 
-apply
+#### apply
 ~~~
 UserBO user = new UserBO();
 user.setId(1L);

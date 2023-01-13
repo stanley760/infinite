@@ -15,6 +15,20 @@ import java.lang.annotation.*;
 public @interface DistributedId {
 
     /**
+     * column name
+     *
+     * @return {@link java.lang.String}
+     */
+    String value() default "";
+
+    /**
+     * the key which distinct in different bizs data model.
+     *
+     * @return {@link java.lang.String}
+     */
+    String key() default "";
+
+    /**
      * 指定id 生成模式, 默认为雪花算法
      *
      * @return {@link DistributedIdModel}
