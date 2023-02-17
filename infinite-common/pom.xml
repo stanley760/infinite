@@ -14,6 +14,7 @@
         <module>infinite-common-registercenter</module>
         <module>infinite-common-security</module>
         <module>infinite-common-system</module>
+        <module>infinite-common-distributed</module>
     </modules>
     <artifactId>infinite-common</artifactId>
     <packaging>pom</packaging>
