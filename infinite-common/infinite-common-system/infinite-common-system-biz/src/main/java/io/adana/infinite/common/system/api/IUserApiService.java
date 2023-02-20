@@ -11,9 +11,9 @@ import io.adana.infinite.common.system.domain.param.UserUpdateParam;
 import io.adana.infinite.common.system.domain.po.UserEntity;
 import io.adana.infinite.common.system.domain.vo.UserVO;
 import io.adana.infinite.common.system.service.IUserService;
-import io.adana.infinite.common.web.exception.BaseResponse;
-import io.adana.infinite.common.web.utils.CommonUtil;
-import io.adana.infinite.common.web.utils.bean.BeanCopyConverUtil;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.utils.CommonUtil;
+import io.adana.infinite.common.dependencies.utils.bean.BeanCopyConverUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 

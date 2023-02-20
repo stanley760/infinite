@@ -5,15 +5,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.adana.infinite.common.center.nacos.enums.ConfigFilePatternEnum;
 import io.adana.infinite.common.center.nacos.repository.CustomerNacosPropertySourceRepository;
 import io.adana.infinite.common.center.nacos.service.CustomerNacosConfigService;
-import io.adana.infinite.common.web.utils.DocumentUtil;
+import io.adana.infinite.common.dependencies.utils.DocumentUtil;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.config.YamlMapFactoryBean;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -96,7 +95,7 @@ public class CustomerNacosPropertySourceBuilder {
                 if (ConfigFilePatternEnum.YAML.getVal().equalsIgnoreCase(fileExtension) || ConfigFilePatternEnum.YML.getVal().equalsIgnoreCase(fileExtension)) {
                     YamlMapFactoryBean yamlFactory = new YamlMapFactoryBean();
                     yamlFactory.setResources(new ByteArrayResource(data.getBytes()));
-                    DocumentUtil.flattenedMap(dataMap, Objects.requireNonNull(yamlFactory.getObject()), Strings.EMPTY);
+                    DocumentUtil.flattenedMap(dataMap, Objects.requireNonNull(yamlFactory.getObject()), StringUtils.EMPTY);
                 }
                 // the file pattern of json
                 if (ConfigFilePatternEnum.JSON.getVal().equalsIgnoreCase(fileExtension)) {
@@ -104,7 +103,7 @@ public class CustomerNacosPropertySourceBuilder {
                     Map<String, Object> nacosDataMap = mapper.readValue(data, LinkedHashMap.class);
 
                     if (!CollectionUtils.isEmpty(nacosDataMap)) {
-                        DocumentUtil.flattenedMap(dataMap, nacosDataMap, Strings.EMPTY);
+                        DocumentUtil.flattenedMap(dataMap, nacosDataMap, StringUtils.EMPTY);
                     }
                 }
                 // the file pattern of xml.
@@ -137,7 +136,7 @@ public class CustomerNacosPropertySourceBuilder {
         try {
             DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             Document document = documentBuilder.parse(new InputSource(new StringReader(data)));
-            DocumentUtil.parseNodeList(document.getChildNodes(), dataMap, Strings.EMPTY);
+            DocumentUtil.parseNodeList(document.getChildNodes(), dataMap, StringUtils.EMPTY);
         } catch (Exception e) {
             throw new IOException("The xml content parse error.", e.getCause());
         }

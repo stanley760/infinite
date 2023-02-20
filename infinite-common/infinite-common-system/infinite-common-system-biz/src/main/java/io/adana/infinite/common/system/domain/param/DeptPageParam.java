@@ -1,6 +1,6 @@
 package io.adana.infinite.common.system.domain.param;
 
-import io.adana.infinite.common.web.domain.po.Page;
+import io.adana.infinite.common.dependencies.domain.po.Page;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

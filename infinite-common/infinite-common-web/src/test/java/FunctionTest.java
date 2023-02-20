@@ -1,5 +1,5 @@
-import io.adana.infinite.common.web.domain.bo.UserBO;
-import io.adana.infinite.common.web.utils.FunctionUtils;
+import io.adana.infinite.common.dependencies.domain.bo.UserBO;
+import io.adana.infinite.common.dependencies.utils.FunctionUtils;
 
 /**
  * @author ywb

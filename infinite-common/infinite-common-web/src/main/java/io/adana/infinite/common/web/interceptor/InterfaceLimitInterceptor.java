@@ -2,10 +2,10 @@ package io.adana.infinite.common.web.interceptor;
 
 import io.adana.infinite.common.web.annotation.RateLimit;
 import io.adana.infinite.common.web.config.RedisConfig;
-import io.adana.infinite.common.web.domain.consts.SymbolConstant;
-import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
-import io.adana.infinite.common.web.exception.BaseResponse;
-import io.adana.infinite.common.web.utils.GsonUtil;
+import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.utils.GsonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;

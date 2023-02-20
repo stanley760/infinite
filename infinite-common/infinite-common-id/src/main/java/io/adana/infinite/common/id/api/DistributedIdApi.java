@@ -1,6 +1,6 @@
 package io.adana.infinite.common.id.api;
 
-import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
 
 import java.util.List;
 

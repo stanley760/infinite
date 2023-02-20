@@ -93,6 +93,11 @@
                 <artifactId>infinite-common-security</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common-dependencies</artifactId>
+                <version>${revision}</version>
+            </dependency>
             <!--JWT(Json Web Token)-->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>

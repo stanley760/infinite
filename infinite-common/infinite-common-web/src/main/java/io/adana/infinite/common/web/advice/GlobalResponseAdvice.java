@@ -1,6 +1,6 @@
 package io.adana.infinite.common.web.advice;
 
-import io.adana.infinite.common.web.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;

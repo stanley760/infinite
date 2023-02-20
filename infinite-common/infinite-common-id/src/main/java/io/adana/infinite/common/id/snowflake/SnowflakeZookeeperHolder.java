@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.exception.IdGenerationException;
-import io.adana.infinite.common.web.exception.Asserts;
+import io.adana.infinite.common.dependencies.exception.Asserts;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

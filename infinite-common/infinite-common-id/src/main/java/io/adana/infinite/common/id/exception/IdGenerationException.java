@@ -1,7 +1,7 @@
 package io.adana.infinite.common.id.exception;
 
-import io.adana.infinite.common.web.domain.enums.ResultCodeEnum;
-import io.adana.infinite.common.web.exception.ResultCode;
+import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.dependencies.exception.ResultCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
