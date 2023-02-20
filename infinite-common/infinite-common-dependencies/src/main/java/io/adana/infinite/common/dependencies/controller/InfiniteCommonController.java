@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.controller;
+package io.adana.infinite.common.dependencies.controller;
 
 import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
