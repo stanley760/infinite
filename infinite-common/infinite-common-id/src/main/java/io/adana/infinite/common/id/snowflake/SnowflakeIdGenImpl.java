@@ -1,5 +1,6 @@
 package io.adana.infinite.common.id.snowflake;
 
+import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
@@ -125,7 +126,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
     @Override
     public BaseResponse<List<String>> getNextId(String prefix,String key, Long count) {
         BaseResponse<String> nextId = getNextId(prefix,key);
-        String idStr = CommonUtil.covert2Object(nextId, String.class);
+        String idStr = Json2ObjectUtil.covert2Object(nextId, String.class);
         String regx = "[^0-9]";
         long firstId = Long.parseLong(idStr.replaceAll(regx, ""));
         List<String> list = new CopyOnWriteArrayList<>();

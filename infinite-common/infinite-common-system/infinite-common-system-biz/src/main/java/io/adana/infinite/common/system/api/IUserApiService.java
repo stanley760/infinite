@@ -1,6 +1,7 @@
 package io.adana.infinite.common.system.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
 import io.adana.infinite.common.system.domain.enums.UserStatusEnum;
@@ -42,7 +43,7 @@ public class IUserApiService implements IUserApi {
     @Override
     public Boolean saveNewUser(UserCreateParam params) {
         BaseResponse<String> response = distributedIdApi.getNextId(UserConstant.SYSTEM_USER_ID_NAME);
-        Long id = CommonUtil.covert2Object(response, Long.class);
+        Long id = Json2ObjectUtil.covert2Object(response, Long.class);
         UserEntity userEntity = BeanCopyConverUtil.convertTo(params, UserEntity::new);
         userEntity.setId(id);
         // the status of a new user is setted enable in default
