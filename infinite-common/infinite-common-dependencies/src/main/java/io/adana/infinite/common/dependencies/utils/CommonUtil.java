@@ -27,8 +27,8 @@ public class CommonUtil {
 
     }
 
-    public static String getUUID() {
-        return UUID.randomUUID().toString().replaceAll("-", StringUtils.EMPTY);
+    public static String getUuid() {
+        return UUID.randomUUID().toString().replace("-", StringUtils.EMPTY);
     }
 
 
@@ -42,7 +42,7 @@ public class CommonUtil {
      */
     public static <T> Collection<T> requireCollectionNonEmpty(Collection<T> collection, String message) {
         if (collection == null || collection.isEmpty()) {
-            throw new RuntimeException(message);
+            throw new ServerException(message);
         }
         return collection;
     }

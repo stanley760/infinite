@@ -54,7 +54,7 @@ public class JwtUtil {
         claims.put(Claims.ISSUER, CommonConstant.PROJECT_COMMON_NAME);
         claims.put(Claims.ISSUED_AT, new Date());
         return Jwts.builder()
-                .setId(CommonUtil.getUUID())
+                .setId(CommonUtil.getUuid())
                 .setClaims(claims)
                 .setExpiration(generateExpirationDate())
                 .signWith(SignatureAlgorithm.HS256, secret)
