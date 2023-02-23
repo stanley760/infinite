@@ -7,7 +7,7 @@ import java.lang.annotation.*;
 /**
  * @author sakura
  * @date 2023-01-03 14:54
- * // TODO
+ * @description the annotation of which wired the value in the field automatically.
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

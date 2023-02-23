@@ -35,7 +35,50 @@ public class SymbolConstant {
      */
     public static final String SYMBOL_FORWARDSLASH = "/";
 
+    /**
+     * backslash
+     */
     public static final String SYMBOL_BACKSLASH = "\\";
+
+    /**
+     * dash
+     */
+    public static final String SYMBOL_DASH = "-";
+
+    /**
+     * dollar
+     */
+    public static final String SYMBOL_DOLLAR = "$";
+
+    /**
+     * left bracket
+     */
+    public static final String SYMBOL_LEFT_BRACKET = "(";
+
+    /**
+     * right bracket
+     */
+    public static final String SYMBOL_RIGHT_BRACKET = ")";
+
+    /**
+     * left brace
+     */
+    public static final String SYMBOL_LEFT_BRACE = "{";
+
+    /**
+     * right brace
+     */
+    public static final String SYMBOL_RIGHT_BRACE = "}";
+
+    /**
+     * left square bracket
+     */
+    public static final String SYMBOL_LEFT_SQUARE_BRACKET = "[";
+
+    /**
+     * right square bracket
+     */
+    public static final String SYMBOL_RIGHT_SQUARE_SQ_BRACKET = "]";
 
     private SymbolConstant() {
         // nothing to do.
