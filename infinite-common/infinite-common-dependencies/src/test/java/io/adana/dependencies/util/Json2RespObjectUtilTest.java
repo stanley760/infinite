@@ -1,7 +1,5 @@
 package io.adana.dependencies.util;
 
-import cn.hutool.core.util.ReflectUtil;
-import cn.hutool.http.HttpStatus;
 import io.adana.infinite.common.dependencies.domain.bo.UserBO;
 import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
@@ -9,12 +7,11 @@ import io.adana.infinite.common.dependencies.utils.CommonUtil;
 import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.lang.reflect.Field;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @author sakura
@@ -40,7 +37,7 @@ public class Json2RespObjectUtilTest {
     }
 
     @Data
-    class User{
+    class User {
         public Long id;
 
         public String userName;

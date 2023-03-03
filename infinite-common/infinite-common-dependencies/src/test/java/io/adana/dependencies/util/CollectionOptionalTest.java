@@ -1,0 +1,44 @@
+package io.adana.dependencies.util;
+
+import io.adana.infinite.common.dependencies.utils.CollectionOptional;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * @author sakura
+ * @description: collectionOptional unit testing which the function is similar to the class of Optional.
+ * @datetime 2023-03-03 14:30
+ * @version: 1.0
+ */
+@Slf4j
+@SpringBootTest
+public class CollectionOptionalTest {
+
+    @Test
+    public void testFunctional() {
+        List<String> strList = null;
+
+        CollectionOptional<String> nullList = CollectionOptional.ofNullable(strList);
+        boolean flag = nullList.isPresent();
+        log.info("--------------- isPresent --------------");
+        log.info("isPresent:{}", flag);
+        strList = new ArrayList<>();
+        strList.add("aaaa");
+        strList.add("Bbbb");
+        strList.add("cccc");
+        CollectionOptional<String> optionList = CollectionOptional.of(strList);
+        log.info("------------ ifPresent --------------");
+        optionList.ifPresent(ls -> ls.forEach(log::info));
+        Collection<String> strings = optionList.get();
+        log.info("----------------- get ---------------");
+        strings.forEach(log::info);
+        log.info("--------------- filter --------------");
+        CollectionOptional<String> cccc = optionList.filter(ls -> ls.contains("Bbbb"));
+        log.info("filter:{}",cccc.toString());
+    }
+}
