@@ -1,6 +1,7 @@
 package io.adana.infinite.common.system.api;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.system.domain.constant.UserConstant;
 import io.adana.infinite.common.system.domain.enums.UserStatusEnum;
@@ -11,9 +12,9 @@ import io.adana.infinite.common.system.domain.param.UserUpdateParam;
 import io.adana.infinite.common.system.domain.po.UserEntity;
 import io.adana.infinite.common.system.domain.vo.UserVO;
 import io.adana.infinite.common.system.service.IUserService;
-import io.adana.infinite.common.web.exception.BaseResponse;
-import io.adana.infinite.common.web.utils.CommonUtil;
-import io.adana.infinite.common.web.utils.bean.BeanCopyConverUtil;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.utils.CommonUtil;
+import io.adana.infinite.common.dependencies.utils.bean.BeanCopyConverUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
@@ -42,7 +43,7 @@ public class IUserApiService implements IUserApi {
     @Override
     public Boolean saveNewUser(UserCreateParam params) {
         BaseResponse<String> response = distributedIdApi.getNextId(UserConstant.SYSTEM_USER_ID_NAME);
-        Long id = CommonUtil.covert2Object(response, Long.class);
+        Long id = Json2ObjectUtil.covert2Object(response, Long.class);
         UserEntity userEntity = BeanCopyConverUtil.convertTo(params, UserEntity::new);
         userEntity.setId(id);
         // the status of a new user is setted enable in default

@@ -20,7 +20,6 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-common-web</artifactId>
-            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

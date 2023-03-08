@@ -1,7 +1,7 @@
 package io.adana.infinite.common.system.exception;
 
-import io.adana.infinite.common.web.domain.consts.CommonBzConstant;
-import io.adana.infinite.common.web.exception.ResultCode;
+import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
+import io.adana.infinite.common.dependencies.exception.ResultCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

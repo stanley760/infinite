@@ -1,7 +1,7 @@
 package io.adana.infinite.common.system.domain.dto;
 
 
-import io.adana.infinite.common.web.domain.po.Page;
+import io.adana.infinite.common.dependencies.domain.po.Page;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

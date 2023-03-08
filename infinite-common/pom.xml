@@ -8,12 +8,13 @@
         <version>${revision}</version>
     </parent>
     <modules>
-        <module>infinite-common-id</module>
         <module>infinite-common-web</module>
         <module>infinite-common-job</module>
         <module>infinite-common-registercenter</module>
         <module>infinite-common-security</module>
         <module>infinite-common-system</module>
+        <module>infinite-common-distributed</module>
+        <module>infinite-common-dependencies</module>
     </modules>
     <artifactId>infinite-common</artifactId>
     <packaging>pom</packaging>
