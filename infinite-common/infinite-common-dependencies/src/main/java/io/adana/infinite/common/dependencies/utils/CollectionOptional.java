@@ -15,6 +15,7 @@ import java.util.function.Supplier;
  * @datetime 2023-03-02 17:14
  * @version: 1.0
  */
+@SuppressWarnings("unchecked")
 public class CollectionOptional<E> {
 
     private static final CollectionOptional<?> EMPTY = new CollectionOptional<>();

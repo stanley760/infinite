@@ -1,16 +1,15 @@
 package io.adana.infinite.common.id.snowflake;
 
+import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.dependencies.exception.Asserts;
+import io.adana.infinite.common.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.dependencies.utils.IpUtil;
 import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.domain.snowflake.vo.PropertiesResponseVO;
 import io.adana.infinite.common.id.exception.IdGenerationException;
-import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
-import io.adana.infinite.common.dependencies.exception.Asserts;
-import io.adana.infinite.common.dependencies.exception.BaseResponse;
-import io.adana.infinite.common.dependencies.utils.CommonUtil;
-import io.adana.infinite.common.dependencies.utils.IpUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;

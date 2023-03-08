@@ -13,6 +13,7 @@
     <packaging>pom</packaging>
     <name>${project.artifactId}</name>
     <modules>
+        <module>infinite-common-distributed-id</module>
         <module>infinite-common-distributed-lock</module>
         <module>infinite-common-distributed-cache</module>
     </modules>
