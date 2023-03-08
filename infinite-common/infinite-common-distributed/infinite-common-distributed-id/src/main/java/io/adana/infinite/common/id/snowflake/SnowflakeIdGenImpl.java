@@ -74,6 +74,13 @@ public class SnowflakeIdGenImpl implements IdGenerator {
                 .build();
     }
 
+    /**
+     * 根据key生成对应的id
+     *
+     * @param prefix 前缀
+     * @param key 键名
+     * @return {@link BaseResponse<String>}
+     */
     @Override
     public synchronized BaseResponse<String> getNextId(String prefix, String key) {
         PropertiesResponseVO responseVO = loadProperties(key);
@@ -121,7 +128,14 @@ public class SnowflakeIdGenImpl implements IdGenerator {
 
     }
 
-
+    /**
+     * 根据键名和指定数量批量生成id
+     *
+     * @param prefix 前缀
+     * @param key   键名
+     * @param count 数量
+     * @return {@link BaseResponse}
+     */
     @Override
     public BaseResponse<List<String>> getNextId(String prefix,String key, Long count) {
         BaseResponse<String> nextId = getNextId(prefix,key);

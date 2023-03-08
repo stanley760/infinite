@@ -3,12 +3,11 @@ package io.adana.infinite.common.id.snowflake;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
+import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.exception.IdGenerationException;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
@@ -69,7 +68,7 @@ public class SnowflakeZookeeperHolder {
      */
     public Boolean init(String key) {
         //保存所有数据持久的节点
-        final String foreverPath = "/snowflake/" + leafProperties.getName() + "/" + key + "/forever";
+        final String foreverPath = "/snowflake/" + leafProperties.getName() + SymbolConstant.SYMBOL_FORWARDSLASH + key + "/forever";
         final String propPath = System.getProperty("java.io.tmpdir") + File.separator + leafProperties.getName() + "/leafconf/{port}/workerId.properties";
         try {
             CuratorFramework curator = createWithOptions(connectionString,
@@ -276,14 +275,44 @@ public class SnowflakeZookeeperHolder {
     /**
      * 上报数据结构
      */
-    @Setter
-    @Getter
-    @NoArgsConstructor
-    @AllArgsConstructor
     static class Endpoint {
         private String ip;
         private String port;
         private long timestamp;
+
+
+        public Endpoint() {
+            // do nothings.
+        }
+        public Endpoint(String ip, String port, long timestamp) {
+            this.ip = ip;
+            this.port = port;
+            this.timestamp = timestamp;
+        }
+
+        public String getIp() {
+            return ip;
+        }
+
+        public void setIp(String ip) {
+            this.ip = ip;
+        }
+
+        public String getPort() {
+            return port;
+        }
+
+        public void setPort(String port) {
+            this.port = port;
+        }
+
+        public long getTimestamp() {
+            return timestamp;
+        }
+
+        public void setTimestamp(long timestamp) {
+            this.timestamp = timestamp;
+        }
     }
 
 }
