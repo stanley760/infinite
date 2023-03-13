@@ -27,9 +27,9 @@
         <curator.version>2.6.0</curator.version>
         <apache.common.lang3.version>3.12.0</apache.common.lang3.version>
         <apache.common.collections4.version>4.4</apache.common.collections4.version>
-        <commons.io.version>2.4</commons.io.version>
+        <commons.io.version>2.7</commons.io.version>
         <gson.version>2.8.9</gson.version>
-        <redisson.version>3.11.5</redisson.version>
+        <redisson.version>3.19.0</redisson.version>
         <jackson.version>2.12.7.1</jackson.version>
         <jackson.core.version>2.12.7</jackson.core.version>
         <jjwt.version>0.9.0</jjwt.version>
@@ -178,7 +178,7 @@
             </dependency>
             <dependency>
                 <groupId>org.redisson</groupId>
-                <artifactId>redisson</artifactId>
+                <artifactId>redisson-spring-boot-starter</artifactId>
                 <version>${redisson.version}</version>
             </dependency>
             <dependency>
