@@ -22,7 +22,6 @@ import java.util.List;
  * @datetime 2023-03-14 17:23
  * @version: 1.0
  */
-@SuppressWarnings("unchecked")
 public class SpelExpUtil {
 
     private static final ParameterNameDiscoverer NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
