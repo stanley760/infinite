@@ -1,0 +1,34 @@
+package io.adana.infinite.common.lock.exception;
+
+import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
+import io.adana.infinite.common.dependencies.exception.ResultCode;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @author sakura
+ * @description: all
+ * @datetime 2023-03-15 17:30
+ * @version: 1.0
+ */
+@Getter
+@AllArgsConstructor
+public enum DistributedLockException implements ResultCode {
+
+    /**
+     * 获取distributedLock注解为空
+     */
+    ANNOTATION_VALUE_NOT_EMPTY(CommonBzConstant.SERVER_ERROR_CODE, "获取distributedLock注解为空"),
+    ;
+
+
+    /**
+     * code
+     */
+    private final int code;
+
+    /**
+     * message
+     */
+    private final String msg;
+}

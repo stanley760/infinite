@@ -14,6 +14,8 @@ public class DistributedLockConstant {
     public static final String CONFIG_LOCK_PREFIX = "infinite.distributed.lock";
 
 
+    public static final String DEFAULT_LOCK_PREFIX = "INFINITE_DISTRIBUTED_LOCK";
+
     private DistributedLockConstant() {
         // do nothing
     }

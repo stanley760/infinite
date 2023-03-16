@@ -80,6 +80,17 @@ public class SymbolConstant {
      */
     public static final String SYMBOL_RIGHT_SQUARE_SQ_BRACKET = "]";
 
+    /**
+     * hash
+     */
+    public static final String SYMBOL_HASH = "#";
+
+    /**
+     * asterisk
+     */
+    public static final String SYMBOL_ASTERISK = "*";
+
+
     private SymbolConstant() {
         // nothing to do.
     }

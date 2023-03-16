@@ -16,8 +16,7 @@ public class AopTargetUtils {
      * 获取 目标对象
      *
      * @param proxy 代理对象
-     * @return
-     * @throws Exception
+     * @return {@link java.lang.Object}
      */
     public static Object getTarget(Object proxy) {
 

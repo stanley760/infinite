@@ -1,0 +1,51 @@
+package io.adana.infinite.common.lock.aop;
+
+import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.dependencies.exception.Asserts;
+import io.adana.infinite.common.dependencies.utils.AopTargetUtils;
+import io.adana.infinite.common.lock.annotation.DistributedLock;
+import io.adana.infinite.common.lock.domain.DistributedLockProperties;
+import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
+import io.adana.infinite.common.lock.exception.DistributedLockException;
+import lombok.RequiredArgsConstructor;
+import org.aopalliance.intercept.MethodInterceptor;
+import org.aopalliance.intercept.MethodInvocation;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+
+import java.util.Objects;
+
+/**
+ * @author sakura
+ * @description:
+ * @datetime 2023-03-13 15:58
+ * @version: 1.0
+ */
+@RequiredArgsConstructor
+public class DistributedLockInterceptor implements MethodInterceptor {
+
+    private final DistributedLockProperties distributedLockProperties;
+
+    @Override
+    public Object invoke(MethodInvocation invocation) throws Throwable {
+
+        Object target = AopTargetUtils.getTarget(invocation.getThis());
+        // the result is which the target object equals with the source.
+        if (!Objects.equals(target.getClass(), invocation.getThis().getClass())) {
+            return invocation.proceed();
+        }
+        // get all attributions of the annotation which named DistributedLock
+        DistributedLock distributedLock = AnnotatedElementUtils.findMergedAnnotation(invocation.getMethod(),
+                DistributedLock.class);
+        Asserts.isFalse(Objects.isNull(distributedLock)).throwException(DistributedLockException.ANNOTATION_VALUE_NOT_EMPTY);
+        // the lock's name can be assembled from the configuration.
+        String prefixName = distributedLockProperties.getName();
+        String lockName = StringUtils.isBlank(prefixName) ? DistributedLockConstant.DEFAULT_LOCK_PREFIX : prefixName;
+        lockName.concat(SymbolConstant.SYMBOL_COLON)
+                .concat(StringUtils.isNotBlank(distributedLock.value()) ? distributedLock.value() : invocation.getMethod().getDeclaringClass().getName() + invocation.getMethod().getName())
+                .concat(SymbolConstant.SYMBOL_HASH);
+        // TODO BeanSolver set values.
+                // .concat(SpelExpUtil.getSpelExpressionKey(invocation, distributedLock.lockNames()));
+        return null;
+    }
+}
