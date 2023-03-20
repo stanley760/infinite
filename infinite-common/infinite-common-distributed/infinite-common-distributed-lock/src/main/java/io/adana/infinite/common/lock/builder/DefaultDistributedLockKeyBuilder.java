@@ -1,9 +1,11 @@
-package io.adana.infinite.common.dependencies.utils;
+package io.adana.infinite.common.lock.builder;
 
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import org.aopalliance.intercept.MethodInvocation;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.context.expression.MethodBasedEvaluationContext;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
@@ -18,26 +20,25 @@ import java.util.List;
 
 /**
  * @author sakura
- * @description: spel expression
- * @datetime 2023-03-14 17:23
+ * @description
+ * @datetime 2023-03-16 15:58
  * @version: 1.0
  */
-public class SpelExpUtil {
+public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuilder{
 
     private static final ParameterNameDiscoverer NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
     private static final ExpressionParser PARSER = new SpelExpressionParser();
 
-    /**
-     * get the special key from spel expression
-     *
-     * @param invocation an invocation to a method, given to an interceptor upon method-call.
-     * @param beanResolver A bean resolver can be registered with the evaluation context
-     * @param parameters  the parameter of a method.
-     * @return {@link String}
-     */
-    public static String getSpelExpressionKey(MethodInvocation invocation, BeanResolver beanResolver, String... parameters) {
-        if (parameters == null || parameters.length < 1) {
+    private final BeanResolver beanResolver;
+
+    public DefaultDistributedLockKeyBuilder(BeanFactory beanFactory) {
+        this.beanResolver = new BeanFactoryResolver(beanFactory);
+    }
+
+    @Override
+    public String assembleDistributedLockKey(MethodInvocation invocation, String... keys) {
+        if (keys == null || keys.length < 1) {
             return Strings.EMPTY;
         }
         Method method = invocation.getMethod();
@@ -46,13 +47,13 @@ public class SpelExpUtil {
         StandardEvaluationContext ctx = new MethodBasedEvaluationContext(null, method, args, NAME_DISCOVERER);
         ctx.setBeanResolver(beanResolver);
         // create a new List.
-        List<String> expressionKeys = new ArrayList<>(parameters.length);
-        for (String parameter : parameters) {
-            if (StringUtils.isBlank(parameter)) {
+        List<String> expressionKeys = new ArrayList<>(keys.length);
+        for (String key : keys) {
+            if (StringUtils.isBlank(key)) {
                 continue;
             }
-            String key = PARSER.parseExpression(parameter).getValue(ctx, String.class);
-            expressionKeys.add(key);
+            String name = PARSER.parseExpression(key).getValue(ctx, String.class);
+            expressionKeys.add(name);
         }
         return StringUtils.join(expressionKeys, SymbolConstant.SYMBOL_DOT);
     }

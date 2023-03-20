@@ -1,7 +1,9 @@
 package io.adana.infinite.common.dependencies.utils;
 
 import io.adana.infinite.common.dependencies.function.CallbackFunction;
-import io.adana.infinite.common.dependencies.function.ConditonalFunction;
+import io.adana.infinite.common.dependencies.function.ConditionalFunction;
+import io.adana.infinite.common.dependencies.function.ReverseConditionalFunction;
+import io.adana.infinite.common.dependencies.function.RightConditionalFunction;
 
 /**
  * TODO 功能待完善
@@ -20,13 +22,41 @@ public class FunctionUtils {
      * the defined body which don't need input arguments and out arguments.
      *
      * @param expression   the expression which result is boolean.
-     * @return  {@link ConditonalFunction}
+     * @return  {@link ConditionalFunction}
      */
-    public static ConditonalFunction run(Boolean expression) {
+    public static ConditionalFunction run(Boolean expression) {
         return (trueCondition, falseCondition) -> {
             if (Boolean.TRUE.equals(expression)) {
                 trueCondition.run();
             } else {
+                falseCondition.run();
+            }
+        };
+    }
+
+    /**
+     * call the body which the expression is true.
+     *
+     * @param expression the expression is true.
+     * @return {@link RightConditionalFunction}
+     */
+    public static RightConditionalFunction right(Boolean expression) {
+        return trueCondition -> {
+            if (Boolean.TRUE.equals(expression)) {
+                trueCondition.run();
+            }
+        };
+    }
+
+    /**
+     * call the body which the expression is false.
+     *
+     * @param expression the expression is false.
+     * @return {@link ReverseConditionalFunction}
+     */
+    public static ReverseConditionalFunction mistake(Boolean expression) {
+        return falseCondition -> {
+            if (Boolean.FALSE.equals(expression)) {
                 falseCondition.run();
             }
         };

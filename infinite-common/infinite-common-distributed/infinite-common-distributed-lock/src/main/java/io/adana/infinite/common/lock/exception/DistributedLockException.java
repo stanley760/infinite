@@ -19,6 +19,11 @@ public enum DistributedLockException implements ResultCode {
      * 获取distributedLock注解为空
      */
     ANNOTATION_VALUE_NOT_EMPTY(CommonBzConstant.SERVER_ERROR_CODE, "获取distributedLock注解为空"),
+
+    /**
+     * 获取锁对象实例为空
+     */
+    INSTANCE_NOT_NULL(CommonBzConstant.PARAM_INVALID_CODE, "获取锁对象实例不存在"),
     ;
 
 

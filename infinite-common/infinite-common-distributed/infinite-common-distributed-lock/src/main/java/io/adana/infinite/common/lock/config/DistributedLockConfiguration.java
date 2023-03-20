@@ -2,8 +2,10 @@ package io.adana.infinite.common.lock.config;
 
 import io.adana.infinite.common.lock.aop.DistributedLockAdvisor;
 import io.adana.infinite.common.lock.aop.DistributedLockInterceptor;
+import io.adana.infinite.common.lock.builder.DefaultDistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -22,6 +24,12 @@ import org.springframework.core.Ordered;
 public class DistributedLockConfiguration {
 
     private final DistributedLockProperties properties;
+
+    @Bean("defaultDistributedLockKeyBuilder")
+    @ConditionalOnMissingBean
+    public DefaultDistributedLockKeyBuilder defaultDistributedLockKeyBuilder(BeanFactory beanFactory) {
+        return new DefaultDistributedLockKeyBuilder(beanFactory);
+    }
 
     @Bean("distributedLockInterceptor")
     @ConditionalOnMissingBean

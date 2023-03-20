@@ -16,6 +16,11 @@ public class DistributedLockConstant {
 
     public static final String DEFAULT_LOCK_PREFIX = "INFINITE_DISTRIBUTED_LOCK";
 
+    /**
+     * the flag indicates the result is success.
+     */
+    public static final String FLAG_LOCK_SUCCESS = "ok";
+
     private DistributedLockConstant() {
         // do nothing
     }

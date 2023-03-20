@@ -27,7 +27,7 @@ public @interface DistributedLock {
      *
      * @return the name can be concated with the value.
      */
-    String[] lockNames() default "";
+    String[] names() default "";
 
     /**
      * expiration date should be longger than the time which in excuting the business.

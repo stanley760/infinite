@@ -7,7 +7,7 @@ package io.adana.infinite.common.dependencies.function;
  * @version: 1.0
  */
 @FunctionalInterface
-public interface ConditonalFunction {
+public interface ConditionalFunction {
 
     /**
      * handle by the expression's result which is true or false.
