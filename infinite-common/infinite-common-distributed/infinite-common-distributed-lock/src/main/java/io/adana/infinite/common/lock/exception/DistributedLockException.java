@@ -24,6 +24,8 @@ public enum DistributedLockException implements ResultCode {
      * 获取锁对象实例为空
      */
     INSTANCE_NOT_NULL(CommonBzConstant.PARAM_INVALID_CODE, "获取锁对象实例不存在"),
+
+    CURATOR_INSTANCE_NOT_STARTED(CommonBzConstant.SERVER_ERROR_CODE, "zookeeper client实例对象在获取锁前未被开启"),
     ;
 
 

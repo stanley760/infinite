@@ -1,11 +1,19 @@
 package io.adana.infinite.common.lock.service;
 
+import io.adana.infinite.common.dependencies.exception.Asserts;
+import io.adana.infinite.common.dependencies.exception.ServerException;
+import io.adana.infinite.common.dependencies.utils.FunctionUtils;
+import io.adana.infinite.common.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.imps.CuratorFrameworkState;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author sakura
@@ -18,15 +26,42 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
 
     private final CuratorFramework curator;
 
+    /**
+     * acquire the special lock
+     *
+     * @param key the key
+     * @param value  the value
+     * @param expireTime expiration date.
+     * @param acquireLockTimeout the max time that allow to acquire the lock.
+     * @return {@link InterProcessMutex}
+     */
     @Override
     public InterProcessMutex acquire(String key, String value, long expireTime, long acquireLockTimeout) {
         CuratorFrameworkState state = curator.getState();
-
-        return null;
+        Asserts.isFalse(!CuratorFrameworkState.STARTED.equals(state)).throwException(DistributedLockException.CURATOR_INSTANCE_NOT_STARTED);
+        final String path = "/distributed/lock/" + key;
+        InterProcessMutex mutex = new InterProcessMutex(curator, path);
+        try {
+            // 指定时间内获取互斥锁
+            boolean result = mutex.acquire(acquireLockTimeout, TimeUnit.MILLISECONDS);
+            return result ? mutex : null;
+        } catch (Exception e) {
+            log.info("acquiring the lock that errors:" ,e);
+            return null;
+        }
     }
 
     @Override
     public Boolean release(String lockKey, String value, InterProcessMutex instance) {
-        return null;
+        InterProcessMutex mutex = Optional.of(instance).orElseThrow(() -> {
+            throw new ServerException(DistributedLockException.INSTANCE_NOT_NULL.getMsg());
+        });
+        try {
+            mutex.release();
+            return true;
+        } catch (Exception e) {
+            log.info("releasing the lock that errors:" ,e);
+        }
+        return false;
     }
 }

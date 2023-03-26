@@ -10,6 +10,7 @@ import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.domain.snowflake.vo.PropertiesResponseVO;
 import io.adana.infinite.common.id.exception.IdGenerationException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
@@ -25,11 +26,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * @author sakura
  */
 @Slf4j
+@RequiredArgsConstructor
 @Service("snowflakeIdGenImpl")
 public class SnowflakeIdGenImpl implements IdGenerator {
 
-    @Autowired
-    private LeafProperties leafProperties;
+    private final LeafProperties leafProperties;
 
     private static final long WORKER_ID_BITS = 10L;
     /**
