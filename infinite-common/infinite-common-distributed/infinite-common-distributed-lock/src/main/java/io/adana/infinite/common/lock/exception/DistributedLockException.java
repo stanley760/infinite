@@ -25,7 +25,15 @@ public enum DistributedLockException implements ResultCode {
      */
     INSTANCE_NOT_NULL(CommonBzConstant.PARAM_INVALID_CODE, "获取锁对象实例不存在"),
 
+    /**
+     * zk 客户端未被启动
+     */
     CURATOR_INSTANCE_NOT_STARTED(CommonBzConstant.SERVER_ERROR_CODE, "zookeeper client实例对象在获取锁前未被开启"),
+
+    /**
+     * distributedLockProperties对象不能为空
+     */
+    PROPERITIES_NOT_BE_NULL(CommonBzConstant.SERVER_ERROR_CODE, "distributedlock properties 不允许为空, 检查下配置是否被注入spring中"),
     ;
 
 

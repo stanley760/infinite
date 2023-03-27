@@ -1,17 +1,16 @@
 package io.adana.infinite.common.lock.service;
 
+import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.ServerException;
-import io.adana.infinite.common.dependencies.utils.FunctionUtils;
+import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.common.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.imps.CuratorFrameworkState;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
-import org.springframework.stereotype.Service;
 
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -21,10 +20,9 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Service("zookeeperLockService")
 public class ZookeeperLockServiceImpl implements DistributedLockService<InterProcessMutex>{
 
-    private final CuratorFramework curator;
+    private final CuratorFramework curatorFramework;
 
     /**
      * acquire the special lock
@@ -37,10 +35,14 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
      */
     @Override
     public InterProcessMutex acquire(String key, String value, long expireTime, long acquireLockTimeout) {
-        CuratorFrameworkState state = curator.getState();
+        CuratorFrameworkState state = curatorFramework.getState();
         Asserts.isFalse(!CuratorFrameworkState.STARTED.equals(state)).throwException(DistributedLockException.CURATOR_INSTANCE_NOT_STARTED);
-        final String path = "/distributed/lock/" + key;
-        InterProcessMutex mutex = new InterProcessMutex(curator, path);
+        final String path = DistributedLockConstant.ZOOKEEPER_LOCK_NODE_PATH.concat(SymbolConstant.SYMBOL_FORWARDSLASH)
+                .concat(key)
+                .concat(SymbolConstant.SYMBOL_FORWARDSLASH)
+                .concat(value) ;
+        // create a shared reentrant lock
+        InterProcessMutex mutex = new InterProcessMutex(curatorFramework, path);
         try {
             // 指定时间内获取互斥锁
             boolean result = mutex.acquire(acquireLockTimeout, TimeUnit.MILLISECONDS);

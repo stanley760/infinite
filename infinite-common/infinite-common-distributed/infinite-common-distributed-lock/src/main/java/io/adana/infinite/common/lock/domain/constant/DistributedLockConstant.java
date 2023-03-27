@@ -21,6 +21,11 @@ public class DistributedLockConstant {
      */
     public static final String FLAG_LOCK_SUCCESS = "ok";
 
+    /**
+     * zk's node file's name
+     */
+    public static final String ZOOKEEPER_LOCK_NODE_PATH = "/lock";
+
     private DistributedLockConstant() {
         // do nothing
     }

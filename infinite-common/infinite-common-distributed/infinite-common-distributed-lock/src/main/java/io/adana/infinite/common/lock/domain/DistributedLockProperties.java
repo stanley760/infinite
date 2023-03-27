@@ -1,6 +1,7 @@
 package io.adana.infinite.common.lock.domain;
 
 import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
+import io.adana.infinite.common.lock.service.DistributedLockService;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -42,4 +43,9 @@ public class DistributedLockProperties {
      * and the default value is two hundred milliseconds.
      */
     private Long retryIntervalTimeout = 200L;
+
+    /**
+     * configure one or more implementations, and load the method order by item location.
+     */
+    private Class<? extends DistributedLockService>[] lockServices;
 }

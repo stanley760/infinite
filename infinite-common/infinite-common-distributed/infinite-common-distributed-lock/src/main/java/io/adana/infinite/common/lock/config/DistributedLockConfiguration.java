@@ -1,12 +1,18 @@
 package io.adana.infinite.common.lock.config;
 
+import io.adana.infinite.common.dependencies.domain.po.ZookeeperProperties;
 import io.adana.infinite.common.lock.aop.DistributedLockAdvisor;
 import io.adana.infinite.common.lock.aop.DistributedLockInterceptor;
 import io.adana.infinite.common.lock.builder.DefaultDistributedLockKeyBuilder;
+import io.adana.infinite.common.lock.builder.DistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
 import lombok.RequiredArgsConstructor;
+import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.CuratorFrameworkFactory;
+import org.apache.curator.retry.ExponentialBackoffRetry;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -20,10 +26,30 @@ import org.springframework.core.Ordered;
  */
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
-@EnableConfigurationProperties(DistributedLockProperties.class)
+@EnableConfigurationProperties(value = {DistributedLockProperties.class, ZookeeperProperties.class})
 public class DistributedLockConfiguration {
 
-    private final DistributedLockProperties properties;
+    private final DistributedLockProperties lockProperties;
+
+    private final ZookeeperProperties zkProperties;
+
+    /**
+     * create a Zookeeper framework-style client
+     *
+     * @return {@link CuratorFramework}
+     */
+    @Bean(initMethod = "start", destroyMethod = "close")
+    @ConditionalOnBean(CuratorFramework.class)
+    public CuratorFramework curatorFramework() {
+
+        return CuratorFrameworkFactory.builder()
+                .connectString(zkProperties.getZkServerNode())
+                .sessionTimeoutMs(zkProperties.getSessionTimeoutMills())
+                .connectionTimeoutMs(zkProperties.getConnectTimeoutMills())
+                .retryPolicy(new ExponentialBackoffRetry(zkProperties.getBaseSleepTimeMills(), zkProperties.getMaxRetries()))
+                .build();
+    }
+
 
     @Bean("defaultDistributedLockKeyBuilder")
     @ConditionalOnMissingBean
@@ -33,8 +59,9 @@ public class DistributedLockConfiguration {
 
     @Bean("distributedLockInterceptor")
     @ConditionalOnMissingBean
-    public DistributedLockInterceptor distributedLockInterceptor() {
-        // TODO
+    public DistributedLockInterceptor distributedLockInterceptor(DistributedLockKeyBuilder keyBuilder) {
+        // todo
+        //return new DistributedLockInterceptor(lockProperties, keyBuilder);
         return null;
     }
 

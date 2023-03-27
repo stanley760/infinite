@@ -11,7 +11,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
-import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.Timer;
@@ -23,7 +22,6 @@ import java.util.TimerTask;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Service("redisLockService")
 public class RedisLockServiceImpl implements DistributedLockService<String> {
 
     private final RedisTemplate<String, String> redisTemplate;

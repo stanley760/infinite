@@ -2,12 +2,13 @@ package io.adana.infinite.common.lock.aop;
 
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
-import io.adana.infinite.common.dependencies.utils.AopTargetUtils;
+import io.adana.infinite.common.dependencies.utils.CommonUtil;
 import io.adana.infinite.common.lock.annotation.DistributedLock;
 import io.adana.infinite.common.lock.builder.DistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
 import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.common.lock.exception.DistributedLockException;
+import io.adana.infinite.common.lock.service.DistributedLockService;
 import lombok.RequiredArgsConstructor;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
@@ -30,6 +31,8 @@ public class DistributedLockInterceptor implements MethodInterceptor {
 
     private final DistributedLockKeyBuilder distributedLockKeyBuilder;
 
+    private final DistributedLockService distributedLockService;
+
     @Override
     public Object invoke(MethodInvocation invocation) throws Throwable {
 
@@ -45,11 +48,16 @@ public class DistributedLockInterceptor implements MethodInterceptor {
         // the lock's name can be assembled from the configuration.
         String prefixName = distributedLockProperties.getName();
         String lockName = StringUtils.isBlank(prefixName) ? DistributedLockConstant.DEFAULT_LOCK_PREFIX : prefixName;
+        // assemble a lock name which is completed.
         lockName.concat(SymbolConstant.SYMBOL_COLON)
                 .concat(StringUtils.isNotBlank(distributedLock.value()) ? distributedLock.value() : invocation.getMethod().getDeclaringClass().getName() + invocation.getMethod().getName())
                 .concat(SymbolConstant.SYMBOL_HASH)
                 .concat(distributedLockKeyBuilder.assembleDistributedLockKey(invocation, distributedLock.names()));
+        String lockValue = CommonUtil.getUuid();
+        // call the
 
+        // todo 调用factory方法
+        //distributedLockService.acquire(lockName, lockValue, distributedLock.expire(), distributedLock.acquireLockTimeout());
         return null;
     }
 }
