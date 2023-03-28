@@ -12,7 +12,7 @@
     <artifactId>infinite-common-distributed-id</artifactId>
     <packaging>jar</packaging>
 
-    <name>infinite-common-distributed-id</name>
+    <name>${project.artifactId}</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

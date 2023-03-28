@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.stereotype.Service;
 
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -18,6 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @date 2023-03-17 11:48
  */
 @Slf4j
+@Service("redissonLockService")
 @RequiredArgsConstructor
 public class RedissonLockServiceImpl implements DistributedLockService<RLock> {
 

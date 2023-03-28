@@ -4,7 +4,6 @@ import io.adana.infinite.common.dependencies.domain.consts.CommonConfigConstant;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 
 /**
@@ -19,11 +18,10 @@ import org.springframework.stereotype.Component;
 public class ZookeeperProperties {
 
     /**
-     *
+     * ZooKeeper server IP list
+     * Include IP and port, such as: ZkNode1:2181,ZkNode2:2181
      */
     private String zkServerNode;
-
-    private String zkServerNamespace;
 
     /**
      * The initial value of milliseconds for the retry interval

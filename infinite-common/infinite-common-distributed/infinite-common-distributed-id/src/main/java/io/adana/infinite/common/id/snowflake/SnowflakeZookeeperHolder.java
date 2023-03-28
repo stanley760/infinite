@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
-import org.apache.curator.RetryPolicy;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
 import org.apache.curator.retry.RetryUntilElapsed;
@@ -23,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -63,6 +63,7 @@ public class SnowflakeZookeeperHolder {
 
     /**
      * 程序初始化
+     * todo 拆分逻辑，优化配置
      *
      * @return {@link java.lang.Boolean}
      */
@@ -71,8 +72,7 @@ public class SnowflakeZookeeperHolder {
         final String foreverPath = "/snowflake/" + leafProperties.getName() + SymbolConstant.SYMBOL_FORWARDSLASH + key + "/forever";
         final String propPath = System.getProperty("java.io.tmpdir") + File.separator + leafProperties.getName() + "/leafconf/{port}/workerId.properties";
         try {
-            CuratorFramework curator = createWithOptions(connectionString,
-                    new RetryUntilElapsed(1000, 4));
+            CuratorFramework curator = createWithOptions(connectionString);
             curator.start();
             Stat stat = curator.checkExists().forPath(foreverPath);
             if (stat == null) {
@@ -232,7 +232,7 @@ public class SnowflakeZookeeperHolder {
         LOGGER.info("file exists status is {}", exists);
         if (exists) {
             try {
-                FileUtils.writeStringToFile(leafConfFile, "workerId=" + workerId, false);
+                FileUtils.writeStringToFile(leafConfFile, "workerId=" + workerId, Charset.defaultCharset(), false);
                 LOGGER.info("update file cache workerId is {}", workerId);
             } catch (IOException e) {
                 LOGGER.error("update file cache error ", e);
@@ -244,7 +244,7 @@ public class SnowflakeZookeeperHolder {
                 LOGGER.info("init local file cache create parent dis status is {}, worker id is {}", mkdirs, workerId);
                 if (mkdirs) {
                     if (leafConfFile.createNewFile()) {
-                        FileUtils.writeStringToFile(leafConfFile, "workerId=" + workerId, false);
+                        FileUtils.writeStringToFile(leafConfFile, "workerId=" + workerId, Charset.defaultCharset(), false);
                         LOGGER.info("local file cache workerId is {}", workerId);
                     }
                 } else {
@@ -260,13 +260,12 @@ public class SnowflakeZookeeperHolder {
      * 给定默认参数
      *
      * @param connectionString    连接zk服务节点列表
-     * @param retryPolicy         重试策略
      * @return {@link CuratorFramework}
      */
-    private CuratorFramework createWithOptions(String connectionString, RetryPolicy retryPolicy) {
+    private CuratorFramework createWithOptions(String connectionString) {
         return CuratorFrameworkFactory.builder()
                 .connectString(connectionString)
-                .retryPolicy(retryPolicy)
+                .retryPolicy(new RetryUntilElapsed(1000, 4))
                 .connectionTimeoutMs(10000)
                 .sessionTimeoutMs(6000)
                 .build();

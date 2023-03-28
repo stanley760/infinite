@@ -33,7 +33,7 @@ public enum DistributedLockException implements ResultCode {
     /**
      * distributedLockProperties对象不能为空
      */
-    PROPERITIES_NOT_BE_NULL(CommonBzConstant.SERVER_ERROR_CODE, "distributedlock properties 不允许为空, 检查下配置是否被注入spring中"),
+    PROPERITIES_NOT_BE_NULL(CommonBzConstant.SERVER_ERROR_CODE, "配置信息不允许为空, 检查配置文件是否存在,并被注入spring中"),
     ;
 
 

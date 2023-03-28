@@ -1,11 +1,10 @@
 package io.adana.infinite.common.lock.config;
 
 import io.adana.infinite.common.dependencies.domain.po.ZookeeperProperties;
-import io.adana.infinite.common.lock.aop.DistributedLockAdvisor;
-import io.adana.infinite.common.lock.aop.DistributedLockInterceptor;
 import io.adana.infinite.common.lock.builder.DefaultDistributedLockKeyBuilder;
-import io.adana.infinite.common.lock.builder.DistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
+import io.adana.infinite.common.lock.factory.DistributedLockFactory;
+import io.adana.infinite.common.lock.service.DistributedLockService;
 import lombok.RequiredArgsConstructor;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
@@ -16,7 +15,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.Ordered;
+
+import java.util.List;
 
 /**
  * @author sakura
@@ -26,6 +28,7 @@ import org.springframework.core.Ordered;
  */
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
+@ComponentScan(basePackages = {"io.adana.infinite.common.lock.*"})
 @EnableConfigurationProperties(value = {DistributedLockProperties.class, ZookeeperProperties.class})
 public class DistributedLockConfiguration {
 
@@ -50,24 +53,32 @@ public class DistributedLockConfiguration {
                 .build();
     }
 
+    /**
+     * defined a bean with the name is distributedLockFactory to spring container.
+     *
+     * @param services releated with different implementations.
+     * @return {@link DistributedLockFactory}
+     */
+    @Bean("distributedLockFactory")
+    @ConditionalOnMissingBean
+    public DistributedLockFactory distributedLockFactory(List<DistributedLockService<?>> services) {
+        DistributedLockFactory factory = new DistributedLockFactory();
+        factory.setLockProperties(lockProperties);
+        factory.setLockServices(services);
+        return factory;
+    }
 
+
+    /**
+     * defined a bean with a parser from which're the annotation's properties.
+     *
+     * @param beanFactory {@link BeanFactory}
+     * @return {@link DefaultDistributedLockKeyBuilder}
+     */
     @Bean("defaultDistributedLockKeyBuilder")
     @ConditionalOnMissingBean
     public DefaultDistributedLockKeyBuilder defaultDistributedLockKeyBuilder(BeanFactory beanFactory) {
         return new DefaultDistributedLockKeyBuilder(beanFactory);
     }
 
-    @Bean("distributedLockInterceptor")
-    @ConditionalOnMissingBean
-    public DistributedLockInterceptor distributedLockInterceptor(DistributedLockKeyBuilder keyBuilder) {
-        // todo
-        //return new DistributedLockInterceptor(lockProperties, keyBuilder);
-        return null;
-    }
-
-    @Bean("distributedLockAdvisor")
-    @ConditionalOnMissingBean
-    public DistributedLockAdvisor distributedLockAdvisor(DistributedLockInterceptor distributedLockInterceptor) {
-        return new DistributedLockAdvisor(distributedLockInterceptor);
-    }
 }

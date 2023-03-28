@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -59,8 +58,9 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         Asserts.isTrue(timeGen() > twepoch).throwException(IdGenerationException.TWEPOCH_BEHIND_CURRENT_TIME);
         // 获取当前服务器ip地址
         final String ip = IpUtil.getIp();
+        // TODO 参数修改
         SnowflakeZookeeperHolder holder = new SnowflakeZookeeperHolder(ip, port, zkAddress, leafProperties);
-        log.info("twepoch:{} ,ip:{} ,zkAddress:{} port:{}", twepoch, ip, zkAddress, port);
+
         Boolean initFlag = holder.init(key);
         Asserts.isTrue(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
 
