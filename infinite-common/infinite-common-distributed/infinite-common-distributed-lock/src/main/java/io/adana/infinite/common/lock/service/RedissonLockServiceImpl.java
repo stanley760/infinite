@@ -35,7 +35,8 @@ public class RedissonLockServiceImpl implements DistributedLockService<RLock> {
      */
     @Override
     public RLock acquire(String key, String value, long expireTime, long acquireLockTimeout) {
-        RLock instance = redissonClient.getLock(key);
+        RLock instance = redissonClient.getLock(key + value);
+        Asserts.isFalse(Objects.isNull(instance)).throwException(DistributedLockException.INSTANCE_NOT_NULL);
         try {
             boolean result = instance.tryLock(acquireLockTimeout, expireTime, TimeUnit.MILLISECONDS);
             return result ? instance : null;
@@ -49,13 +50,13 @@ public class RedissonLockServiceImpl implements DistributedLockService<RLock> {
     /**
      * release the special lock
      *
-     * @param lockKey  the key.
+     * @param key  the key.
      * @param value    the value
      * @param instance the lock instance.
      * @return {@link java.lang.Boolean}
      */
     @Override
-    public Boolean release(String lockKey, String value, RLock instance) {
+    public Boolean release(String key, String value, RLock instance) {
         Asserts.isFalse(Objects.isNull(instance)).throwException(DistributedLockException.INSTANCE_NOT_NULL);
         // Unlocks the lock and reture the result.
         AtomicBoolean result = new AtomicBoolean(false);

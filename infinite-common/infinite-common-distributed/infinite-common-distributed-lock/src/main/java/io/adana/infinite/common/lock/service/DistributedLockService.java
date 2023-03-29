@@ -21,10 +21,10 @@ public interface DistributedLockService<T> {
     /**
      * the function of release the special lock.
      *
-     * @param lockKey the key.
-     * @param value  the value
+     * @param key the key of the lock.
+     * @param value  the value of the lock.
      * @param instance the lock instance.
      * @return {@link java.lang.Boolean}
      */
-    Boolean release(String lockKey, String value, T instance);
+    Boolean release(String key, String value, T instance);
 }

@@ -1,8 +1,10 @@
 package io.adana.infinite.common.lock.config;
 
 import io.adana.infinite.common.dependencies.domain.po.ZookeeperProperties;
+import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.lock.builder.DefaultDistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
+import io.adana.infinite.common.lock.exception.DistributedLockException;
 import io.adana.infinite.common.lock.factory.DistributedLockFactory;
 import io.adana.infinite.common.lock.service.DistributedLockService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.Ordered;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * @author sakura
@@ -44,7 +47,7 @@ public class DistributedLockConfiguration {
     @Bean(initMethod = "start", destroyMethod = "close")
     @ConditionalOnBean(CuratorFramework.class)
     public CuratorFramework curatorFramework() {
-
+        Asserts.isFalse(Objects.isNull(zkProperties)).throwException(DistributedLockException.PROPERITIES_NOT_BE_NULL);
         return CuratorFrameworkFactory.builder()
                 .connectString(zkProperties.getZkServerNode())
                 .sessionTimeoutMs(zkProperties.getSessionTimeoutMills())
@@ -64,6 +67,7 @@ public class DistributedLockConfiguration {
     public DistributedLockFactory distributedLockFactory(List<DistributedLockService<?>> services) {
         DistributedLockFactory factory = new DistributedLockFactory();
         factory.setLockProperties(lockProperties);
+        // transfer the parameter thought invoking the method
         factory.setLockServices(services);
         return factory;
     }

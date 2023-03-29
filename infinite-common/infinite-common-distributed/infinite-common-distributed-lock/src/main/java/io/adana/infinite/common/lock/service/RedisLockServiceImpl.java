@@ -31,6 +31,8 @@ public class RedisLockServiceImpl implements DistributedLockService<String> {
     private final DistributedLockProperties properties;
 
     /**
+     * acquire the special lock.
+     *
      * @param key                the key
      * @param value              the value
      * @param expireTime         expiration date.

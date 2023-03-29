@@ -1,9 +1,10 @@
 package io.adana.infinite.common.lock.builder;
 
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
-import org.aopalliance.intercept.MethodInvocation;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.context.expression.MethodBasedEvaluationContext;
@@ -37,12 +38,13 @@ public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuild
     }
 
     @Override
-    public String assembleDistributedLockKey(MethodInvocation invocation, String... keys) {
+    public String assembleDistributedLockKey(ProceedingJoinPoint point, String... keys) {
         if (keys == null || keys.length < 1) {
             return Strings.EMPTY;
         }
-        Method method = invocation.getMethod();
-        Object[] args = invocation.getArguments();
+        MethodSignature signature = (MethodSignature)point.getSignature();
+        Method method = signature.getMethod();
+        Object[] args = point.getArgs();
         // evaluation context
         StandardEvaluationContext ctx = new MethodBasedEvaluationContext(null, method, args, NAME_DISCOVERER);
         ctx.setBeanResolver(beanResolver);

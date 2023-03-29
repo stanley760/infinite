@@ -2,6 +2,7 @@ package io.adana.infinite.common.lock.factory;
 
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
+import io.adana.infinite.common.lock.domain.po.DistributedLockInfo;
 import io.adana.infinite.common.lock.exception.DistributedLockException;
 import io.adana.infinite.common.lock.service.DistributedLockService;
 import lombok.Setter;
@@ -30,14 +31,35 @@ public class DistributedLockFactory implements InitializingBean {
     @Setter
     private List<DistributedLockService<?>> lockServices;
 
-    // todo acquire
+    /**
+     * acquire the special lock.
+     *
+     * @param key the key of the lock.
+     * @param value the value of the lock.
+     * @param expireTime expiration date.
+     * @param acquireLockTimeout the max time of allow acquiring to get the lock.
+     * @param lockServices one or many lock implementations
+     * @return {@link DistributedLockInfo}
+     */
+    public DistributedLockInfo acquire(String key, String value, long expireTime, long acquireLockTimeout, Class<? extends DistributedLockService> lockServices) {
+        // todo
+        return null;
+    }
 
-    // todo release
-
+    /**
+     * unlock the special lock.
+     *
+     * @param lock the entity of lock.
+     * @return {@link java.lang.Boolean}
+     */
+    public Boolean release(DistributedLockInfo lock) {
+        // todo
+        return false;
+    }
 
     @Override
     public void afterPropertiesSet() throws Exception {
         Asserts.isFalse(Objects.isNull(lockProperties)).throwException(DistributedLockException.PROPERITIES_NOT_BE_NULL);
-        // todo
+        //todo check some parameteres of the setting's file
     }
 }

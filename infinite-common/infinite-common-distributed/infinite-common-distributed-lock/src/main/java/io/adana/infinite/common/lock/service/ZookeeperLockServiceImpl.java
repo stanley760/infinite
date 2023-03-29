@@ -2,7 +2,6 @@ package io.adana.infinite.common.lock.service;
 
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
-import io.adana.infinite.common.dependencies.exception.ServerException;
 import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.common.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +11,7 @@ import org.apache.curator.framework.imps.CuratorFrameworkState;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -55,13 +54,20 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
         }
     }
 
+    /**
+     * unlock the special lock.
+     *
+     * @param key the key.
+     * @param value  the value
+     * @param instance the lock instance.
+     * @return {@link java.lang.Boolean}
+     */
     @Override
-    public Boolean release(String lockKey, String value, InterProcessMutex instance) {
-        InterProcessMutex mutex = Optional.of(instance).orElseThrow(() -> {
-            throw new ServerException(DistributedLockException.INSTANCE_NOT_NULL.getMsg());
-        });
+    public Boolean release(String key, String value, InterProcessMutex instance) {
+        Asserts.isFalse(Objects.isNull(instance)).throwException(DistributedLockException.INSTANCE_NOT_NULL);
+
         try {
-            mutex.release();
+            instance.release();
             return true;
         } catch (Exception e) {
             log.info("releasing the lock that errors:" ,e);

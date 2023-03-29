@@ -47,5 +47,5 @@ public class DistributedLockProperties {
     /**
      * configure one or more implementations, and load the method order by item location.
      */
-    private Class<? extends DistributedLockService>[] lockServices;
+    private Class<? extends DistributedLockService<?>> lockService;
 }

@@ -1,5 +1,7 @@
 package io.adana.infinite.common.lock.annotation;
 
+import io.adana.infinite.common.lock.service.DistributedLockService;
+
 import java.lang.annotation.*;
 
 /**
@@ -10,13 +12,12 @@ import java.lang.annotation.*;
  */
 @Documented
 @Inherited
-@Target(value = ElementType.METHOD)
+@Target(value = {ElementType.METHOD, ElementType.TYPE})
 @Retention(value = RetentionPolicy.RUNTIME)
 public @interface DistributedLock {
 
     /**
-     * the name of lock the method. we could rename it which is the package's name,  the class's name and
-     * the method's name in generally.
+     * the value is the only identification of the data.
      *
      * @return {@link java.lang.String}
      */
@@ -50,4 +51,7 @@ public @interface DistributedLock {
      * @return {@link java.lang.Boolean} the flag represents the lock which can release automatically or not.
      */
     boolean lockReleaseAutomatically() default true;
+
+
+    Class<? extends DistributedLockService> lockService() default DistributedLockService.class;
 }

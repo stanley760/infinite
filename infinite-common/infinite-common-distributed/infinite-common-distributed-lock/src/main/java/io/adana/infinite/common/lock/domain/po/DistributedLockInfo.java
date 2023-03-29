@@ -16,14 +16,16 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DistributedLock {
+public class DistributedLockInfo {
 
     /**
      * the prefix name of the lock.
      */
     private String key;
 
-
+    /**
+     * the data is the
+     */
     private String value;
 
     /**
