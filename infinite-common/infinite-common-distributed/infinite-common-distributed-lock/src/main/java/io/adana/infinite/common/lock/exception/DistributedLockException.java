@@ -60,7 +60,25 @@ public enum DistributedLockException implements ResultCode {
      */
     RETRY_TIMES_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, "retryTimes must not be a negative value."),
 
-    RETRY_TIMEOUT_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, ""),
+    /**
+     * 重试超时时间不能为负数
+     */
+    RETRY_TIMEOUT_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, "retry timeout not be least than zero."),
+
+    /**
+     * 锁前缀不能为空
+     */
+    LOCK_PREFIX_NAME_NOT_BE_NULL(CommonBzConstant.PARAM_INVALID_CODE, "lock's prefix name must not be blank."),
+
+    /**
+     * 锁的实现类必须存在一个以上
+     */
+    LOCK_IMPLEMENTATION_NOT_BE_EMPTY(CommonBzConstant.PARAM_INVALID_CODE, "lock's implementation must be one or more existed at least."),
+
+    /**
+     * 当前的锁实现类不能为空
+     */
+    CURRENT_LOCK_IMPLEMENTATION_NOT_BE_EMPTY(CommonBzConstant.PARAM_INVALID_CODE, "current lock's implementation must not be null."),
     ;
 
 

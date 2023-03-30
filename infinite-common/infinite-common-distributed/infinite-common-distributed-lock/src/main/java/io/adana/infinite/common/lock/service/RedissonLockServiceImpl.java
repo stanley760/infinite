@@ -64,6 +64,7 @@ public class RedissonLockServiceImpl implements DistributedLockService<RLock> {
             try {
                 result.set(instance.forceUnlockAsync().get());
             } catch (InterruptedException | ExecutionException e) {
+                Thread.currentThread().interrupt();
                 log.info("unlock error: ", e);
             }
         }, () -> result.set(false));

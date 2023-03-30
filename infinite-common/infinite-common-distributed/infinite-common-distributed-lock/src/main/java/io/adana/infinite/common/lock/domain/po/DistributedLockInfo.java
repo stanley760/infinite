@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DistributedLockInfo {
+public class DistributedLockInfo<T> {
 
     /**
      * the prefix name of the lock.
@@ -27,6 +27,7 @@ public class DistributedLockInfo {
      * the data is the
      */
     private String value;
+
 
     /**
      * the expiration date, the unit is a millisecond and the default is 30 sec.
@@ -40,18 +41,12 @@ public class DistributedLockInfo {
     private Long acquireLockTimeout;
 
     /**
-     * the retry times when acquire the lock failed.
+     * lock's implementation.
      */
-    private Integer retryTimes;
-
-    /**
-     * ther interval time when acquire the lock failed. the unit is a millisecond,
-     * and the default value is two hundred milliseconds.
-     */
-    private Long retryIntervalTimeout;
+    private T instance;
 
     /**
      * configure one or more implementations, and load the method order by item location.
      */
-    private DistributedLockService<?>[] lockServices;
+    private DistributedLockService<?> lockService;
 }
