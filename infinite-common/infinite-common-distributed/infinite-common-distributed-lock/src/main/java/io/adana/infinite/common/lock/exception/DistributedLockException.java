@@ -44,6 +44,23 @@ public enum DistributedLockException implements ResultCode {
      * 释放锁失败，检查释放锁
      */
     RELEASE_LOCK_FAILURE(CommonBzConstant.SERVER_ERROR_CODE, "release the lock failed, and check itself."),
+
+    /**
+     * 获取锁超时时间必须大于0
+     */
+    ACQUIRE_TIMEOUT_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, "acquire timeout must not be least than zero."),
+
+    /**
+     * 锁过期时间必须大于等于-1
+     */
+    EXPIRE_MUST_BE_LARGE_THAN_MINUS_TWO(CommonBzConstant.PARAM_INVALID_CODE, "expiration date must be large than minus one."),
+
+    /**
+     * 重试次数不能为负数
+     */
+    RETRY_TIMES_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, "retryTimes must not be a negative value."),
+
+    RETRY_TIMEOUT_NOT_BE_LEAST_ZERO(CommonBzConstant.PARAM_INVALID_CODE, ""),
     ;
 
 

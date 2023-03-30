@@ -59,7 +59,18 @@ public class DistributedLockFactory implements InitializingBean {
 
     @Override
     public void afterPropertiesSet() throws Exception {
+        //check some parameteres of the setting's file
+        checkConfigItems();
+    }
+
+    /**
+     *
+     */
+    private void checkConfigItems() {
         Asserts.isFalse(Objects.isNull(lockProperties)).throwException(DistributedLockException.PROPERITIES_NOT_BE_NULL);
-        //todo check some parameteres of the setting's file
+        Asserts.isFalse(lockProperties.getAcquireLockTimeout() < 0).throwException(DistributedLockException.ACQUIRE_TIMEOUT_NOT_BE_LEAST_ZERO);
+        Asserts.isFalse(lockProperties.getExpire() < -1).throwException(DistributedLockException.EXPIRE_MUST_BE_LARGE_THAN_MINUS_TWO);
+        Asserts.isFalse(lockProperties.getRetryTimes() < 0).throwException(DistributedLockException.RETRY_TIMES_NOT_BE_LEAST_ZERO);
+        Asserts.isFalse(lockProperties.getRetryIntervalTimeout() < 0).throwException(DistributedLockException.RETRY_TIMEOUT_NOT_BE_LEAST_ZERO);
     }
 }

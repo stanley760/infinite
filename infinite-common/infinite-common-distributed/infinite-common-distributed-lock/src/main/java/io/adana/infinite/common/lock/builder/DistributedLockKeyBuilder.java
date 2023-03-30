@@ -2,6 +2,10 @@ package io.adana.infinite.common.lock.builder;
 
 import org.aspectj.lang.ProceedingJoinPoint;
 
+/**
+ * @author sakura
+ * @date 2023-03-30 14:04
+ */
 public interface DistributedLockKeyBuilder {
 
     /**
