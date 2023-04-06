@@ -14,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -30,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @SuppressWarnings("unchecked")
 public class DistributedLockFactory implements InitializingBean {
 
-    private static final ConcurrentHashMap<Class<? extends DistributedLockService>, DistributedLockService<?>> SERVICE_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<? extends DistributedLockService>, DistributedLockService<?>> SERVICE_CACHE = new ConcurrentHashMap<>();
 
     @Setter
     private DistributedLockProperties lockProperties;
@@ -101,14 +102,10 @@ public class DistributedLockFactory implements InitializingBean {
     public void afterPropertiesSet() throws Exception {
         //check some parameteres of the setting's file
         checkConfigItems();
-        lockServices.forEach(lock -> {
-            SERVICE_CACHE.put(lock.getClass(), lock);
-        });
+        lockServices.forEach(lock -> SERVICE_CACHE.put(lock.getClass(), lock));
         Class<? extends DistributedLockService<?>> currentLock = lockProperties.getLockService();
-        FunctionUtils.run(Objects.isNull(currentLock)).handle(() -> {
-            this.currentLockService = lockServices.get(0);
-        }, () -> {
-            this.currentLockService = SERVICE_CACHE.get(currentLockService);
+        FunctionUtils.run(Objects.isNull(currentLock)).handle(() -> this.currentLockService = lockServices.get(0), () -> {
+            this.currentLockService = SERVICE_CACHE.get(currentLock);
             Asserts.isFalse(Objects.isNull(this.currentLockService)).
                     throwException(DistributedLockException.CURRENT_LOCK_IMPLEMENTATION_NOT_BE_EMPTY);
         });
