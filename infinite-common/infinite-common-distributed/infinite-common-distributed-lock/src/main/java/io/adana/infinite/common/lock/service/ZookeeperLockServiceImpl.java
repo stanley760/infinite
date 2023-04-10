@@ -64,8 +64,7 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
      */
     @Override
     public Boolean release(String key, String value, InterProcessMutex instance) {
-        Asserts.isFalse(Objects.isNull(instance)).throwException(DistributedLockException.INSTANCE_NOT_NULL);
-
+        Objects.requireNonNull(instance, DistributedLockException.INSTANCE_NOT_NULL.getMsg());
         try {
             instance.release();
             return true;
