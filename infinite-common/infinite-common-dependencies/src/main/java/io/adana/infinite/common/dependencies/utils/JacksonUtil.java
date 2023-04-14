@@ -3,6 +3,7 @@ package io.adana.infinite.common.dependencies.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.adana.infinite.common.dependencies.exception.ServerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,7 +19,11 @@ import java.util.Set;
 public class JacksonUtil {
     private static final Logger logger = LoggerFactory.getLogger(JacksonUtil.class);
 
-    public static ObjectMapper objectMapper = new ObjectMapper();
+    public static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    private JacksonUtil() {
+
+    }
 
     /**
      * java 对象转化为json字符串
@@ -28,10 +33,10 @@ public class JacksonUtil {
      */
     public static String toJsonString(Object object) {
         try {
-            return objectMapper.writeValueAsString(object);
+            return OBJECT_MAPPER.writeValueAsString(object);
         } catch (JsonProcessingException e) {
             logger.info("the exception happened in the processor toJsonString is:", e.getCause());
-            throw new RuntimeException();
+            throw new ServerException("it's a error that cover the type of json to the type of string");
         }
     }
 
@@ -43,10 +48,10 @@ public class JacksonUtil {
      */
     public static String toPrettyJsonString(Object obj) {
         try {
-            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
+            return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
         } catch (JsonProcessingException e) {
             logger.error("the exception happened in the processor toJsonString with PrettyPrinter is:", e.getCause());
-            throw new RuntimeException();
+            throw new ServerException("it errors that cover to the  type of string with PrettyPrinter");
         }
     }
 
@@ -58,10 +63,10 @@ public class JacksonUtil {
      */
     public static byte[] toJsonByteArray(Object object) {
         try {
-            return objectMapper.writeValueAsBytes(object);
+            return OBJECT_MAPPER.writeValueAsBytes(object);
         } catch (JsonProcessingException e) {
             logger.error(" the exception happened in toJsonBytes is:", e.getCause());
-            throw new RuntimeException();
+            throw new ServerException("it errors that coverting the array which is type of tyep.");
         }
     }
 
@@ -75,7 +80,7 @@ public class JacksonUtil {
      */
     public static <T> T parseToObject(String json, Class<T> clazz) {
         try {
-            return objectMapper.readValue(json, clazz);
+            return OBJECT_MAPPER.readValue(json, clazz);
         } catch (JsonProcessingException e) {
             logger.error(" the exception happened in parseObject is:", e.getCause());
             throw new RuntimeException();
@@ -92,7 +97,7 @@ public class JacksonUtil {
      */
     public static <T> List<T> parseToList(String json, Class<T>[] classes) {
         try {
-            return objectMapper.readValue(json, getCollectionType(objectMapper, List.class, classes));
+            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, List.class, classes));
         } catch (JsonProcessingException e) {
             logger.error("the exception happened in parseToList is:", e.getCause());
             throw new RuntimeException();
@@ -109,7 +114,7 @@ public class JacksonUtil {
      */
     public static <T> Set<T> parseToSet(String json, Class<T>[] classes) {
         try {
-            return objectMapper.readValue(json, getCollectionType(objectMapper, Set.class, classes));
+            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Set.class, classes));
         } catch (JsonProcessingException e) {
             logger.error(" the exception happened in parseToSet is:", e.getCause());
             throw new RuntimeException();
@@ -126,7 +131,7 @@ public class JacksonUtil {
      */
     public static <T> Collection<T> parseToCollection(String json, Class<T>[] classes) {
         try {
-            return objectMapper.readValue(json, getCollectionType(objectMapper, Collection.class, classes));
+            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Collection.class, classes));
         } catch (JsonProcessingException e) {
             logger.error(" the exception happened in parseToCollection is:", e.getCause());
             throw new RuntimeException();
