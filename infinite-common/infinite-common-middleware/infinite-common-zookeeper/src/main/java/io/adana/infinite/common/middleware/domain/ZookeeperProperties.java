@@ -1,10 +1,9 @@
-package io.adana.infinite.common.dependencies.domain.po;
+package io.adana.infinite.common.middleware.domain;
 
-import io.adana.infinite.common.dependencies.domain.consts.CommonConfigConstant;
-import lombok.Getter;
-import lombok.Setter;
+import io.adana.infinite.common.middleware.domain.constant.ZookeeperConstant;
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
+import org.springframework.stereotype.Component;
 
 /**
  * @author sakura
@@ -12,9 +11,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @date 2021-02-04 09:21
  * @description ZookeeperProperties
  */
-@Getter
-@Setter
-@ConfigurationProperties(prefix = CommonConfigConstant.INFINITE_ZK_PREFIX_NAME)
+@Data
+@Component
+@ConfigurationProperties(prefix = ZookeeperConstant.INFINITE_ZK_PREFIX_NAME)
 public class ZookeeperProperties {
 
     /**

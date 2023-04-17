@@ -15,6 +15,7 @@
         <module>infinite-common-system</module>
         <module>infinite-common-distributed</module>
         <module>infinite-common-dependencies</module>
+        <module>infinite-common-middleware</module>
     </modules>
     <artifactId>infinite-common</artifactId>
     <packaging>pom</packaging>

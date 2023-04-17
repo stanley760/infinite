@@ -2,7 +2,7 @@ package io.adana.infinite.common.system.domain.po;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.adana.infinite.common.dependencies.domain.po.BaseEntity;
+import io.adana.infinite.common.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -22,7 +22,7 @@ import java.io.Serializable;
 @Accessors(chain = true)
 @TableName(value = "t_role_menu", schema = "infinite")
 @ApiModel(value = "角色菜单关联表", description = "角色与菜单关系")
-public class RoleMenuEntity extends BaseEntity<UserRoleEntity> implements Serializable {
+public class RoleMenuEntity extends BaseEntity<RoleMenuEntity> implements Serializable {
 
     private static final long serialVersionUID = -1189929955066400632L;
 

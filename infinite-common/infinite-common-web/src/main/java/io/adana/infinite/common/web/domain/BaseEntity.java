@@ -1,4 +1,4 @@
-package io.adana.infinite.common.dependencies.domain.po;
+package io.adana.infinite.common.web.domain;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;

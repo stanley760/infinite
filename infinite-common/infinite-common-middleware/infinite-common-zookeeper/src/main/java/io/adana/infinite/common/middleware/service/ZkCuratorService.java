@@ -1,0 +1,199 @@
+package io.adana.infinite.common.middleware.service;
+
+import io.adana.infinite.common.dependencies.utils.IpUtil;
+import io.adana.infinite.common.dependencies.utils.JacksonUtil;
+import io.adana.infinite.common.middleware.api.ZookeeperCuratorApi;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.api.CuratorListener;
+import org.apache.zookeeper.CreateMode;
+import org.apache.zookeeper.Watcher;
+import org.apache.zookeeper.data.Stat;
+import org.springframework.stereotype.Service;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+/**
+ * @author sakura
+ * @date 2023-04-14 17:30
+ * @description zookeeper operations using curator.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ZkCuratorService implements ZookeeperCuratorApi {
+
+
+    private final CuratorFramework curatorFramework;
+
+
+    /**
+     * create a new node.
+     *
+     * @param path the path
+     * @param data the data
+     * @return {@link java.lang.String}
+     * @throws Exception errors
+     */
+    @Override
+    public String createNode(String path, String data) throws Exception {
+        String hostAddress = IpUtil.getIp();
+        String instance = "zknode" + "-" + hostAddress + "-";
+        return curatorFramework.create()
+                .creatingParentsIfNeeded()
+                .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * create an out-of-order node with special type(type: PERSISTENT、EPHEMERAL)
+     *
+     * @param nodeType znode's type
+     * @param path     the path
+     * @param data     the data
+     * @return {@link java.lang.String}
+     * @throws Exception errors
+     */
+    @Override
+    public String createSpecialNode(CreateMode nodeType, String path, String data) throws Exception {
+        String hostAddress = IpUtil.getIp();
+        String instance = "zknode" + "-" + hostAddress + "-";
+        return curatorFramework.create()
+                .creatingParentsIfNeeded()
+                .withMode(nodeType)
+                .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * create an ordered node with the special type
+     *
+     * @param nodeType znode's type
+     * @param path     the path
+     * @param data     the data
+     * @return {@link java.lang.String}
+     */
+    @Override
+    public String createSepcialSequenceNode(CreateMode nodeType, String path, String data) throws Exception {
+        return curatorFramework.create()
+                .creatingParentsIfNeeded()
+                .withProtection()
+                .withMode(nodeType)
+                .forPath(path, data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * set value
+     *
+     * @param path the path
+     * @param data the data
+     * @return {@link org.apache.zookeeper.data.Stat}
+     */
+    @Override
+    public Stat setData(String path, String data) throws Exception {
+        // 当前节点的版本信息
+        int version = 0;
+        Stat stat = new Stat();
+        curatorFramework.getData().storingStatIn(stat).forPath(path);
+        version = stat.getVersion();
+        // 如果版本信息不一致，说明当前数据被修改过，则修改失败程序报错
+        curatorFramework.setData().withVersion(version).forPath(path, data.getBytes(StandardCharsets.UTF_8));
+        return stat;
+    }
+
+    /**
+     * set value on async
+     *
+     * @param path the path
+     * @param data the data
+     * @return {@link org.apache.zookeeper.data.Stat}
+     * @throws Exception errors
+     */
+    @Override
+    public Stat setDataAsync(String path, String data) throws Exception {
+        CuratorListener listener = (client, event) -> {
+            //examine event for details
+        };
+        curatorFramework.getCuratorListenable().addListener(listener);
+        return curatorFramework.setData().inBackground().forPath(path, data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * delete node
+     *
+     * @param path the path
+     * @throws Exception errors
+     */
+    @Override
+    public void deleteNode(String path) throws Exception {
+        // deletingChildrenIfNeeded如果有子节点一并删除
+        // guaranteed必须成功比如网络抖动时造成命令失败
+        curatorFramework.delete().guaranteed().deletingChildrenIfNeeded().inBackground((curatorFramework, curatorEvent) -> {
+            log.info("delete node successful");
+            // {
+            //  "path":"/javacui/p1",
+            //  "resultCode":0,
+            //  "type":"DELETE"
+            // }
+            log.info(JacksonUtil.toJsonString(curatorEvent));
+        }).forPath(path);
+    }
+
+    /**
+     * query nodes on zookeeper
+     *
+     * @param path the path
+     * @throws Exception errors
+     */
+    @Override
+    public Stat getPath(String path) throws Exception {
+        // get the data
+        byte[] data = curatorFramework.getData().forPath(path);
+        log.info("the current node which the data is:{}", new String(data));
+
+        // the stat of the node of the given path
+        Stat stat = new Stat();
+        curatorFramework.getData().storingStatIn(stat).forPath(path);
+        log.info("the current stat:{}", JacksonUtil.toJsonString(stat));
+        return stat;
+    }
+
+    /**
+     * check out children nodes
+     *
+     * @param path the path
+     * @return {@link java.util.List}
+     * @throws Exception errors
+     */
+    @Override
+    public List<String> getChildren(String path) throws Exception {
+        return curatorFramework.getChildren().watched().forPath(path);
+    }
+
+    /**
+     * check out children nodes with a special watcher
+     *
+     * @param path    the path
+     * @param watcher This interface specifies the public interface an event handler class must
+     *                implement
+     * @return {@link java.util.List}
+     * @throws Exception errors
+     */
+    @Override
+    public List<String> getChildren(String path, Watcher watcher) throws Exception {
+        return curatorFramework.getChildren().usingWatcher(watcher).forPath(path);
+    }
+
+    /**
+     * check out the node is existed or not.
+     *
+     * @param path the path
+     * @return {@link org.apache.zookeeper.data.Stat}  a null
+     * means that it does not exist and an actual Stat object means it does exist.
+     * @throws Exception errors
+     */
+    @Override
+    public Stat checkExists(String path) throws Exception {
+        return curatorFramework.checkExists().forPath(path);
+    }
+}

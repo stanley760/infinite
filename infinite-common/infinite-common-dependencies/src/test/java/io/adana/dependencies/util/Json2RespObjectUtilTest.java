@@ -1,6 +1,5 @@
 package io.adana.dependencies.util;
 
-import io.adana.infinite.common.dependencies.domain.bo.UserBO;
 import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
 import io.adana.infinite.common.dependencies.utils.CommonUtil;
@@ -41,5 +40,12 @@ public class Json2RespObjectUtilTest {
         public Long id;
 
         public String userName;
+    }
+
+    @Data
+    class UserBO {
+        public Long id;
+
+        public String user;
     }
 }

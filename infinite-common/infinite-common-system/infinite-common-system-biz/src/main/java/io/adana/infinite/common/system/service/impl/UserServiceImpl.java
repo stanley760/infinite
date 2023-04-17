@@ -11,7 +11,7 @@ import io.adana.infinite.common.system.domain.vo.UserVO;
 import io.adana.infinite.common.system.exception.UserException;
 import io.adana.infinite.common.system.mapper.UserMapper;
 import io.adana.infinite.common.system.service.IUserService;
-import io.adana.infinite.common.dependencies.domain.bo.UserBO;
+import io.adana.infinite.common.web.domain.bo.UserBO;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.utils.bean.BeanCopyConverUtil;
 import lombok.RequiredArgsConstructor;

@@ -1,7 +1,7 @@
 package io.adana.dependencies.function;
 
-import io.adana.infinite.common.dependencies.domain.bo.UserBO;
 import io.adana.infinite.common.dependencies.utils.FunctionUtils;
+import lombok.Data;
 
 /**
  * @author ywb
@@ -27,5 +27,18 @@ public class FunctionTest {
         System.out.println(lisi);
 
         FunctionUtils.run(user.getId() == 1).handle(() -> user.setUserNo("NO1"), () -> user.setUserNo("NO999999"));
+    }
+
+    @Data
+    static class UserBO {
+        private Long id;
+
+        private String nickName;
+
+        private String userName;
+
+        private Integer gender;
+
+        private String userNo;
     }
 }

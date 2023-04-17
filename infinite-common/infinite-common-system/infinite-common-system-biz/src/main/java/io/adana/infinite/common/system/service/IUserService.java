@@ -6,7 +6,7 @@ import io.adana.infinite.common.system.domain.dto.UserDto;
 import io.adana.infinite.common.system.domain.dto.UserPageDto;
 import io.adana.infinite.common.system.domain.po.UserEntity;
 import io.adana.infinite.common.system.domain.vo.UserVO;
-import io.adana.infinite.common.dependencies.domain.bo.UserBO;
+import io.adana.infinite.common.web.domain.bo.UserBO;
 
 public interface IUserService extends IService<UserEntity> {
 

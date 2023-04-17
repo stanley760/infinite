@@ -1,4 +1,4 @@
-package io.adana.infinite.common.dependencies.domain.bo;
+package io.adana.infinite.common.web.domain.bo;
 
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

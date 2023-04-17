@@ -1,6 +1,6 @@
 package io.adana.infinite.common.system.domain.vo;
 
-import io.adana.infinite.common.dependencies.domain.po.BaseEntity;
+import io.adana.infinite.common.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;

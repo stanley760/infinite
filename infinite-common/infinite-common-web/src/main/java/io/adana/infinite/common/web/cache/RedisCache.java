@@ -1,4 +1,4 @@
-package io.adana.infinite.common.dependencies.utils.cache;
+package io.adana.infinite.common.web.cache;
 
 
 import io.adana.infinite.common.dependencies.domain.consts.CacheConstant;
