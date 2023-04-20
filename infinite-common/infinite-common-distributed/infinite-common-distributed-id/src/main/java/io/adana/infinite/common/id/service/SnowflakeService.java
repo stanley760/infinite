@@ -4,7 +4,7 @@ import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
 import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.api.DistributedIdApi;
-import io.adana.infinite.common.id.exception.IdGenerationException;
+import io.adana.infinite.common.id.exception.DistributedIdException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ public class SnowflakeService implements DistributedIdApi {
      * @param key the business's tag.
      */
     private void checkSnowflakeMode(String key) {
-        Asserts.isTrue(StringUtils.isNotBlank(key)).throwException(IdGenerationException.KEY_NOT_BE_EMPTY);
+        Asserts.isTrue(StringUtils.isNotBlank(key)).throwException(DistributedIdException.KEY_NOT_BE_EMPTY);
 
     }
 }

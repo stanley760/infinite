@@ -6,7 +6,7 @@ import com.google.common.collect.Maps;
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.id.domain.LeafProperties;
-import io.adana.infinite.common.id.exception.IdGenerationException;
+import io.adana.infinite.common.id.exception.DistributedIdException;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.io.FileUtils;
@@ -37,6 +37,9 @@ import java.util.concurrent.TimeUnit;
 @Getter
 public class SnowflakeZookeeperHolder {
     private static final Logger LOGGER = LoggerFactory.getLogger(SnowflakeZookeeperHolder.class);
+    private final String ip;
+    private final String port;
+    private final String connectionString;
     /**
      * 保存自身的key  ip:port-000000001
      */
@@ -46,9 +49,6 @@ public class SnowflakeZookeeperHolder {
      */
     private String listenAddress;
     private int workerId;
-    private final String ip;
-    private final String port;
-    private final String connectionString;
     private long lastUpdateTime;
 
     private LeafProperties leafProperties;
@@ -101,7 +101,7 @@ public class SnowflakeZookeeperHolder {
                     zkAddressNode = foreverPath + "/" + realNode.get(listenAddress);
                     //启动worder时使用会使用
                     workerId = workerid;
-                    Asserts.isFalse(!checkInitTimeStamp(curator, zkAddressNode)).throwException(IdGenerationException.INIT_TIMESTAMP_CHECK_ERROR);
+                    Asserts.isFalse(!checkInitTimeStamp(curator, zkAddressNode)).throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
                     //准备创建临时节点
                     doService(curator);
                     updateLocalWorkerId(workerId, propPath);
@@ -119,7 +119,7 @@ public class SnowflakeZookeeperHolder {
             }
         } catch (Exception e) {
             LOGGER.error("Start node ERROR", e);
-            try (FileInputStream fis = new FileInputStream(propPath.replace("{port}", port + ""))) {
+            try (FileInputStream fis = new FileInputStream(propPath.replace("{port}", port))) {
                 Properties properties = new Properties();
                 properties.load(fis);
                 workerId = Integer.parseInt(properties.getProperty("workerId"));
@@ -175,17 +175,17 @@ public class SnowflakeZookeeperHolder {
      */
     private String createNode(CuratorFramework curator, String foreverPath) throws Exception {
 
-            return curator.create().creatingParentsIfNeeded()
-                    .withMode(CreateMode.PERSISTENT_SEQUENTIAL)
-                    .forPath(foreverPath + "/" + listenAddress + "-", buildData().getBytes());
+        return curator.create().creatingParentsIfNeeded()
+                .withMode(CreateMode.PERSISTENT_SEQUENTIAL)
+                .forPath(foreverPath + "/" + listenAddress + "-", buildData().getBytes());
 
     }
 
     /**
      * zk更新数据
      *
-     * @param curator   zk操作客户端
-     * @param path  路径
+     * @param curator zk操作客户端
+     * @param path    路径
      */
     private void updateNewData(CuratorFramework curator, String path) {
         try {
@@ -259,7 +259,7 @@ public class SnowflakeZookeeperHolder {
     /**
      * 给定默认参数
      *
-     * @param connectionString    连接zk服务节点列表
+     * @param connectionString 连接zk服务节点列表
      * @return {@link CuratorFramework}
      */
     private CuratorFramework createWithOptions(String connectionString) {
@@ -283,6 +283,7 @@ public class SnowflakeZookeeperHolder {
         public Endpoint() {
             // do nothings.
         }
+
         public Endpoint(String ip, String port, long timestamp) {
             this.ip = ip;
             this.port = port;

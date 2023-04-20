@@ -10,6 +10,7 @@ import org.apache.curator.framework.api.CuratorListener;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.data.Stat;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -28,6 +29,7 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
 
     private final CuratorFramework curatorFramework;
 
+    private final Environment env;
 
     /**
      * create a new node.
@@ -39,8 +41,8 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
      */
     @Override
     public String createNode(String path, String data) throws Exception {
-        String hostAddress = IpUtil.getIp();
-        String instance = "zknode" + "-" + hostAddress + "-";
+        String hostAddress = IpUtil.getIp() + env.getProperty("server.port");
+        String instance = hostAddress + "-";
         return curatorFramework.create()
                 .creatingParentsIfNeeded()
                 .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
@@ -57,8 +59,8 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
      */
     @Override
     public String createSpecialNode(CreateMode nodeType, String path, String data) throws Exception {
-        String hostAddress = IpUtil.getIp();
-        String instance = "zknode" + "-" + hostAddress + "-";
+        String hostAddress = IpUtil.getIp() + env.getProperty("server.port");
+        String instance = hostAddress + "-";
         return curatorFramework.create()
                 .creatingParentsIfNeeded()
                 .withMode(nodeType)

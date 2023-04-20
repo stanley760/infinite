@@ -10,7 +10,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum IdGenerationException implements ResultCode {
+public enum DistributedIdException implements ResultCode {
 
     /**
      * 初始化失败
@@ -52,7 +52,31 @@ public enum IdGenerationException implements ResultCode {
      */
     GENERATE_ID_ERROR_FROM_SEGEMENT(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to generate id through the segment"),
 
-    ;
+    /**
+     * fail to make a parent directory.
+     */
+    MAKE_PARENT_DIRECTORY_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to make a parent directory."),
+
+    /**
+     * build a data about endpoint errors.
+     */
+    BUILD_DATA_TO_UPLOAD_FAILED(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to build a data about endPoint."),
+
+    /**
+     * load workerId from file errors.
+     */
+    LOAD_WORKER_ID_FROM_FILE_FAILED(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to load workerId from the file."),
+
+    /**
+     * fail to get the special children node
+     */
+    LOAD_CHILDREN_NODES_FAILED(ResultCodeEnum.RESULT_ERROR.getCode(), "fail to get the special children node."),
+
+    /**
+     * 获取curatorframework bean 对象为空
+     */
+    CURATORFRAMEWORK_NOT_BE_NULL(ResultCodeEnum.RESULT_ERROR.getCode(), "get the bean of curatorFramework must not be null");
+
 
     private final int code;
 

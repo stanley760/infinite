@@ -34,16 +34,10 @@ public class LeafProperties {
     private Boolean snowflakeEnable;
 
     /**
-     * the zookeeper's port.
+     * the application port
      */
     @Value("${leaf.snowflake.port:}")
-    private String port;
-
-    /**
-     * zookeeper's address.
-     */
-    @Value("${leaf.snowflake.zk.address:}")
-    private String address;
+    private Boolean snowflakePort;
 
     /**
      * the switch of segment mode is enabled or not.

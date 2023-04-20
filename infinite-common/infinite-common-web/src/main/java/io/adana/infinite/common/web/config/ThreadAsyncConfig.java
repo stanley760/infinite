@@ -39,11 +39,12 @@ public class ThreadAsyncConfig implements AsyncConfigurer {
         // 线程池前缀名
         executor.setThreadNamePrefix("async-service-");
         // 拒绝策略
-        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         // 初始化
         executor.initialize();
         return executor;
     }
+
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {

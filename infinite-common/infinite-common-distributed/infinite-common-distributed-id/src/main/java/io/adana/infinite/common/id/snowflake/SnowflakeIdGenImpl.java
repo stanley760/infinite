@@ -9,7 +9,7 @@ import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.domain.snowflake.vo.PropertiesResponseVO;
-import io.adana.infinite.common.id.exception.IdGenerationException;
+import io.adana.infinite.common.id.exception.DistributedIdException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -29,8 +28,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Service("snowflakeIdGenImpl")
 public class SnowflakeIdGenImpl implements IdGenerator {
 
-    private final LeafProperties leafProperties;
-
     private static final long WORKER_ID_BITS = 10L;
     /**
      * 最大能够分配的workerId =1023
@@ -40,29 +37,28 @@ public class SnowflakeIdGenImpl implements IdGenerator {
     private static final long WORKER_ID_SHIFT = SEQUENCE_BITS;
     private static final long TIMESTAMP_LEFT_SHIFT = SEQUENCE_BITS + WORKER_ID_BITS;
     private static final long SEQUENCE_MASK = ~(-1L << SEQUENCE_BITS);
+    private final LeafProperties leafProperties;
     private long sequence = 0L;
     private long lastTimestamp = -1L;
 
-    private static final Random RANDOM = new Random();
-
     private PropertiesResponseVO loadProperties(String key) {
         // 判断是否开启snowflake模式
-        Asserts.isTrue(leafProperties.getSegmentEnable()).throwException(IdGenerationException.SNOWFLAKE_MODE_ENABLE_ERROR);
+        Asserts.isTrue(leafProperties.getSegmentEnable()).throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
         // 获取zk服务器节点地址
         String zkAddress = leafProperties.getAddress();
         // 获取zk服务节点端口
-        String port =leafProperties.getPort();
+        String port = leafProperties.getPort();
 
         //Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间)
         long twepoch = 1288834974657L;
-        Asserts.isTrue(timeGen() > twepoch).throwException(IdGenerationException.TWEPOCH_BEHIND_CURRENT_TIME);
+        Asserts.isTrue(timeGen() > twepoch).throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
         // 获取当前服务器ip地址
         final String ip = IpUtil.getIp();
         // TODO 参数修改
         SnowflakeZookeeperHolder holder = new SnowflakeZookeeperHolder(ip, port, zkAddress, leafProperties);
 
         Boolean initFlag = holder.init(key);
-        Asserts.isTrue(initFlag).throwException(IdGenerationException.ID_GENERATOR_INIT_ERROR);
+        Asserts.isTrue(initFlag).throwException(DistributedIdException.ID_GENERATOR_INIT_ERROR);
 
         long workerId = holder.getWorkerId();
         log.info("start success use zk workerid-{}", workerId);
@@ -79,7 +75,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
      * 根据key生成对应的id
      *
      * @param prefix 前缀
-     * @param key 键名
+     * @param key    键名
      * @return {@link BaseResponse<String>}
      */
     @Override
@@ -133,13 +129,13 @@ public class SnowflakeIdGenImpl implements IdGenerator {
      * 根据键名和指定数量批量生成id
      *
      * @param prefix 前缀
-     * @param key   键名
-     * @param count 数量
+     * @param key    键名
+     * @param count  数量
      * @return {@link BaseResponse}
      */
     @Override
-    public BaseResponse<List<String>> getNextId(String prefix,String key, Long count) {
-        BaseResponse<String> nextId = getNextId(prefix,key);
+    public BaseResponse<List<String>> getNextId(String prefix, String key, Long count) {
+        BaseResponse<String> nextId = getNextId(prefix, key);
         String idStr = Json2ObjectUtil.covert2Object(nextId, String.class);
         String regx = "[^0-9]";
         long firstId = Long.parseLong(idStr.replaceAll(regx, ""));
@@ -147,7 +143,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
         for (int i = 0; i < count; i++) {
             list.add(prefix + (firstId + i));
         }
-        Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(IdGenerationException.ID_GENERATION_ERROR);
+        Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(DistributedIdException.ID_GENERATION_ERROR);
         return BaseResponse.success(list);
     }
 
