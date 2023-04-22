@@ -3,11 +3,11 @@ package io.adana.infinite.common.id.snowflake;
 import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
-import io.adana.infinite.common.dependencies.utils.IpUtil;
 import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
+import io.adana.infinite.common.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.common.id.domain.snowflake.vo.PropertiesResponseVO;
 import io.adana.infinite.common.id.exception.DistributedIdException;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,9 @@ import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.annotation.Resource;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -41,29 +43,21 @@ public class SnowflakeIdGenImpl implements IdGenerator {
     private long sequence = 0L;
     private long lastTimestamp = -1L;
 
+    @Resource
+    private SnowflakeInitialize initialize;
+
     private PropertiesResponseVO loadProperties(String key) {
         // 判断是否开启snowflake模式
         Asserts.isTrue(leafProperties.getSegmentEnable()).throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
-        // 获取zk服务器节点地址
-        String zkAddress = leafProperties.getAddress();
-        // 获取zk服务节点端口
-        String port = leafProperties.getPort();
 
         //Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间)
         long twepoch = 1288834974657L;
         Asserts.isTrue(timeGen() > twepoch).throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
-        // 获取当前服务器ip地址
-        final String ip = IpUtil.getIp();
-        // TODO 参数修改
-        SnowflakeZookeeperHolder holder = new SnowflakeZookeeperHolder(ip, port, zkAddress, leafProperties);
-
-        Boolean initFlag = holder.init(key);
-        Asserts.isTrue(initFlag).throwException(DistributedIdException.ID_GENERATOR_INIT_ERROR);
-
-        long workerId = holder.getWorkerId();
+        CurrentWorkerVO workerVO = initialize.process(key);
+        long workerId = workerVO.getWorkerId();
         log.info("start success use zk workerid-{}", workerId);
 
-        Asserts.isFalse(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(IdGenerationException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+        Asserts.isFalse(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
 
         return PropertiesResponseVO.builder()
                 .twepoch(twepoch)
@@ -112,12 +106,12 @@ public class SnowflakeIdGenImpl implements IdGenerator {
             sequence = (sequence + 1) & SEQUENCE_MASK;
             if (sequence == 0) {
                 //seq 为0的时候表示是下一毫秒时间开始对seq做随机
-                sequence = RANDOM.nextInt(100);
+                sequence = new Random().nextInt(100);
                 timestamp = tilNextMillis(lastTimestamp);
             }
         } else {
             //如果是新的ms开始
-            sequence = RANDOM.nextInt(100);
+            sequence = new Random().nextInt(100);
         }
         lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;

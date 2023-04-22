@@ -55,9 +55,4 @@ public class CurrentWorkerVO implements Serializable {
      * the last time covert to the unit of milliseconds.
      */
     private Long lastTime;
-
-    /**
-     * the action result
-     */
-    private Boolean result;
 }

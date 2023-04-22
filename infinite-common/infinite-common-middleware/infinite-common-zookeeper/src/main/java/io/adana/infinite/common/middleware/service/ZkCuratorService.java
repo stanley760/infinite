@@ -50,6 +50,8 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
 
     /**
      * create an out-of-order node with special type(type: PERSISTENT、EPHEMERAL)
+     * for example:
+     * path: nodepath/ip:port-
      *
      * @param nodeType znode's type
      * @param path     the path
@@ -62,8 +64,11 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
         String hostAddress = IpUtil.getIp() + env.getProperty("server.port");
         String instance = hostAddress + "-";
         return curatorFramework.create()
+                // if the special parent node is not existed, it would be created the parent node automatically.
                 .creatingParentsIfNeeded()
+                // set the createMode value. for example: PERSISTENT, PERSISTENT_SEQUENTIAL, EPHEMERAL, EPHEMERAL_SEQUENTIAL
                 .withMode(nodeType)
+                // set the data for the node of the given path.
                 .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -158,6 +163,18 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
         curatorFramework.getData().storingStatIn(stat).forPath(path);
         log.info("the current stat:{}", JacksonUtil.toJsonString(stat));
         return stat;
+    }
+
+    /**
+     * get the data of the given path.
+     *
+     * @param path the path
+     * @return {@link byte[]}
+     * @throws Exception errors
+     */
+    @Override
+    public byte[] getData(String path) throws Exception {
+        return curatorFramework.getData().forPath(path);
     }
 
     /**

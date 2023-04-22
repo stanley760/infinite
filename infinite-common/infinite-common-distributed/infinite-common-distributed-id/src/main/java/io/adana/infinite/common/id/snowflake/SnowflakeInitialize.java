@@ -57,6 +57,8 @@ public class SnowflakeInitialize {
     private final Environment environment;
 
     /**
+     * construct the info for which is generating workId
+     *
      * @param key the identification's key.
      * @return {@link CurrentWorkerVO}
      * @throws Exception errors
@@ -78,15 +80,20 @@ public class SnowflakeInitialize {
             Objects.requireNonNull(curator, DistributedIdException.CURATORFRAMEWORK_NOT_BE_NULL.getMsg());
             curator.start();
             Stat stat = curatorApi.checkExists(nodePath);
-            CurrentWorkerVO rootNode = null;
+            CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
+                    .ip(ip)
+                    .port(port)
+                    .nodePath(nodePath)
+                    .filePath(filePath)
+                    .build();
             if (stat == null) {
                 // zookeeper starup in first time.
                 rootNode = createRootNode(ip, port, nodePath, filePath);
-                return rootNode;
+            } else {
+                // update workerId with the existed node.
+                updateByRootNode(rootNode);
             }
-            //todo
-            updateByRootNode(rootNode);
-            return null;
+            return rootNode;
         } catch (Exception e) {
             log.error("it errors in starting zookeeper's node is ", e);
             return loadWorkerIdByFile(ip, port, nodePath, filePath);
@@ -119,29 +126,65 @@ public class SnowflakeInitialize {
                 .filePath(filePath)
                 .lastTime(System.currentTimeMillis())
                 .workerId(Integer.parseInt(workerId))
-                .result(Boolean.TRUE)
                 .build();
     }
 
+    /**
+     * update for workerId
+     *
+     * @param workerVO the object of workerVO
+     * @throws Exception errors
+     */
     private void updateByRootNode(@NotNull CurrentWorkerVO workerVO) throws Exception {
+        // the map construct the data which the key is the node's address and
+        // the value is the workerId.
         Map<String, Integer> nodeMap = Maps.newConcurrentMap();
+        // the map construct the data of which the key is the node of address
+        // and the value is the node.
         Map<String, String> realMap = Maps.newConcurrentMap();
+        // get the path of node.
         String nodePath = workerVO.getNodePath();
+        // get all children nodes from the node of given path.
         List<String> childrenNode = curatorApi.getChildren(nodePath);
         Asserts.isFalse(CollectionUtils.isEmpty(childrenNode)).throwException(DistributedIdException.LOAD_CHILDREN_NODES_FAILED);
+        // set the value into the map.
         childrenNode.forEach(node -> {
             String[] key = node.split(SymbolConstant.SYMBOL_DASH);
             realMap.put(key[0], node);
             nodeMap.put(key[0], Integer.parseInt(key[1]));
         });
+        // get the address of the special node.
         String url = String.join(SymbolConstant.SYMBOL_COLON, workerVO.getIp(), workerVO.getPort());
+        // get the workerid matching by the struct of map.
         Integer workerId = nodeMap.get(url);
 
         if (workerId != null) {
-
+            // the workerid existed from the map.
+            String nodeStr = realMap.get(url);
+            String zkAddress = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, nodeStr);
+            Asserts.isTrue(checkInitTimeStamp(zkAddress)).throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
+            // create node.
+            scheduledUploadData(workerVO);
+            // store the local file with the value of workerId
+            storeLocalWorkerId(workerVO);
         } else {
+            String ip = workerVO.getIp();
+            String port = workerVO.getPort();
 
+            // the workerid isn't existed in deed.
+            CurrentWorkerVO workerVo = createSpecialNode(ip, port, nodePath);
+            String zkNodeAddress = workerVo.getZkNodeAddress();
+            String[] nodePaths = zkNodeAddress.split(SymbolConstant.SYMBOL_DASH);
+            int newWorkerId = Integer.parseInt(nodePaths[1]);
+            workerVO.setWorkerId(newWorkerId);
+            workerVO.setZkNodeAddress(zkNodeAddress);
         }
+    }
+
+    private Boolean checkInitTimeStamp(String zkAddress) throws Exception {
+        byte[] data = curatorApi.getData(zkAddress);
+        EndPoint endPoint = parseData(new String(data));
+        return endPoint.getCurrentTime() <= System.currentTimeMillis();
     }
 
     /**
@@ -155,36 +198,48 @@ public class SnowflakeInitialize {
      * @throws Exception errors
      */
     private CurrentWorkerVO createRootNode(String ip, String port, String nodePath, String filePath) throws Exception {
-        // the data of endpoint
-        String data = buildData(ip, port);
-        Asserts.isFalse(data == null).throwException(DistributedIdException.BUILD_DATA_TO_UPLOAD_FAILED);
+
         // the initial value.
         int workerId = 0;
         long lastTime = 0;
         // get the address of zookeeperNode.
         // the path: /snowflake/xxx/key/forver/ip:port-
-        String zkNodeAddress = curatorApi.createSpecialNode(CreateMode.PERSISTENT_SEQUENTIAL, nodePath, data);
+        CurrentWorkerVO workerVo = createSpecialNode(ip, port, nodePath);
         // assemble the object CurrentWorkerVO
-        CurrentWorkerVO workerVo = CurrentWorkerVO.builder()
-                .zkNodeAddress(zkNodeAddress)
-                .workerId(workerId)
-                .nodePath(nodePath)
-                .filePath(filePath)
-                .ip(ip)
-                .port(port)
-                .data(data)
-                .lastTime(lastTime)
-                .build();
+        workerVo.setWorkerId(workerId);
+        workerVo.setFilePath(filePath);
+        workerVo.setLastTime(lastTime);
         // store workerId in local disk
         storeLocalWorkerId(workerVo);
         // upload Data on schedule and the default setting value is 3 sec.
         scheduledUploadData(workerVo);
 
         // the flag indicate the result is successed.
-        workerVo.setResult(Boolean.TRUE);
         return workerVo;
     }
 
+    /**
+     * create the persistent node with the data
+     *
+     * @param ip       the ip address
+     * @param port     the port
+     * @param nodePath the node of given path
+     * @return {@link CurrentWorkerVO}
+     * @throws Exception errors
+     */
+    private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath) throws Exception {
+        // the data of endpoint
+        String data = buildData(ip, port);
+        String zkNodeAddress = curatorApi.createSpecialNode(CreateMode.PERSISTENT_SEQUENTIAL, nodePath, data);
+
+        return CurrentWorkerVO.builder()
+                .zkNodeAddress(zkNodeAddress)
+                .nodePath(nodePath)
+                .ip(ip)
+                .port(port)
+                .data(data)
+                .build();
+    }
 
     /**
      * build the data
@@ -194,6 +249,16 @@ public class SnowflakeInitialize {
     private String buildData(String ip, String port) {
         EndPoint endPoint = new EndPoint(ip, port, System.currentTimeMillis());
         return JacksonUtil.toJsonString(endPoint);
+    }
+
+    /**
+     * parse the data
+     *
+     * @param data the data
+     * @return {@link EndPoint}
+     */
+    private EndPoint parseData(String data) {
+        return JacksonUtil.parseToObject(data, EndPoint.class);
     }
 
     /**

@@ -32,6 +32,7 @@ public interface ZookeeperCuratorApi {
 
     Stat getPath(String path) throws Exception;
 
+    byte[] getData(String path) throws Exception;
 
     List<String> getChildren(String path) throws Exception;
 
