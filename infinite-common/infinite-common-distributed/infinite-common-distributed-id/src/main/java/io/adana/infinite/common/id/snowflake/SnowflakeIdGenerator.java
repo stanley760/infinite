@@ -17,7 +17,6 @@ import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.Resource;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -27,37 +26,32 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Service("snowflakeIdGenImpl")
-public class SnowflakeIdGenImpl implements IdGenerator {
+@Service("snowflakeIdGenerator")
+public class SnowflakeIdGenerator implements IdGenerator {
 
-    private static final long WORKER_ID_BITS = 10L;
-    /**
-     * 最大能够分配的workerId =1023
-     */
-    private static final long MAX_WORKER_ID = ~(-1L << WORKER_ID_BITS);
-    private static final long SEQUENCE_BITS = 12L;
-    private static final long WORKER_ID_SHIFT = SEQUENCE_BITS;
-    private static final long TIMESTAMP_LEFT_SHIFT = SEQUENCE_BITS + WORKER_ID_BITS;
-    private static final long SEQUENCE_MASK = ~(-1L << SEQUENCE_BITS);
     private final LeafProperties leafProperties;
-    private long sequence = 0L;
-    private long lastTimestamp = -1L;
 
-    @Resource
-    private SnowflakeInitialize initialize;
+    private final SnowflakeInitialize initialize;
 
+    /**
+     * load some properties to generate distribute id
+     *
+     * @param key the special key.
+     * @return {@link PropertiesResponseVO}
+     */
     private PropertiesResponseVO loadProperties(String key) {
         // 判断是否开启snowflake模式
         Asserts.isTrue(leafProperties.getSegmentEnable()).throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
 
         //Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间)
         long twepoch = 1288834974657L;
-        Asserts.isTrue(timeGen() > twepoch).throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
+        long current = System.currentTimeMillis();
+        Asserts.isTrue(current > twepoch).throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
         CurrentWorkerVO workerVO = initialize.process(key);
         long workerId = workerVO.getWorkerId();
         log.info("start success use zk workerid-{}", workerId);
 
-        Asserts.isFalse(workerId >= 0 && workerId <= MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+        Asserts.isFalse(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
 
         return PropertiesResponseVO.builder()
                 .twepoch(twepoch)
@@ -74,10 +68,12 @@ public class SnowflakeIdGenImpl implements IdGenerator {
      */
     @Override
     public synchronized BaseResponse<String> getNextId(String prefix, String key) {
+
+        long lastTimestamp = -1L;
         PropertiesResponseVO responseVO = loadProperties(key);
         long twepoch = responseVO.getTwepoch();
         long workerId = responseVO.getWorkerId();
-        long timestamp = timeGen();
+        long timestamp = System.currentTimeMillis();
         // 1.当前时间戳 < 最新的时间戳时
         if (timestamp < lastTimestamp) {
             long offset = lastTimestamp - timestamp;
@@ -94,16 +90,16 @@ public class SnowflakeIdGenImpl implements IdGenerator {
                     return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "unknown exception occurred.");
                 }
             }
-            timestamp = timeGen();
+            timestamp = System.currentTimeMillis();
             if (timestamp < lastTimestamp) {
                 return new BaseResponse<>(ResultCodeEnum.RESULT_ERROR, "Clock moved backwards");
             }
         }
 
-
+        long sequence = 0L;
         // 2.当前时间戳 = 最新时间戳时
         if (lastTimestamp == timestamp) {
-            sequence = (sequence + 1) & SEQUENCE_MASK;
+            sequence = (sequence + 1) & LeafConstant.SEQUENCE_MASK;
             if (sequence == 0) {
                 //seq 为0的时候表示是下一毫秒时间开始对seq做随机
                 sequence = new Random().nextInt(100);
@@ -114,7 +110,7 @@ public class SnowflakeIdGenImpl implements IdGenerator {
             sequence = new Random().nextInt(100);
         }
         lastTimestamp = timestamp;
-        long id = ((timestamp - twepoch) << TIMESTAMP_LEFT_SHIFT) | (workerId << WORKER_ID_SHIFT) | sequence;
+        long id = ((timestamp - twepoch) << LeafConstant.TIMESTAMP_LEFT_SHIFT) | (workerId << LeafConstant.WORKER_ID_SHIFT) | sequence;
         return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfBlank(prefix, Strings.EMPTY) + id);
 
     }
@@ -148,20 +144,10 @@ public class SnowflakeIdGenImpl implements IdGenerator {
      * @return {@link java.lang.Long}
      */
     private long tilNextMillis(long lastTimestamp) {
-        long timestamp = timeGen();
+        long timestamp = System.currentTimeMillis();
         while (timestamp <= lastTimestamp) {
-            timestamp = timeGen();
+            timestamp = System.currentTimeMillis();
         }
         return timestamp;
     }
-
-    /**
-     * 当前时间转化为时间戳
-     *
-     * @return {@link java.lang.Long}
-     */
-    private long timeGen() {
-        return System.currentTimeMillis();
-    }
-
 }

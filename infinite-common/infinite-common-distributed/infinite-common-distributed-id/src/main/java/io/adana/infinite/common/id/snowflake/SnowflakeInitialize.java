@@ -61,7 +61,6 @@ public class SnowflakeInitialize {
      *
      * @param key the identification's key.
      * @return {@link CurrentWorkerVO}
-     * @throws Exception errors
      */
     public CurrentWorkerVO process(String key) {
         // application's name

@@ -7,14 +7,14 @@ import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.id.exception.DistributedIdException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
- * todo 批量生成id以及id缓存实现
+ * 批量生成id以及id缓存实现
  *
  * @author sakura
  */
@@ -22,8 +22,8 @@ import java.util.List;
 @Service("SnowflakeService")
 public class SnowflakeService implements DistributedIdApi {
 
-    @Autowired
-    @Qualifier("snowflakeIdGenImpl")
+    @Resource
+    @Qualifier("snowflakeIdGenerator")
     private IdGenerator idGen;
 
     @Override

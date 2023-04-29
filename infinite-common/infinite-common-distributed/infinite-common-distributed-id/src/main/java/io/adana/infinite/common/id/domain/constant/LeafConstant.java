@@ -17,10 +17,15 @@ public class LeafConstant {
     public static final String FOREVER_PATH = "forever";
     public static final String LEAF_SYSTEM_TMP_DIR = System.getProperty("java.io.tmpdir");
     public static final String LEAF_WORKER_ID_DIR = "/leafconf/{ip}/{port}/workerId.properties";
-    public static final String LEAF_SEGMENT_ENABLE = "leaf.segment.enable";
-    public static final String LEAF_SEGMENT_URL = "leaf.jdbc.url";
-    public static final String LEAF_SEGMENT_USERNAME = "leaf.jdbc.username";
-    public static final String LEAF_SEGMENT_PASSWORD = "leaf.jdbc.password";
+    private static final long WORKER_ID_BITS = 10L;
+    /**
+     * 最大能够分配的workerId =1023
+     */
+    public static final long MAX_WORKER_ID = ~(-1L << WORKER_ID_BITS);
+    private static final long SEQUENCE_BITS = 12L;
+    public static final long WORKER_ID_SHIFT = SEQUENCE_BITS;
+    public static final long TIMESTAMP_LEFT_SHIFT = SEQUENCE_BITS + WORKER_ID_BITS;
+    public static final long SEQUENCE_MASK = ~(-1L << SEQUENCE_BITS);
 
     private LeafConstant() {
         // do nothing.
