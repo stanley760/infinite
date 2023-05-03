@@ -6,6 +6,7 @@ package io.adana.infinite.common.id;
  * @datetime 2023-01-09 14:14
  * @version: 1.0
  */
+
 public class TestReg {
 
     public static void main(String[] args) {

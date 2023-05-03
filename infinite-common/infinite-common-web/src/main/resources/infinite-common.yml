@@ -11,3 +11,13 @@ mybatis-plus:
       logic-delete-field: delFlag
       logic-delete-value: 1
       logic-not-delete-value: 0
+
+infinite:
+  zookeeper:
+    zk-server-nodes: 127.0.0.1:2181
+    base-sleep-time: 5000
+    max-sleep-time: 5000
+    max-retries: 5
+    session-timeout: 60000
+    connect-timeout: 15000
+    started-timeout: 60000

@@ -1,4 +1,4 @@
-package io.adana.infinite.common.middleware.api;
+package io.adana.infinite.common.middleware.zookeeper.api;
 
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;

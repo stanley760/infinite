@@ -1,8 +1,8 @@
-package io.adana.infinite.common.middleware.service;
+package io.adana.infinite.common.middleware.zookeeper.service;
 
 import io.adana.infinite.common.dependencies.utils.IpUtil;
 import io.adana.infinite.common.dependencies.utils.JacksonUtil;
-import io.adana.infinite.common.middleware.api.ZookeeperCuratorApi;
+import io.adana.infinite.common.middleware.zookeeper.api.ZookeeperCuratorApi;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;

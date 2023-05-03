@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: infinite-common-distributed-id
+  profiles:
+    active: dev
+  cloud:
+    config:
+      allow-override: true
+      override-system-properties: true
+    nacos:
+      config:
+        file-extension: yml
+        group: dev
+        namespace: 04eb5bcc-8f57-435d-93b1-ace12b2f4bcd
+        server-addr: 127.0.0.1:8848

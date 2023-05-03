@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.adana</groupId>
@@ -25,6 +25,7 @@
         <spring-boot.version>2.3.12.RELEASE</spring-boot.version>
         <servlet.api.version>4.0.1</servlet.api.version>
         <curator.version>2.6.0</curator.version>
+        <zookeeper.version>3.4.6</zookeeper.version>
         <apache.common.lang3.version>3.12.0</apache.common.lang3.version>
         <apache.common.collections4.version>4.4</apache.common.collections4.version>
         <commons.io.version>2.7</commons.io.version>
@@ -69,11 +70,6 @@
                 <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-common-web</artifactId>
-                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>io.adana</groupId>
@@ -224,6 +220,11 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <dependency>
+                <artifactId>zookeeper</artifactId>
+                <groupId>org.apache.zookeeper</groupId>
+                <version>${zookeeper.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -285,7 +286,7 @@
                 <!-- 环境标识，需要与配置文件的名称相对应 -->
                 <profiles.active>dev</profiles.active>
                 <nacos.namespace>04eb5bcc-8f57-435d-93b1-ace12b2f4bcd</nacos.namespace>
-                <nacos.server-addr>192.168.101.3</nacos.server-addr>
+                <nacos.server-addr>192.168.31.21</nacos.server-addr>
             </properties>
             <activation>
                 <!-- 默认环境 -->

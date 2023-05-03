@@ -4,16 +4,15 @@ import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
 import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
-import io.adana.infinite.common.id.IdGenerator;
 import io.adana.infinite.common.id.domain.LeafProperties;
 import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.common.id.domain.snowflake.vo.PropertiesResponseVO;
 import io.adana.infinite.common.id.exception.DistributedIdException;
+import io.adana.infinite.common.id.service.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -111,7 +110,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
         }
         lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << LeafConstant.TIMESTAMP_LEFT_SHIFT) | (workerId << LeafConstant.WORKER_ID_SHIFT) | sequence;
-        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfBlank(prefix, Strings.EMPTY) + id);
+        return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfBlank(prefix, StringUtils.EMPTY) + id);
 
     }
 

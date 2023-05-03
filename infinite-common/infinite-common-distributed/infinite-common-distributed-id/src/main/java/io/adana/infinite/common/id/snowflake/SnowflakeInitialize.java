@@ -11,7 +11,7 @@ import io.adana.infinite.common.id.domain.constant.LeafConstant;
 import io.adana.infinite.common.id.domain.po.EndPoint;
 import io.adana.infinite.common.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.common.id.exception.DistributedIdException;
-import io.adana.infinite.common.middleware.api.ZookeeperCuratorApi;
+import io.adana.infinite.common.middleware.zookeeper.api.ZookeeperCuratorApi;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;

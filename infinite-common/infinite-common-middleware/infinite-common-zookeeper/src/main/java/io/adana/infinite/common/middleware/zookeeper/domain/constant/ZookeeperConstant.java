@@ -1,4 +1,4 @@
-package io.adana.infinite.common.middleware.domain.constant;
+package io.adana.infinite.common.middleware.zookeeper.domain.constant;
 
 /**
  * @author sakura
@@ -6,12 +6,12 @@ package io.adana.infinite.common.middleware.domain.constant;
  */
 public class ZookeeperConstant {
 
-    private ZookeeperConstant() {
-
-    }
-
     /**
      * zookeeper's prefix name.
      */
     public static final String INFINITE_ZK_PREFIX_NAME = "infinite.zookeeper";
+
+    private ZookeeperConstant() {
+
+    }
 }

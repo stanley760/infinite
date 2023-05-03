@@ -6,7 +6,7 @@ import io.adana.infinite.common.lock.domain.DistributedLockProperties;
 import io.adana.infinite.common.lock.exception.DistributedLockException;
 import io.adana.infinite.common.lock.factory.DistributedLockFactory;
 import io.adana.infinite.common.lock.service.DistributedLockService;
-import io.adana.infinite.common.middleware.domain.ZookeeperProperties;
+import io.adana.infinite.common.middleware.zookeeper.domain.ZookeeperProperties;
 import lombok.RequiredArgsConstructor;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
