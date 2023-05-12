@@ -77,7 +77,7 @@ public class SnowflakeInitialize {
         // otherwise, the node existed in zookeeper.
         try {
             Objects.requireNonNull(curator, DistributedIdException.CURATORFRAMEWORK_NOT_BE_NULL.getMsg());
-            curator.start();
+
             Stat stat = curatorApi.checkExists(nodePath);
             CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
                     .ip(ip)

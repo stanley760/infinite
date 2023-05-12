@@ -13,7 +13,7 @@ public class LeafConstant {
      */
     public static final Long DEFAULT_OFFSET = 5L;
     public static final String LEAF_PROPERTY_PREFIX_NAME = "leaf";
-    public static final String LEAF_FOREVER_PATH_PREFIX = "/snowflake/";
+    public static final String LEAF_FOREVER_PATH_PREFIX = "/snowflake";
     public static final String FOREVER_PATH = "forever";
     public static final String LEAF_SYSTEM_TMP_DIR = System.getProperty("java.io.tmpdir");
     public static final String LEAF_WORKER_ID_DIR = "/leafconf/{ip}/{port}/workerId.properties";

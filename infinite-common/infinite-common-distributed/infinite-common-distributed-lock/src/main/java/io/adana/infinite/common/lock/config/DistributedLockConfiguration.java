@@ -49,10 +49,10 @@ public class DistributedLockConfiguration {
     public CuratorFramework curatorFramework() {
         Asserts.isFalse(Objects.isNull(zkProperties)).throwException(DistributedLockException.PROPERITIES_NOT_BE_NULL);
         return CuratorFrameworkFactory.builder()
-                .connectString(zkProperties.getZkServerNode())
-                .sessionTimeoutMs(zkProperties.getSessionTimeoutMills())
-                .connectionTimeoutMs(zkProperties.getConnectTimeoutMills())
-                .retryPolicy(new ExponentialBackoffRetry(zkProperties.getBaseSleepTimeMills(), zkProperties.getMaxRetries()))
+                .connectString(zkProperties.getNodes())
+                .sessionTimeoutMs(zkProperties.getSessionTimeout())
+                .connectionTimeoutMs(zkProperties.getConnectTimeout())
+                .retryPolicy(new ExponentialBackoffRetry(zkProperties.getBaseSleepTime(), zkProperties.getMaxRetries()))
                 .build();
     }
 

@@ -50,7 +50,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
         long workerId = workerVO.getWorkerId();
         log.info("start success use zk workerid-{}", workerId);
 
-        Asserts.isFalse(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+        Asserts.isTrue(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
 
         return PropertiesResponseVO.builder()
                 .twepoch(twepoch)

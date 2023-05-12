@@ -28,12 +28,12 @@ import java.util.Objects;
 @ConditionalOnProperty(value = "job.startup.check", havingValue = "elastic")
 public class ElasticJobConfig implements InitializingBean {
 
-    private ElasticJobProperties jobProperties;
+    private final ElasticJobProperties<?> jobProperties;
 
     private final ApplicationContext ctx;
 
     @Autowired
-    public ElasticJobConfig(ElasticJobProperties jobProperties, ApplicationContext ctx) {
+    public ElasticJobConfig(ElasticJobProperties<?> jobProperties, ApplicationContext ctx) {
         this.ctx = ctx;
         this.jobProperties = jobProperties;
     }

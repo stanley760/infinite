@@ -1,16 +1,21 @@
 package io.adana.infinite.common.middleware.zookeeper.service;
 
+import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.utils.IpUtil;
 import io.adana.infinite.common.dependencies.utils.JacksonUtil;
 import io.adana.infinite.common.middleware.zookeeper.api.ZookeeperCuratorApi;
+import io.adana.infinite.common.middleware.zookeeper.exception.ZookeeperException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.api.CuratorListener;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.data.Stat;
 import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -22,7 +27,7 @@ import java.util.List;
  * @description zookeeper operations using curator.
  */
 @Slf4j
-@Service
+@Component
 @RequiredArgsConstructor
 public class ZkCuratorService implements ZookeeperCuratorApi {
 
@@ -41,11 +46,13 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
      */
     @Override
     public String createNode(String path, String data) throws Exception {
+        checkParam(path, data);
+        String formatPath = path.replaceAll(SymbolConstant.SYMBOL_DASH, SymbolConstant.SYMBOL_UNDERLINE);
         String hostAddress = IpUtil.getIp() + env.getProperty("server.port");
         String instance = hostAddress + "-";
         return curatorFramework.create()
                 .creatingParentsIfNeeded()
-                .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
+                .forPath(formatPath + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -61,7 +68,9 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
      */
     @Override
     public String createSpecialNode(CreateMode nodeType, String path, String data) throws Exception {
-        String hostAddress = IpUtil.getIp() + env.getProperty("server.port");
+        checkParam(path, data);
+        String formatPath = path.replaceAll(SymbolConstant.SYMBOL_DASH, SymbolConstant.SYMBOL_UNDERLINE);
+        String hostAddress = IpUtil.getIp() + SymbolConstant.SYMBOL_COLON + env.getProperty("server.port");
         String instance = hostAddress + "-";
         return curatorFramework.create()
                 // if the special parent node is not existed, it would be created the parent node automatically.
@@ -69,7 +78,12 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
                 // set the createMode value. for example: PERSISTENT, PERSISTENT_SEQUENTIAL, EPHEMERAL, EPHEMERAL_SEQUENTIAL
                 .withMode(nodeType)
                 // set the data for the node of the given path.
-                .forPath(path + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
+                .forPath(formatPath + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void checkParam(String path, String data) {
+        Asserts.isFalse(StringUtils.isBlank(path)).throwException(ZookeeperException.NODE_PATH_NOT_BE_EMPTY);
+        Asserts.isFalse(StringUtils.isBlank(data)).throwException(ZookeeperException.DATA_NOT_BE_EMPTY);
     }
 
     /**
@@ -82,6 +96,7 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
      */
     @Override
     public String createSepcialSequenceNode(CreateMode nodeType, String path, String data) throws Exception {
+        checkParam(path, data);
         return curatorFramework.create()
                 .creatingParentsIfNeeded()
                 .withProtection()
