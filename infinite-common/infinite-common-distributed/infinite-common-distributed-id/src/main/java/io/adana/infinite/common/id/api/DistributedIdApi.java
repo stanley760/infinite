@@ -25,7 +25,7 @@ public interface DistributedIdApi {
      * @param count 个数
      * @return {@link BaseResponse}
      */
-    BaseResponse<List<String>> getNextId(String key, Long count);
+    BaseResponse<List<String>> getNextId(String key, int count);
 
     /**
      * 根据输入的键名获取id
@@ -44,5 +44,5 @@ public interface DistributedIdApi {
      * @param count  数量
      * @return {@link java.util.List}
      */
-    BaseResponse<List<String>> getNextId(String prefix, String key, Long count);
+    BaseResponse<List<String>> getNextId(String prefix, String key, int count);
 }

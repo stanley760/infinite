@@ -14,6 +14,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.List;
+
 /**
  * @author sakura
  */
@@ -42,6 +44,24 @@ public class DistributedIdTestApplication {
         log.info("generating an unique identity with starting server....");
         BaseResponse<String> order = distributedIdApi.getNextId("order");
         log.info("response:{}", JacksonUtil.toJsonString(order));
+    }
+
+    @Test
+    public void generateMultiId() {
+        BaseResponse<List<String>> user = distributedIdApi.getNextId("user", 10);
+        log.info("response:{}", JacksonUtil.toJsonString(user));
+    }
+
+    @Test
+    public void generateIdWithPrefix() {
+        BaseResponse<String> user = distributedIdApi.getNextId("U", "user");
+        log.info(JacksonUtil.toJsonString(user));
+    }
+
+    @Test
+    public void generateMultiIdWithPrefix() {
+        BaseResponse<List<String>> resp = distributedIdApi.getNextId("U", "user", 5);
+        log.info(JacksonUtil.toJsonString(resp));
     }
 
     @Test

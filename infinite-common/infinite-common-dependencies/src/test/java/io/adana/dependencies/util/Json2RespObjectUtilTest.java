@@ -35,6 +35,13 @@ public class Json2RespObjectUtilTest {
 
     }
 
+    @Test
+    public void covert2ObjTest() {
+        BaseResponse<String> response = new BaseResponse<String>().data("11231313123131312").msg("success");
+        String data = Json2ObjectUtil.covert2Object(response, String.class);
+        log.info("data: {}", data);
+    }
+
     @Data
     class User {
         public Long id;

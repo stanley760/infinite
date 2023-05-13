@@ -5,6 +5,10 @@ import io.adana.infinite.common.dependencies.exception.BaseResponse;
 
 import java.util.List;
 
+/**
+ * @author sakura
+ * @date 2023-05-13 20:00
+ */
 public interface IdGenerator {
     /**
      * 根据key生成对应的id
@@ -23,5 +27,5 @@ public interface IdGenerator {
      * @param count  数量
      * @return {@link java.util.List}
      */
-    BaseResponse<List<String>> getNextId(String prefix, String key, Long count);
+    BaseResponse<List<String>> getNextId(String prefix, String key, int count);
 }

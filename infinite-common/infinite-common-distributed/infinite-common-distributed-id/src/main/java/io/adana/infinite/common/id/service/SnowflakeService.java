@@ -31,7 +31,7 @@ public class SnowflakeService implements DistributedIdApi {
     }
 
     @Override
-    public BaseResponse<List<String>> getNextId(String key, Long count) {
+    public BaseResponse<List<String>> getNextId(String key, int count) {
         return getNextId(null, key, count);
     }
 
@@ -42,7 +42,7 @@ public class SnowflakeService implements DistributedIdApi {
     }
 
     @Override
-    public BaseResponse<List<String>> getNextId(String prefix, String key, Long count) {
+    public BaseResponse<List<String>> getNextId(String prefix, String key, int count) {
         checkSnowflakeMode(key);
         return idGen.getNextId(prefix, key, count);
     }

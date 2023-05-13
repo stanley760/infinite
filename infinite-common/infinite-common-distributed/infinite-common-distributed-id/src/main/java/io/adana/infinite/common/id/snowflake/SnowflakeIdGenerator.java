@@ -13,6 +13,7 @@ import io.adana.infinite.common.id.service.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.util.Strings;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -96,19 +97,19 @@ public class SnowflakeIdGenerator implements IdGenerator {
         }
 
         long sequence = 0L;
+        final Random random = new Random();
         // 2.当前时间戳 = 最新时间戳时
         if (lastTimestamp == timestamp) {
             sequence = (sequence + 1) & LeafConstant.SEQUENCE_MASK;
             if (sequence == 0) {
                 //seq 为0的时候表示是下一毫秒时间开始对seq做随机
-                sequence = new Random().nextInt(100);
+                sequence = random.nextInt(100);
                 timestamp = tilNextMillis(lastTimestamp);
             }
         } else {
             //如果是新的ms开始
-            sequence = new Random().nextInt(100);
+            sequence = random.nextInt(100);
         }
-        lastTimestamp = timestamp;
         long id = ((timestamp - twepoch) << LeafConstant.TIMESTAMP_LEFT_SHIFT) | (workerId << LeafConstant.WORKER_ID_SHIFT) | sequence;
         return new BaseResponse<>(ResultCodeEnum.RESULT_OK, StringUtils.defaultIfBlank(prefix, StringUtils.EMPTY) + id);
 
@@ -123,14 +124,14 @@ public class SnowflakeIdGenerator implements IdGenerator {
      * @return {@link BaseResponse}
      */
     @Override
-    public BaseResponse<List<String>> getNextId(String prefix, String key, Long count) {
+    public BaseResponse<List<String>> getNextId(String prefix, String key, int count) {
         BaseResponse<String> nextId = getNextId(prefix, key);
         String idStr = Json2ObjectUtil.covert2Object(nextId, String.class);
         String regx = "[^0-9]";
         long firstId = Long.parseLong(idStr.replaceAll(regx, ""));
         List<String> list = new CopyOnWriteArrayList<>();
         for (int i = 0; i < count; i++) {
-            list.add(prefix + (firstId + i));
+            list.add(StringUtils.defaultString(prefix, Strings.EMPTY) + (firstId + i));
         }
         Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(DistributedIdException.ID_GENERATION_ERROR);
         return BaseResponse.success(list);

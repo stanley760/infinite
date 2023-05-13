@@ -28,10 +28,11 @@ public class Json2ObjectUtil {
         String data = getResponseBody(response);
 
         boolean jsonFlag = JSONUtil.isTypeJSONObject(data);
+
         if (jsonFlag) {
             return JSONUtil.toBean(data, clazz);
         } else {
-            throw new ServerException("返回json格式错误");
+            return (T) data;
         }
     }
 
