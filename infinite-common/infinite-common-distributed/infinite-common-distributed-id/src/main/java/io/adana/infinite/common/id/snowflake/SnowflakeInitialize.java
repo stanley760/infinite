@@ -162,6 +162,7 @@ public class SnowflakeInitialize {
             String nodeStr = realMap.get(url);
             String zkAddress = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, nodeStr);
             Asserts.isTrue(checkInitTimeStamp(zkAddress)).throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
+            workerVO.setWorkerId(workerId);
             // create node.
             scheduledUploadData(workerVO);
             // store the local file with the value of workerId

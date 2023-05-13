@@ -16,6 +16,6 @@ infinite:
 
 leaf:
   enable: true
-  name: distributed-id-test
+  name: distributed_id_test
   snowflake:
     enable: true
