@@ -1,19 +1,13 @@
 package io.adana.infinite.common.lock.config;
 
-import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.lock.builder.DefaultDistributedLockKeyBuilder;
 import io.adana.infinite.common.lock.domain.DistributedLockProperties;
-import io.adana.infinite.common.lock.exception.DistributedLockException;
 import io.adana.infinite.common.lock.factory.DistributedLockFactory;
 import io.adana.infinite.common.lock.service.DistributedLockService;
 import io.adana.infinite.common.middleware.zookeeper.domain.ZookeeperProperties;
 import lombok.RequiredArgsConstructor;
-import org.apache.curator.framework.CuratorFramework;
-import org.apache.curator.framework.CuratorFrameworkFactory;
-import org.apache.curator.retry.ExponentialBackoffRetry;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +15,6 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.Ordered;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * @author sakura
@@ -36,25 +29,6 @@ import java.util.Objects;
 public class DistributedLockConfiguration {
 
     private final DistributedLockProperties lockProperties;
-
-    private final ZookeeperProperties zkProperties;
-
-    /**
-     * create a Zookeeper framework-style client
-     *
-     * @return {@link CuratorFramework}
-     */
-    @Bean(initMethod = "start", destroyMethod = "close")
-    @ConditionalOnBean(CuratorFramework.class)
-    public CuratorFramework curatorFramework() {
-        Asserts.isFalse(Objects.isNull(zkProperties)).throwException(DistributedLockException.PROPERITIES_NOT_BE_NULL);
-        return CuratorFrameworkFactory.builder()
-                .connectString(zkProperties.getNodes())
-                .sessionTimeoutMs(zkProperties.getSessionTimeout())
-                .connectionTimeoutMs(zkProperties.getConnectTimeout())
-                .retryPolicy(new ExponentialBackoffRetry(zkProperties.getBaseSleepTime(), zkProperties.getMaxRetries()))
-                .build();
-    }
 
     /**
      * defined a bean with the name is distributedLockFactory to spring container.
