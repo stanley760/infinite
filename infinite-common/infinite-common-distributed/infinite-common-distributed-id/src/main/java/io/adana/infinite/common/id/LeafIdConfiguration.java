@@ -1,5 +1,6 @@
-package io.adana.infinite.common.id.config;
+package io.adana.infinite.common.id;
 
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -9,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
  * @version: 1.0
  */
 @Configuration
-
+@ComponentScan(basePackageClasses = LeafIdConfiguration.class)
 public class LeafIdConfiguration {
 
 

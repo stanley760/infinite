@@ -34,4 +34,10 @@ public @interface DistributedId {
      * @return int
      */
     int length() default 32;
+
+    /**
+     * 指定生成数量
+     * @return int
+     */
+    int count() default 1;
 }
