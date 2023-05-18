@@ -1,5 +1,6 @@
 package io.adana.infinite.common.lock.service;
 
+import io.adana.infinite.common.dependencies.condition.InfiniteZkCondition;
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.lock.domain.constant.DistributedLockConstant;
@@ -9,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.imps.CuratorFrameworkState;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
@@ -20,6 +22,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @RequiredArgsConstructor
+@Conditional(InfiniteZkCondition.class)
 @Service("zookeeperLockService")
 public class ZookeeperLockServiceImpl implements DistributedLockService<InterProcessMutex>{
 

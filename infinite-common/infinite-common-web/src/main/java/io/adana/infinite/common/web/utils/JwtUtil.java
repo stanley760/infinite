@@ -1,6 +1,7 @@
-package io.adana.infinite.common.dependencies.utils;
+package io.adana.infinite.common.web.utils;
 
 import io.adana.infinite.common.dependencies.domain.consts.CommonConstant;
+import io.adana.infinite.common.dependencies.utils.CommonUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

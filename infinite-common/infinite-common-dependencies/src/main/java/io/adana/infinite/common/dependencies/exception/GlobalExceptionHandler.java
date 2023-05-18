@@ -9,14 +9,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 
+import javax.annotation.PostConstruct;
+
 /**
  * @author sakura
  * @date 2020/7/22 16:33
  * @description the function of intercepted Exception within the back-end
  */
-@RestControllerAdvice
+@RestControllerAdvice(basePackages="io.adana.infinite.*")
 public class GlobalExceptionHandler {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
+
+    @PostConstruct
+    private void init() {
+        log.info("Global Exception handler started.");
+    }
 
     /**
      * the function which display in back-end.

@@ -40,6 +40,12 @@ public class DistributedIdTestApplication {
     }
 
     @Test
+    public void noKey() {
+        BaseResponse<String> id = distributedIdApi.getNextId("");
+        log.info("id:{}", id);
+    }
+
+    @Test
     public void generatorId() {
         log.info("generating an unique identity with starting server....");
         BaseResponse<String> order = distributedIdApi.getNextId("order");

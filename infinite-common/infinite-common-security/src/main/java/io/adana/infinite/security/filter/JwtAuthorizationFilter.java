@@ -7,7 +7,7 @@ import io.adana.infinite.common.dependencies.domain.consts.KeyConstant;
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.CommonBzException;
-import io.adana.infinite.common.dependencies.utils.JwtUtil;
+import io.adana.infinite.common.web.utils.JwtUtil;
 import io.adana.infinite.common.web.cache.RedisCache;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
