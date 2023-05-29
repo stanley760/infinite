@@ -290,4 +290,14 @@
             </properties>
         </profile>
     </profiles>
+    <distributionManagement>
+        <repository>
+            <id>rdc-releases</id>
+            <url>https://repo.rdc.aliyun.com/repository/140039-release-aDBEHt/</url>
+        </repository>
+        <snapshotRepository>
+            <id>rdc-snapshots</id>
+            <url>https://repo.rdc.aliyun.com/repository/140039-snapshot-HWSvb4/</url>
+        </snapshotRepository>
+    </distributionManagement>
 </project>
