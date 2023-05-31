@@ -64,6 +64,7 @@
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-alibaba-nacos-config</artifactId>
             <version>2.1.0.RELEASE</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
     <build>
