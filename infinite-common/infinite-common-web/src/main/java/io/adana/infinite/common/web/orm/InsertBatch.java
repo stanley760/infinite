@@ -11,6 +11,12 @@ import org.apache.ibatis.mapping.SqlSource;
  * @date 2023-05-29 22:58
  */
 public class InsertBatch extends AbstractMethod {
+    private static final String METHOD_NAME = "insertBatch";
+
+    public InsertBatch() {
+        super(METHOD_NAME);
+    }
+
     @Override
     public MappedStatement injectMappedStatement(Class<?> mapperClass, Class<?> modelClass, TableInfo tableInfo) {
         final String sql = "<script>insert into %s %s values %s</script>";
@@ -18,7 +24,7 @@ public class InsertBatch extends AbstractMethod {
         final String valueSql = prepareValuesSql(tableInfo);
         final String sqlResult = String.format(sql, tableInfo.getTableName(), fieldSql, valueSql);
         SqlSource sqlSource = languageDriver.createSqlSource(configuration, sqlResult, modelClass);
-        return this.addInsertMappedStatement(mapperClass, modelClass, "insertBatch", sqlSource, new NoKeyGenerator(), null, null);
+        return this.addInsertMappedStatement(mapperClass, modelClass, METHOD_NAME, sqlSource, new NoKeyGenerator(), null, null);
     }
 
     private String prepareFieldSql(TableInfo tableInfo) {

@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Component;
 
+/**
+ * @author sakura
+ */
 @Component
 @RequiredArgsConstructor
 public class DefinedIdGenerator implements IdentifierGenerator {
