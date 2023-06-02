@@ -1,5 +1,6 @@
-package io.adana.infinite.common.web.filters;
+package io.adana.infinite.common.web.wrapper;
 
+import io.adana.infinite.common.web.filters.HTMLFilter;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpHeaders;
@@ -21,15 +22,15 @@ import java.util.Map;
  */
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
-    HttpServletRequest orgRequest;
+    private final HttpServletRequest orgRequest;
     /**
      * html过滤
      */
-    private final static HTMLFilter HTMLFILTER = new HTMLFilter();
+    private static final HTMLFilter HTMLFILTER = new HTMLFilter();
 
     public XssHttpServletRequestWrapper(HttpServletRequest request) {
         super(request);
-        orgRequest = request;
+        this.orgRequest = request;
     }
 
     @Override
@@ -97,8 +98,9 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     public Map<String, String[]> getParameterMap() {
         Map<String, String[]> map = new LinkedHashMap<>();
         Map<String, String[]> parameters = super.getParameterMap();
-        for (String key : parameters.keySet()) {
-            String[] values = parameters.get(key);
+        for (Map.Entry<String, String[]> entry : parameters.entrySet()) {
+            String key = entry.getKey();
+            String[] values = entry.getValue();
             for (int i = 0; i < values.length; i++) {
                 values[i] = xssEncode(values[i]);
             }

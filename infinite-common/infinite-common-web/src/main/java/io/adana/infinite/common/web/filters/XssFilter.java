@@ -1,5 +1,6 @@
 package io.adana.infinite.common.web.filters;
 
+import io.adana.infinite.common.web.wrapper.XssHttpServletRequestWrapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
