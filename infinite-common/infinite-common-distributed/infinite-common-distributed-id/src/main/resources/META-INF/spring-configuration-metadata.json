@@ -1,0 +1,59 @@
+{
+  "groups": [
+    {
+      "name": "leaf",
+      "type": "io.adana.infinite.common.id.domain.LeafProperties",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "leaf.enable",
+      "description": "leaf's switch",
+      "type": "java.lang.Boolean",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.name",
+      "description": "leaf's name",
+      "type": "java.lang.String",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.snowflake.enable",
+      "description": "snowflake's switch",
+      "type": "java.lang.Boolean",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.snowflake.port",
+      "description": "snowflake's port",
+      "type": "java.lang.Integer",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.segment.enable",
+      "description": "segment's switch",
+      "type": "java.lang.Boolean",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.jdbc.url",
+      "description": "segment's jdbc url",
+      "type": "java.lang.String",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.jdbc.username",
+      "description": "segment's jdbc username",
+      "type": "java.lang.String",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    },
+    {
+      "name": "leaf.jdbc.password",
+      "description": "segment's jdbc password",
+      "type": "java.lang.String",
+      "sourceType": "io.adana.infinite.common.id.domain.LeafProperties"
+    }
+  ]
+}

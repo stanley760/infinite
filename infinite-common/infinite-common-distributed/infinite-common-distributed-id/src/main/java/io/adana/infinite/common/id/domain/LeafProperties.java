@@ -20,7 +20,7 @@ public class LeafProperties {
     /**
      * generator's switch
      */
-    private String enable;
+    private Boolean enable;
 
     /**
      * name
@@ -37,7 +37,7 @@ public class LeafProperties {
      * the application port
      */
     @Value("${leaf.snowflake.port:}")
-    private Boolean snowflakePort;
+    private Integer snowflakePort;
 
     /**
      * the switch of segment mode is enabled or not.
