@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.annotation;
+package io.adana.infinite.common.cache.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

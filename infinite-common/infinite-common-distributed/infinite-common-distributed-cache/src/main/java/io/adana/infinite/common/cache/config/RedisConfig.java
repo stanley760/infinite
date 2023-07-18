@@ -1,11 +1,11 @@
-package io.adana.infinite.common.web.config;
+package io.adana.infinite.common.cache.config;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import io.adana.infinite.common.web.cache.RedisCache;
+import io.adana.infinite.common.cache.RedisCache;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurerSupport;
@@ -31,15 +31,15 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 public class RedisConfig extends CachingConfigurerSupport {
 
     @Bean
-    public CacheManager cacheManager(RedisConnectionFactory factory) {
-        return RedisCacheManager.create(factory);
+    public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
+        return RedisCacheManager.create(redisConnectionFactory);
     }
 
     @Bean
-    public RedisTemplate<String,Object> redisCusTemplate(RedisConnectionFactory factory) {
+    public RedisTemplate<String,Object> redisCusTemplate(RedisConnectionFactory redisConnectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         // connect to the factory.
-        template.setConnectionFactory(factory);
+        template.setConnectionFactory(redisConnectionFactory);
         // the JDK's default serialization.
         Jackson2JsonRedisSerializer<Object> jackson2Serializer = new Jackson2JsonRedisSerializer<>(Object.class);
 

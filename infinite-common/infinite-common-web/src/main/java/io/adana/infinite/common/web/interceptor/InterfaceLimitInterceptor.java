@@ -1,7 +1,7 @@
 package io.adana.infinite.common.web.interceptor;
 
-import io.adana.infinite.common.web.annotation.RateLimit;
-import io.adana.infinite.common.web.config.RedisConfig;
+import io.adana.infinite.common.cache.annotation.RateLimit;
+import io.adana.infinite.common.cache.config.RedisConfig;
 import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.domain.enums.ResultCodeEnum;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;

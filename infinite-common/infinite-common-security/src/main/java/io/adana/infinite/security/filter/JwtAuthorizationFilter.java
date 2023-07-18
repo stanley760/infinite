@@ -1,6 +1,7 @@
 package io.adana.infinite.security.filter;
 
 import com.google.common.collect.ImmutableList;
+import io.adana.infinite.common.cache.RedisCache;
 import io.adana.infinite.common.dependencies.domain.consts.CommonConstant;
 import io.adana.infinite.common.dependencies.domain.consts.HeaderConstant;
 import io.adana.infinite.common.dependencies.domain.consts.KeyConstant;
@@ -8,7 +9,6 @@ import io.adana.infinite.common.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.common.dependencies.exception.Asserts;
 import io.adana.infinite.common.dependencies.exception.CommonBzException;
 import io.adana.infinite.common.web.utils.JwtUtil;
-import io.adana.infinite.common.web.cache.RedisCache;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
