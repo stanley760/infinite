@@ -172,14 +172,8 @@
             <artifactId>hutool-all</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-dubbo</artifactId>
-            <exclusions>
-                <exclusion>
-                    <artifactId>gson</artifactId>
-                    <groupId>com.google.code.gson</groupId>
-                </exclusion>
-            </exclusions>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-common-dubbo</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.xiaoymin</groupId>

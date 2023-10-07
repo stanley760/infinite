@@ -15,6 +15,7 @@
         <module>infinite-common-zookeeper</module>
         <module>infinite-common-job</module>
         <module>infinite-common-drools</module>
+        <module>infinite-common-dubbo</module>
     </modules>
     <properties>
         <maven.compiler.source>8</maven.compiler.source>

@@ -92,6 +92,11 @@
             </dependency>
             <dependency>
                 <groupId>io.adana</groupId>
+                <artifactId>infinite-common-dubbo</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
                 <artifactId>infinite-common-zookeeper</artifactId>
                 <version>${revision}</version>
             </dependency>
