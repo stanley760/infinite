@@ -1,6 +1,5 @@
 package io.adana.infinite.common.center.nacos.domain;
 
-import cn.hutool.core.util.IdUtil;
 import io.adana.infinite.common.center.nacos.enums.ConfigEnv;
 import io.adana.infinite.common.center.nacos.enums.EnvironmentEnum;
 import io.adana.infinite.common.center.nacos.factory.CustomerNacosFactory;
@@ -366,7 +365,7 @@ public class CustomerNacosConfigProperties {
         public Config dataId(String dataId) {
             this.dataId = dataId;
             if (StringUtils.isNotBlank(dataId)) {
-                this.id = IdUtil.randomUUID();
+                this.id = UUID.randomUUID().toString();
             }
             return this;
         }

@@ -1,6 +1,6 @@
 package io.adana.infinite.common.dependencies.utils;
 
-import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson2.JSON;
 import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
 import io.adana.infinite.common.dependencies.exception.BaseResponse;
 import io.adana.infinite.common.dependencies.exception.ServerException;
@@ -27,10 +27,10 @@ public class Json2ObjectUtil {
     public static <T> T covert2Object(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
 
-        boolean jsonFlag = JSONUtil.isTypeJSONObject(data);
+        boolean jsonFlag = JSON.isValid(data);
 
         if (jsonFlag) {
-            return JSONUtil.toBean(data, clazz);
+            return JSON.parseObject(data, clazz);
         } else {
             return (T) data;
         }
@@ -46,10 +46,10 @@ public class Json2ObjectUtil {
      */
     public static <T> List<T> covert2List(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
-        boolean jsonArrayFlag = JSONUtil.isTypeJSONArray(data);
+        boolean jsonArrayFlag = JSON.isValidArray(data);
 
         if (jsonArrayFlag) {
-            return JSONUtil.toList(data, clazz);
+            return JSON.parseArray(data, clazz);
         } else {
             throw new ServerException("json格式错误");
         }
@@ -65,10 +65,10 @@ public class Json2ObjectUtil {
         String body = getResponseBody(response);
 
         Object data = response.getData();
-        boolean jsonFlag = JSONUtil.isTypeJSON(body);
+        boolean jsonFlag = JSON.isValid(body);
         boolean dataTypeFlag = data instanceof Map || data instanceof Map.Entry;
         if (jsonFlag && dataTypeFlag) {
-            return JSONUtil.toBean(body, Map.class);
+            return JSON.parseObject(body, Map.class);
         } else {
             throw new ServerException("json格式错误");
         }
@@ -84,6 +84,6 @@ public class Json2ObjectUtil {
         if (response == null || response.getCode() != CommonBzConstant.SERVER_SUCCESS_CODE) {
             throw new ServerException("请求错误,检查接口数据是否正确");
         }
-        return JSONUtil.toJsonStr(response.getData());
+        return JSON.toJSONString(response.getData());
     }
 }
