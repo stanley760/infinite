@@ -1,7 +1,7 @@
 package io.adana.dependencies.util;
 
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -13,10 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest;
  */
 @Slf4j
 @SpringBootTest
-public class BcryptTest {
+class BcryptTest {
 
     @Test
-    public void test() {
+    void test() {
         String password = "123456";
         String encrypted = BCrypt.hashpw(password, BCrypt.gensalt());
         log.info("encrypted:" + encrypted);

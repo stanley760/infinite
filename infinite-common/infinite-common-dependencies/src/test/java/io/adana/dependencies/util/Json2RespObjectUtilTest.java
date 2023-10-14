@@ -6,7 +6,7 @@ import io.adana.infinite.common.dependencies.utils.CommonUtil;
 import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.Collections;
@@ -20,10 +20,10 @@ import java.util.List;
  */
 @Slf4j
 @SpringBootTest
-public class Json2RespObjectUtilTest {
+class Json2RespObjectUtilTest {
 
     @Test
-    public void covert2List() {
+    void covert2List() {
         BaseResponse<List<User>> response = new BaseResponse<>();
         User user = new User();
         user.setId(1L);
@@ -36,21 +36,21 @@ public class Json2RespObjectUtilTest {
     }
 
     @Test
-    public void covert2ObjTest() {
+    void covert2ObjTest() {
         BaseResponse<String> response = new BaseResponse<String>().data("11231313123131312").msg("success");
         String data = Json2ObjectUtil.covert2Object(response, String.class);
         log.info("data: {}", data);
     }
 
     @Data
-    class User {
+    static class User {
         public Long id;
 
         public String userName;
     }
 
     @Data
-    class UserBO {
+    static class UserBO {
         public Long id;
 
         public String user;

@@ -2,7 +2,7 @@ package io.adana.dependencies.util;
 
 import io.adana.infinite.common.dependencies.utils.CollectionOptional;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.ArrayList;
@@ -17,10 +17,10 @@ import java.util.List;
  */
 @Slf4j
 @SpringBootTest
-public class CollectionOptionalTest {
+class CollectionOptionalTest {
 
     @Test
-    public void testFunctional() {
+    void testFunctional() {
         List<String> strList = null;
 
         CollectionOptional<String> nullList = CollectionOptional.ofNullable(strList);

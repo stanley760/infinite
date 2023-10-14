@@ -3,7 +3,7 @@ package io.adana.dependencies.util;
 import io.adana.infinite.common.dependencies.utils.CommonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 /**
@@ -14,10 +14,10 @@ import org.springframework.boot.test.context.SpringBootTest;
  */
 @Slf4j
 @SpringBootTest
-public class CommonUtilTest {
+class CommonUtilTest {
 
     @Test
-    public void getUUID() {
+    void getUUID() {
         String uuid = CommonUtil.getUuid();
         long numb = NumberUtils.createNumber(CommonUtil.getUuid()).longValue();
         log.info("id:{}",uuid);

@@ -7,7 +7,7 @@ import io.adana.infinite.common.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.common.id.api.DistributedIdApi;
 import io.adana.infinite.common.web.exception.CommonWebException;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 /**

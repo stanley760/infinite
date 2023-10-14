@@ -2,7 +2,7 @@ package io.adana.infinite.common.web.filters;
 
 import io.adana.infinite.common.web.wrapper.UnzipRequestWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import javax.servlet.*;

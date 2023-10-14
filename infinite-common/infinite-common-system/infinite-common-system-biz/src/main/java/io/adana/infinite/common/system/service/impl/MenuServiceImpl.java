@@ -7,7 +7,7 @@ import io.adana.infinite.common.system.domain.po.MenuEntity;
 import io.adana.infinite.common.system.mapper.MenuMapper;
 import io.adana.infinite.common.system.service.IMenuService;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.ObjectUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.dubbo.common.utils.CollectionUtils;
 import org.springframework.stereotype.Service;
