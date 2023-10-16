@@ -3,7 +3,6 @@ package io.adana.infinite.common.web.annotation;
 
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.client.circuitbreaker.EnableCircuitBreaker;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 import java.lang.annotation.*;
@@ -17,7 +16,6 @@ import java.lang.annotation.*;
 @Inherited
 @SpringBootApplication
 @EnableDiscoveryClient
-@EnableCircuitBreaker
 @EnableDubbo
 public @interface SpringDubboApplication {
 }

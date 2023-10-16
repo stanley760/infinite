@@ -6,25 +6,32 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * @author Lenovo
+ * @author sakura
  * @date 2020/7/29 8:48
- * @description
+ * @description: security central configurationsl
+ * <p>
+ *     1.spring-security 5.7 new feature, remove the deprecated class
+ *     2.custom some configurations updated.
+ *
+ * </p>
  */
 @Configuration
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
+@EnableWebSecurity
 @RequiredArgsConstructor
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+public class WebSecurityConfig {
 
     private final AuthenticationEntryPoint point;
 
@@ -32,16 +39,16 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
     private final JwtAuthorizationFilter jwtFilter;
 
+
     /**
      * configure the permission controller of urls.
      *
      * @param http Spring Security's XML &lt;http&gt; element in the namespace configuration
      * @throws Exception some exceptions
      */
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.csrf().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeRequests()
                 .antMatchers("/admin/user/login.do").anonymous()
@@ -53,11 +60,17 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         http.exceptionHandling().accessDeniedHandler(accessDeniedHandler)
                 .authenticationEntryPoint(point);
         http.cors();
+        return http.build();
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        web.ignoring().antMatchers(HttpMethod.GET,
+    /**
+     * ignore the rquest url of swagger.
+     *
+     * @return {@link WebSecurityCustomizer}
+     */
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return web -> web.ignoring().antMatchers(HttpMethod.GET,
                 "/swagger**/**",
                 "/admin/**",
                 "/**/*.html",
@@ -69,9 +82,18 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 "/doc.html");
     }
 
-    @Override
-    public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
+
+    /**
+     * the authentication Manager.
+     *
+     * @return {@link AuthenticationManager}
+     */
+    @Bean
+    AuthenticationManager authenticationManager() {
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
+        // todo 引入userService
+        //daoAuthenticationProvider.setUserDetailsService(userService);
+        return new ProviderManager(daoAuthenticationProvider);
     }
 
     /**
