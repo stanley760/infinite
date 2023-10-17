@@ -4,6 +4,6 @@ ${AnsiColor.BRIGHT_CYAN}    /\\ |  _  \_   _ _| |____ | |____  ____ \ \ \ \
 ${AnsiColor.BRIGHT_RED}    ( ( )| | | | | | ' | |  _ \| |  _ \/  _ \ \ \ \ \
 ${AnsiColor.BRIGHT_RED}     \\/ | |_| | \_/ | | | (_)|| | (_)|| (_) | ) ) ) )
 ${AnsiColor.BRIGHT_YELLOW}   '  |____ /.__._| |_|____/|_|____/\____/ / / / /
-${AnsiColor.BRIGHT_YELLOW} ==========|_|==============|_|===========/_/_/_/
+${AnsiColor.BRIGHT_YELLOW} =========================================/_/_/_/
 ${AnsiColor.BRIGHT_MAGENTA}:: Dubbo Version: ${dubbo.version}
 ${AnsiColor.BRIGHT_MAGENTA}:: Powered by Spring Boot :: ${spring-boot.formatted-version}
