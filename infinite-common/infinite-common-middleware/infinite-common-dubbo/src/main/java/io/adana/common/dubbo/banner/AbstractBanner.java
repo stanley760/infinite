@@ -2,11 +2,15 @@ package io.adana.common.dubbo.banner;
 
 import com.taobao.text.util.RenderUtil;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public abstract class AbstractBanner {
+
+    private final Log log = LogFactory.getLog(AbstractBanner.class);
     // Resource类
     protected Class<?> resourceClass;
 
@@ -26,22 +30,17 @@ public abstract class AbstractBanner {
     }
 
     protected void initialize() {
-        InputStream inputStream = null;
         String bannerText = null;
-        try {
-            if (resourceLocation != null) {
-                inputStream = resourceClass.getResourceAsStream(resourceLocation);
+        if (resourceLocation != null) {
+            try(InputStream inputStream = resourceClass.getResourceAsStream(resourceLocation)) {
                 bannerText = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
-            }
-        } catch (Exception e) {
-
-        } finally {
-            banner = generateBanner(bannerText);
-
-            if (inputStream != null) {
-                IOUtils.closeQuietly(inputStream);
+            } catch (Exception e) {
+                log.error("read inputStream occurred errors:", e);
+            } finally {
+                this.banner = generateBanner(bannerText);
             }
         }
+
     }
 
     public String getBanner() {
