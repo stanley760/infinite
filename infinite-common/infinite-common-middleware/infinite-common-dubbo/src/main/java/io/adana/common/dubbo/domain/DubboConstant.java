@@ -17,4 +17,6 @@ public class DubboConstant {
     public static final String GROUP = "org.apache.dubbo";
 
     public static final String NAME = "apache dubbo";
+
+    public static final String UTF_8 = "UTF-8";
 }
