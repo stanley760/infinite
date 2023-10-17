@@ -40,9 +40,9 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
         }
         String bannerText = this.buildBannerText();
         if (BANNER_MODE == Banner.Mode.CONSOLE) {
-            log.info("Print the banner to System.out.");
+            System.out.println(bannerText);
         } else if (BANNER_MODE == Banner.Mode.LOG) {
-            log.info("Print the banner to the log file.");
+            log.info(bannerText);
         }
     }
 
