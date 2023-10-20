@@ -19,6 +19,8 @@ public class DefaultIdempotentResolver implements IdempotentResolver {
 
 
     /**
+     * using the encrypted data of method and arguements to calculate
+     *
      * @param joinPoint  AOP aspector
      * @param idempotent the annotation of idempotence
      * @return {@link java.lang.String }

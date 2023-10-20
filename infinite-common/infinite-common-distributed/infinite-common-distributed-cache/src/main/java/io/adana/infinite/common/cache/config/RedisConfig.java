@@ -5,13 +5,13 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
-import io.adana.infinite.common.cache.RedisCache;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurerSupport;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.*;
@@ -25,9 +25,10 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
  * @description RedisConfig
  * @Scope infinite-admin
  */
-@Configuration
-@ConditionalOnClass(RedisCache.class)
 @EnableCaching
+@AutoConfiguration
+@ConditionalOnClass(RedisCache.class)
+@ComponentScan(basePackages = {"io.adana.infinite.common.cache.*"})
 public class RedisConfig extends CachingConfigurerSupport {
 
     @Bean
@@ -35,8 +36,8 @@ public class RedisConfig extends CachingConfigurerSupport {
         return RedisCacheManager.create(redisConnectionFactory);
     }
 
-    @Bean
-    public RedisTemplate<String,Object> redisCusTemplate(RedisConnectionFactory redisConnectionFactory) {
+    @Bean("redisCusTemplate")
+    public RedisTemplate<String, Object> redisCusTemplate(RedisConnectionFactory redisConnectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         // connect to the factory.
         template.setConnectionFactory(redisConnectionFactory);
@@ -48,8 +49,7 @@ public class RedisConfig extends CachingConfigurerSupport {
         // ANY contains the keywords of private and public.
         objectMapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
         // set the type of serialized inputting, the class must be decorated by non-final.
-        objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance,
-                ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.WRAPPER_ARRAY);
+        objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.WRAPPER_ARRAY);
         jackson2Serializer.setObjectMapper(objectMapper);
         // it uses the type of json to serialize.
         template.setValueSerializer(jackson2Serializer);
@@ -92,7 +92,7 @@ public class RedisConfig extends CachingConfigurerSupport {
      * @return {@link ListOperations}
      */
     @Bean
-    public ListOperations<String,Object> listOperations(RedisTemplate<String, Object> redisTemplate) {
+    public ListOperations<String, Object> listOperations(RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForList();
     }
 

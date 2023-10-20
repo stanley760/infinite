@@ -11,7 +11,7 @@ public final class CommonBzConstant {
     /**
      * Parameter's code which express invalid.
      */
-    public static int PARAM_INVALID_CODE = 4000;
+    public static final int PARAM_INVALID_CODE = 4000;
 
     /**
      * the permission is not allowed.
@@ -26,7 +26,7 @@ public final class CommonBzConstant {
     /**
      * system errors.
      */
-    public static int SERVER_ERROR_CODE = 9999;
+    public static int SERVER_ERROR_CODE = 9000;
 
     /**
      * success
@@ -42,6 +42,8 @@ public final class CommonBzConstant {
      * repeat result.
      */
     public static int RESULT_EXIST_CODE = 9990;
+
+    public static final int REQUEST_REPEAT_CODE = 9999;
 
     private CommonBzConstant() {
         // nothing to do

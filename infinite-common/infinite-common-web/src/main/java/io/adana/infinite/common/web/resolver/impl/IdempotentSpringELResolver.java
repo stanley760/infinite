@@ -10,7 +10,7 @@ import org.aspectj.lang.JoinPoint;
  * @datetime 2023-10-18 17:41
  * @version: 1.0
  */
-public class SpringELIdempotentResolver implements IdempotentResolver {
+public class IdempotentSpringELResolver implements IdempotentResolver {
 
 
     /**
@@ -23,6 +23,13 @@ public class SpringELIdempotentResolver implements IdempotentResolver {
     @Override
     public String resolve(JoinPoint joinPoint, Idempotent idempotent) {
         // todo 基于springEL表达式实现的解析key
+
         return null;
     }
+
+//    private Method getMethod(JoinPoint joinPoint) {
+//        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+//        Method method = signature.getMethod();
+//
+//    }
 }

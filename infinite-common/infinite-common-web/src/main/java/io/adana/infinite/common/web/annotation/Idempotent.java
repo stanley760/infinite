@@ -1,5 +1,8 @@
 package io.adana.infinite.common.web.annotation;
 
+import io.adana.infinite.common.web.resolver.IdempotentResolver;
+import io.adana.infinite.common.web.resolver.impl.DefaultIdempotentResolver;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -20,7 +23,7 @@ public @interface Idempotent {
      *
      * @return {@link java.lang.String}
      */
-    String arg() default "";
+    String argument() default "";
 
     /**
      * return the message when failed.
@@ -34,7 +37,11 @@ public @interface Idempotent {
      *
      * @return {@link java.lang.Integer}
      */
-    int waitTimeout() default 500;
+    long waitTimeout() default 3000;
 
-
+    /**
+     * arguments resolver which implementing the idempotentResolver
+     * @return {@link IdempotentResolver}
+     */
+    Class<? extends IdempotentResolver> argsResolver() default DefaultIdempotentResolver.class;
 }

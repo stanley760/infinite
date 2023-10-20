@@ -1,7 +1,7 @@
 package io.adana.infinite.security.filter;
 
 import com.google.common.collect.ImmutableList;
-import io.adana.infinite.common.cache.RedisCache;
+import io.adana.infinite.common.cache.config.RedisCache;
 import io.adana.infinite.common.dependencies.domain.consts.CommonConstant;
 import io.adana.infinite.common.dependencies.domain.consts.HeaderConstant;
 import io.adana.infinite.common.dependencies.domain.consts.KeyConstant;

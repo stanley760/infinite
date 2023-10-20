@@ -4,13 +4,14 @@ package io.adana.infinite.common.web.context;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessorAdapter;
+import org.springframework.beans.factory.config.InstantiationAwareBeanPostProcessor;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @author sakura
@@ -18,22 +19,25 @@ import java.util.Map;
  * @datetime 2022-08-30 15:13
  * @version: 1.0
  */
-public abstract class AbstractApplicationContextInitializer
-        implements ApplicationContextInitializer<ConfigurableApplicationContext>, Ordered {
+public abstract class AbstractApplicationContextInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext>, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(AbstractApplicationContextInitializer.class);
 
     @Override
     public void initialize(ConfigurableApplicationContext applicationContext) {
-        applicationContext.getBeanFactory().addBeanPostProcessor(new InstantiationAwareBeanPostProcessorAdapter() {
+        applicationContext.getBeanFactory().addBeanPostProcessor(new InstantiationAwareBeanPostProcessor() {
 
             @Override
             public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+                Objects.requireNonNull(bean, "before the beanPostProcessor initializing the bean must not be null");
+                Objects.requireNonNull(beanName, "before the beanPostProcessor initializing the bean name must not be null");
                 return beforeInitialization(applicationContext, bean, beanName);
             }
 
             @Override
             public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+                Objects.requireNonNull(bean, "after the beanPostProcessor initializing the bean must not be null");
+                Objects.requireNonNull(beanName, "after the beanPostProcessor initializing the bean name must not be null");
                 return afterInitiation(applicationContext, bean, beanName);
             }
         });
@@ -41,9 +45,10 @@ public abstract class AbstractApplicationContextInitializer
 
     /**
      * the method which apply in bean's initialization.
-     * @param applicationContext    {@see ConfigurableApplicationContext}
-     * @param bean  the subclass.
-     * @param beanName   the Object name.
+     *
+     * @param applicationContext {@see ConfigurableApplicationContext}
+     * @param bean               the subclass.
+     * @param beanName           the Object name.
      * @return {@link java.lang.Object}
      */
     protected Object beforeInitialization(ConfigurableApplicationContext applicationContext, Object bean, String beanName) {
@@ -65,8 +70,7 @@ public abstract class AbstractApplicationContextInitializer
         log.error("load the environment actives {}", activeProfiles[0]);
 
         Map<String, Object> system = environment.getSystemProperties();
-        log.info("current environment info: JVM: {} | OS: {} - {} | PID: {}"
-                , system.get("java.vm.name"), system.get("os.name"), system.get("os.arch"), system.get("PID"));
+        log.info("current environment info: JVM: {} | OS: {} - {} | PID: {}", system.get("java.vm.name"), system.get("os.name"), system.get("os.arch"), system.get("PID"));
         return bean;
     }
 

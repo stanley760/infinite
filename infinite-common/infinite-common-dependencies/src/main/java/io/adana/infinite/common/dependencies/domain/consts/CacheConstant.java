@@ -18,6 +18,12 @@ public class CacheConstant {
 
     public static final long DEFAULT_NO_EXPIRE = -1;
 
+
+    /**
+     * the key of idempotent.
+     */
+    public static final String IDEMPOTENT_KEY = "infinite:idempotent:%s";
+
     private CacheConstant() {
         // nothing
     }

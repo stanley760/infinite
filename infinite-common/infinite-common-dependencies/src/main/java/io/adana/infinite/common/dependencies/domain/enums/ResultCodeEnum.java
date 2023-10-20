@@ -11,6 +11,8 @@ import io.adana.infinite.common.dependencies.domain.consts.CommonBzConstant;
 public enum ResultCodeEnum {
     //============== system ===============
     REQUEST_PARAM_ERROR(CommonBzConstant.PARAM_INVALID_CODE, "parameters error"),
+
+    REQUEST_REPEATE_ERROR(CommonBzConstant.REQUEST_REPEAT_CODE, "request repeat, try it again"),
     RESOURCE_FORBIDDEN(CommonBzConstant.RESOURCE_FORBIDDEN_CODE, "access denied "),
     RESULT_NOT_FOUND(CommonBzConstant.NOT_FOUND_CODE, "not found"),
     RESULT_ERROR(CommonBzConstant.SERVER_ERROR_CODE, "service error"),
