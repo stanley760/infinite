@@ -72,7 +72,7 @@ public class IdempotentAspect {
         // the result is false that indicates the key is existed in redis.
         if (Boolean.FALSE.equals(result)) {
             log.info("[beforeAnnotation][method:({}) params:({}) is a repeatable request]", joinPoint.getSignature(), joinPoint.getArgs());
-            throw new ServerException(ResultCodeEnum.REQUEST_REPEATE_ERROR.getMsg(), ResultCodeEnum.REQUEST_PARAM_ERROR.getCode());
+            throw new ServerException(idempotent.message(), ResultCodeEnum.REQUEST_REPEATE_ERROR.getCode());
         }
     }
 }

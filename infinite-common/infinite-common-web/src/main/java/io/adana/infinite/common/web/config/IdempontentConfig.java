@@ -4,6 +4,8 @@ import io.adana.infinite.common.cache.config.RedisCache;
 import io.adana.infinite.common.cache.config.RedisConfig;
 import io.adana.infinite.common.web.aspect.IdempotentAspect;
 import io.adana.infinite.common.web.resolver.IdempotentResolver;
+import io.adana.infinite.common.web.resolver.impl.DefaultIdempotentResolver;
+import io.adana.infinite.common.web.resolver.impl.IdempotentSpringELResolver;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
@@ -28,5 +30,28 @@ public class IdempontentConfig {
     @Bean
     public IdempotentAspect idempotentAspect(RedisCache<String, String> redisCache, List<IdempotentResolver> resolvers) {
         return new IdempotentAspect(redisCache, resolvers);
+    }
+
+    /**
+     * create the bean
+     *
+     * @author stanley
+     * @date 2023/10/21 14:26:11
+     * @return {@link DefaultIdempotentResolver}
+     */
+    @Bean
+    public DefaultIdempotentResolver defaultIdempotentResolver() {
+        return new DefaultIdempotentResolver();
+    }
+
+    /**
+     * create the bean of springElResolver
+     * @author stanley
+     * @date 2023/10/21 14:21:30
+     * @return {@link IdempotentSpringELResolver}
+     */
+    @Bean
+    public IdempotentSpringELResolver idempotentSpringElResolver() {
+        return new IdempotentSpringELResolver();
     }
 }
