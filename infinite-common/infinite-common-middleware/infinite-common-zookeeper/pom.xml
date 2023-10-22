@@ -14,8 +14,6 @@
     <properties>
         <curator.version>2.10.0</curator.version>
         <zookeeper.version>3.4.14</zookeeper.version>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>

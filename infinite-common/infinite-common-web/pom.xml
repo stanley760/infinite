@@ -15,7 +15,6 @@
         <jjwt.version>0.9.0</jjwt.version>
         <hibernate-validator.version>6.1.0.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
-        <java.version>1.8</java.version>
         <servlet.api.version>4.0.1</servlet.api.version>
         <commons.lang3.version>3.8</commons.lang3.version>
     </properties>

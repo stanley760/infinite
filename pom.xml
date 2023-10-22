@@ -16,7 +16,6 @@
 
     <properties>
         <revision>1.0-SNAPSHOT</revision>
-        <java.version>1.8</java.version>
         <jbcrypt.version>0.4</jbcrypt.version>
         <knife4j.version>3.0.3</knife4j.version>
         <swagger-annotations.version>1.6.8</swagger-annotations.version>

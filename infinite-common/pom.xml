@@ -23,8 +23,6 @@
     <description>common-dependencies module for infinite</description>
 
     <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
         <mapstruct.version>1.5.3.Final</mapstruct.version>
     </properties>
 
@@ -36,8 +34,6 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.8.0</version>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
                     <encoding>UTF-8</encoding>
                     <annotationProcessorPaths>
                         <path>
