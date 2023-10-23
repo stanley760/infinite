@@ -14,12 +14,12 @@
     <dependencies>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-common-web</artifactId>
+            <artifactId>infinite-web</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-common-registercenter</artifactId>
+            <artifactId>infinite-registercenter</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

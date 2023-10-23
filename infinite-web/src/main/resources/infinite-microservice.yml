@@ -1,0 +1,65 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: 127.0.0.1:8848
+        group: dev
+        namespace: 04eb5bcc-8f57-435d-93b1-ace12b2f4bcd
+  datasource:
+    hikari:
+      minimum-idle: 10           #最小空闲连接，默认值10，小于0或大于maximum-pool-size，都会重置为maximum-pool-size
+      maximum-pool-size: 20      #最大连接数，小于等于0会被重置为默认值10；大于零小于1会被重置为minimum-idle的值
+      idle-timeout: 500000       #空闲连接超时时间，默认值600000（10分钟）
+      max-lifetime: 540000       #连接最大存活时间，不等于0且小于30秒，会被重置为默认值30分钟.设置应该比mysql设置的超时时间短
+      connection-timeout: 60000  #连接超时时间：毫秒，小于250毫秒，否则被重置为默认值30秒
+      auto-commit: true
+      pool-name: HikariCPDataSource
+  security:
+    user:
+      name: root
+      password: 123456
+
+
+resilience4j:
+  # Resilience4j 的熔断器配置项，对应 CircuitBreakerProperties 属性类
+  circuitbreaker:
+    configs:
+      default:
+        failure-rate-threshold: 50 # 熔断器关闭状态和半开状态使用的同一个失败率阈值，单位：百分比。默认为 50
+        ring-buffer-size-in-closed-state: 5 # 熔断器关闭状态的缓冲区大小，不会限制线程的并发量，在熔断器发生状态转换前所有请求都会调用后端服务。默认为 100
+        ring-buffer-size-in-half-open-state: 5 # 熔断器半开状态的缓冲区大小，会限制线程的并发量。例如，缓冲区为 10 则每次只会允许 10 个请求调用后端服务。默认为 10
+        wait-duration-in-open-state: 5000 # 熔断器从打开状态转变为半开状态等待的时间，单位：微秒
+        automatic-transition-from-open-to-half-open-enabled: true # 如果置为 true，当等待时间结束会自动由打开变为半开；若置为 false，则需要一个请求进入来触发熔断器状态转换。默认为 true
+        register-health-indicator: true # 是否注册到健康监测
+
+    instances:
+      infinite-web:
+        baseConfig: default
+
+  # Resilience4j-retry
+  retry:
+    configs:
+      default:
+        maxRetryAttempts: 5 # the max retry times;
+        waitDuration: 3s # the duration time from the previous request to the next, the default value is 500 ms.
+        retry-exceptions:  # the list of retry-exception.
+          - java.io.IOException
+          - org.springframework.web.client.HttpServerErrorException
+        ingore-exceptions: # the exception list of ingoring.
+    instances:
+      infinite-web:
+        baseConfig: default
+
+  # Resilience4j 的限流器配置项，对应 RateLimiterProperties 属性类
+  ratelimiter:
+    configs:
+      default:
+        limit-for-period: 1 # 每个周期内，允许的请求数。默认为 50
+        limit-refresh-period: 10s # 每个周期的时长，单位：微秒。默认为 500
+        timeout-duration: 5s # 被限流时，阻塞等待的时长，单位：微秒。默认为 5s
+        register-health-indicator: true # 是否注册到健康监测
+
+    instances:
+      infinite-web:
+        baseConfig: default

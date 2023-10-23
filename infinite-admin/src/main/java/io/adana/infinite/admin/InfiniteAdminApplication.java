@@ -1,6 +1,6 @@
 package io.adana.infinite.admin;
 
-import io.adana.infinite.common.web.annotation.SpringDubboApplication;
+import io.adana.infinite.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 

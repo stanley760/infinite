@@ -1,0 +1,41 @@
+package io.adana.infinite.web.filters;
+
+import io.adana.infinite.web.wrapper.XssHttpServletRequestWrapper;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.*;
+import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+
+/**
+ * @Author simon
+ * @Email merin@outlook.com
+ * @Date 2019/2/27
+ * @Description xssFilter
+ */
+@WebFilter(filterName = "xssFilter", urlPatterns = {"/*"})
+@Component
+@Slf4j
+public class XssFilter implements Filter {
+
+    @Override
+    public void init(FilterConfig config) throws ServletException {
+        log.info("Enable xssFilter.");
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+        XssHttpServletRequestWrapper xssRequest = new XssHttpServletRequestWrapper(
+                (HttpServletRequest) request);
+        chain.doFilter(xssRequest, response);
+    }
+
+    @Override
+    public void destroy() {
+        log.info("Close the filter");
+    }
+
+}
