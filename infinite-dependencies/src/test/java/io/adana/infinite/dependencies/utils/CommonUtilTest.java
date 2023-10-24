@@ -1,6 +1,5 @@
-package io.adana.dependencies.util;
+package io.adana.infinite.dependencies.utils;
 
-import io.adana.infinite.dependencies.utils.CommonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.jupiter.api.Test;

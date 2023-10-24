@@ -8,7 +8,6 @@ package io.adana.infinite.dependencies.domain.consts;
  */
 public class CacheConstant {
 
-    public static final String USER_PREFIX_NAME = "USER";
 
     /**
      * the default value of expiration.

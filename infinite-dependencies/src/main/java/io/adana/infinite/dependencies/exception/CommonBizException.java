@@ -8,12 +8,12 @@ import lombok.Getter;
 /**
  * @author sakura
  * @descprition
- * @function CommonBzException
+ * @function CommonBizException
  * @date 2022/7/18 07:03
  */
 @Getter
 @AllArgsConstructor
-public enum CommonBzException implements ResultCode {
+public enum CommonBizException implements ResultCode {
     /**
      * 用户登陆/权限控制 --- 该用户不存在
      */

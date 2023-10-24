@@ -1,7 +1,7 @@
 package io.adana.infinite.dependencies.utils;
 
 import com.alibaba.fastjson2.JSON;
-import io.adana.infinite.dependencies.domain.consts.CommonBzConstant;
+import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.exception.ServerException;
 
@@ -81,7 +81,7 @@ public class Json2ObjectUtil {
      * @return  {@link java.lang.String}
      */
     private static String getResponseBody(BaseResponse<?> response) {
-        if (response == null || response.getCode() != CommonBzConstant.SERVER_SUCCESS_CODE) {
+        if (response == null || response.getCode() != CommonBizConstant.SERVER_SUCCESS_CODE) {
             throw new ServerException("请求错误,检查接口数据是否正确");
         }
         return JSON.toJSONString(response.getData());

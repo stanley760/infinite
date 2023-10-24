@@ -7,7 +7,7 @@ import io.adana.infinite.dependencies.domain.consts.HeaderConstant;
 import io.adana.infinite.dependencies.domain.consts.KeyConstant;
 import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
 import io.adana.infinite.dependencies.exception.Asserts;
-import io.adana.infinite.dependencies.exception.CommonBzException;
+import io.adana.infinite.dependencies.exception.CommonBizException;
 import io.adana.infinite.web.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +49,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
         boolean flag = token.startsWith(HeaderConstant.TOKEN_PREFIX);
-        Asserts.error(!flag, CommonBzException.TOKEN_ILLEGAL_IS_ERROR);
+        Asserts.error(!flag, CommonBizException.TOKEN_ILLEGAL_IS_ERROR);
 
         Claims claims = JwtUtil.parseToken(token.substring(7));
         String userId = claims.getSubject();
@@ -58,7 +58,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         String cacheKey = list.stream().collect(Collectors.joining(SymbolConstant.SYMBOL_COLON));
 //        CusUserDetail userDetail = redisCache.getCacheObj(cacheKey);
-//        Asserts.success(Objects.isNull(userDetail), CommonBzException.USER_INFO_NOT_NULL);
+//        Asserts.success(Objects.isNull(userDetail), CommonBizException.USER_INFO_NOT_NULL);
 //        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userDetail,
 //                null, userDetail.getAuthorities());
 //        SecurityContextHolder.getContext().setAuthentication(authenticationToken);

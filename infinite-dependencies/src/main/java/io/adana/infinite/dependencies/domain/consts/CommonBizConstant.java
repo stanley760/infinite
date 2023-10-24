@@ -3,10 +3,10 @@ package io.adana.infinite.dependencies.domain.consts;
 /**
  * @author sakura
  * @descprition
- * @function CommonBzConstant
+ * @function CommonBizConstant
  * @date 2022/7/18 08:38
  */
-public final class CommonBzConstant {
+public final class CommonBizConstant {
 
     /**
      * Parameter's code which express invalid.
@@ -45,7 +45,7 @@ public final class CommonBzConstant {
 
     public static final int REQUEST_REPEAT_CODE = 9999;
 
-    private CommonBzConstant() {
+    private CommonBizConstant() {
         // nothing to do
     }
 }

@@ -1,9 +1,7 @@
-package io.adana.dependencies.util;
+package io.adana.infinite.dependencies.utils;
 
-import io.adana.infinite.dependencies.domain.consts.CommonBzConstant;
+import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
 import io.adana.infinite.dependencies.exception.BaseResponse;
-import io.adana.infinite.dependencies.utils.CommonUtil;
-import io.adana.infinite.dependencies.utils.Json2ObjectUtil;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -28,7 +26,7 @@ class Json2RespObjectUtilTest {
         User user = new User();
         user.setId(1L);
         user.setUserName("zhangsan");
-        response.data(Collections.singletonList(user)).code(CommonBzConstant.SERVER_SUCCESS_CODE);
+        response.data(Collections.singletonList(user)).code(CommonBizConstant.SERVER_SUCCESS_CODE);
         List<UserBO> userList = Json2ObjectUtil.covert2List(response, UserBO.class);
         CommonUtil.requireCollectionNonEmpty(userList, "返回列表为空");
         userList.forEach(ls -> System.out.println(ls.toString()));

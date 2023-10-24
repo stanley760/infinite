@@ -16,7 +16,7 @@ import javax.annotation.PostConstruct;
  * @date 2020/7/22 16:33
  * @description the function of intercepted Exception within the back-end
  */
-@RestControllerAdvice(basePackages="io.adana.infinite.*")
+@RestControllerAdvice(basePackages="io.adana.infinite.**")
 public class GlobalExceptionHandler {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 

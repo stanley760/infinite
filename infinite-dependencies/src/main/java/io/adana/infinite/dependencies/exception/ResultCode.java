@@ -12,12 +12,12 @@ public interface ResultCode {
      *
      * @return {@link Integer}
      */
-    public int getCode();
+    int getCode();
 
     /**
      * return the message of response.
      *
      * @return {@link String}
      */
-    public String getMsg();
+    String getMsg();
 }

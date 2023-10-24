@@ -1,7 +1,7 @@
 package io.adana.infinite.dependencies.domain.enums;
 
 
-import io.adana.infinite.dependencies.domain.consts.CommonBzConstant;
+import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
 
 /**
  * @author vega-yang
@@ -10,23 +10,23 @@ import io.adana.infinite.dependencies.domain.consts.CommonBzConstant;
  */
 public enum ResultCodeEnum {
     //============== system ===============
-    REQUEST_PARAM_ERROR(CommonBzConstant.PARAM_INVALID_CODE, "parameters error"),
+    REQUEST_PARAM_ERROR(CommonBizConstant.PARAM_INVALID_CODE, "parameters error"),
 
-    REQUEST_REPEATE_ERROR(CommonBzConstant.REQUEST_REPEAT_CODE, "request repeat, try it again"),
-    RESOURCE_FORBIDDEN(CommonBzConstant.RESOURCE_FORBIDDEN_CODE, "access denied "),
-    RESULT_NOT_FOUND(CommonBzConstant.NOT_FOUND_CODE, "not found"),
-    RESULT_ERROR(CommonBzConstant.SERVER_ERROR_CODE, "service error"),
-    RESULT_OK(CommonBzConstant.SERVER_SUCCESS_CODE, "success"),
-    RESULT_EXIST(CommonBzConstant.RESULT_EXIST_CODE, "the recode exists"),
-    RESULT_OPERATE_FREQUENTLY(CommonBzConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),
+    REQUEST_REPEATE_ERROR(CommonBizConstant.REQUEST_REPEAT_CODE, "request repeat, try it again"),
+    RESOURCE_FORBIDDEN(CommonBizConstant.RESOURCE_FORBIDDEN_CODE, "access denied "),
+    RESULT_NOT_FOUND(CommonBizConstant.NOT_FOUND_CODE, "not found"),
+    RESULT_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "service error"),
+    RESULT_OK(CommonBizConstant.SERVER_SUCCESS_CODE, "success"),
+    RESULT_EXIST(CommonBizConstant.RESULT_EXIST_CODE, "the recode exists"),
+    RESULT_OPERATE_FREQUENTLY(CommonBizConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),
     //============== service ===============
 
     //============== user ==================
-    LOGIN_PARAMS_ERROR(CommonBzConstant.PARAM_INVALID_CODE, "params errors in which login.For detail,look the api doc"),
-    LOGIN_ERROR(CommonBzConstant.SERVER_ERROR_CODE, "the sign-on service errors"),
-    LOGIN_CAPTCHA(CommonBzConstant.SERVER_ERROR_CODE, "the verification code errors"),
-    USER_NOT_FOUND(CommonBzConstant.PARAM_INVALID_CODE, "the user is not existed"),
-    USER_LOCKED(CommonBzConstant.SERVER_ERROR_CODE, "the account is locked"),
+    LOGIN_PARAMS_ERROR(CommonBizConstant.PARAM_INVALID_CODE, "params errors in which login.For detail,look the api doc"),
+    LOGIN_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "the sign-on service errors"),
+    LOGIN_CAPTCHA(CommonBizConstant.SERVER_ERROR_CODE, "the verification code errors"),
+    USER_NOT_FOUND(CommonBizConstant.PARAM_INVALID_CODE, "the user is not existed"),
+    USER_LOCKED(CommonBizConstant.SERVER_ERROR_CODE, "the account is locked"),
     ;
     private final int code;
     private final String msg;
