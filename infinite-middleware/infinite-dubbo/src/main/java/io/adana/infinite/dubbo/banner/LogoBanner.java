@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.banner;
+package io.adana.infinite.dubbo.banner;
 
 /**
  * <p>Title: Nepxion Banner</p>
@@ -17,7 +17,7 @@ import com.taobao.text.util.RenderUtil;
 
 import static com.taobao.text.ui.Element.label;
 
-public class LogoBanner extends io.adana.common.dubbo.banner.AbstractBanner {
+public class LogoBanner extends AbstractBanner {
     // Logo元素的总个数
     private int elementCount;
 

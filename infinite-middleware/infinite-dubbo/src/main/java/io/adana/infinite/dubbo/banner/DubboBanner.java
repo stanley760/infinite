@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.banner;
+package io.adana.infinite.dubbo.banner;
 /**
  * @description: dubbo banner
  * @author: sakura

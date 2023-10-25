@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.domain;
+package io.adana.infinite.dubbo.domain;
 
 /**
  * @author ywb

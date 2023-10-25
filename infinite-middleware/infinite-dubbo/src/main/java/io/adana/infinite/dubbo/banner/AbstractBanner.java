@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.banner;
+package io.adana.infinite.dubbo.banner;
 
 import com.taobao.text.util.RenderUtil;
 import org.apache.commons.io.IOUtils;
@@ -8,6 +8,12 @@ import org.apache.commons.logging.LogFactory;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * @Description: generic banner
+ * @author: stanley
+ * @Date: 2023/10/25 14:12:59
+ * @version: v1.0
+ */
 public abstract class AbstractBanner {
 
     private final Log log = LogFactory.getLog(AbstractBanner.class);

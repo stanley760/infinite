@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.event;
+package io.adana.infinite.dubbo.event;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -20,10 +20,10 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
 
     private static final Log log = LogFactory.getLog(DubboBannerApplicationListener.class);
 
-    private static Banner.Mode BANNER_MODE = Banner.Mode.CONSOLE;
+    private static Banner.Mode bannerMode = Banner.Mode.CONSOLE;
 
     public static void setBannerMode(Banner.Mode bannerMode) {
-        BANNER_MODE = bannerMode;
+        bannerMode = bannerMode;
     }
 
     /**
@@ -34,14 +34,14 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
      */
     @Override
     public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
-        if (BANNER_MODE == Banner.Mode.OFF) {
+        if (bannerMode == Banner.Mode.OFF) {
             log.info("Disable printing of the banner");
             return;
         }
         String bannerText = this.buildBannerText();
-        if (BANNER_MODE == Banner.Mode.CONSOLE) {
+        if (bannerMode == Banner.Mode.CONSOLE) {
             System.out.println(bannerText);
-        } else if (BANNER_MODE == Banner.Mode.LOG) {
+        } else if (bannerMode == Banner.Mode.LOG) {
             log.info(bannerText);
         }
     }
@@ -50,7 +50,7 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
         StringBuilder bannerTextBuilder = new StringBuilder();
         // todo
 //        bannerTextBuilder.append(DubboConstant.LINE_SEPARATOR).append(DubboLogo.dubbo)
-//                .append(" :: Dubbo ::        (v").append(Version.getVersion()).append(")")
+//                .·append(" :: Dubbo ::        (v").append(Version.getVersion()).append(")")
 //                .append(DubboSpringBootStarterConstants.LINE_SEPARATOR);
         return bannerTextBuilder.toString();
     }

@@ -1,4 +1,4 @@
-package io.adana.common.dubbo.banner;
+package io.adana.infinite.dubbo.banner;
 
 /**
  * <p>Title: Nepxion Banner</p>
@@ -8,8 +8,7 @@ package io.adana.common.dubbo.banner;
  * @author Haojun Ren
  * @version 1.0
  */
-
-public class VersionBanner extends io.adana.common.dubbo.banner.AbstractBanner {
+public class VersionBanner extends AbstractBanner {
     public VersionBanner(Class<?> resourceClass, String resourceLocation, String defaultBanner) {
         super(resourceClass, resourceLocation, defaultBanner);
 
