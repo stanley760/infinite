@@ -1,2 +1,2 @@
-io.adana.infinite.web.CommonWebConfig
+io.adana.infinite.web.config.WebMvcConfig
 io.adana.infinite.web.config.IdempontentConfig

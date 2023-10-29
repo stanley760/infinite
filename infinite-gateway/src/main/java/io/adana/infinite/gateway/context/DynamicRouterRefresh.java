@@ -24,7 +24,7 @@ import java.util.List;
 public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
 
 
-    private InMemoryRouteDefinitionRepository definitionRepository;
+    private final InMemoryRouteDefinitionRepository definitionRepository;
 
     private ApplicationEventPublisher eventPublisher;
 

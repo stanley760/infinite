@@ -1,4 +1,4 @@
-package io.adana.infinite.common.web.config;
+package io.adana.infinite.web.config;
 
 import com.fasterxml.jackson.databind.BeanDescription;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import io.adana.infinite.dependencies.utils.type.*;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
@@ -28,6 +29,7 @@ import java.util.List;
  */
 @EnableWebMvc
 @Configuration
+@ComponentScan(basePackages = "io.adana.infinite.web.**")
 public class WebMvcConfig implements WebMvcConfigurer {
 
 
