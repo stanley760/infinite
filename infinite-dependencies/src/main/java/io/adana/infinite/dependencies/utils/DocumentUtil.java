@@ -38,11 +38,11 @@ public class DocumentUtil {
             String name = node.getNodeName();
             name = StringUtils.defaultString(name).trim();
 
-            if (org.springframework.util.StringUtils.isEmpty(name)) {
+            if (org.springframework.util.StringUtils.hasLength(name)) {
                 continue;
             }
 
-            String key = org.springframework.util.StringUtils.isEmpty(parentKey) ? name : parentKey + SymbolConstant.SYMBOL_DOT + name;
+            String key = org.springframework.util.StringUtils.hasLength(parentKey) ? name : parentKey + SymbolConstant.SYMBOL_DOT + name;
             NamedNodeMap nodeMap = node.getAttributes();
             parseNodeAttr(nodeMap, map, key);
             if (node.getNodeType() == Node.ELEMENT_NODE && node.hasChildNodes()) {
@@ -73,10 +73,10 @@ public class DocumentUtil {
                 continue;
             }
             if (node.getNodeType() == Node.ATTRIBUTE_NODE) {
-                if (org.springframework.util.StringUtils.isEmpty(node.getNodeName())) {
+                if (org.springframework.util.StringUtils.hasLength(node.getNodeName())) {
                     continue;
                 }
-                if (org.springframework.util.StringUtils.isEmpty(node.getNodeValue())) {
+                if (org.springframework.util.StringUtils.hasLength(node.getNodeValue())) {
                     continue;
                 }
                 map.put(String.join(SymbolConstant.SYMBOL_DOT, parentKey, node.getNodeName()),
@@ -94,14 +94,12 @@ public class DocumentUtil {
     public static void flattenedMap(Map<String, Object> result, Map<String, Object> dataMap,
                                 String parentKey) {
         Set<Map.Entry<String, Object>> entries = dataMap.entrySet();
-        for (Iterator<Map.Entry<String, Object>> iterator = entries.iterator(); iterator
-                .hasNext();) {
-            Map.Entry<String, Object> entry = iterator.next();
+        for (Map.Entry<String, Object> entry : entries) {
             String key = entry.getKey();
             Object value = entry.getValue();
 
             String fullKey;
-            if (org.springframework.util.StringUtils.isEmpty(parentKey)) {
+            if (org.springframework.util.StringUtils.hasLength(parentKey)) {
                 fullKey = key;
             } else {
                 if (key.startsWith("[")) {
@@ -115,8 +113,7 @@ public class DocumentUtil {
                 Map<String, Object> map = (Map<String, Object>) value;
                 flattenedMap(result, map, fullKey);
                 continue;
-            }
-            else if (value instanceof Collection) {
+            } else if (value instanceof Collection) {
                 int count = 0;
                 Collection<Object> collection = (Collection<Object>) value;
                 for (Object object : collection) {
