@@ -24,14 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class LoginController extends InfiniteCommonController<BaseResponse> {
 
     @ApiOperation(value = "用户注册", notes = "用户注册", produces = "application/json;charset=utf-8")
-    @PostMapping("/sign_up.do")
+    @PostMapping("/signup.do")
     public BaseResponse<Boolean> signUp() {
 
         return BaseResponse.success();
     }
 
     @ApiOperation(value = "用户登录", notes = "用户登录", produces = "application/json;charset=utf-8")
-    @PostMapping("/sign_in.do")
+    @PostMapping("/signin.do")
     public BaseResponse<Boolean> signIn(UserLoginParam params) {
         log.info("the parameters:{}", JacksonUtil.toJsonString(params));
         return BaseResponse.success();

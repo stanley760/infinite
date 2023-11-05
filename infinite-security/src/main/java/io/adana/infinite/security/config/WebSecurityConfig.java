@@ -1,13 +1,12 @@
 package io.adana.infinite.security.config;
 
-import io.adana.infinite.security.filter.JwtAuthorizationFilter;
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -18,15 +17,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import io.adana.infinite.security.filter.JwtAuthorizationFilter;
+import lombok.RequiredArgsConstructor;
+
 /**
  * @author sakura
  * @date 2020/7/29 8:48
  * @description: security central configurationsl
- * <p>
- *     1.spring-security 5.7 new feature, remove the deprecated class
- *     2.custom some configurations updated.
+ *               <p>
+ *               1.spring-security 5.7 new feature, remove the deprecated class 2.custom some configurations updated.
  *
- * </p>
+ *               </p>
  */
 @Configuration
 @EnableWebSecurity
@@ -39,7 +40,6 @@ public class WebSecurityConfig {
 
     private final JwtAuthorizationFilter jwtFilter;
 
-
     /**
      * configure the permission controller of urls.
      *
@@ -48,17 +48,12 @@ public class WebSecurityConfig {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .authorizeRequests()
-                .antMatchers("/admin/user/login.do").anonymous()
-                .antMatchers(HttpMethod.GET, "/info/*").permitAll()
-                .antMatchers(HttpMethod.GET, "/other/*").permitAll()
-                .anyRequest().authenticated();
+        http.csrf().disable().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
+            .authorizeRequests().antMatchers("/admin/user/login.do").anonymous().antMatchers(HttpMethod.GET, "/info/*")
+            .permitAll().antMatchers(HttpMethod.GET, "/other/*").permitAll().anyRequest().authenticated();
 
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
-        http.exceptionHandling().accessDeniedHandler(accessDeniedHandler)
-                .authenticationEntryPoint(point);
+        http.exceptionHandling().accessDeniedHandler(accessDeniedHandler).authenticationEntryPoint(point);
         http.cors();
         return http.build();
     }
@@ -70,30 +65,29 @@ public class WebSecurityConfig {
      */
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
-        return web -> web.ignoring().antMatchers(HttpMethod.GET,
-                "/swagger**/**",
-                "/admin/**",
-                "/**/*.html",
-                "/**/*.css",
-                "/**/*.js",
-                "/swagger-ui.html",
-                "/webjars/**",
-                "/v3/**",
-                "/doc.html");
+        return web -> web.ignoring().antMatchers(HttpMethod.GET, "/swagger**/**", "/admin/**", "/**/*.html",
+            "/**/*.css", "/**/*.js", "/swagger-ui.html", "/webjars/**", "/v3/**", "/doc.html");
     }
 
+    @Bean
+    public AuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+
+        // todo
+        // provider.setUserDetailsService();
+        provider.setPasswordEncoder(passwordEncoder());
+        return provider;
+    }
 
     /**
-     * the authentication Manager.
+     * verify the user by the userid and password.
      *
+     * @param config configurations
      * @return {@link AuthenticationManager}
      */
     @Bean
-    AuthenticationManager authenticationManager() {
-        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider();
-        // todo 引入userService
-        //daoAuthenticationProvider.setUserDetailsService(userService);
-        return new ProviderManager(daoAuthenticationProvider);
+    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
     }
 
     /**

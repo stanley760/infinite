@@ -25,12 +25,16 @@ public class DoubleListToListUtil {
             List<T> currentList = stack.pop();
 
             for (T obj : currentList) {
-
-                List<U> childrens = (List<U>) fieldFunc.apply((obj));
-                if (childrens != null && !childrens.isEmpty()) {
-                    stack.push((List<T>) childrens);
-                    result.addAll((List<T>) childrens);
+                U value = fieldFunc.apply(obj);
+                // value is not null and type is the struct of list.
+                if (value instanceof List) {
+                    List<T> childrens = (List<T>) value;
+                    if (!childrens.isEmpty()) {
+                        stack.push(childrens);
+                        result.addAll(childrens);
+                    }
                 }
+
             }
         }
 

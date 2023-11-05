@@ -1,47 +1,35 @@
-package io.adana.infinite.web.utils;
+package io.adana.infinite.security.util;
 
-import io.adana.infinite.dependencies.domain.consts.CommonConstant;
-import io.adana.infinite.dependencies.utils.CommonUtil;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
-
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+
+import javax.crypto.SecretKey;
+
+import io.adana.infinite.dependencies.domain.consts.CommonConstant;
+import io.adana.infinite.dependencies.exception.ServerException;
+import io.adana.infinite.dependencies.utils.CommonUtil;
+import io.adana.infinite.security.config.JwtProperties;
+import io.adana.infinite.web.utils.SpringContextUtil;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author simon
  * @date 2020/8/6 14:06
  * @description jwt 生成token
  */
-@ConfigurationProperties(prefix = "infinite.jwt")
-@Component
-@Data
 @Slf4j
 public class JwtUtil {
 
-    /**
-     * secret key
-     */
-    private static String secret;
-    /**
-     * expire date [the unit in seconds.]
-     */
-    private static Long expiration;
-    /**
-     * token header.
-     */
-    private static String header;
+    private JwtUtil() {
+        throw new ServerException("can not create a instance of jwt util class.");
+    }
 
     /**
      * 根据用户信息生成token
@@ -49,19 +37,17 @@ public class JwtUtil {
      * @param subject user information
      * @return token
      */
-    public static String generateToken(String subject) {
+    public static String generateToken(String subject, String secret, Long expiration) {
+
         Map<String, Object> claims = new HashMap<>(8);
+
         claims.put(Claims.SUBJECT, subject);
         claims.put(Claims.ISSUER, CommonConstant.PROJECT_COMMON_NAME);
         claims.put(Claims.ISSUED_AT, new Date());
-        return Jwts.builder()
-                .setId(CommonUtil.getUuid())
-                .setClaims(claims)
-                .setExpiration(generateExpirationDate())
-                .signWith(SignatureAlgorithm.HS256, secret)
-                .compact();
-    }
 
+        return Jwts.builder().setId(CommonUtil.getUuid()).setClaims(claims)
+            .setExpiration(generateExpirationDate(expiration)).signWith(SignatureAlgorithm.HS256, secret).compact();
+    }
 
     /**
      * 从token中获取JWT中的负载
@@ -70,22 +56,15 @@ public class JwtUtil {
      * @return map
      */
     public static Claims parseToken(String token) {
-        try {
-            return Jwts.parser()
-                    .setSigningKey(generateSigningKey())
-                    .parseClaimsJws(token)
-                    .getBody();
-        } catch (Exception ex) {
-            log.info("jwt error:{}", token);
-            return null;
-        }
+
+        return Jwts.parserBuilder().setSigningKey(getSigningKey()).build().parseClaimsJws(token).getBody();
     }
 
     /**
      * 验证jwt是否合法
      *
-     * @param token       token口令
-     * @param subject     用户详情
+     * @param token token口令
+     * @param subject 用户详情
      * @return {@link Boolean}
      */
     public static Boolean validateToken(String token, String subject) {
@@ -96,14 +75,13 @@ public class JwtUtil {
     /**
      * token是否过期
      *
-     * @param  token token口令
+     * @param token token口令
      * @return true：过期
      */
     public static boolean isTokenExpired(String token) {
         Date expiration = getExpirationFromToken(token);
         return expiration.before(new Date());
     }
-
 
     /**
      * 从Token中获取用户名
@@ -130,25 +108,23 @@ public class JwtUtil {
      *
      * @return 生成过期日期
      */
-    private static Date generateExpirationDate() {
+    private static Date generateExpirationDate(Long expiration) {
         return new Date(System.currentTimeMillis() + expiration * 1000);
     }
-
 
     /**
      * 分解Token，获取需要的部分
      */
     private static <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {
-
-        Claims claims = Jwts.parser()
-                .setSigningKey(secret)
-                .parseClaimsJws(token)
-                .getBody();
+        JwtProperties properties = SpringContextUtil.getBean(JwtProperties.class);
+        Claims claims =
+            Jwts.parserBuilder().setSigningKey(properties.getSecret()).build().parseClaimsJws(token).getBody();
         return claimsResolver.apply(claims);
     }
 
-    private static SecretKey generateSigningKey() {
-        byte[] encode = Base64.getEncoder().encode(secret.getBytes(StandardCharsets.UTF_8));
-        return new SecretKeySpec(encode, 0, encode.length, "AES");
+    private static SecretKey getSigningKey() {
+        JwtProperties properties = SpringContextUtil.getBean(JwtProperties.class);
+        byte[] decode = Decoders.BASE64.decode(properties.getSecret());
+        return Keys.hmacShaKeyFor(decode);
     }
 }

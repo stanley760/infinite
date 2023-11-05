@@ -38,13 +38,13 @@
         <redisson.version>3.19.0</redisson.version>
         <jackson.version>2.12.7.1</jackson.version>
         <jackson.core.version>2.12.7</jackson.core.version>
-        <jjwt.version>0.9.0</jjwt.version>
+        <jjwt.version>0.11.2</jjwt.version>
         <hibernate-validator.version>7.0.1.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
         <joda.time.version>2.12.0</joda.time.version>
         <mysql.version>8.0.30</mysql.version>
         <swagger.version>3.0.0</swagger.version>
-        <lombok.version>1.18.26</lombok.version>
+        <lombok.version>1.18.28</lombok.version>
         <mybatis.plus.version>3.5.2</mybatis.plus.version>
         <transmittable.thread.local.version>2.14.2</transmittable.thread.local.version>
         <maven.resources.version>3.1.0</maven.resources.version>
@@ -110,6 +110,21 @@
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
                 <version>${jjwt.version}</version>
             </dependency>
             <dependency>

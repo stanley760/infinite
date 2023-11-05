@@ -12,7 +12,6 @@
     <artifactId>infinite-web</artifactId>
     <name>${project.artifactId}</name>
     <properties>
-        <jjwt.version>0.9.0</jjwt.version>
         <hibernate-validator.version>6.1.0.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
         <servlet.api.version>4.0.1</servlet.api.version>
@@ -28,7 +27,7 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-distributed-id</artifactId>
-            <version>1.0-SNAPSHOT</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
@@ -81,10 +80,6 @@
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt</artifactId>
         </dependency>
         <dependency>
             <groupId>joda-time</groupId>

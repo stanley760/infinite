@@ -1,28 +1,31 @@
 package io.adana.infinite.security.filter;
 
-import com.google.common.collect.ImmutableList;
-import io.adana.infinite.cache.config.RedisCache;
-import io.adana.infinite.dependencies.domain.consts.CommonConstant;
-import io.adana.infinite.dependencies.domain.consts.HeaderConstant;
-import io.adana.infinite.dependencies.domain.consts.KeyConstant;
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
-import io.adana.infinite.dependencies.exception.Asserts;
-import io.adana.infinite.dependencies.exception.CommonBizException;
-import io.adana.infinite.web.utils.JwtUtil;
-import io.jsonwebtoken.Claims;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
+import java.io.IOException;
+import java.util.stream.Collectors;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.google.common.collect.ImmutableList;
+
+import io.adana.infinite.cache.config.RedisCache;
+import io.adana.infinite.dependencies.domain.consts.CommonConstant;
+import io.adana.infinite.dependencies.domain.consts.KeyConstant;
+import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.dependencies.exception.Asserts;
+import io.adana.infinite.security.domain.constant.SecurityConstant;
+import io.adana.infinite.security.exception.SecurityBizException;
+import io.adana.infinite.security.util.JwtUtil;
+import io.jsonwebtoken.Claims;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author sakura
@@ -39,29 +42,30 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
+        throws IOException, ServletException {
         // get the data of the token.
-        String token = request.getHeader(HeaderConstant.TOKEN_HEADER);
+        String token = request.getHeader(SecurityConstant.TOKEN_HEADER);
 
         if (StringUtils.isEmpty(token)) {
             SecurityContextHolder.clearContext();
             chain.doFilter(request, response);
             return;
         }
-        boolean flag = token.startsWith(HeaderConstant.TOKEN_PREFIX);
-        Asserts.error(!flag, CommonBizException.TOKEN_ILLEGAL_IS_ERROR);
+        boolean flag = token.startsWith(SecurityConstant.TOKEN_PREFIX);
+        Asserts.error(!flag, SecurityBizException.TOKEN_ILLEGAL_IS_ERROR);
 
+        // get some user informationes through parsing the token.
         Claims claims = JwtUtil.parseToken(token.substring(7));
         String userId = claims.getSubject();
-        ImmutableList<String> list = ImmutableList.of(CommonConstant.PROJECT_COMMON_NAME,
-                KeyConstant.REDIS_LOGIN_KEY, userId);
+        ImmutableList<String> list =
+            ImmutableList.of(CommonConstant.PROJECT_COMMON_NAME, KeyConstant.REDIS_LOGIN_KEY, userId);
 
         String cacheKey = list.stream().collect(Collectors.joining(SymbolConstant.SYMBOL_COLON));
-//        CusUserDetail userDetail = redisCache.getCacheObj(cacheKey);
-//        Asserts.success(Objects.isNull(userDetail), CommonBizException.USER_INFO_NOT_NULL);
-//        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userDetail,
-//                null, userDetail.getAuthorities());
-//        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+        // CusUserDetail userDetail = redisCache.getCacheObj(cacheKey);
+        // Asserts.success(Objects.isNull(userDetail), CommonBizException.USER_INFO_NOT_NULL);
+        // UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(userDetail,
+        // null, userDetail.getAuthorities());
+        // SecurityContextHolder.getContext().setAuthentication(authenticationToken);
         chain.doFilter(request, response);
 
     }
