@@ -1,7 +1,7 @@
 package io.adana.infinite.system.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import io.adana.infinite.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -15,23 +15,23 @@ import lombok.experimental.Accessors;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName(value = "t_menu", schema = "infinite")
+@Table(value = "t_menu", schema = "infinite")
 @ApiModel(value = "字典实体", description = "数据字典")
 public class DictionaryEntity extends BaseEntity<DictionaryEntity> {
 
-    @TableField("dict_name")
+    @Column("dict_name")
     @ApiModelProperty("字典名称")
     private String dictName;
 
-    @TableField("dict_code")
+    @Column("dict_code")
     @ApiModelProperty("字典编码")
     private String dictCode;
 
-    @TableField("description")
+    @Column("description")
     @ApiModelProperty("字典描述")
     private String descritption;
 
-    @TableField("sort")
+    @Column("sort")
     @ApiModelProperty("字典排序")
     private Integer sort;
 }

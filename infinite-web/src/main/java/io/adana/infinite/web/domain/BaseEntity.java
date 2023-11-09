@@ -1,10 +1,8 @@
 package io.adana.infinite.web.domain;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.core.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -19,54 +17,53 @@ import java.time.LocalDateTime;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class BaseEntity<T extends Model<?>> extends Model<T> {
+public class BaseEntity<T extends Model<T>> extends Model<T> {
 
     private static final long serialVersionUID = 4933533988518907212L;
 
-    @TableId
+    @Id
     private Long id;
 
     /**
      * the dateTime which generated the creator operated the record.
      */
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
+    @Column(value = "create_time", onInsertValue = "now()")
     protected LocalDateTime createTime;
 
     /**
      * the identification of the creator.
      */
-    @TableField(value = "creator_id", fill = FieldFill.INSERT)
+    @Column(value = "creator_id")
     protected Long creatorId;
 
     /**
      * the creator's name
      */
-    @TableField(value = "creator_name", fill = FieldFill.INSERT)
+    @Column(value = "creator_name")
     protected String creatorName;
 
     /**
      * the dateTime which generated the updater update the record.
      */
-    @TableField(value = "update_time", fill = FieldFill.UPDATE)
+    @Column(value = "update_time", onUpdateValue = "now()")
     protected LocalDateTime updateTime;
 
     /**
      * the identification of the updater.
      */
-    @TableField(value = "updater_id", fill = FieldFill.UPDATE)
+    @Column(value = "updater_id")
     protected Long updaterId;
 
     /**
      * the updater's name
      */
-    @TableField(value = "updater_name", fill = FieldFill.UPDATE)
+    @Column(value = "updater_name")
     protected String updaterName;
 
     /**
      * the flag which represents that is deleted.
      */
-    @TableField("del_flag")
-    @TableLogic
+    @Column(value = "del_flag", isLogicDelete = true)
     private Integer delFlag;
 
 }

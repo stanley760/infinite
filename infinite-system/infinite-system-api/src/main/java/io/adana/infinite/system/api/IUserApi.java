@@ -1,8 +1,6 @@
 package io.adana.infinite.system.api;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.adana.infinite.system.domain.param.UserCreateParam;
-import io.adana.infinite.system.domain.param.UserFuzzyQueryParam;
 import io.adana.infinite.system.domain.param.UserPasswordUpdateParam;
 import io.adana.infinite.system.domain.param.UserUpdateParam;
 import io.adana.infinite.system.domain.vo.UserVO;
@@ -76,13 +74,6 @@ public interface IUserApi {
      */
     Integer deleteUserBatch(List<Long> ids);
 
-    /**
-     * 根据模糊条件查询系统用户
-     *
-     * @param params 模糊条件参数
-     * @return {@link IPage}
-     */
-    IPage<UserVO> getUserByFuzzyCondition(@Valid UserFuzzyQueryParam params);
 
     /**
      * 根据用户id获取用户详情

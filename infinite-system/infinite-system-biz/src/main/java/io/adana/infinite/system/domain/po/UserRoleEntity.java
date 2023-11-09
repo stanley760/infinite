@@ -1,7 +1,7 @@
 package io.adana.infinite.system.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import io.adana.infinite.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -21,7 +21,7 @@ import java.io.Serializable;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName(value = "t_user_role", schema = "infinite")
+@Table(value = "t_user_role", schema = "infinite")
 @ApiModel(value = "用户角色关联表", description = "用户与角色id关联关系")
 public class UserRoleEntity extends BaseEntity<UserRoleEntity> implements Serializable {
 
@@ -29,10 +29,10 @@ public class UserRoleEntity extends BaseEntity<UserRoleEntity> implements Serial
     private static final long serialVersionUID = -754178785818038420L;
 
     @ApiModelProperty("用户主键id")
-    @TableField("user_id")
+    @Column("user_id")
     private Long userId;
 
     @ApiModelProperty("角色主键id")
-    @TableField("role_id")
+    @Column("role_id")
     private Long roleId;
 }

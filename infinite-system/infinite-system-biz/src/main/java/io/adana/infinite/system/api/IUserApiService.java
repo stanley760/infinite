@@ -1,6 +1,5 @@
 package io.adana.infinite.system.api;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.dependencies.utils.bean.BeanCopyConverUtil;
@@ -8,12 +7,10 @@ import io.adana.infinite.id.api.DistributedIdApi;
 import io.adana.infinite.system.domain.constant.UserConstant;
 import io.adana.infinite.system.domain.enums.UserStatusEnum;
 import io.adana.infinite.system.domain.param.UserCreateParam;
-import io.adana.infinite.system.domain.param.UserFuzzyQueryParam;
 import io.adana.infinite.system.domain.param.UserPasswordUpdateParam;
 import io.adana.infinite.system.domain.param.UserUpdateParam;
 import io.adana.infinite.system.domain.po.UserEntity;
 import io.adana.infinite.system.domain.vo.UserVO;
-import io.adana.infinite.system.service.IUserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 
@@ -29,7 +26,6 @@ import java.util.List;
 @DubboService(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
 public class IUserApiService implements IUserApi {
 
-    private final IUserService userService;
 
     private final DistributedIdApi distributedIdApi;
 
@@ -47,7 +43,8 @@ public class IUserApiService implements IUserApi {
         userEntity.setId(id);
         // the status of a new user is setted enable in default
         userEntity.setStatus(UserStatusEnum.ENABLED.getCode());
-        return userService.save(userEntity);
+        // todo
+        return null;
     }
 
     @Override
@@ -80,10 +77,6 @@ public class IUserApiService implements IUserApi {
         return null;
     }
 
-    @Override
-    public IPage<UserVO> getUserByFuzzyCondition(UserFuzzyQueryParam params) {
-        return null;
-    }
 
     @Override
     public UserVO getUserById(Long id) {

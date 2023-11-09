@@ -1,7 +1,7 @@
 package io.adana.infinite.system.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import io.adana.infinite.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -20,18 +20,18 @@ import java.io.Serializable;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName(value = "t_role_menu", schema = "infinite")
+@Table(value = "t_role_menu", schema = "infinite")
 @ApiModel(value = "角色菜单关联表", description = "角色与菜单关系")
 public class RoleMenuEntity extends BaseEntity<RoleMenuEntity> implements Serializable {
 
     private static final long serialVersionUID = -1189929955066400632L;
 
     @ApiModelProperty("角色主键id")
-    @TableField("role_id")
+    @Column("role_id")
     private Long roleId;
 
     @ApiModelProperty("菜单主键id")
-    @TableField("menu_id")
+    @Column("menu_id")
     private Long menuId;
 
 }

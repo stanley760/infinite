@@ -1,6 +1,5 @@
 package io.adana.infinite.web.generator;
 
-import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
 import io.adana.infinite.dependencies.exception.Asserts;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.Json2ObjectUtil;
@@ -15,11 +14,10 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class DefinedIdGenerator implements IdentifierGenerator {
+public class DefinedIdGenerator {
 
     private final DistributedIdApi distributedIdApi;
 
-    @Override
     public Number nextId(Object entity) {
         final String key = "web";
         BaseResponse<String> resp = distributedIdApi.getNextId(key);

@@ -1,7 +1,7 @@
 package io.adana.infinite.system.domain.po;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import io.adana.infinite.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,33 +22,33 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@TableName(value = "t_user", schema = "infinite")
+@Table(value = "t_user", schema = "infinite")
 @ApiModel(description = "用户记录表")
 public class UserEntity extends BaseEntity<UserEntity> {
 
     @ApiModelProperty(value = "用户编号")
-    @TableField("user_no")
+    @Column("user_no")
     private String userNo;
 
     /**
      * user_name
      */
     @ApiModelProperty(value = "用户真实名")
-    @TableField("user_name")
+    @Column("user_name")
     private String userName;
 
     /**
      * nick_name[note: the standard name is a nickName in this system.]
      */
     @ApiModelProperty(value = "用户昵称")
-    @TableField("nick_name")
+    @Column("nick_name")
     private String nickName;
 
     /**
      * password
      */
     @ApiModelProperty(value = "密码")
-    @TableField("password")
+    @Column("password")
     private String password;
 
     /**
@@ -56,21 +56,21 @@ public class UserEntity extends BaseEntity<UserEntity> {
      * 1 -----> female
      */
     @ApiModelProperty(value = "用户性别")
-    @TableField("gender")
+    @Column("gender")
     private Integer gender;
 
     /**
      * head portrait
      */
     @ApiModelProperty(value = "头像")
-    @TableField("avatar")
+    @Column("avatar")
     private String avatar;
 
     /**
      * the time when login in the system.
      */
     @ApiModelProperty(value = "最近登录时间")
-    @TableField(value = "last_login_time")
+    @Column(value = "last_login_time")
     private LocalDateTime lastLoginTime;
 
     /**
@@ -80,46 +80,46 @@ public class UserEntity extends BaseEntity<UserEntity> {
      * 2 ----> locked
      */
     @ApiModelProperty(value = "用户状态")
-    @TableField("status")
+    @Column("status")
     private Integer status;
 
     /**
      * get the ip address when login out.
      */
     @ApiModelProperty(value = "ip地址")
-    @TableField("ip_address")
+    @Column("ip_address")
     private String ipAddress;
 
     /**
      * e-mail
      */
     @ApiModelProperty(value = "电子邮箱")
-    @TableField("email")
+    @Column("email")
     private String email;
     /**
      * tel-phone number.
      */
     @ApiModelProperty(value = "电话号码")
-    @TableField("telephone")
+    @Column("telephone")
     private String telPhone;
 
     /**
      * Address
      */
     @ApiModelProperty(value = "详细地址")
-    @TableField("detail_address")
+    @Column("detail_address")
     private String detailAddress;
 
     /**
      * 角色列表
      */
-    @TableField("role_ids")
+    @Column("role_ids")
     private List<Long> roleIds;
 
     /**
      * the user located the department.
      * the relationship is the one with the one.
      */
-    @TableField("dept_id")
+    @Column("dept_id")
     private Long deptId;
 }

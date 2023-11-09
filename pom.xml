@@ -42,7 +42,7 @@
         <hibernate-validator.version>7.0.1.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
         <joda.time.version>2.12.0</joda.time.version>
-        <mysql.version>8.0.30</mysql.version>
+        <mysql.version>8.0.32</mysql.version>
         <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.28</lombok.version>
         <mybatis.plus.version>3.5.4</mybatis.plus.version>

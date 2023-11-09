@@ -48,11 +48,11 @@ public class UserEntity extends BaseEntity<UserEntity> {
 #### 2.4 自定义id生成器
 
 ```java
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.mybatisflex.annotation.Id;
 
 public class User {
 
-    @TableId(type = IdType.ASSIGN_ID)
+    @Id
     private Long id;
 }
 
