@@ -7,9 +7,9 @@ import io.adana.infinite.lock.domain.DistributedLockProperties;
 import io.adana.infinite.lock.domain.po.DistributedLockInfo;
 import io.adana.infinite.lock.exception.DistributedLockException;
 import io.adana.infinite.lock.service.DistributedLockService;
-import io.jsonwebtoken.lang.Collections;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
 
@@ -121,6 +121,6 @@ public class DistributedLockFactory implements InitializingBean {
         Asserts.isFalse(lockProperties.getRetryTimes() < 0).throwException(DistributedLockException.RETRY_TIMES_NOT_BE_LEAST_ZERO);
         Asserts.isFalse(lockProperties.getRetryIntervalTimeout() < 0).throwException(DistributedLockException.RETRY_TIMEOUT_NOT_BE_LEAST_ZERO);
         Asserts.isFalse(StringUtils.isBlank(lockProperties.getName())).throwException(DistributedLockException.LOCK_PREFIX_NAME_NOT_BE_NULL);
-        Asserts.isFalse(Collections.isEmpty(lockServices)).throwException(DistributedLockException.LOCK_IMPLEMENTATION_NOT_BE_EMPTY);
+        Asserts.isFalse(CollectionUtils.isEmpty(lockServices)).throwException(DistributedLockException.LOCK_IMPLEMENTATION_NOT_BE_EMPTY);
     }
 }

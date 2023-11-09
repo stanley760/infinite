@@ -12,6 +12,7 @@
     <artifactId>infinite-web</artifactId>
     <name>${project.artifactId}</name>
     <properties>
+        <mybatis.flex.version>1.7.3</mybatis.flex.version>
         <hibernate-validator.version>6.1.0.Final</hibernate-validator.version>
         <validate.api.version>2.0.1.Final</validate.api.version>
         <servlet.api.version>4.0.1</servlet.api.version>
@@ -184,8 +185,21 @@
             <artifactId>mybatis-plus-boot-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>dynamic-datasource-spring-boot-starter</artifactId> <!-- 多数据源 -->
+            <groupId>com.mybatis-flex</groupId>
+            <artifactId>mybatis-flex-spring-boot-starter</artifactId>
+            <version>${mybatis.flex.version}</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>mybatis-spring</artifactId>
+                    <groupId>org.mybatis</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.mybatis-flex</groupId>
+            <artifactId>mybatis-flex-processor</artifactId>
+            <version>${mybatis.flex.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>

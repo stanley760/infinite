@@ -45,7 +45,7 @@
         <mysql.version>8.0.30</mysql.version>
         <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.28</lombok.version>
-        <mybatis.plus.version>3.5.2</mybatis.plus.version>
+        <mybatis.plus.version>3.5.4</mybatis.plus.version>
         <transmittable.thread.local.version>2.14.2</transmittable.thread.local.version>
         <maven.resources.version>3.1.0</maven.resources.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -107,11 +107,6 @@
             </dependency>
 
             <!--JWT(Json Web Token)-->
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt</artifactId>
-                <version>${jjwt.version}</version>
-            </dependency>
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-api</artifactId>
@@ -185,11 +180,6 @@
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-boot-starter</artifactId>
-                <version>${mybatis.plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.baomidou</groupId>
-                <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
                 <version>${mybatis.plus.version}</version>
             </dependency>
             <dependency>
