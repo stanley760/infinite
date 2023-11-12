@@ -1,12 +1,13 @@
-package io.adana.infinite.system.api;
+package io.adana.infinite.system.service.impl;
+
+import java.util.List;
+
+import javax.validation.Valid;
 
 import io.adana.infinite.system.domain.param.UserCreateParam;
 import io.adana.infinite.system.domain.param.UserPasswordUpdateParam;
 import io.adana.infinite.system.domain.param.UserUpdateParam;
 import io.adana.infinite.system.domain.vo.UserVO;
-
-import javax.validation.Valid;
-import java.util.List;
 
 /**
  * @author sakura
@@ -35,7 +36,7 @@ public interface IUserApi {
     /**
      * 更新用户最近一次登录ip
      *
-     * @param id      用户id
+     * @param id 用户id
      * @param loginIp 用户当前登录ip地址
      * @return {@link java.lang.Integer}
      */
@@ -52,7 +53,7 @@ public interface IUserApi {
     /**
      * 更新用户状态(用户锁定、 失效、恢复状态)
      *
-     * @param id     用户id
+     * @param id 用户id
      * @param status 用户状态
      * @return {@link java.lang.Boolean}
      */
@@ -74,7 +75,6 @@ public interface IUserApi {
      */
     Integer deleteUserBatch(List<Long> ids);
 
-
     /**
      * 根据用户id获取用户详情
      *
@@ -95,7 +95,7 @@ public interface IUserApi {
      * 密码是否匹配
      *
      * @param resourcePwd 原始密码
-     * @param destPwd     加密后密码
+     * @param destPwd 加密后密码
      * @return {@link java.lang.Boolean}
      */
     Boolean isPasswordMatch(String resourcePwd, String destPwd);

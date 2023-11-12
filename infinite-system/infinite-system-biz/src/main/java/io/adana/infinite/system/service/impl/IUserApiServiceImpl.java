@@ -1,4 +1,4 @@
-package io.adana.infinite.system.api;
+package io.adana.infinite.system.service.impl;
 
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.Json2ObjectUtil;
@@ -24,7 +24,7 @@ import java.util.List;
  */
 @RequiredArgsConstructor
 @DubboService(version = UserConstant.SERVICE_VERSION, group = UserConstant.SERVICE_GROUP)
-public class IUserApiService implements IUserApi {
+public class IUserApiServiceImpl implements IUserApi {
 
 
     private final DistributedIdApi distributedIdApi;
