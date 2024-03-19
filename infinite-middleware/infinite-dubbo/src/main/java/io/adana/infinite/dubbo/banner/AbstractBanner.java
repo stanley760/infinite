@@ -1,35 +1,44 @@
 package io.adana.infinite.dubbo.banner;
 
-import com.taobao.text.util.RenderUtil;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import com.taobao.text.util.RenderUtil;
 
 /**
- * @Description: generic banner
- * @author: stanley
- * @Date: 2023/10/25 14:12:59
+ * @description generic banner
+ * @author stanley
+ * @date 2023/10/25 14:12:59
  * @version: v1.0
  */
 public abstract class AbstractBanner {
 
     private final Log log = LogFactory.getLog(AbstractBanner.class);
-    // Resource类
+    /**
+     * Resource类
+     */
     protected Class<?> resourceClass;
 
-    // Resource位置
+    /**
+     * Resource位置
+     */
     protected String resourceLocation;
 
-    // 默认旗标文本
+    /**
+     * 默认旗标文本
+     */
     protected String defaultBanner;
 
-    // 最终旗标文本
+    /**
+     * 最终旗标文本
+     */
     protected String banner;
 
-    public AbstractBanner(Class<?> resourceClass, String resourceLocation, String defaultBanner) {
+    protected AbstractBanner(Class<?> resourceClass, String resourceLocation, String defaultBanner) {
         this.resourceClass = resourceClass;
         this.resourceLocation = resourceLocation;
         this.defaultBanner = defaultBanner;
@@ -38,7 +47,7 @@ public abstract class AbstractBanner {
     protected void initialize() {
         String bannerText = null;
         if (resourceLocation != null) {
-            try(InputStream inputStream = resourceClass.getResourceAsStream(resourceLocation)) {
+            try (InputStream inputStream = resourceClass.getResourceAsStream(resourceLocation)) {
                 bannerText = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
             } catch (Exception e) {
                 log.error("read inputStream occurred errors:", e);
@@ -49,14 +58,26 @@ public abstract class AbstractBanner {
 
     }
 
-    public String getBanner() {
-        return banner;
-    }
-
-    // 显示成非ansi模式
+    /**
+     * 显示成非ansi模式
+     * 
+     * @author stanley
+     * @date 2023/11/16 21:23:40
+     * @return {@link java.lang.String}
+     */
     public String getPlainBanner() {
         return RenderUtil.ansiToPlainText(banner);
     }
 
+    public String getBanner() {
+        return banner;
+    }
+
+    /**
+     * generate the banner.
+     * 
+     * @param bannerText the text.
+     * @return {@link java.lang.String}
+     */
     protected abstract String generateBanner(String bannerText);
 }
