@@ -14,12 +14,12 @@
     <dependencies>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-web</artifactId>
+            <artifactId>infinite-web-spring-boot-starter</artifactId>
             <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-registercenter</artifactId>
+            <artifactId>infinite-registercenter-spring-boot-starter</artifactId>
             <version>${revision}</version>
         </dependency>
     </dependencies>

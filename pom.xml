@@ -11,14 +11,9 @@
 
     <modules>
         <module>infinite-admin</module>
-        <module>infinite-dependencies</module>
-        <module>infinite-distributed</module>
-        <module>infinite-gateway</module>
-        <module>infinite-middleware</module>
+        <module>infinite-framework</module>
         <module>infinite-system</module>
-        <module>infinite-security</module>
-        <module>infinite-registercenter</module>
-        <module>infinite-web</module>
+        <module>infinite-gateway</module>
     </modules>
 
     <properties>
@@ -77,32 +72,7 @@
             </dependency>
             <dependency>
                 <groupId>io.adana</groupId>
-                <artifactId>infinite-registercenter</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-job</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-security</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-dependencies</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-dubbo</artifactId>
-                <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.adana</groupId>
-                <artifactId>infinite-zookeeper</artifactId>
+                <artifactId>infinite-common</artifactId>
                 <version>${revision}</version>
             </dependency>
 
