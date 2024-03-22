@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.controller;
+package io.adana.infinite.common.controller;
 
-import io.adana.infinite.dependencies.domain.enums.ResultCodeEnum;
-import io.adana.infinite.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.exception.BaseResponse;
 
 /**
  * @author sakura

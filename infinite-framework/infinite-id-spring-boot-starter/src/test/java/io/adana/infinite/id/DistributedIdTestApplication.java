@@ -1,6 +1,6 @@
 package io.adana.infinite.id;
 
-import io.adana.infinite.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.JacksonUtil;
 import io.adana.infinite.id.api.DistributedIdApi;
 import io.adana.infinite.middleware.zookeeper.domain.ZookeeperProperties;

@@ -1,6 +1,6 @@
 package io.adana.infinite.id.service;
 
-import io.adana.infinite.dependencies.exception.Asserts;
+import io.adana.infinite.common.exception.Asserts;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.id.api.DistributedIdApi;
 import io.adana.infinite.id.exception.DistributedIdException;

@@ -1,6 +1,6 @@
 package io.adana.infinite.lock.aspect;
 
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.domain.consts.SymbolConstant;
 import io.adana.infinite.dependencies.exception.Asserts;
 import io.adana.infinite.lock.annotation.DistributedLock;
 import io.adana.infinite.lock.builder.DistributedLockKeyBuilder;

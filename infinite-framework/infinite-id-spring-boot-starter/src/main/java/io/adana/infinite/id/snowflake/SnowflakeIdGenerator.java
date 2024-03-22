@@ -1,6 +1,6 @@
 package io.adana.infinite.id.snowflake;
 
-import io.adana.infinite.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.dependencies.exception.Asserts;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.Json2ObjectUtil;

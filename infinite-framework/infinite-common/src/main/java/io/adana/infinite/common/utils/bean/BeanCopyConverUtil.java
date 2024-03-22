@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.utils.bean;
+package io.adana.infinite.common.utils.bean;
 
 
-import io.adana.infinite.dependencies.utils.CommonUtil;
+import io.adana.infinite.common.utils.CommonUtil;
 import org.springframework.beans.BeanUtils;
 
 import java.util.List;

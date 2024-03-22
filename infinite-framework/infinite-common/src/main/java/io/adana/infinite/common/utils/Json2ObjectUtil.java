@@ -1,9 +1,9 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
 import com.alibaba.fastjson2.JSON;
-import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
-import io.adana.infinite.dependencies.exception.BaseResponse;
-import io.adana.infinite.dependencies.exception.ServerException;
+import io.adana.infinite.common.domain.consts.CommonBizConstant;
+import io.adana.infinite.common.exception.BaseResponse;
+import io.adana.infinite.common.exception.ServerException;
 
 import java.util.List;
 import java.util.Map;

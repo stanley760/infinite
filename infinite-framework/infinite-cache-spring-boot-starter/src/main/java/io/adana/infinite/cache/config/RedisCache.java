@@ -1,8 +1,8 @@
 package io.adana.infinite.cache.config;
 
 
-import io.adana.infinite.dependencies.domain.consts.CacheConstant;
-import io.adana.infinite.dependencies.utils.DateUtil;
+import io.adana.infinite.common.domain.consts.CacheConstant;
+import io.adana.infinite.common.utils.DateUtil;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

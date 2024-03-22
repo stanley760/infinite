@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.type;
+package io.adana.infinite.common.utils.type;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JavaType;
@@ -12,7 +12,7 @@ import java.io.IOException;
 /**
  *  the class used for the type of string.
  */
-public class StringType implements io.adana.infinite.dependencies.utils.type.TypeStrategy {
+public class StringType implements io.adana.infinite.common.utils.type.TypeStrategy {
 
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {

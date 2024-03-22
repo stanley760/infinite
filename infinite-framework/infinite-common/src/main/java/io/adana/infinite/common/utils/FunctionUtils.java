@@ -1,9 +1,9 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
-import io.adana.infinite.dependencies.function.CallbackFunction;
-import io.adana.infinite.dependencies.function.ConditionalFunction;
-import io.adana.infinite.dependencies.function.ReverseConditionalFunction;
-import io.adana.infinite.dependencies.function.RightConditionalFunction;
+import io.adana.infinite.common.function.CallbackFunction;
+import io.adana.infinite.common.function.ConditionalFunction;
+import io.adana.infinite.common.function.ReverseConditionalFunction;
+import io.adana.infinite.common.function.RightConditionalFunction;
 
 /**
  * TODO 功能待完善

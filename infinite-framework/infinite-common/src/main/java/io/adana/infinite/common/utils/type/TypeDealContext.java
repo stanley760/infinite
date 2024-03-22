@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.type;
+package io.adana.infinite.common.utils.type;
 
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 
@@ -8,9 +8,9 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
  */
 public class TypeDealContext {
 
-    private io.adana.infinite.dependencies.utils.type.TypeStrategy typeStrategy;
+    private io.adana.infinite.common.utils.type.TypeStrategy typeStrategy;
 
-    public TypeDealContext(io.adana.infinite.dependencies.utils.type.TypeStrategy typeStrategy) {
+    public TypeDealContext(io.adana.infinite.common.utils.type.TypeStrategy typeStrategy) {
         this.typeStrategy = typeStrategy;
     }
 

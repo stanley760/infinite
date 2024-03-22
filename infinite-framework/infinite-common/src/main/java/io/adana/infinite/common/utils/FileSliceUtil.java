@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
 /**
  * slicing file which storage big bytes in some small files.

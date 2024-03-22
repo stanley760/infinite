@@ -1,9 +1,9 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.adana.infinite.dependencies.exception.ServerException;
+import io.adana.infinite.common.exception.ServerException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

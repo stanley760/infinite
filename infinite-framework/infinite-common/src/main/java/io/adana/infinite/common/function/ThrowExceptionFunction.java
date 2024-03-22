@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.function;
+package io.adana.infinite.common.function;
 
 
-import io.adana.infinite.dependencies.exception.ResultCode;
+import io.adana.infinite.common.exception.ResultCode;
 
 /**
  * @author sakura

@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.bean;
+package io.adana.infinite.common.utils.bean;
 
 @FunctionalInterface
 public interface ConvertCallbackFunc<S, T> {

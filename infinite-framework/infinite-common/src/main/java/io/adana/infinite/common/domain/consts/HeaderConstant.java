@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.domain.consts;
+package io.adana.infinite.common.domain.consts;
 
 /**
  * @author sakura

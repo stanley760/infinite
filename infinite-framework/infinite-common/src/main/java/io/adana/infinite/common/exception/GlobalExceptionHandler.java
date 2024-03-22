@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.exception;
+package io.adana.infinite.common.exception;
 
 
-import io.adana.infinite.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.domain.enums.ResultCodeEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -29,11 +29,11 @@ public class GlobalExceptionHandler {
      * the function which display in back-end.
      *
      * @param ex {@link ServerException}
-     * @return {@link io.adana.infinite.dependencies.exception.BaseResponse}
+     * @return {@link io.adana.infinite.common.exception.BaseResponse}
      */
     @ExceptionHandler(ServerException.class)
-    public io.adana.infinite.dependencies.exception.BaseResponse<Void> handlePreException(ServerException ex) {
-        io.adana.infinite.dependencies.exception.BaseResponse<Void> resp = new io.adana.infinite.dependencies.exception.BaseResponse<>();
+    public io.adana.infinite.common.exception.BaseResponse<Void> handlePreException(ServerException ex) {
+        io.adana.infinite.common.exception.BaseResponse<Void> resp = new io.adana.infinite.dependencies.exception.BaseResponse<>();
         resp.setCode(ex.getCode());
         resp.setMsg(ex.getMsg());
         log.error(ex.getMessage(), ex);

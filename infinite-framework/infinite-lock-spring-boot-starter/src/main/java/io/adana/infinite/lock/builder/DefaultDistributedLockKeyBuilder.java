@@ -1,6 +1,6 @@
 package io.adana.infinite.lock.builder;
 
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.domain.consts.SymbolConstant;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.aspectj.lang.ProceedingJoinPoint;

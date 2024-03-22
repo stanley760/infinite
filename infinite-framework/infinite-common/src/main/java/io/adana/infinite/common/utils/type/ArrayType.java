@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.type;
+package io.adana.infinite.common.utils.type;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JavaType;
@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 
 import java.io.IOException;
 
-public class ArrayType implements io.adana.infinite.dependencies.utils.type.TypeStrategy {
+public class ArrayType implements io.adana.infinite.common.utils.type.TypeStrategy {
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();

@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.encrypted;
+package io.adana.infinite.common.utils.encrypted;
 
 import lombok.extern.slf4j.Slf4j;
 

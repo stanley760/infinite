@@ -1,6 +1,6 @@
-package io.adana.infinite.dependencies.utils.encrypted;
+package io.adana.infinite.common.utils.encrypted;
 
-import io.adana.infinite.dependencies.domain.consts.CommonConstant;
+import io.adana.infinite.common.domain.consts.CommonConstant;
 
 import javax.crypto.Cipher;
 import java.security.*;

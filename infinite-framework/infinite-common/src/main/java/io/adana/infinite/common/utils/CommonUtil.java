@@ -1,6 +1,6 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
-import io.adana.infinite.dependencies.exception.ServerException;
+import io.adana.infinite.common.exception.ServerException;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;

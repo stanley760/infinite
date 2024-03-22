@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.context;
+package io.adana.infinite.common.context;
 
 
 import org.slf4j.Logger;

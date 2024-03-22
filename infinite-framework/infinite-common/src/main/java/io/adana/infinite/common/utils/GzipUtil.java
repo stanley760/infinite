@@ -1,6 +1,6 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.domain.consts.SymbolConstant;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.type;
+package io.adana.infinite.common.utils.type;
 
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 

@@ -1,9 +1,9 @@
-package io.adana.infinite.dependencies.domain.enums;
+package io.adana.infinite.common.domain.enums;
 
 
 
 
-import io.adana.infinite.dependencies.domain.consts.CommonConstant;
+import io.adana.infinite.common.domain.consts.CommonConstant;
 
 import java.util.Objects;
 

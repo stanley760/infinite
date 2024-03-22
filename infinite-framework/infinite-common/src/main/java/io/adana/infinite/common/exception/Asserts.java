@@ -1,6 +1,6 @@
-package io.adana.infinite.dependencies.exception;
+package io.adana.infinite.common.exception;
 
-import io.adana.infinite.dependencies.function.ThrowExceptionFunction;
+import io.adana.infinite.common.function.ThrowExceptionFunction;
 
 /**
  * the function of which get some exception to front end.
@@ -43,7 +43,7 @@ public final class Asserts {
      * @param expression the parameter
      * @param resultCode the code
      */
-    public static void success(Boolean expression, io.adana.infinite.dependencies.exception.ResultCode resultCode) {
+    public static void success(Boolean expression, io.adana.infinite.common.exception.ResultCode resultCode) {
         if (Boolean.FALSE.equals(expression)) {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }
@@ -91,7 +91,7 @@ public final class Asserts {
      * @param expression the result of bool.
      * @param resultCode the interface.
      */
-    public static void error(Boolean expression, io.adana.infinite.dependencies.exception.ResultCode resultCode) {
+    public static void error(Boolean expression, io.adana.infinite.common.exception.ResultCode resultCode) {
         if (Boolean.TRUE.equals(expression)) {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }

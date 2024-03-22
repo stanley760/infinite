@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.function;
+package io.adana.infinite.common.function;
 
 /**
  * @author sakura

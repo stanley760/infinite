@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.exception;
+package io.adana.infinite.common.exception;
 
 /**
  * @author Lenovo

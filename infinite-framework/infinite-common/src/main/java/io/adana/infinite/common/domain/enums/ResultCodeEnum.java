@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.domain.enums;
+package io.adana.infinite.common.domain.enums;
 
 
-import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
+import io.adana.infinite.common.domain.consts.CommonBizConstant;
 
 /**
  * @author vega-yang

@@ -1,7 +1,7 @@
 package io.adana.infinite.id.service;
 
 
-import io.adana.infinite.dependencies.exception.BaseResponse;
+import io.adana.infinite.common.exception.BaseResponse;
 
 import java.util.List;
 

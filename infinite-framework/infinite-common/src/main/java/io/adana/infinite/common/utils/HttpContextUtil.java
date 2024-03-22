@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;

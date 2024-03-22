@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.exception;
+package io.adana.infinite.common.exception;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import io.adana.infinite.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.common.domain.enums.ResultCodeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 

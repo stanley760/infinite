@@ -1,8 +1,8 @@
 package io.adana.infinite.lock.service;
 
-import io.adana.infinite.dependencies.condition.InfiniteZkCondition;
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
-import io.adana.infinite.dependencies.exception.Asserts;
+import io.adana.infinite.common.condition.InfiniteZkCondition;
+import io.adana.infinite.common.domain.consts.SymbolConstant;
+import io.adana.infinite.common.exception.Asserts;
 import io.adana.infinite.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.common.utils;
 
 import com.google.gson.Gson;
 

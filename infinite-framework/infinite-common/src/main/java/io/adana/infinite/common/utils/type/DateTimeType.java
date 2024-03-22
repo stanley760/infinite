@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.type;
+package io.adana.infinite.common.utils.type;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JavaType;
@@ -16,7 +16,7 @@ import java.util.Date;
 /**
  * set the default value which used for class localDate or localDateTime
  */
-public class DateTimeType implements io.adana.infinite.dependencies.utils.type.TypeStrategy {
+public class DateTimeType implements io.adana.infinite.common.utils.type.TypeStrategy {
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();

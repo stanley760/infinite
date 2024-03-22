@@ -1,7 +1,7 @@
 package io.adana.infinite.system.exception;
 
-import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
-import io.adana.infinite.dependencies.exception.ResultCode;
+import io.adana.infinite.common.domain.consts.CommonBizConstant;
+import io.adana.infinite.common.exception.ResultCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

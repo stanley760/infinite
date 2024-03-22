@@ -1,7 +1,7 @@
 package io.adana.infinite.id.snowflake;
 
 import com.google.common.collect.Maps;
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
+import io.adana.infinite.common.domain.consts.SymbolConstant;
 import io.adana.infinite.dependencies.exception.Asserts;
 import io.adana.infinite.dependencies.exception.ServerException;
 import io.adana.infinite.dependencies.utils.IpUtil;

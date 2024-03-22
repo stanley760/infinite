@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.domain.enums;
+package io.adana.infinite.common.domain.enums;
 
 public interface IEnum<T, V> {
 
