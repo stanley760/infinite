@@ -1,8 +1,8 @@
 package io.adana.infinite.security.util;
 
-import io.adana.infinite.dependencies.domain.consts.CommonConstant;
-import io.adana.infinite.dependencies.exception.ServerException;
-import io.adana.infinite.dependencies.utils.CommonUtil;
+import io.adana.infinite.common.domain.consts.CommonConstant;
+import io.adana.infinite.common.exception.ServerException;
+import io.adana.infinite.common.utils.CommonUtil;
 import io.adana.infinite.security.config.JwtProperties;
 import io.adana.infinite.web.utils.SpringContextUtil;
 import io.jsonwebtoken.Claims;
@@ -45,7 +45,7 @@ public class JwtUtil {
         claims.put(Claims.ISSUED_AT, new Date());
 
         return Jwts.builder().setId(CommonUtil.getUuid()).setClaims(claims)
-            .setExpiration(generateExpirationDate(expiration)).signWith(SignatureAlgorithm.HS256, secret).compact();
+                .setExpiration(generateExpirationDate(expiration)).signWith(SignatureAlgorithm.HS256, secret).compact();
     }
 
     /**
@@ -62,7 +62,7 @@ public class JwtUtil {
     /**
      * 验证jwt是否合法
      *
-     * @param token token口令
+     * @param token   token口令
      * @param subject 用户详情
      * @return {@link Boolean}
      */
@@ -117,7 +117,7 @@ public class JwtUtil {
     private static <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {
         JwtProperties properties = SpringContextUtil.getBean(JwtProperties.class);
         Claims claims =
-            Jwts.parserBuilder().setSigningKey(properties.getSecret()).build().parseClaimsJws(token).getBody();
+                Jwts.parserBuilder().setSigningKey(properties.getSecret()).build().parseClaimsJws(token).getBody();
         return claimsResolver.apply(claims);
     }
 
