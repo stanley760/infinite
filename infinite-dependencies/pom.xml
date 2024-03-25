@@ -390,7 +390,11 @@
                 <version>${podam.version}</version>
             </dependency>
 
-
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-common</artifactId>
+                <version>${revision}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

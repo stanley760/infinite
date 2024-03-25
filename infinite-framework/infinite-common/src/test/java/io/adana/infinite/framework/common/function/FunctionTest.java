@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.function;
+package io.adana.infinite.framework.common.function;
 
 import io.adana.infinite.dependencies.utils.FunctionUtils;
 import lombok.Data;

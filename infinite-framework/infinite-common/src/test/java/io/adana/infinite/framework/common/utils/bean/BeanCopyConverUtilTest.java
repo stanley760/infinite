@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.bean;
+package io.adana.infinite.framework.common.utils.bean;
 
 import org.junit.jupiter.api.Test;
 

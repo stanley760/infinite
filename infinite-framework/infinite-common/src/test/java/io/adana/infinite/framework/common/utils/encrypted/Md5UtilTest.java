@@ -1,4 +1,4 @@
-package io.adana.infinite.dependencies.utils.encrypted;
+package io.adana.infinite.framework.common.utils.encrypted;
 
 import org.junit.jupiter.api.Test;
 

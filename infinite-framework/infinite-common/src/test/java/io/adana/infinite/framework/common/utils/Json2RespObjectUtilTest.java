@@ -1,7 +1,7 @@
-package io.adana.infinite.dependencies.utils;
+package io.adana.infinite.framework.common.utils;
 
-import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.dependencies.exception.BaseResponse;
+import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
