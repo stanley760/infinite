@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.common.exception;
 
 
-import io.adana.infinite.dependencies.domain.enums.ResultCodeEnum;
+import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,7 +13,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum CommonBizException implements io.adana.infinite.dependencies.exception.ResultCode {
+public enum CommonBizException implements ResultCode {
     /**
      * 用户登陆/权限控制 --- 该用户不存在
      */

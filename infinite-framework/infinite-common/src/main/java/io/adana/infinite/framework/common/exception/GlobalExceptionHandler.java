@@ -2,6 +2,7 @@ package io.adana.infinite.framework.common.exception;
 
 
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -9,7 +10,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.yaml.snakeyaml.constructor.DuplicateKeyException;
 
-import javax.annotation.PostConstruct;
 
 /**
  * @author sakura
@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(ServerException.class)
     public BaseResponse<Void> handlePreException(ServerException ex) {
-        BaseResponse<Void> resp = new io.adana.infinite.dependencies.exception.BaseResponse<>();
+        BaseResponse<Void> resp = new BaseResponse<>();
         resp.setCode(ex.getCode());
         resp.setMsg(ex.getMsg());
         log.error(ex.getMessage(), ex);
@@ -44,36 +44,36 @@ public class GlobalExceptionHandler {
      * deal the situation which is not found.
      *
      * @param e exception
-     * @return {@link io.adana.infinite.dependencies.exception.BaseResponse}
+     * @return {@link BaseResponse}
      */
     @ExceptionHandler(NoHandlerFoundException.class)
-    public io.adana.infinite.dependencies.exception.BaseResponse<String> handlerNoFoundException(Exception e) {
+    public BaseResponse<String> handlerNoFoundException(Exception e) {
         log.error(e.getMessage(), e);
-        return io.adana.infinite.dependencies.exception.BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
+        return BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
     }
 
     /**
      * deal the situation which exist same records.
      *
      * @param e exception
-     * @return {@link io.adana.infinite.dependencies.exception.BaseResponse}
+     * @return {@link BaseResponse}
      */
     @ExceptionHandler(DuplicateKeyException.class)
-    public io.adana.infinite.dependencies.exception.BaseResponse<String> handleDuplicateKeyException(DuplicateKeyException e) {
+    public BaseResponse<String> handleDuplicateKeyException(DuplicateKeyException e) {
         log.error(e.getMessage(), e);
-        return io.adana.infinite.dependencies.exception.BaseResponse.error(ResultCodeEnum.RESULT_EXIST, "数据库中已存在该记录");
+        return BaseResponse.error(ResultCodeEnum.RESULT_EXIST, "数据库中已存在该记录");
     }
 
     /**
      * deal the situation which display the message of thread exception.
      *
      * @param e exception
-     * @return {@link io.adana.infinite.dependencies.exception.BaseResponse}
+     * @return {@link BaseResponse}
      */
     @ExceptionHandler(Exception.class)
-    public io.adana.infinite.dependencies.exception.BaseResponse<Throwable> handleException(Exception e) {
+    public BaseResponse<Throwable> handleException(Exception e) {
         log.error(e.getMessage(), e);
-        return io.adana.infinite.dependencies.exception.BaseResponse.error(ResultCodeEnum.RESULT_ERROR, e.getCause());
+        return BaseResponse.error(ResultCodeEnum.RESULT_ERROR, e.getCause());
     }
 
 }

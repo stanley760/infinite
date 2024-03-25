@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,6 +15,7 @@ import java.io.Serializable;
  * 统一返回前端数据格式类
  * </p>
  */
+@Setter
 @Getter
 @Schema(description = "返回实体对象")
 @JsonPropertyOrder({"code", "msg", "data"})
@@ -136,18 +138,6 @@ public class BaseResponse<T> implements Serializable {
      */
     public static <T> BaseResponse<T> error(int code, String msg, T data) {
         return new BaseResponse<>(code, msg, data);
-    }
-
-    public void setCode(int code) {
-        this.code = code;
-    }
-
-    public void setMsg(String msg) {
-        this.msg = msg;
-    }
-
-    public void setData(T data) {
-        this.data = data;
     }
 
     /**

@@ -30,6 +30,7 @@
         <module>infinite-job-spring-boot-starter</module>
         <module>infinite-lock-spring-boot-starter</module>
         <module>infinite-msg-spring-boot-starter</module>
+        <module>infinite-mybatis-spring-boot-starter</module>
         <module>infinite-registercenter-spring-boot-starter</module>
         <module>infinite-security-spring-boot-starter</module>
         <module>infinite-web-spring-boot-starter</module>

@@ -13,7 +13,7 @@ public class MapType implements TypeStrategy {
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();
         if (type.isMapLikeType()) {
-            beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
+            beanProperty.assignNullSerializer(new JsonSerializer<>() {
                 @Override
                 public void serialize(Object o, JsonGenerator jsonGenerator,
                                       SerializerProvider serializerProvider) throws IOException {

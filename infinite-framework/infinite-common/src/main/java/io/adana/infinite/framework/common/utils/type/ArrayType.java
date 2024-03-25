@@ -13,7 +13,7 @@ public class ArrayType implements TypeStrategy {
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();
         if (type.isArrayType() || type.isCollectionLikeType()) {
-            beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
+            beanProperty.assignNullSerializer(new JsonSerializer<>() {
                 @Override
                 public void serialize(Object o, JsonGenerator jsonGenerator,
                                       SerializerProvider serializerProvider) throws IOException {

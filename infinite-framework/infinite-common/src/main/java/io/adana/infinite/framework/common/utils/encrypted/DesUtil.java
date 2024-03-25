@@ -30,9 +30,9 @@ public class DesUtil {
         try {
             return decode64.decode(target);
         } catch (Exception e) {
-            log.error("*********It occurred a exception which is ", e.getCause());
+            log.error("occurred a exception which is ", e.getCause());
         }
-        return null;
+        return new byte[0];
     }
 
     public static Key getKey(String key, String algorithm) {

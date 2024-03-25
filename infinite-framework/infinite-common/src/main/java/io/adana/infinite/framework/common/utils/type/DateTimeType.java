@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 import org.apache.commons.lang3.StringUtils;
-import org.joda.time.DateTime;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -21,8 +20,8 @@ public class DateTimeType implements TypeStrategy {
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();
         if (type.isTypeOrSuperTypeOf(LocalDateTime.class) || type.isTypeOrSuperTypeOf(LocalDate.class)
-                || type.isTypeOrSubTypeOf(DateTime.class) || type.isTypeOrSubTypeOf(Date.class)) {
-            beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
+                 || type.isTypeOrSubTypeOf(Date.class)) {
+            beanProperty.assignNullSerializer(new JsonSerializer<>() {
                 @Override
                 public void serialize(Object o, JsonGenerator jsonGenerator,
                                       SerializerProvider serializerProvider) throws IOException {

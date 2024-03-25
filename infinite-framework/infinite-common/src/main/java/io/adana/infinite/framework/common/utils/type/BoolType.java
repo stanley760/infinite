@@ -14,7 +14,7 @@ public class BoolType implements TypeStrategy {
         JavaType type = beanProperty.getType();
 
         if (type.isTypeOrSubTypeOf(Boolean.class)) {
-            beanProperty.assignNullSerializer(new JsonSerializer<Object>() {
+            beanProperty.assignNullSerializer(new JsonSerializer<>() {
                 @Override
                 public void serialize(Object o, JsonGenerator jsonGenerator,
                                       SerializerProvider serializerProvider) throws IOException {

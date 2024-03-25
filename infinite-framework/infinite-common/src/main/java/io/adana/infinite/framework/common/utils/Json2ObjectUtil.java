@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.common.utils;
 
-import com.alibaba.fastjson2.JSON;
-import io.adana.infinite.common.domain.consts.CommonBizConstant;
+import com.alibaba.fastjson.JSON;
+import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
-
+import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +14,7 @@ import java.util.Map;
  * @datetime 2023-02-21 16:19
  * @version: 1.0
  */
+@Slf4j
 public class Json2ObjectUtil {
 
     /**
