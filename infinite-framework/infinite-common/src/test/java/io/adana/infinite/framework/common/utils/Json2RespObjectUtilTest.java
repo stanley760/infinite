@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.common.utils;
 
-import io.adana.infinite.dependencies.exception.BaseResponse;
+import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;

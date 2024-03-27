@@ -56,6 +56,9 @@
         <jedis-mock.version>1.0.13</jedis-mock.version>
         <mockito-inline.version>5.2.0</mockito-inline.version>
         <!--    message queue    -->
+        <xxl-job.version>2.4.0</xxl-job.version>
+        <!--    job    -->
+        <elastic-job.version>3.0.1</elastic-job.version>
         <rocketmq-spring.version>2.2.3</rocketmq-spring.version>
         <!--    spring dependencies    -->
         <spring.cloud.version>2023.0.0</spring.cloud.version>
@@ -152,7 +155,16 @@
                 <artifactId>easyexcel</artifactId>
                 <version>${easyexcel.verion}</version>
             </dependency>
-
+            <dependency>
+                <groupId>com.xuxueli</groupId>
+                <artifactId>xxl-job-core</artifactId>
+                <version>${xxl-job.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere.elasticjob</groupId>
+                <artifactId>elasticjob-lite-core</artifactId>
+                <version>${elastic-job.version}</version>
+            </dependency>
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
@@ -428,4 +440,14 @@
             </plugin>
         </plugins>
     </build>
+    <distributionManagement>
+        <repository>
+            <id>rdc-releases</id>
+            <url>https://repo.rdc.aliyun.com/repository/140039-release-aDBEHt/</url>
+        </repository>
+        <snapshotRepository>
+            <id>rdc-snapshots</id>
+            <url>https://repo.rdc.aliyun.com/repository/140039-snapshot-HWSvb4/</url>
+        </snapshotRepository>
+    </distributionManagement>
 </project>
