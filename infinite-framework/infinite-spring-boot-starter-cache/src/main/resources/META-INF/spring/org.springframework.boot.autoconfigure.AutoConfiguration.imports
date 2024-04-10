@@ -1,1 +1,1 @@
-io.adana.infinite.cache.config.RedisConfig
+io.adana.infinite.framework.cache.config.RedisAutoConfiguration

@@ -4,13 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.CachingConfigurerSupport;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.*;
 import org.springframework.data.redis.serializer.RedisSerializer;
@@ -22,11 +16,9 @@ import org.springframework.data.redis.serializer.RedisSerializer;
  * @description RedisConfig
  * @Scope infinite-admin
  */
-@EnableCaching
 @AutoConfiguration
-@ConditionalOnClass(RedisCache.class)
-@ComponentScan(basePackages = {"io.adana.infinite.framework.cache.*"})
-public class RedisConfig extends CachingConfigurerSupport {
+public class RedisAutoConfiguration {
+
 
     public static RedisSerializer<?> buildRedisSerializer() {
         RedisSerializer<Object> json = RedisSerializer.json();
@@ -37,13 +29,9 @@ public class RedisConfig extends CachingConfigurerSupport {
         return json;
     }
 
-    @Bean
-    public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
-        return RedisCacheManager.create(redisConnectionFactory);
-    }
 
-    @Bean("redisCusTemplate")
-    public RedisTemplate<String, Object> redisCusTemplate(RedisConnectionFactory factory) {
+    @Bean
+    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
         // 创建 RedisTemplate 对象
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         // 设置 RedisConnection 工厂。😈 它就是实现多种 Java Redis 客户端接入的秘密工厂。感兴趣的胖友，可以自己去撸下。

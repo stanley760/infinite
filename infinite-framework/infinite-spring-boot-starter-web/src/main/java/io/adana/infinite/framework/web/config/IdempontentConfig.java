@@ -1,11 +1,11 @@
 package io.adana.infinite.framework.web.config;
 
-import io.adana.infinite.cache.config.RedisCache;
-import io.adana.infinite.cache.config.RedisConfig;
+import io.adana.infinite.framework.cache.config.RedisAutoConfiguration;
+import io.adana.infinite.framework.cache.config.RedisCache;
+import io.adana.infinite.framework.web.aspect.IdempotentAspect;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.DefaultIdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
-import io.adana.infinite.framework.web.aspect.IdempotentAspect;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
@@ -17,7 +17,7 @@ import java.util.List;
  * @datetime 2023-10-18 17:56
  * @version: 1.0
  */
-@AutoConfiguration(after = RedisConfig.class)
+@AutoConfiguration(after = RedisAutoConfiguration.class)
 public class IdempontentConfig {
 
     /**

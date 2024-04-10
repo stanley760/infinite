@@ -1,8 +1,8 @@
 package io.adana.infinite.gateway.context;
 
-import com.alibaba.fastjson2.JSON;
+import com.alibaba.nacos.common.utils.JacksonUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.cloud.gateway.event.RefreshRoutesEvent;
 import org.springframework.cloud.gateway.route.InMemoryRouteDefinitionRepository;
 import org.springframework.cloud.gateway.route.RouteDefinition;
@@ -14,10 +14,10 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 /**
- * @description dynamic router with applicationEventPublisherAware
  * @author stanley
- * @date 2023/10/17 21:14
  * @version v1.0
+ * @description dynamic router with applicationEventPublisherAware
+ * @date 2023/10/17 21:14
  **/
 @Slf4j
 @Service
@@ -41,10 +41,10 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
     /**
      * create a new route to list.
      *
+     * @param definition List of Routes
+     * @return {@link java.lang.Boolean}
      * @author stanley
      * @date 2023/10/17 21:45:12
-     * @param definition  List of Routes
-     * @return  {@link java.lang.Boolean}
      */
     public Boolean saveRoute(RouteDefinition definition) {
         try {
@@ -60,10 +60,11 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
 
     /**
      * delete the route
+     *
+     * @param id router's id
+     * @return {@link java.lang.Boolean}
      * @author stanley
      * @date 2023/10/17 22:49:51
-     * @param id router's id
-     * @return  {@link java.lang.Boolean}
      */
     public Boolean deleteRoute(String id) {
         try {
@@ -81,13 +82,13 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
     /**
      * update the route
      *
-     * @author stanley
-     * @date 2023/10/17 22:56:44
      * @param definitions List of Routes
      * @return {@link java.lang.Boolean}
+     * @author stanley
+     * @date 2023/10/17 22:56:44
      */
     public Boolean updateRoute(List<RouteDefinition> definitions) {
-        log.info("update routes in parameters: {}", JSON.toJSONString(definitions));
+        log.info("update routes in parameters: {}", JacksonUtils.toJson(definitions));
 
         definitionRepository.getRouteDefinitions()
                 .filter(item -> !StringUtils.startsWith(item.getId(), "ReactiveCompositeDiscoveryClient_"))

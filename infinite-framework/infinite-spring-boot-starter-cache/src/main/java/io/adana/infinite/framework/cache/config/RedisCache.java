@@ -23,13 +23,13 @@ import java.util.stream.Stream;
  * @date 2022/7/16 16:33
  */
 @Component
-@SuppressWarnings("unchecked")
+@SuppressWarnings({"unchecked", "unused"})
 public class RedisCache<K, V> {
 
     private RedisTemplate<K, V> redisTemplate;
 
     @Autowired
-    @Qualifier("redisCusTemplate")
+    @Qualifier("redisTemplate")
     public void setRedisTemplate(RedisTemplate<K, V> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }
@@ -161,10 +161,10 @@ public class RedisCache<K, V> {
     /**
      * set key-value with time on redis.
      *
-     * @param key  key
-     * @param value  value
-     * @param time the key expiration timeout.
-     * @param unit the expired unit.
+     * @param key   key
+     * @param value value
+     * @param time  the key expiration timeout.
+     * @param unit  the expired unit.
      */
     public void setValue(K key, V value, Long time, TimeUnit unit) {
         redisTemplate.opsForValue().set(key, value, time, unit);
