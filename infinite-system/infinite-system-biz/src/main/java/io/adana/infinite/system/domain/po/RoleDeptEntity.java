@@ -2,7 +2,7 @@ package io.adana.infinite.system.domain.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.web.domain.BaseEntity;
+import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

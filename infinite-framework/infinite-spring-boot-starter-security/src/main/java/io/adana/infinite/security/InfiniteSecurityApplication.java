@@ -1,14 +1,14 @@
 package io.adana.infinite.security;
 
-import io.adana.infinite.web.annotation.SpringDubboApplication;
+import io.adana.infinite.framework.web.annotation.SpringDubboApplication;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 
 /**
- * @description startup class
  * @author stanley
- * @date 2023/11/05 21:46
  * @version v1.0
+ * @description startup class
+ * @date 2023/11/05 21:46
  **/
 @Slf4j
 @SpringDubboApplication

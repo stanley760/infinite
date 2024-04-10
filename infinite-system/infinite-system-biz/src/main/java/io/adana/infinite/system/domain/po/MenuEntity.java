@@ -2,7 +2,7 @@ package io.adana.infinite.system.domain.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.web.domain.BaseEntity;
+import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -67,7 +67,7 @@ public class MenuEntity extends BaseEntity<MenuEntity> {
     /**
      * 0:隐藏； 1: 显示
      */
-    @ApiModelProperty(value = "是否可见",allowableValues = "0:隐藏; 1: 显示;")
+    @ApiModelProperty(value = "是否可见", allowableValues = "0:隐藏; 1: 显示;")
     @Column("visible")
     private Integer visible;
 }

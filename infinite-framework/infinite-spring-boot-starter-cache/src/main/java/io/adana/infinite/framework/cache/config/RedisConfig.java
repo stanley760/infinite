@@ -1,10 +1,8 @@
-package io.adana.infinite.cache.config;
+package io.adana.infinite.framework.cache.config;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.cache.CacheManager;
@@ -15,8 +13,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.*;
-import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
-import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializer;
 
 /**
  * @author sakura
@@ -28,8 +25,17 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @EnableCaching
 @AutoConfiguration
 @ConditionalOnClass(RedisCache.class)
-@ComponentScan(basePackages = {"io.adana.infinite.cache.*"})
+@ComponentScan(basePackages = {"io.adana.infinite.framework.cache.*"})
 public class RedisConfig extends CachingConfigurerSupport {
+
+    public static RedisSerializer<?> buildRedisSerializer() {
+        RedisSerializer<Object> json = RedisSerializer.json();
+        // 解决 LocalDateTime 的序列化
+        BeanWrapperImpl beanWrapper = new BeanWrapperImpl(json);
+        ObjectMapper objectMapper = (ObjectMapper) beanWrapper.getPropertyValue("mapper");
+        objectMapper.registerModules(new JavaTimeModule());
+        return json;
+    }
 
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
@@ -37,29 +43,17 @@ public class RedisConfig extends CachingConfigurerSupport {
     }
 
     @Bean("redisCusTemplate")
-    public RedisTemplate<String, Object> redisCusTemplate(RedisConnectionFactory redisConnectionFactory) {
+    public RedisTemplate<String, Object> redisCusTemplate(RedisConnectionFactory factory) {
+        // 创建 RedisTemplate 对象
         RedisTemplate<String, Object> template = new RedisTemplate<>();
-        // connect to the factory.
-        template.setConnectionFactory(redisConnectionFactory);
-        // the JDK's default serialization.
-        Jackson2JsonRedisSerializer<Object> jackson2Serializer = new Jackson2JsonRedisSerializer<>(Object.class);
-
-        ObjectMapper objectMapper = new ObjectMapper();
-        // allocate property descriptors of type,ALL which includes the keywords of field,get, set and decorated symbol;
-        // ANY contains the keywords of private and public.
-        objectMapper.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        // set the type of serialized inputting, the class must be decorated by non-final.
-        objectMapper.activateDefaultTyping(LaissezFaireSubTypeValidator.instance, ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.WRAPPER_ARRAY);
-        jackson2Serializer.setObjectMapper(objectMapper);
-        // it uses the type of json to serialize.
-        template.setValueSerializer(jackson2Serializer);
-        // use the class StringRedisSerializer to serialize the key in redis or deserialize.
-        template.setKeySerializer(new StringRedisSerializer());
-
-        // config the setting of which mode is hash key and hash value.
-        template.setHashKeySerializer(new StringRedisSerializer());
-        template.setHashValueSerializer(jackson2Serializer);
-        template.afterPropertiesSet();
+        // 设置 RedisConnection 工厂。😈 它就是实现多种 Java Redis 客户端接入的秘密工厂。感兴趣的胖友，可以自己去撸下。
+        template.setConnectionFactory(factory);
+        // 使用 String 序列化方式，序列化 KEY 。
+        template.setKeySerializer(RedisSerializer.string());
+        template.setHashKeySerializer(RedisSerializer.string());
+        // 使用 JSON 序列化方式（库是 Jackson ），序列化 VALUE 。
+        template.setValueSerializer(buildRedisSerializer());
+        template.setHashValueSerializer(buildRedisSerializer());
         return template;
     }
 

@@ -4,7 +4,7 @@ import io.adana.infinite.common.domain.consts.CommonConstant;
 import io.adana.infinite.common.exception.ServerException;
 import io.adana.infinite.common.utils.CommonUtil;
 import io.adana.infinite.security.config.JwtProperties;
-import io.adana.infinite.web.utils.SpringContextUtil;
+import io.adana.infinite.framework.web.utils.SpringContextUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

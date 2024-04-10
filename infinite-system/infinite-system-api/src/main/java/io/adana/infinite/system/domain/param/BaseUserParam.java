@@ -1,6 +1,6 @@
 package io.adana.infinite.system.domain.param;
 
-import io.adana.infinite.web.annotation.Mobile;
+import io.adana.infinite.framework.web.annotation.Mobile;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
