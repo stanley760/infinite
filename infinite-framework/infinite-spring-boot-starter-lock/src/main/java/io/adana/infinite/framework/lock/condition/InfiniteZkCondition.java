@@ -1,7 +1,7 @@
-package java.io.adana.infinite.framework.lock.condition;
+package io.adana.infinite.framework.lock.condition;
 
-import io.adana.infinite.common.domain.consts.CommonConfigConstant;
-import io.adana.infinite.common.domain.consts.SymbolConstant;
+import io.adana.infinite.framework.common.domain.consts.CommonConfigConstant;
+import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.env.Environment;
