@@ -25,6 +25,7 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-web</artifactId>
+            <version>${revision}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -37,7 +38,7 @@
         </dependency>
         <dependency>
             <groupId>com.mybatis-flex</groupId>
-            <artifactId>mybatis-flex-spring-boot-starter</artifactId>
+            <artifactId>mybatis-flex-spring-boot3-starter</artifactId>
         </dependency>
     </dependencies>
 </project>

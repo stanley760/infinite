@@ -1,7 +1,7 @@
-package java.io.adana.infinite.framework.lock.domain;
+package io.adana.infinite.framework.lock.domain;
 
-import java.io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
-import java.io.adana.infinite.framework.lock.service.DistributedLockService;
+import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;

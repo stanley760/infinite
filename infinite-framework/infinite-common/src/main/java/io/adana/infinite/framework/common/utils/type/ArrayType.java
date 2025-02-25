@@ -8,6 +8,9 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 
 import java.io.IOException;
 
+/**
+ * @author stanley
+ */
 public class ArrayType implements TypeStrategy {
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {

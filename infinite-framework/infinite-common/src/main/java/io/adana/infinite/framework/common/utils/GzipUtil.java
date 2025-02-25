@@ -55,7 +55,7 @@ public class GzipUtil {
      *
      * @param source the type of array.
      * @return {@link String}
-     * @throws IOException
+     * @throws IOException errors
      */
     public static String deCompress2String(byte[] source) throws IOException {
         return deCompress2String(source, StandardCharsets.UTF_8.name());
@@ -67,7 +67,7 @@ public class GzipUtil {
      * @param source the type of array.
      * @param encode the code which transfer.
      * @return {@link String}
-     * @throws IOException
+     * @throws IOException errors
      */
     public static String deCompress2String(byte[] source, String encode) throws IOException {
         byte[] bytes = deCompress(source, encode);
@@ -79,7 +79,7 @@ public class GzipUtil {
      *
      * @param source the type of array.
      * @return {@link Byte[]}
-     * @throws IOException
+     * @throws IOException errors
      */
     public static byte[] deCompress(byte[] source) throws IOException {
         return deCompress(source, StandardCharsets.UTF_8.name());
@@ -91,7 +91,7 @@ public class GzipUtil {
      * @param source the type of array.
      * @param encode the code which transfer.
      * @return {@link Byte[]}
-     * @throws IOException
+     * @throws IOException errors
      */
     public static byte[] deCompress(byte[] source, String encode) throws IOException {
         if (source == null || source.length == 0) {
@@ -113,6 +113,12 @@ public class GzipUtil {
         }
     }
 
+    /**
+     *
+     * @param fileName
+     * @param dataArr
+     * @throws IOException errors
+     */
     public static void writeFile(String fileName, byte[] dataArr) throws IOException {
         String filePath = SymbolConstant.SYMBOL_FORWARDSLASH + fileName;
         File file = new File(filePath);

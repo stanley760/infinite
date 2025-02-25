@@ -3,7 +3,7 @@ package io.adana.infinite.system.service.impl;
 import io.adana.infinite.dependencies.exception.BaseResponse;
 import io.adana.infinite.dependencies.utils.Json2ObjectUtil;
 import io.adana.infinite.dependencies.utils.bean.BeanCopyConverUtil;
-import io.adana.infinite.id.api.DistributedIdApi;
+import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.system.domain.constant.UserConstant;
 import io.adana.infinite.system.domain.enums.UserStatusEnum;
 import io.adana.infinite.system.domain.param.UserCreateParam;

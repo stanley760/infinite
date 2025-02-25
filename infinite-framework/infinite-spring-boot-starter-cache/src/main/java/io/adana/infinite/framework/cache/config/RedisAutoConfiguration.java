@@ -14,7 +14,6 @@ import org.springframework.data.redis.serializer.RedisSerializer;
  * @version 1.1
  * @date 2020-02-19 10:45
  * @description RedisConfig
- * @Scope infinite-admin
  */
 @AutoConfiguration
 public class RedisAutoConfiguration {

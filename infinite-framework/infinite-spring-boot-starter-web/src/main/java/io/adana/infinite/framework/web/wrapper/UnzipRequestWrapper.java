@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.wrapper;
 
-import io.adana.infinite.dependencies.utils.GzipUtil;
+import io.adana.infinite.framework.common.utils.GzipUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.ReadListener;

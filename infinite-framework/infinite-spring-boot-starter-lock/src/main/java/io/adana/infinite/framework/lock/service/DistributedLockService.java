@@ -1,4 +1,4 @@
-package java.io.adana.infinite.framework.lock.service;
+package io.adana.infinite.framework.lock.service;
 
 /**
  * @author sakura

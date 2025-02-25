@@ -1,6 +1,6 @@
-package java.io.adana.infinite.framework.lock.builder;
+package io.adana.infinite.framework.lock.builder;
 
-import io.adana.infinite.common.domain.consts.SymbolConstant;
+import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -25,7 +25,7 @@ import java.util.List;
  * @datetime 2023-03-16 15:58
  * @version: 1.0
  */
-public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuilder{
+public class DefaultDistributedLockKeyBuilder implements java.io.adana.infinite.framework.lock.builder.DistributedLockKeyBuilder {
 
     private static final ParameterNameDiscoverer NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 

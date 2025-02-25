@@ -11,6 +11,7 @@ import java.io.IOException;
 
 /**
  * the class used for the type of string.
+ * @author sakura
  */
 public class StringType implements TypeStrategy {
 

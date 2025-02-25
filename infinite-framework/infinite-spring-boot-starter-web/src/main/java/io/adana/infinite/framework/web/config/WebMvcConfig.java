@@ -6,8 +6,8 @@ import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
-import com.fasterxml.jackson.databind.type.MapType;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
+import io.adana.infinite.framework.common.utils.type.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -29,7 +29,7 @@ import java.util.List;
  */
 @EnableWebMvc
 @Configuration
-@ComponentScan(basePackages = "io.adana.infinite.web.**")
+@ComponentScan(basePackages = "io.adana.infinite.framework.web.**")
 public class WebMvcConfig implements WebMvcConfigurer {
 
 

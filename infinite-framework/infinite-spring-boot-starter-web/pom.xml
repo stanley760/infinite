@@ -16,18 +16,20 @@
 
     <dependencies>
         <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-common</artifactId>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-id</artifactId>
-            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-cache</artifactId>
-            <version>${revision}</version>
         </dependency>
         <!-- Spring Boot 配置所需依赖 -->
         <dependency>
@@ -70,8 +72,8 @@
             <artifactId>infinite-spring-boot-starter-dubbo</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-spring-boot-starter</artifactId>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
         <dependency>
             <groupId>com.mybatis-flex</groupId>

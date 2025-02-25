@@ -8,6 +8,11 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 
 import java.io.IOException;
 
+/**
+ * @author stanley
+ * @version 1.0
+ * @date 2025-02-25 15:38
+ */
 public class BoolType implements TypeStrategy {
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {

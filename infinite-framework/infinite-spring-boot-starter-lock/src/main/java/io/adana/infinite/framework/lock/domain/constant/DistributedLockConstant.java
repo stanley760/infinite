@@ -1,4 +1,4 @@
-package java.io.adana.infinite.framework.lock.domain.constant;
+package io.adana.infinite.framework.lock.domain.constant;
 
 /**
  * @author sakura

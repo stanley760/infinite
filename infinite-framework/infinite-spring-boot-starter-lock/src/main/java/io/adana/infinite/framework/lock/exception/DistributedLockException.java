@@ -1,7 +1,7 @@
-package java.io.adana.infinite.framework.lock.exception;
+package io.adana.infinite.framework.lock.exception;
 
-import io.adana.infinite.dependencies.domain.consts.CommonBizConstant;
-import io.adana.infinite.dependencies.exception.ResultCode;
+import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
+import io.adana.infinite.framework.common.exception.ResultCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

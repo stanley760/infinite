@@ -1,6 +1,6 @@
-package java.io.adana.infinite.framework.lock.annotation;
+package io.adana.infinite.framework.lock.annotation;
 
-import java.io.adana.infinite.framework.lock.service.DistributedLockService;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 
 import java.lang.annotation.*;
 

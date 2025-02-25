@@ -15,12 +15,10 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-web</artifactId>
-            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-registercenter</artifactId>
-            <version>${revision}</version>
         </dependency>
     </dependencies>
     <build>
@@ -29,6 +27,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
                 <configuration>
                     <classifier>execute</classifier>
                 </configuration>
@@ -43,7 +42,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>${maven.resources.version}</version>
                 <configuration>
                     <nonFilteredFileExtensions>
                         <nonFilteredFileExtension>sql</nonFilteredFileExtension>

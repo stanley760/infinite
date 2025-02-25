@@ -1,2 +1,3 @@
 io.adana.infinite.framework.web.config.WebMvcConfig
-io.adana.infinite.framework.web.config.IdempontentConfig
+io.adana.infinite.framework.web.config.idempontent.IdempontentConfig
+io.adana.infinite.framework.web.config.swagger.Swagger3Config

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.utils;
 
-import io.adana.infinite.dependencies.exception.Asserts;
+import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.web.exception.CommonWebException;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;

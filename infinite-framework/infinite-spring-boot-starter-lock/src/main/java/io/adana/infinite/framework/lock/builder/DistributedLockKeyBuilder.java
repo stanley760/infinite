@@ -1,4 +1,4 @@
-package java.io.adana.infinite.framework.lock.builder;
+package io.adana.infinite.framework.lock.builder;
 
 import org.aspectj.lang.ProceedingJoinPoint;
 

@@ -1,17 +1,17 @@
-package java.io.adana.infinite.framework.lock.factory;
+package io.adana.infinite.framework.lock.factory;
 
-import io.adana.infinite.dependencies.exception.Asserts;
-import io.adana.infinite.dependencies.exception.ServerException;
-import io.adana.infinite.dependencies.utils.FunctionUtils;
-import java.io.adana.infinite.framework.lock.domain.DistributedLockProperties;
-import java.io.adana.infinite.framework.lock.domain.po.DistributedLockInfo;
-import java.io.adana.infinite.framework.lock.exception.DistributedLockException;
-import java.io.adana.infinite.framework.lock.service.DistributedLockService;
+import io.adana.infinite.framework.common.exception.Asserts;
+import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
+import io.adana.infinite.framework.lock.domain.po.DistributedLockInfo;
+import io.adana.infinite.framework.lock.exception.DistributedLockException;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;

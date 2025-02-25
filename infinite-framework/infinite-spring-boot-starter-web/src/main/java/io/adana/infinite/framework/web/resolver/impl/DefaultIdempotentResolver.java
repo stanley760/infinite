@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.resolver.impl;
 
-import io.adana.infinite.dependencies.domain.consts.SymbolConstant;
-import io.adana.infinite.dependencies.utils.encrypted.Md5Util;
+import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
+import io.adana.infinite.framework.common.utils.encrypted.Md5Util;
 import io.adana.infinite.framework.web.annotation.Idempotent;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import org.aspectj.lang.JoinPoint;

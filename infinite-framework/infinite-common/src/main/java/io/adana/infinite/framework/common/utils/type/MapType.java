@@ -8,6 +8,11 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 
 import java.io.IOException;
 
+/**
+ * @author sakura
+ * @date 2025/02/25 15:46
+ * @version 1.0
+ */
 public class MapType implements TypeStrategy {
     @Override
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {

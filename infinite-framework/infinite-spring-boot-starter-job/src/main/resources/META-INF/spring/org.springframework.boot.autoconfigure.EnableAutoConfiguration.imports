@@ -1,2 +1,2 @@
-io.adana.infinite.job.elastic.ElasticJobConfig
-io.adana.infinite.job.xxl.XxlJobConfiguration
+io.adana.infinite.framework.job.elastic.ElasticJobConfig
+io.adana.infinite.framework.job.xxl.XxlJobConfiguration

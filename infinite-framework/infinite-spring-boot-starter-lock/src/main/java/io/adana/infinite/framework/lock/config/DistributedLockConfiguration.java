@@ -1,9 +1,9 @@
-package java.io.adana.infinite.framework.lock.config;
+package io.adana.infinite.framework.lock.config;
 
-import java.io.adana.infinite.framework.lock.builder.DefaultDistributedLockKeyBuilder;
-import java.io.adana.infinite.framework.lock.domain.DistributedLockProperties;
-import java.io.adana.infinite.framework.lock.factory.DistributedLockFactory;
-import java.io.adana.infinite.framework.lock.service.DistributedLockService;
+import io.adana.infinite.framework.lock.builder.DefaultDistributedLockKeyBuilder;
+import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
+import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.BeanFactory;

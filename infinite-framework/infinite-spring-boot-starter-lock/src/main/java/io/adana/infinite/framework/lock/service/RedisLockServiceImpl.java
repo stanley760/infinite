@@ -1,9 +1,10 @@
-package java.io.adana.infinite.framework.lock.service;
+package io.adana.infinite.framework.lock.service;
 
 
-import io.adana.infinite.dependencies.utils.FunctionUtils;
-import java.io.adana.infinite.framework.lock.domain.DistributedLockProperties;
-import java.io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
+import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
+import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

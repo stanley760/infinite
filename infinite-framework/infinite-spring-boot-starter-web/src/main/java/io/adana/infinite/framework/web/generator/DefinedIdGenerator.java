@@ -1,11 +1,11 @@
 package io.adana.infinite.framework.web.generator;
 
 import com.mybatisflex.core.keygen.IKeyGenerator;
-import io.adana.infinite.common.exception.Asserts;
-import io.adana.infinite.common.exception.BaseResponse;
-import io.adana.infinite.common.utils.Json2ObjectUtil;
+import io.adana.infinite.framework.common.exception.Asserts;
+import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.utils.Json2ObjectUtil;
 import io.adana.infinite.framework.web.domain.constant.WebConstant;
-import io.adana.infinite.id.api.DistributedIdApi;
+import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.framework.web.exception.CommonWebException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;

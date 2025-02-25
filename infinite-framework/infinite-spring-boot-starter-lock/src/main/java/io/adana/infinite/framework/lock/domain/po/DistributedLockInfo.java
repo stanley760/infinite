@@ -1,6 +1,6 @@
-package java.io.adana.infinite.framework.lock.domain.po;
+package io.adana.infinite.framework.lock.domain.po;
 
-import java.io.adana.infinite.framework.lock.service.DistributedLockService;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
