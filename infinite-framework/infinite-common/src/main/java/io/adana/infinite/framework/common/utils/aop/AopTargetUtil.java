@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.aop;
 
 import org.springframework.aop.framework.AdvisedSupport;
 import org.springframework.aop.framework.AopProxy;

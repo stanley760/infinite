@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.collection;
 
 import java.util.*;
 import java.util.function.Function;

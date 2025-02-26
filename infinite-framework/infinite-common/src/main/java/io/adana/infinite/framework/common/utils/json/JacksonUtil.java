@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.json;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;

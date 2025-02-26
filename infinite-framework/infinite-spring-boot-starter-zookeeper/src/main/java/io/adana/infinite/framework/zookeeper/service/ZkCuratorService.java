@@ -3,7 +3,7 @@ package io.adana.infinite.framework.zookeeper.service;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.utils.IpUtil;
-import io.adana.infinite.framework.common.utils.JacksonUtil;
+import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi;
 import io.adana.infinite.framework.zookeeper.exception.ZookeeperException;
 import lombok.RequiredArgsConstructor;

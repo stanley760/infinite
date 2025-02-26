@@ -1,7 +1,7 @@
 package io.adana.infinite.id;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.utils.JacksonUtil;
+import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
 import lombok.extern.slf4j.Slf4j;

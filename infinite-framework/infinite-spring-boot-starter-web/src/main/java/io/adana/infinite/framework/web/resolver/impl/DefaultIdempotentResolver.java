@@ -30,6 +30,6 @@ public class DefaultIdempotentResolver implements IdempotentResolver {
         String methodName = joinPoint.getSignature().toString();
         String argStr = Arrays.stream(joinPoint.getArgs()).map(Object::toString).collect(Collectors.joining(SymbolConstant.SYMBOL_COMMAS));
         // avoid that the key is too long
-        return Md5Util.encodeByMd5(methodName + argStr);
+        return Md5Util.encodeBase64ByMd5(methodName + argStr);
     }
 }

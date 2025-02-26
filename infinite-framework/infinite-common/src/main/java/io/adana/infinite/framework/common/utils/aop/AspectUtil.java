@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.aop;
 
 import io.adana.infinite.framework.common.exception.ServerException;
 import org.aspectj.lang.JoinPoint;

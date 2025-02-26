@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.json;
 
 import com.alibaba.fastjson.JSON;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;

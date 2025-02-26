@@ -19,7 +19,7 @@ public class UserPwdUtil {
      * @return String
      */
     public static String encodePassword(String password) {
-        return Md5Util.encodeByMd5(password);
+        return Md5Util.encodeBase64ByMd5(password);
     }
 
     /**

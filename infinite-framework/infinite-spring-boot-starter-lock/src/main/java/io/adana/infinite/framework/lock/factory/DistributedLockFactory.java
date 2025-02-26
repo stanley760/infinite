@@ -2,7 +2,7 @@ package io.adana.infinite.framework.lock.factory;
 
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.ServerException;
-import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.common.utils.function.FunctionUtils;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import io.adana.infinite.framework.lock.domain.po.DistributedLockInfo;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;

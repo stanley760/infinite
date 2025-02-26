@@ -5,7 +5,7 @@ import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.IpUtil;
-import io.adana.infinite.framework.common.utils.JacksonUtil;
+import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.domain.po.EndPoint;

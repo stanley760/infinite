@@ -2,6 +2,7 @@ package io.adana.infinite.framework.common.utils;
 
 import org.apache.commons.lang3.StringUtils;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -190,5 +191,11 @@ public class DateUtil {
      */
     public static LocalDateTime covertToLocalDateTime(java.time.LocalDate localDate) {
         return localDate.atStartOfDay();
+    }
+
+    public static Integer getCurrentTimeStamp(){
+        Timestamp ts = new Timestamp(new Date().getTime());
+
+        return (int) ((ts.getTime()) / 1000);
     }
 }

@@ -3,7 +3,7 @@ package io.adana.infinite.framework.web.generator;
 import com.mybatisflex.core.keygen.IKeyGenerator;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.utils.Json2ObjectUtil;
+import io.adana.infinite.framework.common.utils.json.Json2ObjectUtil;
 import io.adana.infinite.framework.web.domain.constant.WebConstant;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.framework.web.exception.CommonWebException;

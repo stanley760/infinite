@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.lock.service;
 
 
-import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.common.utils.function.FunctionUtils;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
 

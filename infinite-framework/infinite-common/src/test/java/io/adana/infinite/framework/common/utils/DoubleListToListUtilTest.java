@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.common.utils;
 
 import com.google.common.collect.Lists;
+import io.adana.infinite.framework.common.utils.collection.DoubleListToListUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.junit.jupiter.api.Test;

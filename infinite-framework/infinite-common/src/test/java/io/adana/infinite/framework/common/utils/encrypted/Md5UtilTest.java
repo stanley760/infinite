@@ -8,6 +8,6 @@ class Md5UtilTest {
 
     @Test
     void testEncodeByMd5() {
-        assertThat(Md5Util.encodeByMd5("str")).isEqualTo("NBvpfZr/kMmXg0f2b5Rbdw==");
+        assertThat(Md5Util.encodeBase64ByMd5("str")).isEqualTo("NBvpfZr/kMmXg0f2b5Rbdw==");
     }
 }

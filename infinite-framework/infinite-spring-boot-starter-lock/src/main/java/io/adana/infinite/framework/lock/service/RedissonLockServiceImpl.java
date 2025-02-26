@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.lock.service;
 
 import io.adana.infinite.framework.common.exception.Asserts;
-import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.common.utils.function.FunctionUtils;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

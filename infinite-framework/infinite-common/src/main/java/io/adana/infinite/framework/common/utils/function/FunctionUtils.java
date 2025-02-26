@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.function;
 
 import io.adana.infinite.framework.common.function.CallbackFunction;
 import io.adana.infinite.framework.common.function.ConditionalFunction;

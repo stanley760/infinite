@@ -1,4 +1,6 @@
-package io.adana.infinite.framework.common.utils;
+package io.adana.infinite.framework.common.utils.collection;
+
+import io.adana.infinite.framework.common.utils.CommonUtil;
 
 import java.util.Collection;
 import java.util.Iterator;

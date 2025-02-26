@@ -68,7 +68,7 @@ public class IdempotentAspect {
         // get the key from invoking the method which named resolve by the implementation class.
         String key = idempotentResolver.resolve(joinPoint, idempotent);
         final String specialKey = String.format(CacheConstant.IDEMPOTENT_KEY, key);
-        Boolean result = redisCache.setValueIfAbsent(specialKey, Strings.EMPTY, idempotent.waitTimeout(), TimeUnit.MILLISECONDS);
+        Boolean result = redisCache.setIfAbsent(specialKey, Strings.EMPTY, idempotent.waitTimeout(), TimeUnit.MILLISECONDS);
 
         // the result is false that indicates the key is existed in redis.
         if (Boolean.FALSE.equals(result)) {

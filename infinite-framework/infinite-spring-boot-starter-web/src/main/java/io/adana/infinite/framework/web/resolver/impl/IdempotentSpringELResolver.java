@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.resolver.impl;
 
-import io.adana.infinite.framework.common.utils.AspectUtil;
+import io.adana.infinite.framework.common.utils.aop.AspectUtil;
 import io.adana.infinite.framework.web.annotation.Idempotent;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import org.aspectj.lang.JoinPoint;

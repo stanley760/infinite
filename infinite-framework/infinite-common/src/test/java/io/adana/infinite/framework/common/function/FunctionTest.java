@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.common.function;
 
-import io.adana.infinite.framework.common.utils.FunctionUtils;
+import io.adana.infinite.framework.common.utils.function.FunctionUtils;
 import lombok.Data;
 
 /**

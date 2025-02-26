@@ -3,7 +3,7 @@ package io.adana.infinite.framework.id.snowflake;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.utils.Json2ObjectUtil;
+import io.adana.infinite.framework.common.utils.json.Json2ObjectUtil;
 import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.domain.snowflake.vo.CurrentWorkerVO;
