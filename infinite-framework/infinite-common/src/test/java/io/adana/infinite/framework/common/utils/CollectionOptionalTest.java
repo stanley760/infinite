@@ -15,7 +15,7 @@ import java.util.List;
  * @version: 1.0
  */
 @Slf4j
-@SpringBootTest
+@SpringBootTest(classes = CollectionOptionalTest.class)
 class CollectionOptionalTest {
 
     @Test

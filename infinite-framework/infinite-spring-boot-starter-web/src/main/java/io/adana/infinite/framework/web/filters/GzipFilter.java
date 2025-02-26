@@ -1,12 +1,13 @@
 package io.adana.infinite.framework.web.filters;
 
 import io.adana.infinite.framework.web.wrapper.UnzipRequestWrapper;
+import jakarta.servlet.*;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
-import javax.servlet.*;
-import javax.servlet.http.HttpServletRequest;
+
 import java.io.IOException;
 
 /**
@@ -24,7 +25,7 @@ public class GzipFilter implements Filter {
     private static final String CONTENT_ENCODING_TYPE = "gzip";
 
     @Override
-    public void init(FilterConfig filterConfig) throws ServletException {
+    public void init(FilterConfig filterConfig) {
         log.info("init GzipFilter.");
     }
 

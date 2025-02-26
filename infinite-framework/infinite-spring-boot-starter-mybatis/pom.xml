@@ -25,7 +25,6 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-web</artifactId>
-            <version>${revision}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

@@ -19,6 +19,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
         </dependency>

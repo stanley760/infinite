@@ -17,7 +17,7 @@ import java.util.List;
  * @version: 1.0
  */
 @Slf4j
-@SpringBootTest
+@SpringBootTest(classes = Json2RespObjectUtilTest.class)
 class Json2RespObjectUtilTest {
 
     @Test

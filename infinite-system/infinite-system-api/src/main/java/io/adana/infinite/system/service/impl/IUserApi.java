@@ -2,12 +2,12 @@ package io.adana.infinite.system.service.impl;
 
 import java.util.List;
 
-import javax.validation.Valid;
 
 import io.adana.infinite.system.domain.param.UserCreateParam;
 import io.adana.infinite.system.domain.param.UserPasswordUpdateParam;
 import io.adana.infinite.system.domain.param.UserUpdateParam;
 import io.adana.infinite.system.domain.vo.UserVO;
+import jakarta.validation.Valid;
 
 /**
  * @author sakura

@@ -3,6 +3,7 @@ package io.adana.infinite.framework.common.utils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.jupiter.api.Test;
+import org.springframework.format.annotation.NumberFormat;
 
 /**
  * @author sakura
@@ -16,7 +17,7 @@ class CommonUtilTest {
     @Test
     void testUUID() {
         String uuid = CommonUtil.getUuid();
-        long numb = NumberUtils.createNumber(CommonUtil.getUuid()).longValue();
+        long numb = NumberUtils.toLong(CommonUtil.getUuid());
         log.info("id:{}", uuid);
         log.info("number:{}", numb);
     }

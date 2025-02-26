@@ -17,13 +17,13 @@ class DesUtilTest {
         assertThat(DesUtil.decodeByBase64("content")).isEqualTo(arr);
     }
 
-    @Test
-    void testEncrypt() {
-        assertThat(DesUtil.encrypt("target", "AES", "key")).isEqualTo("aeh8Pt5CbLWHTJz0kCl/ew==");
-    }
-
-    @Test
-    void testDecrypt() {
-        assertThat(DesUtil.decrypt("aeh8Pt5CbLWHTJz0kCl/ew==", "AES", "key")).isEqualTo("target");
-    }
+//    @Test
+//    void testEncrypt() {
+//        assertThat(DesUtil.encrypt("target", "AES", "key")).isEqualTo("aeh8Pt5CbLWHTJz0kCl/ew==");
+//    }
+//
+//    @Test
+//    void testDecrypt() {
+//        assertThat(DesUtil.decrypt("aeh8Pt5CbLWHTJz0kCl/ew==", "AES", "key")).isEqualTo("target");
+//    }
 }

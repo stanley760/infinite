@@ -16,7 +16,7 @@
         <springdoc.version>2.2.0</springdoc.version>
         <knife4j.version>4.5.0</knife4j.version>
         <!--    db    -->
-        <druid.version>1.2.21</druid.version>
+        <druid.version>1.2.24</druid.version>
         <mybatis.flex.version>1.8.3</mybatis.flex.version>
         <mybatis.flex.generator.version>1.8.3</mybatis.flex.generator.version>
         <!-- third party dependencies -->
@@ -245,11 +245,6 @@
                         <artifactId>spring-boot-starter</artifactId>
                     </exclusion>
                 </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>javax.servlet</groupId>
-                <artifactId>javax.servlet-api</artifactId>
-                <version>4.0.1</version>
             </dependency>
             <!-- 三方云服务相关 -->
             <dependency>

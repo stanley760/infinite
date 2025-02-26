@@ -4,7 +4,7 @@ import com.alibaba.cloud.nacos.NacosConfigManager;
 import com.alibaba.cloud.nacos.client.NacosPropertySourceLocator;
 import io.adana.infinite.framework.nacos.client.CustomerNacosPropertySourceLocator;
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
-import io.adana.infinite.dependencies.context.AbstractApplicationContextInitializer;
+import io.adana.infinite.framework.common.context.AbstractApplicationContextInitializer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ConfigurableApplicationContext;

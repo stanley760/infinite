@@ -10,10 +10,11 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>infinite-dependencies</module>
         <module>infinite-admin</module>
         <module>infinite-framework</module>
-        <module>infinite-system</module>
-        <module>infinite-gateway</module>
+<!--        <module>infinite-system</module>-->
+<!--        <module>infinite-gateway</module>-->
     </modules>
 
     <properties>
@@ -124,6 +125,11 @@
 
     <!-- 使用 aliyun 的 Maven 源，提升下载速度 -->
     <repositories>
+        <repository>
+            <id>huaweicloud</id>
+            <name>huawei</name>
+            <url>https://mirrors.huaweicloud.com/repository/maven/</url>
+        </repository>
         <repository>
             <id>aliyunmaven</id>
             <name>aliyun</name>

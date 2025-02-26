@@ -4,7 +4,8 @@ import io.adana.infinite.framework.common.utils.AspectUtil;
 import io.adana.infinite.framework.web.annotation.Idempotent;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import org.aspectj.lang.JoinPoint;
-import org.springframework.core.LocalVariableTableParameterNameDiscoverer;
+import org.springframework.core.DefaultParameterNameDiscoverer;
+import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
@@ -45,7 +46,7 @@ public class IdempotentSpringELResolver implements IdempotentResolver {
      */
     private String parseExpression(String expression, Method method, Object[] args) {
         //获取被拦截方法参数名列表
-        LocalVariableTableParameterNameDiscoverer discoverer = new LocalVariableTableParameterNameDiscoverer();
+        ParameterNameDiscoverer discoverer = new DefaultParameterNameDiscoverer();
         String[] paramNameArr = discoverer.getParameterNames(method);
 
         //SPEL解析

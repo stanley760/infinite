@@ -25,7 +25,7 @@ import java.util.List;
  * @datetime 2023-03-16 15:58
  * @version: 1.0
  */
-public class DefaultDistributedLockKeyBuilder implements java.io.adana.infinite.framework.lock.builder.DistributedLockKeyBuilder {
+public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuilder {
 
     private static final ParameterNameDiscoverer NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
