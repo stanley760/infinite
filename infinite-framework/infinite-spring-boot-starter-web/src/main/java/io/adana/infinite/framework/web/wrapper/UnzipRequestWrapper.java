@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.wrapper;
 
-import io.adana.infinite.framework.common.utils.GzipUtil;
+import io.adana.infinite.framework.common.utils.file.GzipUtil;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;

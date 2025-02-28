@@ -25,7 +25,7 @@
     <modules>
         <module>infinite-common</module>
         <module>infinite-spring-boot-starter-cache</module>
-        <module>infinite-spring-boot-starter-dubbo</module>
+        <module>infinite-spring-boot-starter-rpc</module>
         <module>infinite-spring-boot-starter-id</module>
         <module>infinite-spring-boot-starter-job</module>
         <module>infinite-spring-boot-starter-lock</module>

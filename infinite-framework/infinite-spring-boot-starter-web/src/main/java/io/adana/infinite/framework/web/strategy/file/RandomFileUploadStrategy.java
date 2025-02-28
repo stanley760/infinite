@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.web.strategy.file;
 
+import io.adana.infinite.framework.web.annotation.StrategyHandleType;
+import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.template.SliceUploadTemplate;
@@ -7,9 +9,7 @@ import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.util.Objects;
@@ -23,7 +23,7 @@ import java.util.Objects;
  * @version: 1.0
  */
 @Slf4j
-@Component
+@StrategyHandleType("RandomFileUploadStrategy")
 @RequiredArgsConstructor
 public class RandomFileUploadStrategy extends SliceUploadTemplate {
 

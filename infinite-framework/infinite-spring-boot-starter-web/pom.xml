@@ -72,7 +72,7 @@
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-spring-boot-starter-dubbo</artifactId>
+            <artifactId>infinite-spring-boot-starter-rpc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

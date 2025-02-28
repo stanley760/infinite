@@ -25,4 +25,10 @@ public class FileUploadProperties {
 
     @Value("${infinite.file.upload.window.root}")
     private String uploadWindowRoot;
+
+    @Value("${infinite.file.upload.thread.maxSize}")
+    private Integer threadMaxSize;
+
+    @Value("${infinite.file.upload.queue.maxSize}")
+    private Integer queueMaxSize;
 }

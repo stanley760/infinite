@@ -36,7 +36,7 @@ public class IdempotentAspect {
 
     private static final Logger log = LoggerFactory.getLogger(IdempotentAspect.class);
 
-    private final RedisCache<String, String> redisCache;
+    private final RedisCache<String, String, String> redisCache;
 
     private final Map<Class<? extends IdempotentResolver>, IdempotentResolver> keyResolvers;
 
@@ -46,7 +46,7 @@ public class IdempotentAspect {
      * @param redisCache the operator of redis.
      * @param resolvers  the resolver list of idempotent.
      */
-    public IdempotentAspect(RedisCache<String, String> redisCache, List<IdempotentResolver> resolvers) {
+    public IdempotentAspect(RedisCache<String, String, String> redisCache, List<IdempotentResolver> resolvers) {
         this.redisCache = redisCache;
         this.keyResolvers = resolvers.stream().collect(Collectors.toMap(IdempotentResolver::getClass, Function.identity()));
     }

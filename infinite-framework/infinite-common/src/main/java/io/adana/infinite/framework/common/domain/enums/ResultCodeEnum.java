@@ -21,6 +21,9 @@ public enum ResultCodeEnum {
     RESULT_OPERATE_FREQUENTLY(CommonBizConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),
     //============== service ===============
 
+    //============== file ===============
+    FILE_UPLOAD_NOT_EMPTY(CommonBizConstant.PARAM_INVALID_CODE, "the file is empty"),
+    FILE_UPLOAD_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "the file errors"),
     //============== user ==================
     LOGIN_PARAMS_ERROR(CommonBizConstant.PARAM_INVALID_CODE, "params errors in which login.For detail,look the api doc"),
     LOGIN_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "the sign-on service errors"),

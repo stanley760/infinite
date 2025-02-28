@@ -22,7 +22,7 @@ public class FileUploadDTO {
 
     private String path;
 
-    private Integer mtime;
+    private Integer currentTime;
 
     private boolean uploadComplete;
 

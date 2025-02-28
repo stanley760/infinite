@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.adana.infinite.framework.nacos.enums.ConfigFilePatternEnum;
 import io.adana.infinite.framework.nacos.repository.CustomerNacosPropertySourceRepository;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
-import io.adana.infinite.framework.common.utils.DocumentUtil;
+import io.adana.infinite.framework.common.utils.file.DocumentUtil;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

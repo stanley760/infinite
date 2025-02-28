@@ -8,12 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 /**
  * @author sakura
  * @descprition
@@ -23,7 +22,7 @@ import java.util.stream.Stream;
 @Slf4j
 @Component
 @SuppressWarnings({"unchecked", "unused"})
-public class RedisCache<K, V> {
+public class RedisCache<K, S,V> {
 
     private RedisTemplate<K, V> redisTemplate;
 
@@ -111,8 +110,12 @@ public class RedisCache<K, V> {
         }
     }
 
-    public boolean hHasKey(K key, K item) {
+    public boolean hHasKey(K key, S item) {
         return redisTemplate.opsForHash().hasKey(key, item);
+    }
+
+    public Object hget(K key, S item) {
+        return redisTemplate.opsForHash().get(key, item);
     }
 
 
@@ -277,7 +280,7 @@ public class RedisCache<K, V> {
      * @param item item must be not null.
      * @param value value must be not null.
      */
-    public void hset(K key,K item, V value) {
+    public void hset(K key,S item, V value) {
         redisTemplate.opsForHash().put(key, item, value);
     }
 

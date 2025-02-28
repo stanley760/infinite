@@ -2,6 +2,7 @@ package io.adana.infinite.framework.nacos.service.impl;
 
 import com.alibaba.nacos.api.common.Constants;
 import com.alibaba.nacos.api.config.ConfigType;
+import com.alibaba.nacos.api.config.filter.IConfigFilter;
 import com.alibaba.nacos.api.config.listener.Listener;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.client.config.filter.impl.ConfigFilterChainManager;
@@ -137,6 +138,11 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         } else {
             return "DOWN";
         }
+    }
+
+    @Override
+    public void addConfigFilter(IConfigFilter iConfigFilter) {
+        this.configFilterChainManager.addFilter(iConfigFilter);
     }
 
     @Override

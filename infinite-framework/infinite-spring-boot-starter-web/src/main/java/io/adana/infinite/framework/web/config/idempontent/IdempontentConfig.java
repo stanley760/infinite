@@ -8,6 +8,8 @@ import io.adana.infinite.framework.web.resolver.impl.DefaultIdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 
 import java.util.List;
 
@@ -17,6 +19,7 @@ import java.util.List;
  * @datetime 2023-10-18 17:56
  * @version: 1.0
  */
+@Import(RedisCache.class)
 @AutoConfiguration(after = RedisAutoConfiguration.class)
 public class IdempontentConfig {
 
@@ -28,7 +31,8 @@ public class IdempontentConfig {
      * @return {@link IdempotentAspect}
      */
     @Bean
-    public IdempotentAspect idempotentAspect(RedisCache<String, String> redisCache, List<IdempotentResolver> resolvers) {
+    public IdempotentAspect idempotentAspect(RedisCache<String, String, String> redisCache,
+                                             List<IdempotentResolver> resolvers) {
         return new IdempotentAspect(redisCache, resolvers);
     }
 

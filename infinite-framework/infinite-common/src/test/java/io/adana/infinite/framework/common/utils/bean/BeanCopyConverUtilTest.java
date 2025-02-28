@@ -24,6 +24,7 @@ class BeanCopyConverUtilTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void testConvertObj() {
         // Setup
         final ConvertCallbackFunc<String, Integer> mockCallback = mock(ConvertCallbackFunc.class);

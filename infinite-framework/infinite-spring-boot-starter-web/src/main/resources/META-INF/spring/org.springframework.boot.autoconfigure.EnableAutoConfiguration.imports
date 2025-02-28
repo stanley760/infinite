@@ -1,3 +1,4 @@
 io.adana.infinite.framework.web.config.WebMvcConfig
 io.adana.infinite.framework.web.config.idempontent.IdempontentConfig
 io.adana.infinite.framework.web.config.swagger.Swagger3Config
+io.adana.infinite.framework.web.config.strategy.StrategyBizConfig

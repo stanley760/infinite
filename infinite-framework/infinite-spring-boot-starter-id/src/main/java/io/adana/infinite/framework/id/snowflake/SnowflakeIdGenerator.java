@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -131,7 +132,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
         long firstId = Long.parseLong(idStr.replaceAll(regx, ""));
         List<String> list = new CopyOnWriteArrayList<>();
         for (int i = 0; i < count; i++) {
-            list.add(StringUtils.defaultString(prefix, Strings.EMPTY) + (firstId + i));
+            list.add(Objects.toString(prefix, Strings.EMPTY) + (firstId + i));
         }
         Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(DistributedIdException.ID_GENERATION_ERROR);
         return BaseResponse.success(list);

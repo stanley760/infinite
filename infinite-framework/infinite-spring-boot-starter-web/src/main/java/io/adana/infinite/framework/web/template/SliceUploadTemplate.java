@@ -6,7 +6,7 @@ import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
-import io.adana.infinite.framework.web.strategy.file.SliceUploadStrategy;
+import io.adana.infinite.framework.web.service.strategy.StrategyBizHandleService;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
 import io.adana.infinite.framework.web.utils.SpringContextUtil;
@@ -26,7 +26,7 @@ import java.util.Map;
  * @version: 1.0
  */
 @Slf4j
-public abstract  class SliceUploadTemplate implements SliceUploadStrategy {
+public abstract class SliceUploadTemplate implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {
 
     public abstract boolean upload(FileUploadRequestDTO param);
 
@@ -59,7 +59,7 @@ public abstract  class SliceUploadTemplate implements SliceUploadStrategy {
     }
 
     @Override
-    public FileUploadDTO sliceUpload(FileUploadRequestDTO param) throws IOException {
+    public FileUploadDTO deal(FileUploadRequestDTO param) throws Exception {
         boolean isOk = this.upload(param);
         if (isOk) {
             File tmpFile = this.createTmpFile(param);
@@ -117,11 +117,12 @@ public abstract  class SliceUploadTemplate implements SliceUploadStrategy {
     private boolean setUploadProgress2Redis(FileUploadRequestDTO param, String uploadDirPath,
                                             String fileName, File confFile, byte isComplete) {
 
-        RedisCache<String, String> redisCache = SpringContextUtil.getBean(RedisCache.class);
+        RedisCache<String, String,String> redisCache = SpringContextUtil.getBean(RedisCache.class);
         if (isComplete == Byte.MAX_VALUE) {
             redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "true");
             redisCache.del(FileConstant.FILE_MD5_KEY + param.getMd5());
-            confFile.delete();
+            boolean delete = confFile.delete();
+            log.info("delete temporary files status:{}", delete);
             return true;
         } else {
             if (!redisCache.hHasKey(FileConstant.FILE_UPLOAD_STATUS, param.getMd5())) {
@@ -145,8 +146,7 @@ public abstract  class SliceUploadTemplate implements SliceUploadStrategy {
 
             fileUploadDTO = renameFile(tmpFile, fileName);
             if (fileUploadDTO.isUploadComplete()) {
-                //TODO: 保存文件信息到数据库
-
+                // TODO 调用infinite-system 模块api 保存文件信息到数据库
             }
 
         } catch (Exception e) {
@@ -178,7 +178,7 @@ public abstract  class SliceUploadTemplate implements SliceUploadStrategy {
         //修改文件名
         boolean uploadFlag = toBeRenamed.renameTo(newFile);
 
-        fileUploadDTO.setMtime(DateUtil.getCurrentTimeStamp());
+        fileUploadDTO.setCurrentTime(DateUtil.getCurrentTimeStamp());
         fileUploadDTO.setUploadComplete(uploadFlag);
         fileUploadDTO.setPath(filePath);
         fileUploadDTO.setSize(newFile.length());
