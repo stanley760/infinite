@@ -160,4 +160,30 @@ public class IpUtil {
         }
         return ipList;
     }
+
+    /**
+     * 判断是否有多网卡
+     *
+     * @return boolean 是否有多网卡，true表示有多网卡，false表示只有一个网卡或获取网卡信息失败
+     */
+    public static boolean isMultiNetworkInterface() {
+        try {
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+            int interfaceCount = 0;
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface networkInterface = interfaces.nextElement();
+                if (networkInterface.isUp()) {
+                    interfaceCount++;
+                }
+            }
+            return interfaceCount > 1;
+        } catch (Exception e) {
+            log.error("Error when checking multi network interface", e);
+            return false;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(getIp());
+    }
 }

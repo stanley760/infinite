@@ -17,7 +17,6 @@ import java.util.Objects;
  * @version 1.1
  * @date 2021-02-04 11:52
  * @description ElasticJobService
- * @Scope
  */
 public class ElasticJobService implements InitializingBean {
 

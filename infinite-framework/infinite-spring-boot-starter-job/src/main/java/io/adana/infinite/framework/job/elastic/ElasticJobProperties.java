@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.job.elastic;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -8,8 +10,9 @@ import org.springframework.stereotype.Component;
  * @version 1.1
  * @date 2021-02-04 09:21
  * @description ElasticJobProperties
- * @Scope
  */
+@Setter
+@Getter
 @ConfigurationProperties(prefix = "elastic.job")
 @Component
 public class ElasticJobProperties<T> {
@@ -90,99 +93,4 @@ public class ElasticJobProperties<T> {
      */
     private T storage;
 
-    public String getZkServerNode() {
-        return zkServerNode;
-    }
-
-    public void setZkServerNode(String zkServerNode) {
-        this.zkServerNode = zkServerNode;
-    }
-
-    public String getZkServerNamespace() {
-        return zkServerNamespace;
-    }
-
-    public void setZkServerNamespace(String zkServerNamespace) {
-        this.zkServerNamespace = zkServerNamespace;
-    }
-
-    public int getBaseSleepTimeMills() {
-        return baseSleepTimeMills;
-    }
-
-    public void setBaseSleepTimeMills(int baseSleepTimeMills) {
-        this.baseSleepTimeMills = baseSleepTimeMills;
-    }
-
-    public int getMaxSleepTimeMills() {
-        return maxSleepTimeMills;
-    }
-
-    public void setMaxSleepTimeMills(int maxSleepTimeMills) {
-        this.maxSleepTimeMills = maxSleepTimeMills;
-    }
-
-    public int getMaxRetries() {
-        return maxRetries;
-    }
-
-    public void setMaxRetries(int maxRetries) {
-        this.maxRetries = maxRetries;
-    }
-
-    public int getSessionTimeoutMills() {
-        return sessionTimeoutMills;
-    }
-
-    public void setSessionTimeoutMills(int sessionTimeoutMills) {
-        this.sessionTimeoutMills = sessionTimeoutMills;
-    }
-
-    public int getConnectTimeoutMills() {
-        return connectTimeoutMills;
-    }
-
-    public void setConnectTimeoutMills(int connectTimeoutMills) {
-        this.connectTimeoutMills = connectTimeoutMills;
-    }
-
-    public long getStartedTimeoutMills() {
-        return startedTimeoutMills;
-    }
-
-    public void setStartedTimeoutMills(long startedTimeoutMills) {
-        this.startedTimeoutMills = startedTimeoutMills;
-    }
-
-    public long getCompletedTimeoutMills() {
-        return completedTimeoutMills;
-    }
-
-    public void setCompletedTimeoutMills(long completedTimeoutMills) {
-        this.completedTimeoutMills = completedTimeoutMills;
-    }
-
-    public String getDigest() {
-        return digest;
-    }
-
-    public void setDigest(String digest) {
-        this.digest = digest;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    public T getStorage() {
-        return storage;
-    }
-
-    public void setStorage(T storage) {
-        this.storage = storage;
-    }
 }
