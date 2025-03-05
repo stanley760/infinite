@@ -25,7 +25,7 @@ import java.util.Objects;
  */
 @ComponentScan(basePackageClasses = ElasticJobConfig.class)
 @Configuration
-@ConditionalOnProperty(value = "job.startup.check", havingValue = "elastic")
+@ConditionalOnProperty(prefix = "infinite.elastic.job", name = "enable", havingValue = "true")
 public class ElasticJobConfig implements InitializingBean {
 
     private final ElasticJobProperties<?> jobProperties;

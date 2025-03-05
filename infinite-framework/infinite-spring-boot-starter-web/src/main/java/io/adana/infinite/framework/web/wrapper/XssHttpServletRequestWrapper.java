@@ -5,6 +5,7 @@ import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
+import lombok.Getter;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpHeaders;
@@ -22,12 +23,17 @@ import java.util.Map;
  *
  * @author sakura
  */
+@Getter
 public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
     /**
      * html过滤
      */
     private static final HTMLFilter HTMLFILTER = new HTMLFilter();
+    /**
+     * -- GETTER --
+     *  获取最原始的request
+     */
     private final HttpServletRequest orgRequest;
 
     public XssHttpServletRequestWrapper(HttpServletRequest request) {
@@ -133,13 +139,6 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
     private String xssEncode(String input) {
         return HTMLFILTER.filter(input);
-    }
-
-    /**
-     * 获取最原始的request
-     */
-    public HttpServletRequest getOrgRequest() {
-        return orgRequest;
     }
 
 }

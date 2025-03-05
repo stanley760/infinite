@@ -1,7 +1,9 @@
-package io.adana.infinite.framework.common.exception;
+package io.adana.infinite.framework.web.exception;
 
 
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
+import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.exception.ServerException;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

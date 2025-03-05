@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.common.utils.json;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONValidator;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
@@ -15,6 +16,7 @@ import java.util.Map;
  * @version: 1.0
  */
 @Slf4j
+@SuppressWarnings("unchecked")
 public class Json2ObjectUtil {
 
     /**
@@ -27,8 +29,7 @@ public class Json2ObjectUtil {
      */
     public static <T> T covert2Object(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
-
-        boolean jsonFlag = JSON.isValid(data);
+        boolean jsonFlag =  checkIsValidJson(data);
 
         if (jsonFlag) {
             return JSON.parseObject(data, clazz);
@@ -47,13 +48,21 @@ public class Json2ObjectUtil {
      */
     public static <T> List<T> covert2List(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
-        boolean jsonArrayFlag = JSON.isValidArray(data);
+        boolean jsonArrayFlag;
+        try (JSONValidator validator =  JSONValidator.from(data)){
+            JSONValidator.Type type = validator.getType();
+            jsonArrayFlag = type == JSONValidator.Type.Array;
+        } catch (Exception e) {
+            log.error("json格式错误", e);
+            jsonArrayFlag = false;
+        }
 
         if (jsonArrayFlag) {
             return JSON.parseArray(data, clazz);
         } else {
             throw new ServerException("json格式错误");
         }
+
     }
 
     /**
@@ -62,17 +71,30 @@ public class Json2ObjectUtil {
      * @param response 响应实体
      * @return {@link Map}
      */
-    public static Map covert2Map(BaseResponse<?> response) {
+    public static Map<Object, Object> covert2Map(BaseResponse<?> response) {
         String body = getResponseBody(response);
 
         Object data = response.getData();
-        boolean jsonFlag = JSON.isValid(body);
+        boolean jsonFlag =  checkIsValidJson(body);
+
         boolean dataTypeFlag = data instanceof Map || data instanceof Map.Entry;
         if (jsonFlag && dataTypeFlag) {
             return JSON.parseObject(body, Map.class);
         } else {
             throw new ServerException("json格式错误");
         }
+    }
+
+    private static boolean checkIsValidJson(String body) {
+        boolean jsonFlag;
+        try (JSONValidator validator =  JSONValidator.from(body)){
+            JSONValidator.Type type = validator.getType();
+            jsonFlag = type == JSONValidator.Type.Object;
+        } catch (Exception e) {
+            log.error("判断json格式错误", e);
+            jsonFlag = false;
+        }
+        return jsonFlag;
     }
 
     /**

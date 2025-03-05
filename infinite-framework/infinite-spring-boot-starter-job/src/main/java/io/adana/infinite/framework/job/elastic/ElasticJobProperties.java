@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
  */
 @Setter
 @Getter
-@ConfigurationProperties(prefix = "elastic.job")
+@ConfigurationProperties(prefix = "infinite.elastic.job")
 @Component
 public class ElasticJobProperties<T> {
 

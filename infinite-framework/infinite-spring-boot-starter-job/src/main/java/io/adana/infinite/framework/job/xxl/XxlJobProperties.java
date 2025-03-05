@@ -12,7 +12,7 @@ import java.io.Serializable;
  * @date 2023-05-14 16:42
  */
 @Data
-@ConfigurationProperties(prefix = "xxl-job")
+@ConfigurationProperties(prefix = "infinite.xxl-job")
 public class XxlJobProperties implements Serializable {
 
     @Serial
