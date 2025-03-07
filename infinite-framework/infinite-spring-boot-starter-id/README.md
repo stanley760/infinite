@@ -11,7 +11,7 @@
 ```
 <dependency>
     <groupId>io.adana</groupId>
-    <artifactId>infinite-distributed-id</artifactId>
+    <artifactId>infinite-spring-boot-starter-id</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
 ```

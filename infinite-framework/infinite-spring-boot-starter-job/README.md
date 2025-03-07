@@ -34,7 +34,50 @@ elastic:
 
     # ZooKeeper认证令牌（可选）
     digest: "username:password"
+    
+    # 使用关系型数据库记录事件追踪
+    type: rdb
+    storage:
+      datasource:
+        url: jdbc:mysql://localhost:3306/job_log
+        username: admin
+        password: secret
+    # 使用日志文件记录事件追踪
+    # type: log
+```
+#### OPTIONAL: 使用 RDB 方式进行事件追踪，需要在数据库中创建相应的表
+```mysql
+-- 创建作业执行事件表
+CREATE TABLE IF NOT EXISTS `JOB_EXECUTION_LOG` (
+  `id` VARCHAR(40) NOT NULL,
+  `job_name` VARCHAR(100) NOT NULL,
+  `task_id` VARCHAR(255) NOT NULL,
+  `hostname` VARCHAR(255) NOT NULL,
+  `ip` VARCHAR(50) NOT NULL,
+  `sharding_item` INT NOT NULL,
+  `execution_source` VARCHAR(20) NOT NULL,
+  `failure_cause` VARCHAR(4000) NULL,
+  `is_success` INT NOT NULL,
+  `start_time` TIMESTAMP NOT NULL,
+  `complete_time` TIMESTAMP NULL,
+  PRIMARY KEY (`id`)
+);
 
+-- 创建作业状态追踪表
+CREATE TABLE IF NOT EXISTS `JOB_STATUS_TRACE_LOG` (
+  `id` VARCHAR(40) NOT NULL,
+  `job_name` VARCHAR(100) NOT NULL,
+  `original_task_id` VARCHAR(255) NOT NULL,
+  `task_id` VARCHAR(255) NOT NULL,
+  `slave_id` VARCHAR(50) NOT NULL,
+  `source` VARCHAR(50) NOT NULL,
+  `execution_type` VARCHAR(20) NOT NULL,
+  `sharding_item` VARCHAR(100) NOT NULL,
+  `state` VARCHAR(20) NOT NULL,
+  `message` VARCHAR(4000) NULL,
+  `creation_time` TIMESTAMP NULL,
+  PRIMARY KEY (`id`)
+);
 ```
 #### 2.1.2 添加注解
 ```java

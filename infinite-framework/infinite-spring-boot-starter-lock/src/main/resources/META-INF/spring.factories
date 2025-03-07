@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-java.io.adana.infinite.framework.lock.config.DistributedLockConfiguration
+io.adana.infinite.framework.lock.config.DistributedLockConfiguration

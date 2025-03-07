@@ -26,7 +26,7 @@ public class InfiniteZkCondition implements Condition {
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         Environment env = context.getEnvironment();
-        // the property which is "infinite.zookeeper.zkServerNode"
-        return env.containsProperty(CommonConfigConstant.INFINITE_ZK_PREFIX_NAME.concat(SymbolConstant.SYMBOL_DOT).concat("zkServerNode"));
+        // the property which is "infinite.zookeeper.nodes"
+        return env.containsProperty(CommonConfigConstant.INFINITE_ZK_PREFIX_NAME.concat(SymbolConstant.SYMBOL_DOT).concat("nodes"));
     }
 }

@@ -3,6 +3,7 @@ package io.adana.infinite.framework.job.elastic;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -82,6 +83,11 @@ public class ElasticJobProperties<T> {
      * <p>
      * The type of event tracing storage adapter
      * </p>
+     * <p>
+     * rdb: Event tracing storage in RDB
+     * log: Event tracing storage in log
+     * default: nothing to do
+     * </p>
      */
     private String type;
 
@@ -91,6 +97,7 @@ public class ElasticJobProperties<T> {
      * The object of event tracing storage adapter
      * </p>
      */
+    @NestedConfigurationProperty
     private T storage;
 
 }
