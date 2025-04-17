@@ -126,13 +126,12 @@ public class SnowflakeIdGenerator implements IdGenerator {
      */
     @Override
     public BaseResponse<List<String>> getNextId(String prefix, String key, int count) {
-        BaseResponse<String> nextId = getNextId(prefix, key);
-        String idStr = Json2ObjectUtil.covert2Object(nextId, String.class);
-        String regx = "[^0-9]";
-        long firstId = Long.parseLong(idStr.replaceAll(regx, ""));
+
         List<String> list = new CopyOnWriteArrayList<>();
         for (int i = 0; i < count; i++) {
-            list.add(Objects.toString(prefix, Strings.EMPTY) + (firstId + i));
+            BaseResponse<String> nextId = getNextId(prefix, key);
+            String idStr = Json2ObjectUtil.covert2Object(nextId, String.class);
+            list.add(idStr);
         }
         Asserts.isFalse(CollectionUtils.isEmpty(list)).throwException(DistributedIdException.ID_GENERATION_ERROR);
         return BaseResponse.success(list);
