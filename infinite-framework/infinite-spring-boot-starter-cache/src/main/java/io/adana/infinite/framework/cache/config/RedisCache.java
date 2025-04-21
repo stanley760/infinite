@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -51,8 +52,8 @@ public class RedisCache<K, S,V> {
         }
     }
 
-    public boolean expire(K key, Long timeout) {
-        return expire(key, timeout);
+    public Boolean expire(K key, Long timeout) {
+        return redisTemplate.expire(key, Duration.ofMillis(timeout));
     }
 
     /**

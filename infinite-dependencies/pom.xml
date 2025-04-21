@@ -35,6 +35,8 @@
         <!--    lombok    -->
         <lombok.version>1.18.30</lombok.version>
         <redisson.version>3.26.0</redisson.version>
+        <lettuce.version>6.2.6.RELEASE</lettuce.version>
+        <jedis.version>4.3.2</jedis.version>
         <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
         <captcha-plus.version>2.0.3</captcha-plus.version>
         <jsoup.version>1.17.2</jsoup.version>
@@ -404,6 +406,16 @@
                         <artifactId>mockito-core</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>io.lettuce</groupId>
+                <artifactId>lettuce-core</artifactId>
+                <version>${lettuce.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>redis.clients</groupId>
+                <artifactId>jedis</artifactId>
+                <version>${jedis.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.fppt</groupId> <!-- 单元测试，我们采用内嵌的 Redis 数据库 -->
