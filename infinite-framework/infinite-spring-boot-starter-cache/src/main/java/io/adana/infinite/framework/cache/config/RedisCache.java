@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.config;
 
-import io.adana.infinite.framework.common.domain.consts.CacheConstant;
+import io.adana.infinite.framework.cache.config.constant.CacheConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;

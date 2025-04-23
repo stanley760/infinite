@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.cache.config;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @author ywb
@@ -13,13 +12,18 @@ import java.util.Map;
  * @datetime 2025-04-21 8:58
  * @version: 1.0
  */
-@Data
+@Getter
+@Setter
 @Component
-@ConfigurationProperties(prefix = "infinite.cache")
+@ConfigurationProperties(prefix = CacheProperties.PREFIX)
 public class CacheProperties {
 
+    public static final String PREFIX = "infinite.cache";
 
+//    /**
+//     * 必须设置默认的缓存,默认default
+//     */
+//    private String cacheLevel = "local";
 
-    private Map<String, CacheConfig> configs = new HashMap<>();
-
+    // todo
 }
