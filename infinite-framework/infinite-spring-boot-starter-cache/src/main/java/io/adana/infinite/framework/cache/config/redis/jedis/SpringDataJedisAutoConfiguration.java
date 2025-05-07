@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.config.jedis;
+package io.adana.infinite.framework.cache.config.redis.jedis;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;

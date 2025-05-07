@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.config;
+package io.adana.infinite.framework.cache.config.redis;
 
 import io.adana.infinite.framework.cache.config.constant.CacheConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
 /**
  * @author sakura
  * @descprition
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Component
 @SuppressWarnings({"unchecked", "unused"})
-public class RedisCache<K, S,V> {
+public class RedisCache<K, S, V> {
 
     private RedisTemplate<K, V> redisTemplate;
 
@@ -194,7 +195,7 @@ public class RedisCache<K, S,V> {
     public boolean set(final K key, final V value, Long timeout) {
         try {
             if (timeout > 0) {
-               set(key, value, timeout, TimeUnit.SECONDS);
+                set(key, value, timeout, TimeUnit.SECONDS);
             } else {
                 set(key, value);
             }
@@ -277,11 +278,12 @@ public class RedisCache<K, S,V> {
 
     /**
      * 向一张hash表中放入数据,如果不存在将创建
-     * @param key key must be not null.
-     * @param item item must be not null.
+     *
+     * @param key   key must be not null.
+     * @param item  item must be not null.
      * @param value value must be not null.
      */
-    public void hset(K key,S item, V value) {
+    public void hset(K key, S item, V value) {
         redisTemplate.opsForHash().put(key, item, value);
     }
 

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.service.file.impl;
 
-import io.adana.infinite.framework.cache.config.RedisCache;
+import io.adana.infinite.framework.cache.config.redis.RedisCache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.ServerException;
@@ -15,18 +15,19 @@ import io.adana.infinite.framework.web.service.file.FileService;
 import io.adana.infinite.framework.web.service.file.callback.FileCallback;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
-import java.util.concurrent.atomic.AtomicInteger;
-import org.springframework.stereotype.Service;
-import org.apache.commons.io.FileUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import java.io.FileOutputStream;
-import java.util.LinkedList;
-import java.io.IOException;
-import java.util.Objects;
-import java.util.List;
+import org.apache.commons.io.FileUtils;
+import org.springframework.stereotype.Service;
+
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author ywb
@@ -46,8 +47,8 @@ public class FileServiceImpl implements FileService {
     private final AtomicInteger atomicInteger = new AtomicInteger(0);
 
     private final ExecutorService executorService = Executors.newFixedThreadPool(
-            Integer.parseInt(Objects.requireNonNull(YmlUtil.getValue("infinite.file.upload.thread.maxSize")).toString()),(r)->{
-                String threadName = "uploadPool-"+atomicInteger.getAndIncrement();
+            Integer.parseInt(Objects.requireNonNull(YmlUtil.getValue("infinite.file.upload.thread.maxSize")).toString()), (r) -> {
+                String threadName = "uploadPool-" + atomicInteger.getAndIncrement();
                 Thread thread = new Thread(r);
                 thread.setName(threadName);
                 return thread;
@@ -89,7 +90,7 @@ public class FileServiceImpl implements FileService {
 
             return completionService.take().get();
         } catch (InterruptedException | ExecutionException e) {
-            log.error(e.getMessage(),e);
+            log.error(e.getMessage(), e);
             throw new ServerException(FileException.FILE_UPLOADING_ERROR.getMsg(), FileException.FILE_UPLOADING_ERROR.getCode());
         }
     }

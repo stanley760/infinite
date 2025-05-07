@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.config;
+package io.adana.infinite.framework.cache.config.domain;
 
 import lombok.Getter;
 import lombok.Setter;

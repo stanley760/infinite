@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.aspect;
 
 
-import io.adana.infinite.framework.cache.config.RedisCache;
+import io.adana.infinite.framework.cache.config.redis.RedisCache;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.ServerException;

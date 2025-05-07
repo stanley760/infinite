@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.config;
+package io.adana.infinite.framework.cache.config.redis;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;

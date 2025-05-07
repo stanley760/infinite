@@ -1,14 +1,13 @@
 package io.adana.infinite.framework.web.config.idempontent;
 
-import io.adana.infinite.framework.cache.config.RedisAutoConfiguration;
-import io.adana.infinite.framework.cache.config.RedisCache;
+import io.adana.infinite.framework.cache.config.redis.RedisAutoConfiguration;
+import io.adana.infinite.framework.cache.config.redis.RedisCache;
 import io.adana.infinite.framework.web.aspect.IdempotentAspect;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.DefaultIdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
 
 import java.util.List;

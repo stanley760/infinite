@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.template;
 
-import io.adana.infinite.framework.cache.config.RedisCache;
+import io.adana.infinite.framework.cache.config.redis.RedisCache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
@@ -32,6 +32,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
 
     /**
      * 创建临时文件
+     *
      * @param param 文件上传请求参数
      * @return 临时文件对象
      */
@@ -74,7 +75,8 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
 
     /**
      * 检查并修改文件上传进度
-     * @param param 文件上传请求参数
+     *
+     * @param param         文件上传请求参数
      * @param uploadDirPath 上传目录路径
      * @return 是否上传完成
      */
@@ -117,7 +119,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
     private boolean setUploadProgress2Redis(FileUploadRequestDTO param, String uploadDirPath,
                                             String fileName, File confFile, byte isComplete) {
 
-        RedisCache<String, String,String> redisCache = SpringContextUtil.getBean(RedisCache.class);
+        RedisCache<String, String, String> redisCache = SpringContextUtil.getBean(RedisCache.class);
         if (isComplete == Byte.MAX_VALUE) {
             redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "true");
             redisCache.del(FileConstant.FILE_MD5_KEY + param.getMd5());
@@ -156,11 +158,10 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
     }
 
 
-
     /**
      * 文件重命名
      *
-     * @param toBeRenamed 将要修改名字的文件
+     * @param toBeRenamed   将要修改名字的文件
      * @param toFileNewName 新的名字
      */
     private FileUploadDTO renameFile(File toBeRenamed, String toFileNewName) {
