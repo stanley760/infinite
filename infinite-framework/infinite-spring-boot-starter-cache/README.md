@@ -6,3 +6,15 @@
 - [ ] 增加了对 Redisson 客户端的支持
 - [ ] 分布式多级缓存场景，缓存更新后，自动让所有的local cache失效
 - [ ] 支持异步Cache API
+- [ ] 缓存指标监控
+
+
+## yml配置
+```yaml
+infinite:
+  cache:
+    local:
+      type: caffeine
+      
+    remote:
+```

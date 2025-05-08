@@ -1,12 +1,13 @@
 package io.adana.infinite.framework.cache.core.cache;
 
+import java.io.Closeable;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
-public interface Cache<K, V> {
+public interface Cache<K, V> extends Closeable {
 
     /**
      * 获取缓存

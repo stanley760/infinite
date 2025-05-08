@@ -5,6 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.core.env.ConfigurableEnvironment;
 
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * @author ywb
  * @description:
@@ -18,8 +20,21 @@ public abstract class AbstractCacheConfigInitialize implements InitializingBean 
 
     protected final ConfigurableEnvironment environment;
 
+    private final ReentrantLock reentrantLock = new ReentrantLock();
+
+    private volatile boolean initFlag = false;
     @Override
     public void afterPropertiesSet() throws Exception {
-
+        if (!initFlag) {
+            reentrantLock.lock();
+            try {
+                if (!initFlag) {
+                    // todo parse configs which belong to local or remote.
+                    initFlag = true;
+                }
+            } finally {
+                reentrantLock.unlock();
+            }
+        }
     }
 }
