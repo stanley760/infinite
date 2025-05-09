@@ -14,5 +14,7 @@ public interface SerialPolicy {
 
     String KRYO5 = "KRYO5";
 
+    String FASTJSON = "FASTJSON";
+
     String FASTJSON2 = "FASTJSON2";
 }
