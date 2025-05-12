@@ -33,7 +33,7 @@ public class DistributedLockConfiguration {
     /**
      * defined a bean with the name is distributedLockFactory to spring container.
      *
-     * @param services releated with different implementations.
+     * @param services related with different implementations.
      * @return {@link DistributedLockFactory}
      */
     @Bean("distributedLockFactory")
@@ -48,7 +48,7 @@ public class DistributedLockConfiguration {
 
 
     /**
-     * defined a bean with a parser from which're the annotation's properties.
+     * defined a bean with a parser from which are some annotation's properties.
      *
      * @param beanFactory {@link BeanFactory}
      * @return {@link DefaultDistributedLockKeyBuilder}

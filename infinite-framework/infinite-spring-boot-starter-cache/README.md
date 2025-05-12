@@ -71,7 +71,7 @@ infinite:
       statIntervalMinutes: 10 # 统计间隔，单位：分钟
 ```
 
-2. lettuce配置
+2. lettuce配置(redis集群)
 ```yaml
 infinite:
   cache:
@@ -108,3 +108,8 @@ infinite:
         keyConvertor: fastjson
         broadcastChannel: infinite-admin
 ```
+## javaConfig 配置
+
+
+
+## 注解使用指北

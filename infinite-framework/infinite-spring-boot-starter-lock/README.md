@@ -26,7 +26,7 @@ infinite:
       acquireLockTimeout: 3000  # 获取锁超时时间, 默认时间为3s
       retryTimes: 5             # 重试次数, 默认值：5次
       retryIntervalTimeout: 200 # 重试轮训超时时间, 默认值： 200ms
-      lockService: io.adana.infinite.framework.lock.service.RedisLockServiceImpl
+      lockService: io.adana.infinite.framework.lock.service.RedisLockServiceImpl # 锁服务实现类
 ```
 ##### 2.1 使用zookeeper分布式锁需要额外配置
 ```yaml
@@ -42,7 +42,32 @@ infinite:
     <version>1.0-SNAPSHOT</version>
 </dependency>
 ```
+##### 2.2 使用 redis或者redisson分布式锁额外配置
 
+```yaml
+spring:
+  redis:
+    database: 0
+    # Redis服务器地址 写你的ip
+    host: 127.0.0.1
+    # Redis服务器连接端口
+    port: 6379
+    # Redis服务器连接密码（默认为空）
+    password:
+    # 连接池最大连接数（使用负值表示没有限制  类似于mysql的连接池
+    jedis:
+      pool:
+        max-active: 200
+        # 连接池最大阻塞等待时间（使用负值表示没有限制） 表示连接池的链接拿完了 现在去申请需要等待的时间
+        max-wait: -1
+        # 连接池中的最大空闲连接
+        max-idle: 10
+        # 连接池中的最小空闲连接
+        min-idle: 0
+    # 连接超时时间（毫秒） 去链接redis服务端
+    timeout: 6000
+
+```
 #### 3. 使用注解@DistributedLock给业务代码赋能
 ```java
 @DistributedLock(value = "pushOrder", names = {"#params.id"}, expire = 5000, lockReleaseAutomatically = true)
