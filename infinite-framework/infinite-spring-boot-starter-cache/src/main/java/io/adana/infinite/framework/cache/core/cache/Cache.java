@@ -1,9 +1,15 @@
 package io.adana.infinite.framework.cache.core.cache;
 
+import io.adana.infinite.framework.cache.core.exception.CacheInvokeException;
+
+import javax.cache.CacheException;
 import java.io.Closeable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -16,7 +22,13 @@ public interface Cache<K, V> extends Closeable {
     /**
      * 获取缓存
      */
-    V get(K key);
+    default V get(K key) {
+        try {
+            return getAsync(key).get();
+        } catch (InterruptedException | ExecutionException e) {
+            return null;
+        }
+    }
 
     /**
      * 检查缓存是否存在
@@ -28,9 +40,15 @@ public interface Cache<K, V> extends Closeable {
     }
 
     /**
-     * 获取缓存，如果不存在则使用supplier加载并缓存
+     * 获取缓存
      */
-    Map<K, V> get(Collection<? extends K> keys);
+    default Map<K, V> get(Set<? extends K> keys) {
+        try {
+            return getAllAsync(keys).get();
+        } catch (InterruptedException | ExecutionException e) {
+            return Collections.emptyMap();
+        }
+    }
 
     /**
      * 异步获取缓存
@@ -43,15 +61,27 @@ public interface Cache<K, V> extends Closeable {
     CompletableFuture<V> getAsync(K key, Supplier<V> supplier);
 
     /**
+     * 异步批量获取缓存
+     * @param keys key集合
+     * @return key-value map
+     */
+    CompletableFuture<Map<K, V>> getAllAsync(Set<? extends K> keys);
+
+
+    /**
      * 设置缓存
      */
-    void put(K key, V value);
+    default void put(K key, V value) {
+        putAsync(key, value);
+    }
 
     /**
      * 批量插入数据
      * @param map  键值对
      */
-    void put(Map<? extends K, ? extends V> map);
+    default void put(Map<? extends K, ? extends V> map) {
+        putAllAsync(map);
+    }
 
     /**
      * 设置缓存并指定过期时间
@@ -68,6 +98,7 @@ public interface Cache<K, V> extends Closeable {
      */
     CompletableFuture<Void> putAsync(K key, V value, long ttl, TimeUnit unit);
 
+    CompletableFuture<Void> putAllAsync(Map<? extends K, ? extends V> map);
     /**
      * 获取所有缓存的key
      * @return key集合

@@ -2,6 +2,8 @@ package io.adana.infinite.framework.cache.config.constant;
 
 public interface CacheConstant {
 
+    String PREFIX = "infinite.cache";
+
     /**
      * 数据源：本地缓存
      */
@@ -11,6 +13,15 @@ public interface CacheConstant {
      */
     String remote = "remote";
 
+    String type = "type";
+
+    String caffeine = "caffeine";
+
+    String jedis = "jedis";
+
+    String lettuce = "lettuce";
+
+    String redisson = "redisson";
 
     int DEFAULT_LOCAL_LIMIT = 100;
 

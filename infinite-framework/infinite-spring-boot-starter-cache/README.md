@@ -41,7 +41,7 @@ infinite:
         expireAfterAccess: 5000 # 未范围失效时间，单位：毫秒 默认为: -1 表示永不过期
       
       user:   # 用户组
-        type: ehcache
+        type: linkedHashMap
         limit: 500
         keyConvert: fastjson
         expireAfterWrite: 1000

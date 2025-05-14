@@ -1,0 +1,10 @@
+package io.adana.infinite.framework.cache.core.external;
+
+/**
+ * @author ywb
+ * @description:
+ * @datetime 2025-05-14 10:29
+ * @version: 1.0
+ */
+public class LettuceCache {
+}

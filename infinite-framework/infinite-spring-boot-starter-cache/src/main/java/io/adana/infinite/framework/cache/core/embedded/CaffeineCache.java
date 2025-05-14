@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.core.local;
+package io.adana.infinite.framework.cache.core.embedded;
 
 /**
  * @author stanley

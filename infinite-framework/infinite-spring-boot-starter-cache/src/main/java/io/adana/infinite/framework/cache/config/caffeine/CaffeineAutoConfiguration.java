@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.cache.config.caffeine;
 
+import io.adana.infinite.framework.cache.config.condition.CaffeineCondition;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
 /**
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Component;
  * @date 2025/05/07 10:57
  **/
 @Component
+@Conditional(CaffeineCondition.class)
 public class CaffeineAutoConfiguration {
-    
+    // TODO:   add caffeine configuration
 }
