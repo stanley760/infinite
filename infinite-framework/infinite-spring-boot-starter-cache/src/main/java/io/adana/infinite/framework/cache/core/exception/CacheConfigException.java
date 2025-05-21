@@ -1,0 +1,10 @@
+package io.adana.infinite.framework.cache.core.exception;
+
+/**
+ * @author stanley
+ */
+public class CacheConfigException extends RuntimeException {
+    public CacheConfigException(String message) {
+        super(message);
+    }
+}

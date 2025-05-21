@@ -51,6 +51,7 @@ import static org.springframework.util.StringUtils.hasText;
  */
 @Slf4j
 @Component
+@SuppressWarnings("deprecation")
 public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegistryPostProcessor, EnvironmentAware,
         ResourceLoaderAware, BeanClassLoaderAware {
 
@@ -298,6 +299,7 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
     private Class<?> resolveClass(BeanDefinition beanDefinition) {
 
         String beanClassName = beanDefinition.getBeanClassName();
+        assert beanClassName != null;
         return resolveClassName(beanClassName, classLoader);
 
     }
@@ -462,9 +464,9 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         this.classLoader = classLoader;
     }
 
-    private List convertMethodConfigs(Object methodsAnnotation) {
+    private List<MethodConfig> convertMethodConfigs(Object methodsAnnotation) {
         if (methodsAnnotation == null) {
-            return Collections.EMPTY_LIST;
+            return new ArrayList<>();
         }
         return MethodConfig.constructMethodConfig((Method[]) methodsAnnotation);
     }

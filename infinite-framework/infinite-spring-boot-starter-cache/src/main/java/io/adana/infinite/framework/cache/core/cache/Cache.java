@@ -125,8 +125,9 @@ public interface Cache<K, V> extends Closeable {
      */
     CompletableFuture<Void> clearAsync();
 
-    /**
-     * 获取缓存名称
-     */
-    String getName();
+
+    <T> T unwrap(Class<T> clazz);
+
+
+    CacheConfig<K, V> config();
 }

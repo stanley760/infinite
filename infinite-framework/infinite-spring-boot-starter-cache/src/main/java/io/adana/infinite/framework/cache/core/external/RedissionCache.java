@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.core.external;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-05-14 10:31
  * @version: 1.0

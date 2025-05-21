@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.cache.config;
 
+import io.adana.infinite.framework.cache.config.constant.CacheConstant;
 import io.adana.infinite.framework.cache.config.domain.CacheProperties;
 import io.adana.infinite.framework.cache.config.redis.RedisAutoConfiguration;
 import org.springframework.beans.factory.InitializingBean;
@@ -20,7 +21,7 @@ import org.springframework.context.annotation.Import;
         name = {}
 )
 @Import({RedisAutoConfiguration.class,})
-@ConditionalOnProperty(prefix = CacheProperties.PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = CacheConstant.PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
 public class CacheAutoConfiguration implements InitializingBean {
 
     // private final CacheProperties cacheProperties;
