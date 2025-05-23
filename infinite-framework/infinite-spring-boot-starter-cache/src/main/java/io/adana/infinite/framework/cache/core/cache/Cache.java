@@ -1,17 +1,15 @@
 package io.adana.infinite.framework.cache.core.cache;
 
-import io.adana.infinite.framework.cache.core.exception.CacheInvokeException;
+import io.adana.infinite.framework.cache.core.response.CacheGetResp;
+import io.adana.infinite.framework.cache.core.response.CacheResp;
+import io.adana.infinite.framework.cache.core.response.CacheRespCode;
+import io.adana.infinite.framework.cache.core.response.MultiGetResp;
 
-import javax.cache.CacheException;
 import java.io.Closeable;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * @author stanley
@@ -23,11 +21,47 @@ public interface Cache<K, V> extends Closeable {
      * 获取缓存
      */
     default V get(K key) {
-        try {
-            return getAsync(key).get();
-        } catch (InterruptedException | ExecutionException e) {
+        CacheGetResp<V> result = getWrapper(key);
+        if (result.isSuccess()) {
+            return result.getValue();
+        } else {
             return null;
         }
+    }
+
+    default Map<K, V> getAll(Set<? extends K> keys) {
+        MultiGetResp<K, V> cacheGetResults = getAllWrapper(keys);
+        return cacheGetResults.unwrapValues();
+    }
+
+    default void put(K key, V value) {
+        putWrapper(key, value);
+    }
+
+    default void put(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        putWrapper(key, value, expireAfterWrite, timeUnit);
+    }
+
+    default void putAll(Map<? extends K, ? extends V> map) {
+        putAllWrapper(map);
+    }
+
+    default boolean putIfAbsent(K key, V value) {
+        CacheResp resp = putIfAbsentWrapper(key, value, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
+        return resp.getResultCode() == CacheRespCode.SUCCESS;
+    }
+
+
+    default void putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+        putAllWrapper(map, expireAfterWrite, timeUnit);
+    }
+
+    default boolean evict(K key) {
+        return evictWrapper(key).isSuccess();
+    }
+
+    default void evictAll(Set<? extends K> keys) {
+        evictAllWrapper(keys);
     }
 
     /**
@@ -39,95 +73,62 @@ public interface Cache<K, V> extends Closeable {
         return get(key) != null;
     }
 
+
+    CacheGetResp<V> getWrapper(K key);
+
+    MultiGetResp<K, V> getAllWrapper(Set<? extends K> keys);
+
+    default V computeIfAbsent(K key, Function<K, V> loader) {
+        return computeIfAbsent(key, loader, config().isCacheNullValue());
+    }
+
     /**
-     * 获取缓存
+     * Computes a value associated with the specified key and stores the result in this cache.
+     * @param  key the key
+     * @param loader the value loader
+     * @param cacheNullValue true if null value returned by loader should put into cache use the key
+     * @return the value associated with the key, or null if there is no mapping for the key and the loader returned null.
      */
-    default Map<K, V> get(Set<? extends K> keys) {
-        try {
-            return getAllAsync(keys).get();
-        } catch (InterruptedException | ExecutionException e) {
-            return Collections.emptyMap();
+    V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue);
+
+    V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue, long expireAfterWrite, TimeUnit timeUnit);
+
+    default CacheResp putWrapper(K key, V value) {
+        if (key == null) {
+            return CacheResp.FAIL_ILLEGAL_ARGUMENT;
         }
+        return putWrapper(key, value, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
     }
 
-    /**
-     * 异步获取缓存
-     */
-    CompletableFuture<V> getAsync(K key);
+    CacheResp putWrapper(K key, V value, long expireAfterWrite, TimeUnit timeUnit);
 
-    /**
-     * 异步获取缓存，如果不存在则使用supplier加载并缓存
-     */
-    CompletableFuture<V> getAsync(K key, Supplier<V> supplier);
-
-    /**
-     * 异步批量获取缓存
-     * @param keys key集合
-     * @return key-value map
-     */
-    CompletableFuture<Map<K, V>> getAllAsync(Set<? extends K> keys);
-
-
-    /**
-     * 设置缓存
-     */
-    default void put(K key, V value) {
-        putAsync(key, value);
+    default CacheResp putAllWrapper(Map<? extends K, ? extends V> map) {
+        if (map == null) {
+            return CacheResp.FAIL_ILLEGAL_ARGUMENT;
+        }
+        return putAllWrapper(map, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
     }
 
-    /**
-     * 批量插入数据
-     * @param map  键值对
-     */
-    default void put(Map<? extends K, ? extends V> map) {
-        putAllAsync(map);
-    }
+    CacheResp putAllWrapper(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit);
+
 
     /**
-     * 设置缓存并指定过期时间
+     * remove the key with value from cache if it exists, otherwise do nothing.
+     * @param key key which will be removed from cache
+     * @return the response
      */
-    void put(K key, V value, long ttl, TimeUnit unit);
+    CacheResp evictWrapper(K key);
 
-    /**
-     * 异步设置缓存
-     */
-    CompletableFuture<Void> putAsync(K key, V value);
 
-    /**
-     * 异步设置缓存并指定过期时间
-     */
-    CompletableFuture<Void> putAsync(K key, V value, long ttl, TimeUnit unit);
+    CacheResp evictAllWrapper(Set<? extends K> keys);
 
-    CompletableFuture<Void> putAllAsync(Map<? extends K, ? extends V> map);
-    /**
-     * 获取所有缓存的key
-     * @return key集合
-     */
-    Collection<K> keys();
-
-    /**
-     * 删除缓存
-     */
-    void evict(K key);
-
-    /**
-     * 异步删除缓存
-     */
-    CompletableFuture<Void> evictAsync(K key);
-
-    /**
-     * 清空缓存
-     */
-    void clear();
-
-    /**
-     * 异步清空缓存
-     */
-    CompletableFuture<Void> clearAsync();
-
+    CacheResp putIfAbsentWrapper(K key, V value, long expireAfterWrite, TimeUnit timeUnit);
 
     <T> T unwrap(Class<T> clazz);
 
+    @Override
+    default void close() {
+    }
 
     CacheConfig<K, V> config();
 }

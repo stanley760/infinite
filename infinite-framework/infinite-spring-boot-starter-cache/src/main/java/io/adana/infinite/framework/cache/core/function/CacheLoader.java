@@ -18,7 +18,7 @@ public interface CacheLoader<K, V> extends Function<K ,V> {
 
     V load(K key) throws Throwable;
 
-    default Map<K, V> loadAll(Set<K> keys) throws Throwable {
+    default Map<? extends K, ? extends V> loadAll(Set<? extends K> keys) throws Throwable {
         Map<K, V> map = new HashMap<>();
         for (K k : keys) {
             map.put(k, load(k));

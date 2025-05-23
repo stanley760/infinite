@@ -33,7 +33,7 @@ public abstract class CacheCondition implements Condition {
         }
         ConfigProperty ct = new ConfigProperty((ConfigurableEnvironment) context.getEnvironment(),
                 CacheConstant.PREFIX + ".");
-        return match(ct, CacheConstant.local + ".") || match(ct, CacheConstant.remote + ".");
+        return match(ct, CacheConstant.LOCAL + ".") || match(ct, CacheConstant.REMOTE + ".");
     }
 
     private boolean match(ConfigProperty ct, String prefix) {
@@ -45,6 +45,6 @@ public abstract class CacheCondition implements Condition {
                 .collect(Collectors.toSet());
 
         return cacheAreaNames.stream()
-                .anyMatch(s -> cacheTypesList.contains(m.get(s + "." + CacheConstant.type)));
+                .anyMatch(s -> cacheTypesList.contains(m.get(s + "." + CacheConstant.TYPE)));
     }
 }

@@ -38,4 +38,12 @@ public class QuickJavaConfig {
     private Duration penetrationProtectTimeout;
     private RefreshPolicy refreshPolicy;
     private CacheLoader<? extends Object, ? extends Object> loader;
+
+    public static Builder newBuilder(String name) {
+        return new Builder().groupName(name);
+    }
+
+    public static Builder newBuilder(String groupName, String name) {
+        return new Builder().groupName(groupName).name(name);
+    }
 }

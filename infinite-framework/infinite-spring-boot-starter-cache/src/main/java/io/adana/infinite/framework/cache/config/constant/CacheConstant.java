@@ -1,27 +1,31 @@
 package io.adana.infinite.framework.cache.config.constant;
 
+import java.time.Duration;
+
 public interface CacheConstant {
 
     String PREFIX = "infinite.cache";
 
+    String DEFAULT_GROUP = "default";
+
     /**
      * 数据源：本地缓存
      */
-    String local = "local";
+    String LOCAL = "local";
     /**
      * 数据源：redis、nosql等远程数据库
      */
-    String remote = "remote";
+    String REMOTE = "remote";
 
-    String type = "type";
+    String TYPE = "type";
 
-    String caffeine = "caffeine";
+    String CAFFEINE = "caffeine";
 
-    String jedis = "jedis";
+    String JEDIS = "jedis";
 
-    String lettuce = "lettuce";
+    String LETTUCE = "lettuce";
 
-    String redisson = "redisson";
+    String REDISSON = "redisson";
 
     int DEFAULT_LOCAL_LIMIT = 100;
 
@@ -35,4 +39,6 @@ public interface CacheConstant {
     boolean DEFAULT_MULTI = false;
 
     long DEFAULT_NO_EXPIRE = -1;
+
+    Duration ASYNC_RESULT_TIMEOUT = Duration.ofMillis(1000);
 }

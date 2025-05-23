@@ -10,6 +10,6 @@ import io.adana.infinite.framework.cache.config.constant.CacheConstant;
  */
 public class LettuceCondition extends CacheCondition {
     public LettuceCondition() {
-        super(CacheConstant.lettuce);
+        super(CacheConstant.LETTUCE);
     }
 }

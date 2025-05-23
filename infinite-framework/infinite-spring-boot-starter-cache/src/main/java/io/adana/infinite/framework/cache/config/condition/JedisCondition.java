@@ -11,6 +11,6 @@ import io.adana.infinite.framework.cache.config.constant.CacheConstant;
 public class JedisCondition extends CacheCondition {
 
     public JedisCondition() {
-        super(CacheConstant.jedis);
+        super(CacheConstant.JEDIS);
     }
 }

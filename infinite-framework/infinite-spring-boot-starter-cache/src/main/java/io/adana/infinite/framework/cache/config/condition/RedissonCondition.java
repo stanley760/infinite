@@ -11,6 +11,6 @@ import io.adana.infinite.framework.cache.config.constant.CacheConstant;
  */
 public class RedissonCondition extends CacheCondition {
     public RedissonCondition() {
-        super(CacheConstant.redisson);
+        super(CacheConstant.REDISSON);
     }
 }
