@@ -1,0 +1,274 @@
+package io.adana.infinite.framework.cache.common.core.cache;
+
+import io.adana.infinite.framework.cache.common.core.cache.external.AbstractExternalCache;
+import io.adana.infinite.framework.cache.common.core.decorator.AbstractCacheDecorator;
+import io.adana.infinite.framework.cache.common.core.domain.enums.RefreshPolicy;
+import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
+import io.adana.infinite.framework.cache.common.core.exception.CacheException;
+import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
+import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
+import io.adana.infinite.framework.cache.common.core.strategy.CacheLoadingStrategy;
+import io.adana.infinite.framework.cache.common.core.strategy.SimpleCacheLoadingStrategy;
+import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/**
+ * @author stanley
+ * @description: 异步编排实现缓存刷新 TODO
+ * @datetime 2025-05-22 11:25
+ * @version: 1.0
+ */
+@Slf4j
+public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
+
+    @Setter
+    protected CacheLoadingStrategy<K, V> loadingStrategy;
+
+    public static final byte[] LOCK_KEY_SUFFIX = "_#RL#".getBytes();
+    public static final byte[] TIMESTAMP_KEY_SUFFIX = "_#TS#".getBytes();
+
+    private final ConcurrentHashMap<Object, ScheduledFuture<?>> taskMap = new ConcurrentHashMap<>();
+
+    private final ConcurrentHashMap<Object, Long> lastAccessTimeMap = new ConcurrentHashMap<>();
+
+    protected CacheConfig<K, V> config;
+
+    protected Consumer<CacheEvent<K, V>> eventConsumer;
+
+    private final boolean multiLevelCache;
+
+    public RefreshCache(Cache<K, V> cache) {
+        super(cache);
+        this.config = config();
+        this.eventConsumer = CacheUtil.getAbstractCache(cache)::notify;
+        this.loadingStrategy = new SimpleCacheLoadingStrategy<>(eventConsumer);
+        this.multiLevelCache = isMultiLevelCache();
+    }
+
+    private boolean isMultiLevelCache() {
+        Cache<K, V> c = getTargetCache();
+        while (c instanceof ProxyCache) {
+            c = ((ProxyCache) c).getTargetCache();
+        }
+        return c instanceof MultiLevelCache;
+    }
+
+    private Object getTaskId(K key) {
+        Cache<K, V> c = concreteCache();
+        if (c instanceof AbstractEmbeddedCache) {
+            return ((AbstractEmbeddedCache) c).buildKey(key);
+        } else if (c instanceof AbstractExternalCache) {
+            byte[] bs = ((AbstractExternalCache) c).buildKey(key);
+            return ByteBuffer.wrap(bs);
+        } else {
+            log.error("can't getTaskId from {}", c.getClass());
+            return null;
+        }
+    }
+
+    protected Cache<K, V> concreteCache() {
+        Cache<K, V> c = getTargetCache();
+        while (true) {
+            if (c instanceof ProxyCache) {
+                c = ((ProxyCache<K, V>) c).getTargetCache();
+            } else if (c instanceof MultiLevelCache) {
+                Cache<K, V>[] caches = ((MultiLevelCache) c).caches();
+                c = caches[caches.length - 1];
+            } else {
+                return c;
+            }
+        }
+    }
+
+    protected void createUpdateRefreshTask(K key, CacheLoader<K,V> loader) {
+        RefreshPolicy refreshPolicy = config.getRefreshPolicy();
+        if (refreshPolicy == null) {
+            return;
+        }
+        long refreshMillis = refreshPolicy.getRefreshTime();
+        if (refreshMillis > 0) {
+            Object taskId = getTaskId(key);
+            taskMap.computeIfAbsent(taskId, tid -> {
+                log.debug("add refresh task. interval={}, key={}", refreshMillis, key);
+                CacheLoader<K, V> l = loader == null ? config.getLoader() : loader;
+                Runnable refreshTask = () -> refreshAsync(key, l, taskId);
+                return CacheExecutor.heavyIOExecutor().scheduleWithFixedDelay(
+                        refreshTask, refreshMillis, refreshMillis, TimeUnit.MILLISECONDS);
+            });
+            lastAccessTimeMap.put(taskId, System.currentTimeMillis());
+        }
+    }
+
+    protected void stopRefresh() {
+        taskMap.forEach((key, future) -> {
+            log.debug("cancel refresh: {}", key);
+            future.cancel(false);
+        });
+        taskMap.clear();
+        lastAccessTimeMap.clear();
+    }
+
+    @Override
+    public void close() {
+        stopRefresh();
+        super.close();
+    }
+
+    @Override
+    public V get(K key) {
+        if (config.getRefreshPolicy() != null && config.getLoader() != null) {
+            createUpdateRefreshTask(key, null);
+        }
+        return loadingStrategy.loadValue(key, config.getLoader(), this);
+    }
+
+    @Override
+    public Map<K, V> getAll(Set<? extends K> keys) {
+        if (config.getRefreshPolicy() != null && config.getLoader() != null) {
+            for (K key : keys) {
+                createUpdateRefreshTask(key, null);
+            }
+        }
+        return loadingStrategy.loadValues(keys, config.getLoader(), this);
+    }
+
+    @Override
+    public V computeIfAbsent(K key, Function<K, V> loader) {
+        return computeIfAbsent(key, loader, config().isCacheNullValue());
+    }
+
+    @Override
+    public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNull) {
+        return AbstractCache.computeIfAbsentImpl(key, loader, cacheNull,
+                0, null, this);
+    }
+
+    @Override
+    public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNull, long expireAfterWrite, TimeUnit timeUnit) {
+        return AbstractCache.computeIfAbsentImpl(key, loader, cacheNull,
+                expireAfterWrite, timeUnit, this);
+    }
+
+    protected void refreshAsync(K key, CacheLoader<K, V> loader, Object taskId) {
+        try {
+            if (loader == null) {
+                cancelTask(taskId);
+                return;
+            }
+
+            long now = System.currentTimeMillis();
+            RefreshPolicy refreshPolicy = config.getRefreshPolicy();
+            long stopRefreshAfterLastAccessMillis = refreshPolicy.getExpireRefreshAfterLastAccess();
+
+            if (stopRefreshAfterLastAccessMillis > 0) {
+                Long lastAccessTime = lastAccessTimeMap.get(taskId);
+                if (lastAccessTime != null && lastAccessTime + stopRefreshAfterLastAccessMillis < now) {
+                    log.debug("cancel refresh: {}", key);
+                    cancelTask(taskId);
+                    return;
+                }
+            }
+
+            log.debug("refresh key: {}", key);
+            Cache<K, V> concreteCache = concreteCache();
+
+            if (concreteCache instanceof AbstractExternalCache) {
+                externalLoad(key, loader, concreteCache, now);
+            } else {
+                load(key, loader);
+            }
+        } catch (Throwable e) {
+            log.error("refresh error: key={}", key, e);
+        }
+    }
+
+    private void cancelTask(Object taskId) {
+        taskMap.computeIfPresent(taskId, (k, future) -> {
+            future.cancel(false);
+            return null;
+        });
+        lastAccessTimeMap.remove(taskId);
+    }
+
+    private void load(K key, CacheLoader<K, V> loader) throws Throwable {
+        CacheLoader<K, V> proxiedLoader = CacheUtil.createProxyLoader(this, loader, eventConsumer);
+        V v = proxiedLoader.load(key);
+        if (loadingStrategy.needUpdate(v, proxiedLoader, this)) {
+            this.put(key, v);
+        }
+    }
+
+    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<K, V> concreteCache, long currentTime) throws Throwable {
+        AbstractExternalCache externalCache = (AbstractExternalCache) concreteCache;
+        byte[] newKey = externalCache.buildKey(key);
+        byte[] lockKey = combine(newKey, LOCK_KEY_SUFFIX);
+        long loadTimeOut = config.getRefreshPolicy().getRefreshLockTimeout();
+        long refreshMillis = config.getRefreshPolicy().getRefreshTime();
+        byte[] timestampKey = combine(newKey, TIMESTAMP_KEY_SUFFIX);
+
+        // Check if refresh is needed
+        CacheGetResp<V> refreshTimeResult = concreteCache.getWrapper((K) timestampKey);
+        boolean shouldLoad = false;
+        if (refreshTimeResult.isSuccess()) {
+            shouldLoad = currentTime >= Long.parseLong(refreshTimeResult.getValue().toString()) + refreshMillis;
+        } else if (refreshTimeResult.getResultCode() == CacheRespCode.NOT_EXISTS) {
+            shouldLoad = true;
+        }
+
+        if (!shouldLoad) {
+            if (multiLevelCache) {
+                refreshUpperCaches(key);
+            }
+            return;
+        }
+
+        Runnable loadTask = () -> {
+            try {
+                load(key, loader);
+                // Update timestamp
+                concreteCache.put(timestampKey, String.valueOf(System.currentTimeMillis()));
+            } catch (Throwable e) {
+                throw new CacheException("refresh error", e);
+            }
+        };
+
+        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
+        if (!lockSuccess && multiLevelCache) {
+            CacheExecutor.heavyIOExecutor().schedule(
+                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+        }
+    }
+
+    private void refreshUpperCaches(K key) {
+        MultiLevelCache<K, V> targetCache = (MultiLevelCache<K, V>) getTargetCache();
+        Cache[] caches = targetCache.caches();
+        int len = caches.length;
+
+        CacheGetResp cacheGetResult = caches[len - 1].getWrapper(key);
+        if (!cacheGetResult.isSuccess()) {
+            return;
+        }
+        for (int i = 0; i < len - 1; i++) {
+            caches[i].putWrapper(key, cacheGetResult.getValue());
+        }
+    }
+
+    protected byte[] combine(byte[] bs1, byte[] bs2) {
+        byte[] newArray = Arrays.copyOf(bs1, bs1.length + bs2.length);
+        System.arraycopy(bs2, 0, newArray, bs1.length, bs2.length);
+        return newArray;
+    }
+}

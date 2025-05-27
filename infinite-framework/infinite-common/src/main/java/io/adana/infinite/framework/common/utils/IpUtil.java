@@ -16,7 +16,6 @@ import java.util.Objects;
 
 /**
  * @author simon
- * @email merin@outlook.com
  * @date 2019/2/27
  * @description get the ip address and mac address
  */
@@ -29,22 +28,22 @@ public class IpUtil {
      * @param request HttpServletRequest
      * @return String
      */
-    public static String getIpAddr(HttpServletRequest request) {
+    public static String getIpAdd(HttpServletRequest request) {
         String unknownAdd = "unknown";
         String localIpv4 = "127.0.0.1";
         String localIpv6 = "0:0:0:0:0:0:0:1";
         int maxNum = 15;
         String ipAddress = request.getHeader("x-forwarded-for");
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.length() == 0 || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("Proxy-Client-IP");
         }
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.length() == 0 || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("WL-Proxy-Client-IP");
         }
         if (StringUtils.isEmpty(ipAddress) || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("HTTP_X_FORWARDED_FOR");
         }
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.length() == 0 || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
             if (localIpv4.equals(ipAddress) || localIpv6.equals(ipAddress)) {
                 //根据网卡取本机配置的IP
@@ -52,8 +51,7 @@ public class IpUtil {
                 try {
                     inet = InetAddress.getLocalHost();
                 } catch (UnknownHostException e) {
-                    e.printStackTrace();
-                    log.error("UnknownHost," + e);
+                    log.error("UnknownHost,{}", String.valueOf(e));
                 }
                 ipAddress = Objects.requireNonNull(inet).getHostAddress();
             }
@@ -73,19 +71,20 @@ public class IpUtil {
      * @param ip ip address
      * @return mac address
      */
-    public static String getMACAddress(String ip) {
+    public static String getMacAddress(String ip) {
         String str;
         String macAddress = "";
         int count = 100;
         try {
-            Process p = Runtime.getRuntime().exec("nbtstat -A " + ip);
+            ProcessBuilder processBuilder = new ProcessBuilder("nbtstat", "-A", ip);
+            Process p = processBuilder.start();
             InputStreamReader ir = new InputStreamReader(p.getInputStream());
             LineNumberReader input = new LineNumberReader(ir);
             for (int i = 1; i < count; i++) {
                 str = input.readLine();
                 if (str != null) {
                     if (str.indexOf("MAC Address") > 1) {
-                        macAddress = str.substring(str.indexOf("MAC Address") + 14, str.length());
+                        macAddress = str.substring(str.indexOf("MAC Address") + 14);
                         break;
                     }
                 }
@@ -106,7 +105,7 @@ public class IpUtil {
         try {
             List<String> ipList = getHostAddress(null);
             // default the first
-            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
+            ip = (!ipList.isEmpty()) ? ipList.getFirst() : "";
         } catch (Exception ex) {
             ip = "";
             log.warn("Utils get IP warn", ex);
@@ -125,7 +124,7 @@ public class IpUtil {
         interfaceName = interfaceName.trim();
         try {
             List<String> ipList = getHostAddress(interfaceName);
-            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
+            ip = (!ipList.isEmpty()) ? ipList.getFirst() : "";
         } catch (Exception ex) {
             ip = "";
             log.warn("Utils get IP warn", ex);
@@ -148,8 +147,8 @@ public class IpUtil {
             while (allAddress.hasMoreElements()) {
                 InetAddress address = allAddress.nextElement();
                 if (address.isLoopbackAddress() || (address instanceof Inet6Address)) {
-                    // skip the loopback addr
-                    // skip the IPv6 addr
+                    // skip the loopback address
+                    // skip the IPv6 address
                     continue;
                 }
                 String hostAddress = address.getHostAddress();
@@ -181,9 +180,5 @@ public class IpUtil {
             log.error("Error when checking multi network interface", e);
             return false;
         }
-    }
-
-    public static void main(String[] args) {
-        System.out.println(getIp());
     }
 }
