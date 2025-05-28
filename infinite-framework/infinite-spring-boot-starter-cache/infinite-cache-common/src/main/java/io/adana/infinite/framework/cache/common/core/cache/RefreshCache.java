@@ -1,14 +1,16 @@
 package io.adana.infinite.framework.cache.common.core.cache;
 
+import io.adana.infinite.framework.cache.common.core.cache.embedded.AbstractEmbeddedCache;
 import io.adana.infinite.framework.cache.common.core.cache.external.AbstractExternalCache;
+import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.common.core.decorator.AbstractCacheDecorator;
 import io.adana.infinite.framework.cache.common.core.domain.enums.RefreshPolicy;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
 import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.exception.CacheException;
 import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
 import io.adana.infinite.framework.cache.common.core.strategy.CacheLoadingStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.SimpleCacheLoadingStrategy;
 import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
@@ -69,9 +71,9 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
     private Object getTaskId(K key) {
         Cache<K, V> c = concreteCache();
         if (c instanceof AbstractEmbeddedCache) {
-            return ((AbstractEmbeddedCache) c).buildKey(key);
+            return ((AbstractEmbeddedCache<K, V>) c).buildKey(key);
         } else if (c instanceof AbstractExternalCache) {
-            byte[] bs = ((AbstractExternalCache) c).buildKey(key);
+            byte[] bs = ((AbstractExternalCache<K, V>) c).buildKey(key);
             return ByteBuffer.wrap(bs);
         } else {
             log.error("can't getTaskId from {}", c.getClass());
@@ -79,13 +81,13 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         }
     }
 
-    protected Cache<K, V> concreteCache() {
-        Cache<K, V> c = getTargetCache();
+    protected Cache concreteCache() {
+        Cache c = getTargetCache();
         while (true) {
             if (c instanceof ProxyCache) {
-                c = ((ProxyCache<K, V>) c).getTargetCache();
+                c = ((ProxyCache) c).getTargetCache();
             } else if (c instanceof MultiLevelCache) {
-                Cache<K, V>[] caches = ((MultiLevelCache) c).caches();
+                Cache[] caches = ((MultiLevelCache) c).getCaches();
                 c = caches[caches.length - 1];
             } else {
                 return c;
@@ -114,7 +116,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
 
     protected void stopRefresh() {
         taskMap.forEach((key, future) -> {
-            log.debug("cancel refresh: {}", key);
+            log.debug("stop refresh: {}", key);
             future.cancel(false);
         });
         taskMap.clear();
@@ -183,7 +185,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
             }
 
             log.debug("refresh key: {}", key);
-            Cache<K, V> concreteCache = concreteCache();
+            Cache concreteCache = concreteCache();
 
             if (concreteCache instanceof AbstractExternalCache) {
                 externalLoad(key, loader, concreteCache, now);
@@ -211,7 +213,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         }
     }
 
-    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<K, V> concreteCache, long currentTime) throws Throwable {
+    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<byte[], String> concreteCache, long currentTime) throws Throwable {
         AbstractExternalCache externalCache = (AbstractExternalCache) concreteCache;
         byte[] newKey = externalCache.buildKey(key);
         byte[] lockKey = combine(newKey, LOCK_KEY_SUFFIX);
@@ -220,10 +222,10 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         byte[] timestampKey = combine(newKey, TIMESTAMP_KEY_SUFFIX);
 
         // Check if refresh is needed
-        CacheGetResp<V> refreshTimeResult = concreteCache.getWrapper((K) timestampKey);
+        CacheGetResp<String> refreshTimeResult = concreteCache.getWrapper(timestampKey);
         boolean shouldLoad = false;
         if (refreshTimeResult.isSuccess()) {
-            shouldLoad = currentTime >= Long.parseLong(refreshTimeResult.getValue().toString()) + refreshMillis;
+            shouldLoad = currentTime >= Long.parseLong(refreshTimeResult.getValue()) + refreshMillis;
         } else if (refreshTimeResult.getResultCode() == CacheRespCode.NOT_EXISTS) {
             shouldLoad = true;
         }
@@ -244,17 +246,17 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
                 throw new CacheException("refresh error", e);
             }
         };
-
-        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
-        if (!lockSuccess && multiLevelCache) {
-            CacheExecutor.heavyIOExecutor().schedule(
-                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
-        }
+        // todo
+//        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
+//        if (!lockSuccess && multiLevelCache) {
+//            CacheExecutor.heavyIOExecutor().schedule(
+//                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+//        }
     }
 
     private void refreshUpperCaches(K key) {
         MultiLevelCache<K, V> targetCache = (MultiLevelCache<K, V>) getTargetCache();
-        Cache[] caches = targetCache.caches();
+        Cache[] caches = targetCache.getCaches();
         int len = caches.length;
 
         CacheGetResp cacheGetResult = caches[len - 1].getWrapper(key);

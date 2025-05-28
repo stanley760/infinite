@@ -1,11 +1,11 @@
 package io.adana.infinite.framework.web.aspect;
 
 
-import io.adana.infinite.framework.cache.config.redis.RedisCache;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.web.annotation.Idempotent;
+import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.exception.IdempotentException;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import org.apache.logging.log4j.util.Strings;

@@ -56,7 +56,7 @@ public class CacheGetResp<V> extends CacheResp {
         super.fetchResultFail(e);
     }
 
-    protected CacheValueHolder<V> getHolder() {
+    public CacheValueHolder<V> getHolder() {
         waitForResult();
         return holder;
     }

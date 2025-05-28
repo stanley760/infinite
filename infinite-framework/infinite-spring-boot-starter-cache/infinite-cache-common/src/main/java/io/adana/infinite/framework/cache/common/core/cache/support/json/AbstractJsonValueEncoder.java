@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.cache.support.json;
 
+import io.adana.infinite.framework.cache.common.core.cache.support.CacheMessage;
 import io.adana.infinite.framework.cache.common.core.cache.support.encoder.AbstractValueEncoder;
 import io.adana.infinite.framework.cache.common.core.cache.support.encoder.EncoderContext;
 import io.adana.infinite.framework.cache.common.core.constant.SerialPolicy;
@@ -11,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * @author stanley
- * @description: TODO
  * @datetime 2025-05-27 16:43
  * @version: 1.0
  */
@@ -137,20 +137,19 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
                 h.setValue(bizObject);
                 return result;
             }
-            // TODO add more types if needed
-//            case CacheMessage cm -> {
-//                Object[] keys = cm.getKeys();
-//                cm.setKeys(null);
-//                JsonData[] result = keys == null ? new JsonData[1] : new JsonData[keys.length + 1];
-//                result[0] = encodeJsonData(cm);
-//                if (keys != null) {
-//                    for (int i = 0; i < keys.length; i++) {
-//                        result[i + 1] = encodeJsonData(keys[i]);
-//                    }
-//                }
-//                cm.setKeys(keys);
-//                return result;
-//            }
+            case CacheMessage cm -> {
+                Object[] keys = cm.getKeys();
+                cm.setKeys(null);
+                JsonData[] result = keys == null ? new JsonData[1] : new JsonData[keys.length + 1];
+                result[0] = encodeJsonData(cm);
+                if (keys != null) {
+                    for (int i = 0; i < keys.length; i++) {
+                        result[i + 1] = encodeJsonData(keys[i]);
+                    }
+                }
+                cm.setKeys(keys);
+                return result;
+            }
             default -> {
                 return new JsonData[]{encodeJsonData(value)};
             }
@@ -170,25 +169,11 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
     /**
      * JSON编码器上下文实现
      */
+    @Getter
+    @Setter
     private static class JsonEncoderContext implements EncoderContext {
         private byte[] buffer;
         private int index;
-
-        public byte[] getBuffer() {
-            return buffer;
-        }
-
-        public void setBuffer(byte[] buffer) {
-            this.buffer = buffer;
-        }
-
-        public int getIndex() {
-            return index;
-        }
-
-        public void setIndex(int index) {
-            this.index = index;
-        }
 
         @Override
         public <T> T getResource(Class<T> resourceType) {

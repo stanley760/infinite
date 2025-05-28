@@ -22,10 +22,4 @@ public class Fastjson2ValueDecoder extends AbstractJsonValueDecoder {
         String s = new String(buffer, index, len, StandardCharsets.UTF_8);
         return JSON.parseObject(s, clazz);
     }
-
-    @Override
-    protected Object doDecode(byte[] buffer) throws Exception {
-        // TODO
-        return null;
-    }
 }

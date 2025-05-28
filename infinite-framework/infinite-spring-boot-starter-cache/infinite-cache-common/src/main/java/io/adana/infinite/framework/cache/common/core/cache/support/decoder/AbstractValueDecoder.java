@@ -14,16 +14,48 @@ import java.util.Objects;
 public abstract class AbstractValueDecoder implements ValueDecoder  {
 
     private final boolean useIdentityNumber;
-    private final DecoderMap decoderMap;
+
+    private final DecoderMap decoderMap = DecoderMap.defaultInstance();
 
     protected AbstractValueDecoder(boolean useIdentityNumber) {
         this.useIdentityNumber = useIdentityNumber;
-        this.decoderMap = DecoderMap.defaultInstance();
     }
 
-    protected AbstractValueDecoder(boolean useIdentityNumber, DecoderMap decoderMap) {
-        this.useIdentityNumber = useIdentityNumber;
-        this.decoderMap = decoderMap;
+    /**
+     * 创建解码上下文
+     */
+    protected DecoderContext createContext(byte[] buffer) {
+        return new DecoderContext(buffer, useIdentityNumber, decoderMap);
+    }
+
+    /**
+     * 模板方法：执行解码操作
+     */
+    protected abstract Object doDecode(DecoderContext context) throws Exception;
+
+    /**
+     * 兼容旧的接口方法
+     */
+    protected Object doApply(byte[] buffer) throws Exception {
+        DecoderContext context = createContext(buffer);
+        return doDecode(context);
+    }
+
+    @Override
+    public Object apply(byte[] buffer) {
+        try {
+            if (useIdentityNumber) {
+                DecoderContext context = createContext(buffer);
+                int identityNumber = context.parseHeader();
+                AbstractValueDecoder decoder = decoderMap.getDecoder(identityNumber);
+                Objects.requireNonNull(decoder, "no decoder for identity number:" + identityNumber);
+                return decoder.doApply(buffer);
+            } else {
+                return doApply(buffer);
+            }
+        } catch (Throwable e) {
+            throw new CacheException("decode error", e);
+        }
     }
 
     @Override
@@ -31,40 +63,11 @@ public abstract class AbstractValueDecoder implements ValueDecoder  {
         return useIdentityNumber;
     }
 
-    protected int parseHeader(byte[] buf) {
-        int x = 0;
-        x = x | (buf[0] & 0xFF);
-        x <<= 8;
-        x = x | (buf[1] & 0xFF);
-        x <<= 8;
-        x = x | (buf[2] & 0xFF);
-        x <<= 8;
-        x = x | (buf[3] & 0xFF);
-        return x;
-    }
-
-    protected abstract Object doDecode(byte[] buffer) throws Exception;
-
     protected ByteArrayInputStream createInputStream(byte[] buffer) {
         if (useIdentityNumber()) {
             return new ByteArrayInputStream(buffer, 4, buffer.length - 4);
         } else {
             return new ByteArrayInputStream(buffer);
-        }
-    }
-    @Override
-    public Object apply(byte[] buffer) {
-        try {
-            if (useIdentityNumber) {
-                int identityNumber = parseHeader(buffer);
-                AbstractValueDecoder decoder = decoderMap.getDecoder(identityNumber);
-                Objects.requireNonNull(decoder, "no decoder for identity number:" + identityNumber);
-                return decoder.apply(buffer);
-            } else {
-                return doDecode(buffer);
-            }
-        } catch (Exception e) {
-            throw new CacheException("decode error", e);
         }
     }
 }

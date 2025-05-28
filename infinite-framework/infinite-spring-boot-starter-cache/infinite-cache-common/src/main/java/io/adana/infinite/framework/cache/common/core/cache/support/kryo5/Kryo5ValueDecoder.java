@@ -3,6 +3,7 @@ package io.adana.infinite.framework.cache.common.core.cache.support.kryo5;
 import com.esotericsoftware.kryo.kryo5.Kryo;
 import com.esotericsoftware.kryo.kryo5.io.Input;
 import io.adana.infinite.framework.cache.common.core.cache.support.decoder.AbstractValueDecoder;
+import io.adana.infinite.framework.cache.common.core.cache.support.decoder.DecoderContext;
 
 import java.io.ByteArrayInputStream;
 
@@ -20,8 +21,8 @@ public class Kryo5ValueDecoder extends AbstractValueDecoder {
     }
 
     @Override
-    protected Object doDecode(byte[] buffer) throws Exception {
-        ByteArrayInputStream in = createInputStream(buffer);
+    protected Object doDecode(DecoderContext context) throws Exception {
+        ByteArrayInputStream in = createInputStream(context.getBuffer());
         Input input = new Input(in);
         return decodeWithKryo5(input);
     }

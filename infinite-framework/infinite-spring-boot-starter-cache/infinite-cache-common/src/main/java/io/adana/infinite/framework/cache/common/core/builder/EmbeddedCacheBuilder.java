@@ -1,7 +1,9 @@
 package io.adana.infinite.framework.cache.common.core.builder;
 
 
+import io.adana.infinite.framework.cache.common.core.cache.embedded.CaffeineCache;
 import io.adana.infinite.framework.cache.common.core.cache.embedded.EmbeddedCacheConfig;
+import io.adana.infinite.framework.cache.common.core.cache.embedded.LinkedHashMapCache;
 
 /**
  * @author ywb
@@ -28,12 +30,11 @@ public class EmbeddedCacheBuilder extends AbstractCacheBuilder<EmbeddedCacheBuil
         getConfig().setLimit(limit);
     }
 
-// todo 需要实现其他缓存类型
-//    public EmbeddedCacheBuilder withCaffeine() {
-//        return buildFunc((c) -> new CaffeineCache((EmbeddedCacheConfig) c));
-//    }
-//
-//    public EmbeddedCacheBuilder withLinkedHashMap() {
-//        return buildFunc((c) -> new LinkedHashMapCache((EmbeddedCacheConfig) c));
-//    }
+    public EmbeddedCacheBuilder withCaffeine() {
+        return buildFunc((c) -> new CaffeineCache((EmbeddedCacheConfig) c));
+    }
+
+    public EmbeddedCacheBuilder withLinkedHashMap() {
+        return buildFunc((c) -> new LinkedHashMapCache((EmbeddedCacheConfig) c));
+    }
 }

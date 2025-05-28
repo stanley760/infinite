@@ -1,11 +1,12 @@
 package io.adana.infinite.framework.web.service.file.impl;
 
-import io.adana.infinite.framework.cache.config.redis.RedisCache;
+
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.DateUtil;
 import io.adana.infinite.framework.common.utils.file.YmlUtil;
+import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.enums.FileCheckMd5Status;

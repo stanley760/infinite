@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.web.template;
 
-import io.adana.infinite.framework.cache.config.redis.RedisCache;
+import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
