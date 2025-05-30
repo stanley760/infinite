@@ -4,6 +4,7 @@ import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetRes
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
 import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;
+import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
 
 import java.io.Closeable;
 import java.util.Map;
@@ -131,4 +132,19 @@ public interface Cache<K, V> extends Closeable {
     }
 
     CacheConfig<K, V> config();
+
+    default AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit) {
+        throw new UnsupportedOperationException("Lock not supported");
+    }
+
+    default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action){
+        try (AutoReleaseLock lock = tryLock(key, expire, timeUnit)) {
+            if (lock != null) {
+                action.run();
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
 }

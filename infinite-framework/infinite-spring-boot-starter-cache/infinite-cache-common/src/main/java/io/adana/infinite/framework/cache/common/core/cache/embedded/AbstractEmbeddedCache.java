@@ -3,6 +3,9 @@ package io.adana.infinite.framework.cache.common.core.cache.embedded;
 import io.adana.infinite.framework.cache.common.core.cache.AbstractCache;
 import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.domain.response.*;
+import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
+import io.adana.infinite.framework.cache.common.core.lock.LockService;
+import io.adana.infinite.framework.cache.common.core.lock.local.LocalLockService;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -20,9 +23,11 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     protected EmbeddedCacheConfig<K, V> config;
     private final ReentrantLock lock = new ReentrantLock();
+    private final LockService lockService;
 
     public AbstractEmbeddedCache(EmbeddedCacheConfig<K, V> config) {
         this.config = config;
+        this.lockService = new LocalLockService(100);
     }
 
     @Override
@@ -145,5 +150,10 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
         } else {
             return CacheResp.EXISTS_WITHOUT_MSG;
         }
+    }
+
+    @Override
+    public AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit) {
+        return lockService.tryLock(key, expire, timeUnit);
     }
 }

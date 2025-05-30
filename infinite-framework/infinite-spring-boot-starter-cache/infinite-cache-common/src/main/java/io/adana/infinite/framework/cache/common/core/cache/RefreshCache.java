@@ -29,11 +29,12 @@ import java.util.function.Function;
 
 /**
  * @author stanley
- * @description: 异步编排实现缓存刷新 TODO
+ * @description: 异步编排实现缓存刷新
  * @datetime 2025-05-22 11:25
  * @version: 1.0
  */
 @Slf4j
+@SuppressWarnings({"unchecked", "rawtypes"})
 public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
 
     @Setter
@@ -246,12 +247,11 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
                 throw new CacheException("refresh error", e);
             }
         };
-        // todo
-//        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
-//        if (!lockSuccess && multiLevelCache) {
-//            CacheExecutor.heavyIOExecutor().schedule(
-//                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
-//        }
+        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
+        if (!lockSuccess && multiLevelCache) {
+            CacheExecutor.heavyIOExecutor().schedule(
+                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+        }
     }
 
     private void refreshUpperCaches(K key) {

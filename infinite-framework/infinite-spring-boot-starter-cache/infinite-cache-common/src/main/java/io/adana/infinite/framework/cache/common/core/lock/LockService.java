@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.cache.common.core.lock;
 
-import java.util.concurrent.locks.Lock;
+import java.util.concurrent.TimeUnit;
 
-public interface LockService {
+/**
+ * @author stanley
+ */
+public interface LockService<K> {
 
-    Lock acquireLock(String name);
-
-    void release(String name);
-
-    int size();
+    AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit);
 }
