@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.redisson.lock;
 
 import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
-import io.adana.infinite.framework.cache.common.core.lock.remote.RemoteLock;
+import io.adana.infinite.framework.cache.redisson.cache.RedissonCache;
 import org.redisson.api.RLock;
 
 import java.util.concurrent.TimeUnit;

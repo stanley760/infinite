@@ -8,4 +8,6 @@ import java.util.concurrent.TimeUnit;
 public interface LockService<K> {
 
     AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit);
+
+    void cleanExpiredLocks();
 }

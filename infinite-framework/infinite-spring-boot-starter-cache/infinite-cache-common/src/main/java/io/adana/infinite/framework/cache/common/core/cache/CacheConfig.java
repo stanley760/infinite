@@ -7,6 +7,7 @@ import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +36,12 @@ public class CacheConfig<K, V> implements Cloneable {
     private Boolean cacheNullValue = false;
 
     private RefreshPolicy refreshPolicy;
+
+    private int lockCount = 2;
+
+    private int unlockCount = 2;
+
+    private int lockInquiryCount = 1;
 
     private boolean cachePenetrationProtect = false;
 

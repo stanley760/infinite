@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.core.lock.remote;
+package io.adana.infinite.framework.cache.redisson.lock;
 
 import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
 import org.checkerframework.checker.units.qual.K;
@@ -13,7 +13,7 @@ public interface RemoteLock {
 
     AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit);
 
-    default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action){
+    default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action) {
         try (AutoReleaseLock lock = tryLock(key, expire, timeUnit)) {
             if (lock != null) {
                 action.run();
