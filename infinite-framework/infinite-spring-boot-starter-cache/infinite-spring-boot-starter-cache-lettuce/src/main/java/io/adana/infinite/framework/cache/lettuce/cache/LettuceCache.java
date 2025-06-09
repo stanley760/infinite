@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.core.cache.external;
+package io.adana.infinite.framework.cache.lettuce.cache;
 
 /**
  * @author stanley

@@ -6,7 +6,7 @@ package io.adana.infinite.framework.cache.common.core.exception;
  * @datetime 2025-05-13 10:32
  * @version: 1.0
  */
-public class CacheInvokeException extends RuntimeException {
+public class CacheInvokeException extends CacheException {
 
     public CacheInvokeException(final String message, final Throwable error) {
         super(message, error);

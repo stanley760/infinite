@@ -3,9 +3,6 @@ package io.adana.infinite.framework.cache.common.core.cache.embedded;
 import io.adana.infinite.framework.cache.common.core.cache.AbstractCache;
 import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.domain.response.*;
-import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
-import io.adana.infinite.framework.cache.common.core.lock.LockService;
-import io.adana.infinite.framework.cache.common.core.lock.local.LocalLockService;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -23,11 +20,9 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     protected EmbeddedCacheConfig<K, V> config;
     private final ReentrantLock lock = new ReentrantLock();
-    private final LockService lockService;
 
     public AbstractEmbeddedCache(EmbeddedCacheConfig<K, V> config) {
         this.config = config;
-        this.lockService = new LocalLockService(100);
     }
 
     @Override
@@ -65,12 +60,13 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     protected abstract boolean putIfAbsentValueHolder(Object key, CacheValueHolder<V> valueHolder);
 
+    @SuppressWarnings("unchecked")
     protected CacheGetResp<V> parseHolderResult(CacheValueHolder<V> holder) {
         long now = System.currentTimeMillis();
         if (holder == null) {
-            return CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+            return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
         } else if (now >= holder.getExpireTime()) {
-            return CacheGetResp.EXPIRED_WITHOUT_MSG;
+            return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
         } else {
             lock.lock();
             try{
@@ -78,7 +74,7 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
                 if (config.isExpireAfterAccess()) {
                     long expireAfterAccess = config.getExpireAfterAccessIn();
                     if (now >= accessTime + expireAfterAccess) {
-                        return CacheGetResp.EXPIRED_WITHOUT_MSG;
+                        return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
                     }
                 }
                 holder.setAccessTime(now);
@@ -130,8 +126,8 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     @Override
     protected CacheResp operateEvict(K key) {
-        evictValueHolder(buildKey(key));
-        return CacheResp.SUCCESS_WITHOUT_MSG;
+        boolean res = evictValueHolder(buildKey(key));
+        return res ? CacheResp.SUCCESS_WITHOUT_MSG : CacheResp.FAIL_WITHOUT_MSG;
     }
 
     @Override
@@ -150,10 +146,5 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
         } else {
             return CacheResp.EXISTS_WITHOUT_MSG;
         }
-    }
-
-    @Override
-    public AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit) {
-        return lockService.tryLock(key, expire, timeUnit);
     }
 }

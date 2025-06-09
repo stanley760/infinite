@@ -28,8 +28,8 @@
             <artifactId>infinite-spring-boot-starter-id</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.adana</groupId>
-            <artifactId>infinite-spring-boot-starter-cache</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         <!-- Spring Boot 配置所需依赖 -->
         <dependency>
