@@ -1,6 +1,8 @@
 package io.adana.infinite.framework.cache.jedis.cache;
 
 import io.adana.infinite.framework.cache.common.core.cache.external.ExternalCacheConfig;
+import lombok.Getter;
+import lombok.Setter;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.util.Pool;
@@ -11,6 +13,8 @@ import redis.clients.jedis.util.Pool;
  * @datetime 2025-06-05 10:30
  * @version: 1.0
  */
+@Getter
+@Setter
 public class JedisCacheConfig<K, V> extends ExternalCacheConfig<K, V> {
 
     private Pool<Jedis> jedisPool;
