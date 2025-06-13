@@ -19,5 +19,11 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = CacheConstant.PREFIX)
 public class CacheProperties {
 
-    // todo
+    private String[] hiddenPackages;
+
+    private int statIntervalMinutes;
+
+    private boolean penetrationProtect = false;
+
+    private boolean enableMethodCache = true;
 }

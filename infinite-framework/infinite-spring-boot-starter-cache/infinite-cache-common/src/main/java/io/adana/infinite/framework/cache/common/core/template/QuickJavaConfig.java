@@ -37,7 +37,7 @@ public class QuickJavaConfig {
     private Boolean penetrationProtect;
     private Duration penetrationProtectTimeout;
     private RefreshPolicy refreshPolicy;
-    private CacheLoader<? extends Object, ? extends Object> loader;
+    private CacheLoader<?, ?> loader;
 
     public static Builder newBuilder(String name) {
         return new Builder().groupName(name);

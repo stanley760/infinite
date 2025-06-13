@@ -18,9 +18,14 @@ import redis.clients.jedis.util.Pool;
 public class JedisCacheConfig<K, V> extends ExternalCacheConfig<K, V> {
 
     private Pool<Jedis> jedisPool;
+
     private Pool<Jedis>[] jedisSlavePools;
+
     private UnifiedJedis jedis;
+
     private UnifiedJedis[] slaves;
+
     private boolean readFromSlave;
+
     private int[] slaveReadWeights;
 }

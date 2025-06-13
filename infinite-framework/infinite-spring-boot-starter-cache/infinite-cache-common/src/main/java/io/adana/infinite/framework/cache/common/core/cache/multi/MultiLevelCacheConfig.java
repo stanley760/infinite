@@ -2,8 +2,6 @@ package io.adana.infinite.framework.cache.common.core.cache.multi;
 
 import io.adana.infinite.framework.cache.common.core.cache.Cache;
 import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +12,6 @@ import java.util.List;
  * @datetime 2025-05-28 15:54
  * @version: 1.0
  */
-@Getter
-@Setter
 @SuppressWarnings("unchecked")
 public class MultiLevelCacheConfig<K, V> extends CacheConfig<K, V> {
 
@@ -30,5 +26,21 @@ public class MultiLevelCacheConfig<K, V> extends CacheConfig<K, V> {
             copy.caches = new ArrayList<>(this.caches);
         }
         return copy;
+    }
+
+    public void setCaches(List<Cache<K, V>> caches) {
+        this.caches = caches;
+    }
+
+    public List<Cache<K, V>> getCaches() {
+        return caches;
+    }
+
+    public boolean isUseExpireOfSubCache() {
+        return useExpireOfSubCache;
+    }
+
+    public void setUseExpireOfSubCache(boolean useExpireOfSubCache) {
+        this.useExpireOfSubCache = useExpireOfSubCache;
     }
 }

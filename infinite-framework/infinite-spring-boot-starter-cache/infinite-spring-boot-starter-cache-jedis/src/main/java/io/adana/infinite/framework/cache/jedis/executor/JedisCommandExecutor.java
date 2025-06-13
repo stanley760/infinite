@@ -32,7 +32,7 @@ public class JedisCommandExecutor implements JedisCacheCommand {
     }
 
     private static class WeightedRandom {
-        private static ThreadLocalRandom random = ThreadLocalRandom.current();
+        private static final ThreadLocalRandom RANDOM = ThreadLocalRandom.current();
         private final int[] weights;
         private final int totalWeight;
 
@@ -42,7 +42,7 @@ public class JedisCommandExecutor implements JedisCacheCommand {
         }
 
         public int nextIndex() {
-            int r = random.nextInt(totalWeight);
+            int r = RANDOM.nextInt(totalWeight);
             int sum = 0;
             for (int i = 0; i < weights.length; i++) {
                 sum += weights[i];

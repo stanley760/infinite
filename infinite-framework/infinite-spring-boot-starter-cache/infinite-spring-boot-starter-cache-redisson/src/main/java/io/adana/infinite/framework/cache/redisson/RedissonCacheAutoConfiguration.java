@@ -1,10 +1,8 @@
 package io.adana.infinite.framework.cache.redisson;
 
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.boot.autoconfigure.AutoConfigureBefore;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Configuration;
+import io.adana.infinite.framework.cache.redisson.condition.RedissonCondition;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.Conditional;
 
 /**
  * @author stanley
@@ -12,19 +10,8 @@ import org.springframework.context.annotation.Configuration;
  * @description cache initializing autoConfiguration class.
  * @date 2025/05/07 10:28
  **/
-@Configuration(proxyBeanMethods = false)
-@AutoConfigureBefore(
-        value = {},
-        name = {}
-)
-//@Import()
-@ConditionalOnProperty(prefix = CacheConstant.PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
-public class RedissonCacheAutoConfiguration implements InitializingBean {
+@AutoConfiguration
+@Conditional(RedissonCondition.class)
+public class RedissonCacheAutoConfiguration {
 
-    // private final CacheProperties cacheProperties;
-
-    @Override
-    public void afterPropertiesSet() throws Exception {
-
-    }
 }

@@ -31,7 +31,7 @@ public class CacheConfig<K, V> implements Cloneable {
 
     private CacheLoader<K, V> loader;
 
-    private List<CacheMonitor> monitors = new ArrayList<>();
+    private List<CacheMonitor<K, V>> monitors = new ArrayList<>();
 
     private Boolean cacheNullValue = false;
 

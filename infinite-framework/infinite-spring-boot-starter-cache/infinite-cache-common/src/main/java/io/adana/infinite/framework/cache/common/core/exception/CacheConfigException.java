@@ -9,4 +9,8 @@ public class CacheConfigException extends CacheException {
     public CacheConfigException(String message) {
         super(message);
     }
+
+    public CacheConfigException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

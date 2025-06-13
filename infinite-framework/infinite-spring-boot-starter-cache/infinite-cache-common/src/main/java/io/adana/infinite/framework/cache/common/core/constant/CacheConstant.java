@@ -21,6 +21,8 @@ public interface CacheConstant {
 
     String CAFFEINE = "caffeine";
 
+    String LINKED_HASH_MAP = "linkedHashMap";
+
     String JEDIS = "jedis";
 
     String LETTUCE = "lettuce";

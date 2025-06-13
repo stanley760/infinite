@@ -1,10 +1,18 @@
 package io.adana.infinite.framework.cache.common.core.monitor;
 
 import io.adana.infinite.framework.cache.common.core.cache.AbstractCache;
+import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.cache.embedded.AbstractEmbeddedCache;
+import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.cache.support.CacheMessage;
+import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
+import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
+
+import java.util.function.Function;
 
 /**
  * @author stanley
@@ -12,73 +20,97 @@ import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
  * @datetime 2025-05-23 11:37
  * @version: 1.0
  */
-public class CacheNotifyMonitor implements CacheMonitor {
+public class CacheNotifyMonitor<K, V> implements CacheMonitor<K, V> {
 
-    private final BroadcastManager broadcastManager;
+    private final BroadcastManager<K, V> broadcastManager;
 
     private final String groupName;
 
     private final String cacheName;
 
-    private final String messageId;
+    private final String sourceId;
 
-    public CacheNotifyMonitor(BroadcastManager broadcastManager, String groupName, String cacheName, String messageId) {
-        this.broadcastManager = broadcastManager;
+    public CacheNotifyMonitor(CacheManager<K, V> cacheManager, String groupName, String cacheName) {
+        this.broadcastManager = cacheManager.getBroadcastManager(groupName);
         this.groupName = groupName;
         this.cacheName = cacheName;
         if (broadcastManager != null) {
-            this.messageId = broadcastManager.getMessageId();
+            this.sourceId = broadcastManager.getSourceId();
         } else {
-            this.messageId = null;
+            this.sourceId = null;
         }
     }
 
+    public CacheNotifyMonitor(CacheManager<K, V> cacheManager, String cacheName) {
+        this(cacheManager, CacheConstant.DEFAULT_GROUP, cacheName);
+    }
+
     @Override
-    public <K, V> void afterOperation(CacheEvent<K, V> event) {
-        // todo 在这里实现通知逻辑
+    public void afterOperation(CacheEvent<K, V> event) {
         if (this.broadcastManager == null) {
             return;
         }
-        AbstractCache absCache = CacheUtil.getAbstractCache(event.getCache());
+        AbstractCache<K, V> absCache = CacheUtil.getAbstractCache(event.getCache());
         if (absCache.isClosed()) {
             return;
         }
-//        AbstractEmbeddedCache localCache = getLocalCache(absCache);
-//        if (localCache == null) {
-//            return;
-//        }
-//
-//        CacheMessage m = new CacheMessage();
-//        m.setArea(area);
-//        m.setCacheName(cacheName);
-//        m.setSourceId(sourceId);
-//
-//        switch (event.getEventType()) {
-//            case PUT:
-//                m.setType(CacheMessage.TYPE_PUT);
-//                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
-//                break;
-//            case EVICT:
-//                m.setType(CacheMessage.TYPE_REMOVE);
-//                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
-//                break;
-//            case PUT_ALL:
-//                m.setType(CacheMessage.TYPE_PUT_ALL);
-//                if (event.getMap() != null) {
-//                    m.setKeys(event.getMap().keySet().stream().map(k -> convertKey(k, localCache)).toArray());
-//                }
-//                break;
-//            case EVICT_ALL:
-//                m.setType(CacheMessage.TYPE_REMOVE_ALL);
-//                if (event.getKeys() != null) {
-//                    m.setKeys(event.getKeys().stream().map(k -> convertKey(k, localCache)).toArray());
-//                }
-//                break;
-//            default:
-//                // GET 和 GET_ALL 操作不需要广播
-//                return;
-//        }
-//
-//        broadcastManager.publish(m);
+        AbstractEmbeddedCache<K, V> localCache = getLocalCache(absCache);
+        if (localCache == null) {
+            return;
+        }
+
+        CacheMessage m = new CacheMessage();
+        m.setGroup(groupName);
+        m.setCacheName(cacheName);
+        m.setSourceId(sourceId);
+
+        switch (event.getEventType()) {
+            case PUT:
+                m.setType(CacheMessage.TYPE_PUT);
+                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
+                break;
+            case EVICT:
+                m.setType(CacheMessage.TYPE_REMOVE);
+                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
+                break;
+            case PUT_ALL:
+                m.setType(CacheMessage.TYPE_PUT_ALL);
+                if (event.getMap() != null) {
+                    m.setKeys(event.getMap().keySet().stream().map(k -> convertKey(k, localCache)).toArray());
+                }
+                break;
+            case EVICT_ALL:
+                m.setType(CacheMessage.TYPE_REMOVE_ALL);
+                if (event.getKeys() != null) {
+                    m.setKeys(event.getKeys().stream().map(k -> convertKey(k, localCache)).toArray());
+                }
+                break;
+            default:
+                // GET 和 GET_ALL 操作不需要广播
+                return;
+        }
+
+        broadcastManager.publish(m);
+    }
+
+    private Object convertKey(K key, AbstractEmbeddedCache<K, V> localCache) {
+        Function<K, Object> keyConvertor = localCache.config().getKeyConvertor();
+        if (keyConvertor == null) {
+            return key;
+        } else {
+            return keyConvertor.apply(key);
+        }
+    }
+
+    private AbstractEmbeddedCache<K, V> getLocalCache(AbstractCache<K, V> absCache) {
+        if (!(absCache instanceof MultiLevelCache)) {
+            return null;
+        }
+        for (Cache<K, V> cache : ((MultiLevelCache<K, V>) absCache).getCaches()) {
+            if (cache instanceof AbstractEmbeddedCache) {
+                return (AbstractEmbeddedCache<K, V>) cache;
+            }
+        }
+        return null;
     }
 }

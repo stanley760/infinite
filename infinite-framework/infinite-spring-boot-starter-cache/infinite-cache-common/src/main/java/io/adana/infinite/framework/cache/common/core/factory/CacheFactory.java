@@ -3,6 +3,9 @@ package io.adana.infinite.framework.cache.common.core.factory;
 import io.adana.infinite.framework.cache.common.core.cache.Cache;
 import io.adana.infinite.framework.cache.common.core.template.QuickJavaConfig;
 
+/**
+ * @author stanley
+ */
 public interface CacheFactory {
 
     /**

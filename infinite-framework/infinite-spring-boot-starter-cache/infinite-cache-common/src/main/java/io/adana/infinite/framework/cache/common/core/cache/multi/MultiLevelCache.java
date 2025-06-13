@@ -54,7 +54,7 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
                 return new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
             }
         }
-        return CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+        return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
     }
 
     private CacheValueHolder<V> unwrapHolder(CacheValueHolder<V> h) {
@@ -136,7 +136,7 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
             }
         }
         for (K k : restKeys) {
-            resultMap.put(k, CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
+            resultMap.put(k, (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
         }
         return new MultiGetResp<>(CacheRespCode.SUCCESS, null, resultMap);
     }

@@ -137,6 +137,10 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
         return CacheResp.SUCCESS_WITHOUT_MSG;
     }
 
+    public void removeAllValues(Set<Object> keys) {
+        evictAllValueHolders(keys);
+    }
+
 
     @Override
     protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {

@@ -8,16 +8,22 @@ import io.adana.infinite.framework.cache.jedis.enums.CommandType;
 import io.adana.infinite.framework.cache.jedis.executor.JedisCacheCommand;
 import io.adana.infinite.framework.cache.jedis.executor.JedisCommandExecutor;
 import lombok.extern.slf4j.Slf4j;
-import redis.clients.jedis.UnifiedJedis;
+import redis.clients.jedis.*;
+import redis.clients.jedis.commands.KeyBinaryCommands;
+import redis.clients.jedis.commands.KeyPipelineBinaryCommands;
 import redis.clients.jedis.commands.StringBinaryCommands;
+import redis.clients.jedis.commands.StringPipelineBinaryCommands;
+import redis.clients.jedis.params.SetParams;
 import redis.clients.jedis.providers.ClusterConnectionProvider;
 import redis.clients.jedis.util.Pool;
 
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Set;
+import java.io.Closeable;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * @author stanley
@@ -26,6 +32,7 @@ import java.util.function.Function;
  * @version: 1.0
  */
 @Slf4j
+@SuppressWarnings("unchecked")
 public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     private final JedisCacheCommand command;
@@ -112,7 +119,6 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected CacheGetResp<V> operateGet(K key) {
         try (AutoCloseable commands = (AutoCloseable) readCommands()) {
             byte[] newKey = buildKey(key);
@@ -133,32 +139,230 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     @Override
     protected MultiGetResp<K, V> operateGetAll(Set<? extends K> keys) {
-        return null;
+        if (keys == null || keys.isEmpty()) {
+            return new MultiGetResp<>(CacheRespCode.SUCCESS, null, Collections.emptyMap());
+        }
+
+        Map<K, CacheGetResp<V>> result = new HashMap<>();
+
+        try (AutoCloseable commands = (AutoCloseable) readCommands()) {
+            ArrayList<K> keyList = new ArrayList<>(keys);
+            byte[][] newKeys = keyList.stream().map(this::buildKey).toArray(byte[][]::new);
+            StringBinaryCommands readCommands = (StringBinaryCommands) commands;
+            return this.<StringBinaryCommands, StringPipelineBinaryCommands, MultiGetResp<K, V>>doWithPipeline(
+                    readCommands, false, (pipeline) -> {
+                        List<byte[]> results = Optional.ofNullable(pipeline).map(p -> {
+                            List<Response<byte[]>> responseList = Arrays.stream(newKeys).map(p::get).toList();
+                            sync(p);
+                            return responseList.stream().map(Response::get).collect(Collectors.toList());
+                        }).orElseGet(() -> readCommands.mget(newKeys));
+
+
+                        Map<K, CacheGetResp<V>> resultMap = IntStream.range(0, results.size())
+                                .collect(HashMap::new, (map, i) -> {
+                                    byte[] value = results.get(i);
+                                    K key = keyList.get(i);
+                                    map.put(key, value != null ? parseCacheResult(value)
+                                            : (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
+                                }, HashMap::putAll);
+                        result.putAll(resultMap);
+                        return new MultiGetResp<>(CacheRespCode.SUCCESS, null, resultMap);
+                    });
+
+        } catch (Exception ex) {
+            log.error("getAll keys({})", keys.size(), ex);
+            return !result.isEmpty() ? new MultiGetResp<>(CacheRespCode.PART_SUCCESS, ex.toString(), result) :
+                    new MultiGetResp<>(ex);
+        }
+    }
+
+    private CacheGetResp<V> parseCacheResult(byte[] value) {
+        if (value == null) {
+            return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+        }
+
+        CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply(value);
+        return System.currentTimeMillis() >= holder.getExpireTime()
+                ? (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG
+                : new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
+    }
+
+    private <C, P, R> R doWithPipeline(C commands, boolean pipelineFirst, Function<P, R> function) {
+        Closeable closeable = null;
+        P pipeline = null;
+        try {
+            if (commands instanceof JedisCluster) {
+                ClusterPipeline clusterPipeline = new ClusterPipeline(provider);
+                closeable = clusterPipeline;
+                pipeline = (P) clusterPipeline;
+
+            }
+            if (pipelineFirst && commands instanceof JedisPooled) {
+                Connection connection = ((JedisPooled) commands).getPool().getResource();
+                closeable = connection;
+                pipeline = (P) new Pipeline(connection);
+            }
+            if (commands instanceof Jedis) {
+                pipeline = (P) new Pipeline((Jedis) commands);
+            }
+            return function.apply(pipeline);
+        } finally {
+            closeJedis(commands);
+            close(closeable);
+        }
+
+    }
+
+    public static void closeJedis(Object maybeJedis) {
+        if (maybeJedis instanceof Jedis) {
+            close((Jedis) maybeJedis);
+        }
+    }
+
+    private static void close(Closeable closeable) {
+        if (closeable == null) {
+            return;
+        }
+        try {
+            closeable.close();
+        } catch (Exception e) {
+            log.warn("close jedis resource error: {}", e.toString());
+        }
+    }
+
+    private <T> void sync(T pipeline) {
+        if (pipeline instanceof Pipeline) {
+            ((Pipeline) pipeline).sync();
+        } else if (pipeline instanceof ClusterPipeline) {
+            ((ClusterPipeline) pipeline).sync();
+        } else {
+            throw new UnsupportedOperationException("unrecognized pipeline type");
+        }
     }
 
     @Override
     protected CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        return null;
+        StringBinaryCommands commands = null;
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            byte[] newKey = buildKey(key);
+            commands = (StringBinaryCommands) writeCommands;
+            String rt = commands.psetex(newKey, timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
+            return "OK".equals(rt) ? CacheResp.SUCCESS_WITHOUT_MSG : new CacheResp(CacheRespCode.FAIL, rt);
+        } catch (Exception ex) {
+            log.error("put the key: {}, errors: ", key, ex);
+            return new CacheResp(ex);
+        } finally {
+            closeJedis(commands);
+        }
     }
 
     @Override
     protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        return null;
+        StringBinaryCommands commands = null;
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            byte[] newKey = buildKey(key);
+            SetParams params = new SetParams();
+            params.nx()
+                    .px(timeUnit.toMillis(expireAfterWrite));
+            commands = (StringBinaryCommands) writeCommands;
+            String rt = commands.set(newKey, valueEncoder.apply(holder), params);
+            if ("OK".equals(rt)) {
+                return CacheResp.SUCCESS_WITHOUT_MSG;
+            } else if (rt == null) {
+                return CacheResp.EXISTS_WITHOUT_MSG;
+            } else {
+                return new CacheResp(CacheRespCode.FAIL, rt);
+            }
+        } catch (Exception ex) {
+            log.error("PutIfAbsent which key is {}, exception: ", key, ex);
+            return new CacheResp(ex);
+        } finally {
+            closeJedis(commands);
+        }
     }
 
     @Override
     protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
-        return null;
+        if (map == null || map.isEmpty()) {
+            return CacheResp.SUCCESS_WITHOUT_MSG;
+        }
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            StringBinaryCommands commands = (StringBinaryCommands) writeCommands;
+            return this.<StringBinaryCommands, StringPipelineBinaryCommands, CacheResp>doWithPipeline(commands,
+                    true, pipeline -> {
+                AtomicInteger failCount = new AtomicInteger(0);
+                List<Response<String>> responses = map.entrySet().stream().map(en -> {
+                    CacheValueHolder<V> holder = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
+                    return pipeline.psetex(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
+                }).toList();
+
+                sync(pipeline);
+                responses.forEach(resp -> {
+                    if (!"OK".equals(resp.get())) {
+                        failCount.getAndIncrement();
+                    }
+                });
+                return failCount.get() == 0 ? CacheResp.SUCCESS_WITHOUT_MSG :
+                        failCount.get() == map.size() ?
+                                CacheResp.FAIL_WITHOUT_MSG : CacheResp.PART_SUCCESS_WITHOUT_MSG;
+            });
+        } catch (Exception ex) {
+            log.error("the operation of putAll, parameters: {}, error: ", "map(" + map.size() + ")", ex);
+            return new CacheResp(ex);
+        }
     }
 
     @Override
     protected CacheResp operateEvict(K key) {
-        return null;
+        KeyBinaryCommands commands = null;
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            commands = (KeyBinaryCommands) writeCommands;
+            byte[] newKey = buildKey(key);
+            long rt = commands.del(newKey);
+            return switch ((int) rt) {
+                case 1 -> CacheResp.SUCCESS_WITHOUT_MSG;
+                case 0 -> new CacheResp(CacheRespCode.NOT_EXISTS, null);
+                default -> CacheResp.FAIL_WITHOUT_MSG;
+            };
+        } catch (Exception ex) {
+            log.error("evict the key: {}, exception: ", key, ex);
+            return new CacheResp(ex);
+        } finally {
+            closeJedis(commands);
+        }
     }
 
     @Override
     protected CacheResp operateEvictAll(Set<? extends K> keys) {
-        return null;
+        if (keys == null || keys.isEmpty()) {
+            return CacheResp.SUCCESS_WITHOUT_MSG;
+        }
+        long[] count = new long[1];
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            KeyBinaryCommands commands = (KeyBinaryCommands) writeCommands;
+            byte[][] newKeys = keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
+            return this.<KeyBinaryCommands, KeyPipelineBinaryCommands, CacheResp>doWithPipeline(commands,
+                    false, (pipeline) -> {
+                        Optional.ofNullable(pipeline).ifPresentOrElse(p -> {
+                            Arrays.stream(newKeys)
+                                    .peek(p::del)
+                                    .forEach(k -> count[0]++);
+                            sync(pipeline);
+                        }, () -> commands.del(newKeys));
+
+
+                        return CacheResp.SUCCESS_WITHOUT_MSG;
+                    });
+        } catch (Exception ex) {
+            log.error("EvictAll which parameters: {}, exception: ", "keys(" + keys.size() + ")", ex);
+            if (count[0] > 0) {
+                return new CacheResp(CacheRespCode.PART_SUCCESS, ex.toString());
+            } else {
+                return new CacheResp(ex);
+            }
+        }
     }
 
     @Override
