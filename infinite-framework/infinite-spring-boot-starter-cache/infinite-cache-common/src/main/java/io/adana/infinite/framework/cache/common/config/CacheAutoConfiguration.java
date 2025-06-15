@@ -4,8 +4,8 @@ import io.adana.infinite.framework.cache.common.config.caffeine.CaffeineAutoConf
 import io.adana.infinite.framework.cache.common.config.domain.CacheProperties;
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.init.AutoConfigureBeans;
+import io.adana.infinite.framework.cache.common.config.lifecycle.SpringConfigProvider;
 import io.adana.infinite.framework.cache.common.config.linkhashmap.LinkedHashMapAutoConfiguration;
-import io.adana.infinite.framework.cache.common.config.provider.SpringConfigProvider;
 import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.common.core.manager.SimpleCacheManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +32,11 @@ import org.springframework.context.annotation.Import;
 })
 public class CacheAutoConfiguration<T extends CacheBuilder<T>> {
 
+    @Bean
+    public static BeanDependencyManager beanDependencyManager() {
+        return new BeanDependencyManager();
+    }
+
     @Bean(name = "cacheManager", destroyMethod = "close")
     @ConditionalOnMissingBean
     public SimpleCacheManager cacheManager(@Autowired SpringConfigProvider springConfigProvider) {
@@ -42,11 +47,6 @@ public class CacheAutoConfiguration<T extends CacheBuilder<T>> {
     @ConditionalOnMissingBean
     public AutoConfigureBeans<T> autoConfigureBeans() {
         return new AutoConfigureBeans<>();
-    }
-
-    @Bean
-    public static BeanDependencyManager beanDependencyManager() {
-        return new BeanDependencyManager();
     }
 
     @Bean(name = "globalCacheConfig")

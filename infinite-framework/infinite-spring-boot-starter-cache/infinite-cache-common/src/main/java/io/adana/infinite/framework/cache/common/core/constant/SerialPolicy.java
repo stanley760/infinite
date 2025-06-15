@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.constant;
 
+import java.util.function.Function;
+
 /**
  * @author ywb
  * @description:
@@ -25,4 +27,8 @@ public interface SerialPolicy {
     int IDENTITY_NUMBER_KRYO5 = 0xF6E0A5C0;
 
     int IDENTITY_NUMBER_FASTJSON2 = 0xF6E0A5C1;
+
+    Function<Object, byte[]> encoder();
+
+    Function<byte[], Object> decoder();
 }

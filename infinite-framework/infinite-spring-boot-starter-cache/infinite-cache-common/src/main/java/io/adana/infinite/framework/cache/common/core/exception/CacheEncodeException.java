@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.exception;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+
 /**
  * @author ywb
  * @description:
@@ -9,7 +11,7 @@ package io.adana.infinite.framework.cache.common.core.exception;
 public class CacheEncodeException extends CacheException {
     final static String message = "缓存编码错误";
 
-    public CacheEncodeException(String message) {
+    public CacheEncodeException(String message, JsonProcessingException e) {
         super(message);
     }
 }
