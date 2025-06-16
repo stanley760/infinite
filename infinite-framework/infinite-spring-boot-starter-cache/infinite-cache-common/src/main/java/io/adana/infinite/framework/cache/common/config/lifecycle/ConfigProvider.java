@@ -6,16 +6,21 @@ import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilde
 import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
 import io.adana.infinite.framework.cache.common.core.cache.embedded.EmbeddedCacheConfig;
 import io.adana.infinite.framework.cache.common.core.cache.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.common.core.cache.support.context.CacheContext;
 import io.adana.infinite.framework.cache.common.core.cache.support.parser.DefaultEncoderParser;
 import io.adana.infinite.framework.cache.common.core.cache.support.parser.DefaultKeyConvertorParser;
 import io.adana.infinite.framework.cache.common.core.cache.support.parser.KeyConvertorParser;
+import io.adana.infinite.framework.cache.common.core.cache.support.stat.StatInfoLogger;
 import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.common.core.function.ParserFunction;
+import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;
 import io.adana.infinite.framework.cache.common.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.common.core.template.CacheMonitorInstaller;
 import io.adana.infinite.framework.cache.common.core.template.MetricsMonitorInstaller;
 import io.adana.infinite.framework.cache.common.core.template.NotifyMonitorInstaller;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
@@ -32,48 +37,94 @@ import java.util.function.Function;
 @Slf4j
 public class ConfigProvider<K, V> implements Lifecycle {
 
+    private final LifecycleManager lifecycleManager;
+
+    @Getter
+    @Setter
     protected GlobalCacheConfig<?> globalCacheConfig;
 
+    @Setter
     protected EncoderParser encoderParser;
 
+    @Setter
     protected KeyConvertorParser keyConvertorParser;
 
+    @Setter
     private Consumer<StatInfo> metricsCallback;
 
+    @Getter
     private CacheBuilderTemplate<K, V> cacheBuilderTemplate;
 
-    private boolean initialized = false;
-
-    private boolean shutdown = false;
-
     public ConfigProvider() {
-        encoderParser = new DefaultEncoderParser();
-        keyConvertorParser = new DefaultKeyConvertorParser();
-        // metricsCallback = new StatInfoLogger(false);
+        this.lifecycleManager = new LifecycleManager(this::doInit, this::doShutdown);
+        this.encoderParser = new DefaultEncoderParser();
+        this.keyConvertorParser = new DefaultKeyConvertorParser();
+        metricsCallback = new StatInfoLogger(false);
+    }
+    @Override
+    public final void init() {
+        lifecycleManager.init();
     }
 
     @Override
-    public void init() {
-        if (initialized) return;
+    public final void shutdown() {
+        lifecycleManager.shutdown();
+    }
 
+    @Override
+    public boolean isInitialized() {
+        return lifecycleManager.isInitialized();
+    }
+
+    @Override
+    public boolean isShutdown() {
+        return lifecycleManager.isShutdown();
+    }
+
+    protected void doInit() {
         Map<String, ? extends CacheBuilder<?>> localCacheBuilders = globalCacheConfig.getLocalCacheBuilders();
         Map<String, ? extends CacheBuilder<?>> remoteCacheBuilders = globalCacheConfig.getRemoteCacheBuilders();
         cacheBuilderTemplate = new CacheBuilderTemplate<>(globalCacheConfig.isPenetrationProtect(),
                 localCacheBuilders, remoteCacheBuilders);
+
+        // 配置本地缓存构建器
+        configureLocalCacheBuilders();
+        // 配置远程缓存构建器
+        configureRemoteCacheBuilders();
+        // 初始化监控安装器
+        initCacheMonitorInstallers();
+    }
+
+    protected void doShutdown() {
+        try {
+            for (CacheMonitorInstaller installer : cacheBuilderTemplate.getCacheMonitorInstallers()) {
+                if (installer instanceof Lifecycle) {
+                    ((Lifecycle) installer).shutdown();
+                }
+            }
+        } catch (Exception e) {
+            log.error("close fail", e);
+        }
+    }
+
+    private void configureLocalCacheBuilders() {
         for (CacheBuilder<?> builder : globalCacheConfig.getLocalCacheBuilders().values()) {
             EmbeddedCacheBuilder eb = (EmbeddedCacheBuilder) builder;
             EmbeddedCacheConfig<Object, Object> config = eb.getConfig();
-            if (config.getKeyConvertor() instanceof ParserFunction<Object> f) {
-                eb.setKeyConvertor(parseKeyConvertor(f.value()));
+            if (config.getKeyConvertor() instanceof ParserFunction<Object>(String value)) {
+                eb.setKeyConvertor(parseKeyConvertor(value));
             }
         }
+    }
+
+    private void configureRemoteCacheBuilders() {
         for (CacheBuilder<?> builder : globalCacheConfig.getRemoteCacheBuilders().values()) {
             ExternalCacheBuilder eb = (ExternalCacheBuilder) builder;
             ExternalCacheConfig<Object, Object> config = eb.getConfig();
             Function<Object, Object> keyConvertor = config.getKeyConvertor();
             Function<Object, byte[]> valueEncoder = config.getValueEncoder();
-            if (keyConvertor instanceof ParserFunction<Object> f) {
-                eb.setKeyConvertor(parseKeyConvertor(f.value()));
+            if (keyConvertor instanceof ParserFunction<Object>(String value)) {
+                eb.setKeyConvertor(parseKeyConvertor(value));
             }
             if (valueEncoder instanceof ParserFunction f) {
                 eb.setValueEncoder(parseValueEncoder(f.value()));
@@ -82,9 +133,6 @@ public class ConfigProvider<K, V> implements Lifecycle {
                 eb.setValueDecoder(parseValueDecoder(f.value()));
             }
         }
-        initCacheMonitorInstallers();
-        initialized = true;
-        shutdown = false;
     }
 
     protected void initCacheMonitorInstallers() {
@@ -108,27 +156,7 @@ public class ConfigProvider<K, V> implements Lifecycle {
     }
 
     protected CacheMonitorInstaller notifyMonitorInstaller() {
-        return new NotifyMonitorInstaller(area -> globalCacheConfig.getRemoteCacheBuilders().get(area));
-    }
-
-    public CacheBuilderTemplate getCacheBuilderTemplate() {
-        return cacheBuilderTemplate;
-    }
-
-    @Override
-    public void shutdown() {
-        if (!initialized || shutdown) return;
-        try {
-            for (CacheMonitorInstaller i : cacheBuilderTemplate.getCacheMonitorInstallers()) {
-                if (i instanceof Lifecycle) {
-                    ((Lifecycle) i).shutdown();
-                }
-            }
-        } catch (Exception e) {
-            log.error("close fail", e);
-        }
-        shutdown = true;
-        initialized = false;
+        return new NotifyMonitorInstaller(group -> globalCacheConfig.getRemoteCacheBuilders().get(group));
     }
 
     public Function<Object, byte[]> parseValueEncoder(String valueEncoder) {
@@ -143,39 +171,14 @@ public class ConfigProvider<K, V> implements Lifecycle {
         return keyConvertorParser.parseKeyConvertor(convertor);
     }
 
+    // todo
     public CacheNameGenerator createCacheNameGenerator(String[] hiddenPackages) {
         return new DefaultCacheNameGenerator(hiddenPackages);
     }
 
-    public CacheContext newContext(CacheManager cacheManager) {
+    // todo
+    public CacheContext newContext(CacheManager<K, V> cacheManager) {
         return new CacheContext(cacheManager, this, globalCacheConfig);
     }
 
-    public void setEncoderParser(EncoderParser encoderParser) {
-        this.encoderParser = encoderParser;
-    }
-
-    public void setKeyConvertorParser(KeyConvertorParser keyConvertorParser) {
-        this.keyConvertorParser = keyConvertorParser;
-    }
-
-    public GlobalCacheConfig getGlobalCacheConfig() {
-        return globalCacheConfig;
-    }
-
-    public void setGlobalCacheConfig(GlobalCacheConfig globalCacheConfig) {
-        this.globalCacheConfig = globalCacheConfig;
-    }
-
-    public void setMetricsCallback(Consumer<StatInfo> metricsCallback) {
-        this.metricsCallback = metricsCallback;
-    }
-
-    public boolean isInitialized() {
-        return initialized;
-    }
-
-    public boolean isShutdown() {
-        return shutdown;
-    }
 }
