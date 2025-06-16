@@ -84,7 +84,7 @@ public class DefaultEncoderParser implements EncoderParser {
         }
     }
 
-    JavaValueDecoder javaValueDecoder(boolean useIdentityNumber) {
+    protected JavaValueDecoder javaValueDecoder(boolean useIdentityNumber) {
         return new JavaValueDecoder(useIdentityNumber);
     }
 

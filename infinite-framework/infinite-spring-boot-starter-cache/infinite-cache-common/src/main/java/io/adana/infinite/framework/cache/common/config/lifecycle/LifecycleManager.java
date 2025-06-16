@@ -12,21 +12,26 @@ import java.util.concurrent.locks.ReentrantLock;
  **/
 public class LifecycleManager {
     private final ReentrantLock lock = new ReentrantLock();
-    private final LifecycleHandler handler;
+
+    private final Runnable initAction;
+
+    private final Runnable shutdownAction;
+
     @Getter
     private boolean initialized;
     @Getter
     private boolean shutdown;
 
-    public LifecycleManager(LifecycleHandler handler) {
-        this.handler = handler;
+    public LifecycleManager(Runnable initAction, Runnable shutdownAction) {
+        this.initAction = initAction != null ? initAction : () -> {};
+        this.shutdownAction = shutdownAction != null ? shutdownAction : () -> {};
     }
 
     public void init() {
         lock.lock();
         try {
             if (!initialized) {
-                handler.onInit();
+                initAction.run();
                 initialized = true;
             }
         } finally {
@@ -38,7 +43,7 @@ public class LifecycleManager {
         lock.lock();
         try {
             if (initialized && !shutdown) {
-                handler.onShutdown();
+                shutdownAction.run();
                 initialized = false;
                 shutdown = true;
             }

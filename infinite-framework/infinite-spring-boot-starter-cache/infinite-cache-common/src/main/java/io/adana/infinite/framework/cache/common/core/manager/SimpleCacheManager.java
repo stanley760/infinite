@@ -40,9 +40,9 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
 
     @Setter
     @Getter
-    private CacheBuilderTemplate cacheBuilderTemplate;
+    private CacheBuilderTemplate<K, V> cacheBuilderTemplate;
 
-    public SimpleCacheManager(CacheBuilderTemplate cacheBuilderTemplate) {
+    public SimpleCacheManager(CacheBuilderTemplate<K, V> cacheBuilderTemplate) {
         this.cacheBuilderTemplate = cacheBuilderTemplate;
         this.factoryMap = Map.of(
                 CacheType.LOCAL, new LocalCacheFactory(cacheBuilderTemplate),
@@ -128,11 +128,11 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
 
 
         boolean protect = config.getPenetrationProtect() != null ? config.getPenetrationProtect()
-                : cacheBuilderTemplate.penetrationProtect();
+                : cacheBuilderTemplate.isPenetrationProtect();
         cache.config().setCachePenetrationProtect(protect);
         cache.config().setPenetrationProtectTimeout(config.getPenetrationProtectTimeout());
 
-        for (CacheMonitorInstaller i : cacheBuilderTemplate.cacheMonitorInstallers()) {
+        for (CacheMonitorInstaller<K, V> i : cacheBuilderTemplate.getCacheMonitorInstallers()) {
             i.addMonitors(this, cache, config);
         }
         return cache;
@@ -148,15 +148,16 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
             }
         });
         broadcastManagers.clear();
-        caches.forEach((area, areaMap) -> {
-            areaMap.forEach((cacheName, cache) -> {
-                try {
-                    cache.close();
-                } catch (Exception e) {
-                    log.error("error during close Cache", e);
+        caches.forEach(
+            (group, groupMap) ->
+                    groupMap.forEach((cacheName, cache) -> {
+                    try {
+                        cache.close();
+                    } catch (Exception e) {
+                        log.error("error during close Cache", e);
+                    }
                 }
-            });
-        });
+        ));
         caches.clear();
     }
 }

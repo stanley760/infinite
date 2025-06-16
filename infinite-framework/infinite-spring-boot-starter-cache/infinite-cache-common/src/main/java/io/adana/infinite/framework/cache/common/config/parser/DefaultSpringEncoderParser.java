@@ -1,6 +1,7 @@
-package io.adana.infinite.framework.cache.common.core.cache.support.parser;
+package io.adana.infinite.framework.cache.common.config.parser;
 
 import io.adana.infinite.framework.cache.common.core.cache.support.java.JavaValueDecoder;
+import io.adana.infinite.framework.cache.common.core.cache.support.parser.DefaultEncoderParser;
 import io.adana.infinite.framework.cache.common.core.cache.support.spring.SpringJavaValueDecoder;
 import io.adana.infinite.framework.cache.common.core.constant.SerialPolicy;
 import org.springframework.beans.BeansException;
@@ -59,7 +60,7 @@ public class DefaultSpringEncoderParser extends DefaultEncoderParser implements 
     }
 
     @Override
-    JavaValueDecoder javaValueDecoder(boolean useIdentityNumber) {
+    public JavaValueDecoder javaValueDecoder(boolean useIdentityNumber) {
         return new SpringJavaValueDecoder(useIdentityNumber);
     }
 

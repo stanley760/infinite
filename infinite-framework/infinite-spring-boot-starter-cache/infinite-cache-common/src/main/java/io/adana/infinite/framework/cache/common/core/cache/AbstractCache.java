@@ -1,18 +1,22 @@
 package io.adana.infinite.framework.cache.common.core.cache;
 
+import io.adana.infinite.framework.cache.common.core.cache.embedded.AbstractEmbeddedCache;
+import io.adana.infinite.framework.cache.common.core.cache.external.AbstractExternalCache;
+import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
+import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
+import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.exception.CacheException;
 import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
-import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
+import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +31,7 @@ import java.util.function.Function;
 
 /**
  * @author stanley
- * @description: todo
+ * @description:
  * @datetime 2025-05-21 17:01
  * @version: 1.0
  */
@@ -72,8 +76,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
 
 
     private void notifyMonitor(CacheEvent<K, V> e) {
-        List<CacheMonitor> monitors = config().getMonitors();
-        for (CacheMonitor m : monitors) {
+        List<CacheMonitor<K, V>> monitors = config().getMonitors();
+        for (CacheMonitor<K, V> m : monitors) {
             m.afterOperation(e);
         }
     }
@@ -217,7 +221,7 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
                                                long expireAfterWrite, TimeUnit timeUnit, Cache<K, V> cache) {
         AbstractCache<K, V> abstractCache = CacheUtil.getAbstractCache(cache);
         CacheLoader<K, V> newLoader = CacheUtil.createProxyLoader(cache, loader, abstractCache::notify);
-        CacheGetResp<V> r = null;
+        CacheGetResp<V> r;
         if (cache instanceof RefreshCache<K, V> refreshCache) {
             r = refreshCache.getWrapper(key);
             refreshCache.createUpdateRefreshTask(key, newLoader);
@@ -312,22 +316,24 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         return !(loader instanceof CacheLoader) || !((CacheLoader<K, V>) loader).banCacheUpdate();
     }
 
-    private static <K, V> Object buildLoaderLockKey(Cache<K, V> c, Object key) {
-        // todo 
-//        if (c instanceof AbstractEmbeddedCache) {
-//            return ((AbstractEmbeddedCache) c).buildKey(key);
-//        } else if (c instanceof AbstractExternalCache) {
-//            byte bytes[] = ((AbstractExternalCache) c).buildKey(key);
-//            return ByteBuffer.wrap(bytes);
-//        } else if (c instanceof MultiLevelCache) {
-//            c = ((MultiLevelCache) c).caches()[0];
-//            return buildLoaderLockKey(c, key);
-//        } else
-        if (c instanceof ProxyCache) {
-            c = ((ProxyCache<K, V>) c).getTargetCache();
-            return buildLoaderLockKey(c, key);
-        } else {
-            throw new CacheException("impossible");
+    private static <K, V> Object buildLoaderLockKey(Cache<K, V> c, K key) {
+        switch (c) {
+            case AbstractEmbeddedCache<K, V> abstractEmbeddedCache -> {
+                return abstractEmbeddedCache.buildKey(key);
+            }
+            case AbstractExternalCache<K, V> abstractExternalCache -> {
+                byte[] bytes = abstractExternalCache.buildKey(key);
+                return ByteBuffer.wrap(bytes);
+            }
+            case MultiLevelCache<K, V> multiLevelCache -> {
+                c = multiLevelCache.getCaches()[0];
+                return buildLoaderLockKey(c, key);
+            }
+            case ProxyCache<K, V> proxyCache -> {
+                c = proxyCache.getTargetCache();
+                return buildLoaderLockKey(c, key);
+            }
+            case null, default -> throw new CacheException("impossible");
         }
     }
 
