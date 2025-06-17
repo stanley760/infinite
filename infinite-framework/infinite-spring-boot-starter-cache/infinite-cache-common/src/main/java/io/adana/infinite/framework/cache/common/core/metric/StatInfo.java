@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.metric;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.stat.CacheStat;
+import io.adana.infinite.framework.cache.common.core.support.stat.CacheStat;
 import lombok.Getter;
 import lombok.Setter;
 

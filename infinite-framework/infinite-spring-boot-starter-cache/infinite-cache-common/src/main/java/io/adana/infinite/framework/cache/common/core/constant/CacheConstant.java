@@ -2,6 +2,9 @@ package io.adana.infinite.framework.cache.common.core.constant;
 
 import java.time.Duration;
 
+/**
+ * @author stanley
+ */
 public interface CacheConstant {
 
     String PREFIX = "infinite.cache";
@@ -43,4 +46,16 @@ public interface CacheConstant {
     long DEFAULT_NO_EXPIRE = -1;
 
     Duration ASYNC_RESULT_TIMEOUT = Duration.ofMillis(1000);
+
+    String UNDEFINED_STRING = "$$undefined$$";
+    int UNDEFINED_INT = Integer.MIN_VALUE;
+    long UNDEFINED_LONG = Long.MIN_VALUE;
+
+    static boolean isUndefined(String value) {
+        return UNDEFINED_STRING.equals(value);
+    }
+
+    static boolean isUndefined(int value) {
+        return UNDEFINED_INT == value;
+    }
 }

@@ -4,6 +4,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * @author stanley
+ * TODO!
  */
 public interface LockService<K> {
 

@@ -4,7 +4,7 @@ import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 
 /**
  * @author stanley
- * @description: Caffeine cache condition TODO
+ * @description: Caffeine cache condition
  * @datetime 2025-05-14 16:28
  * @version: 1.0
  */

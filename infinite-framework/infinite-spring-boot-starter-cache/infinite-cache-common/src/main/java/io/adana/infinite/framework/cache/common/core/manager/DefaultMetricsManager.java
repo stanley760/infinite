@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.manager;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.stat.CacheStat;
-import io.adana.infinite.framework.cache.common.core.cache.support.stat.StatInfoLogger;
+import io.adana.infinite.framework.cache.common.core.support.stat.CacheStat;
+import io.adana.infinite.framework.cache.common.core.support.stat.StatInfoLogger;
 import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;
 import io.adana.infinite.framework.cache.common.core.monitor.DefaultCacheMonitor;
@@ -176,7 +176,8 @@ public class DefaultMetricsManager<K, V> {
         }
     }
 
-    public void add(DefaultCacheMonitor<K, V>... monitors) {
+    @SafeVarargs
+    public final void add(DefaultCacheMonitor<K, V>... monitors) {
         if (monitors == null || monitors.length == 0) {
             return;
         }
@@ -233,20 +234,13 @@ public class DefaultMetricsManager<K, V> {
 
         LocalDateTime alignedTime = baseTime;
 
-        switch (unit) {
-            case DAYS:
-                alignedTime = alignToNextDay(alignedTime);
-                break;
-            case HOURS:
-                alignedTime = alignToNextHour(alignedTime, time);
-                break;
-            case MINUTES:
-                alignedTime = alignToNextMinute(alignedTime, time);
-                break;
-            case SECONDS:
-                alignedTime = alignToNextSecond(alignedTime, time);
-                break;
-        }
+        alignedTime = switch (unit) {
+            case DAYS -> alignToNextDay(alignedTime);
+            case HOURS -> alignToNextHour(alignedTime, time);
+            case MINUTES -> alignToNextMinute(alignedTime, time);
+            case SECONDS -> alignToNextSecond(alignedTime, time);
+            default -> alignedTime;
+        };
 
         return alignedTime;
     }

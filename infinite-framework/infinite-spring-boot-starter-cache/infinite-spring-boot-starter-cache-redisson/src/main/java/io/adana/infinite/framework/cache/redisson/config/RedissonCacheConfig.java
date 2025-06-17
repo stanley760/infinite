@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.redisson.config;
 
-import io.adana.infinite.framework.cache.common.core.cache.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
 import org.redisson.api.RedissonClient;
 
 /**

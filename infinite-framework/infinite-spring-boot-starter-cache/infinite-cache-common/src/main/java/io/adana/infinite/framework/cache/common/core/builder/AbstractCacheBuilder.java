@@ -1,13 +1,13 @@
 package io.adana.infinite.framework.cache.common.core.builder;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
-import io.adana.infinite.framework.cache.common.core.cache.LoadingCache;
-import io.adana.infinite.framework.cache.common.core.cache.RefreshCache;
 import io.adana.infinite.framework.cache.common.core.domain.enums.RefreshPolicy;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.LoadingCache;
+import io.adana.infinite.framework.cache.common.core.support.RefreshCache;
+import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -105,7 +105,7 @@ public abstract class AbstractCacheBuilder<T extends CacheBuilder<T>>
         return self();
     }
 
-    public void setMonitors(List<CacheMonitor> monitors) {
+    public  void setMonitors(List<CacheMonitor<Object, Object>> monitors) {
         getConfig().setMonitors(monitors);
     }
 

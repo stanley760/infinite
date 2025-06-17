@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.jedis.manager;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.CacheMessage;
+import io.adana.infinite.framework.cache.common.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;

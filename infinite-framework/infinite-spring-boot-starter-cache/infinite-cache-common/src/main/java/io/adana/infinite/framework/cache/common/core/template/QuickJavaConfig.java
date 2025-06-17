@@ -12,7 +12,7 @@ import java.time.Duration;
 import java.util.function.Function;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-05-21 14:23
  * @version: 1.0

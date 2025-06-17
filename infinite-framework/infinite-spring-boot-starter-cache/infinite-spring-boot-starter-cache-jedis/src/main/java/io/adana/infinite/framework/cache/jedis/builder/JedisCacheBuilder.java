@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.jedis.builder;
 
 import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.jedis.manager.JedisBroadcastManager;

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.strategy;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 
 import java.util.Map;

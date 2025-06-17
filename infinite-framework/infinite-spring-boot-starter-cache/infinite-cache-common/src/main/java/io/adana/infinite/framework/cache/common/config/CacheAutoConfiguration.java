@@ -6,10 +6,10 @@ import io.adana.infinite.framework.cache.common.config.caffeine.CaffeineAutoConf
 import io.adana.infinite.framework.cache.common.config.domain.CacheProperties;
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.init.AutoConfigureBeans;
-import io.adana.infinite.framework.cache.common.config.lifecycle.SpringConfigProvider;
+import io.adana.infinite.framework.cache.common.config.provider.SpringConfigProvider;
 import io.adana.infinite.framework.cache.common.config.linkhashmap.LinkedHashMapAutoConfiguration;
 import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.support.parser.KeyConvertorParser;
+import io.adana.infinite.framework.cache.common.core.support.parser.KeyConvertorParser;
 import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.common.core.manager.SimpleCacheManager;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;

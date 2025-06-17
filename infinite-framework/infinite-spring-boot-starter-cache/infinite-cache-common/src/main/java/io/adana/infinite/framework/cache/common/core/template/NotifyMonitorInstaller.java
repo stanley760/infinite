@@ -2,8 +2,8 @@ package io.adana.infinite.framework.cache.common.core.template;
 
 import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
@@ -13,7 +13,7 @@ import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
 import java.util.function.Function;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-06-13 10:27
  * @version: 1.0

@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.redisson.cache;
 
-import io.adana.infinite.framework.cache.common.core.cache.CacheConfig;
-import io.adana.infinite.framework.cache.common.core.cache.external.AbstractExternalCache;
+import io.adana.infinite.framework.cache.common.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.common.core.domain.response.*;
 import io.adana.infinite.framework.cache.common.core.exception.CacheEncodeException;
 import io.adana.infinite.framework.cache.redisson.config.RedissonCacheConfig;

@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.monitor;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.stat.CacheStat;
-import io.adana.infinite.framework.cache.common.core.cache.support.stat.OperationStat;
+import io.adana.infinite.framework.cache.common.core.support.stat.CacheStat;
+import io.adana.infinite.framework.cache.common.core.support.stat.OperationStat;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;

@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.cache.common.core.util;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.ObjectPool;
 import io.adana.infinite.framework.cache.common.core.exception.CacheException;
 
 import java.io.ByteArrayOutputStream;

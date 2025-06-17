@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.factory;
 
 import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.common.core.template.QuickJavaConfig;
@@ -17,16 +17,16 @@ import static io.adana.infinite.framework.cache.common.core.constant.CacheConsta
  * @datetime 2025-06-11 14:53
  * @version: 1.0
  */
-public class RemoteCacheFactory implements CacheFactory {
+public class RemoteCacheFactory<K, V> implements CacheFactory<K, V> {
 
-    private final CacheBuilderTemplate cacheBuilderTemplate;
+    private final CacheBuilderTemplate<K, V> cacheBuilderTemplate;
 
-    public RemoteCacheFactory(CacheBuilderTemplate cacheBuilderTemplate) {
+    public RemoteCacheFactory(CacheBuilderTemplate<K, V> cacheBuilderTemplate) {
         this.cacheBuilderTemplate = cacheBuilderTemplate;
     }
 
     @Override
-    public <K, V> Cache<K, V> createCache(QuickJavaConfig config) {
+    public Cache<K, V> createCache(QuickJavaConfig config) {
         ExternalCacheBuilder<?> cacheBuilder = (ExternalCacheBuilder<?>) cacheBuilderTemplate
                 .getCacheBuilder(1, config.getGroupName());
         if (cacheBuilder == null) {

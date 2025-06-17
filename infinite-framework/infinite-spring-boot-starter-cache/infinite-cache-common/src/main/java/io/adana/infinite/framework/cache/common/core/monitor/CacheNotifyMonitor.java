@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.common.core.monitor;
 
-import io.adana.infinite.framework.cache.common.core.cache.AbstractCache;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.embedded.AbstractEmbeddedCache;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
-import io.adana.infinite.framework.cache.common.core.cache.support.CacheMessage;
+import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.embedded.AbstractEmbeddedCache;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
@@ -106,7 +106,7 @@ public class CacheNotifyMonitor<K, V> implements CacheMonitor<K, V> {
         if (!(absCache instanceof MultiLevelCache)) {
             return null;
         }
-        for (Cache<K, V> cache : ((MultiLevelCache<K, V>) absCache).getCaches()) {
+        for (Cache cache : ((MultiLevelCache<K, V>) absCache).getCaches()) {
             if (cache instanceof AbstractEmbeddedCache) {
                 return (AbstractEmbeddedCache<K, V>) cache;
             }

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.builder;
 
-import io.adana.infinite.framework.cache.common.core.cache.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 

@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.cache.common.core.builder;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCacheConfig;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCacheConfig;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;

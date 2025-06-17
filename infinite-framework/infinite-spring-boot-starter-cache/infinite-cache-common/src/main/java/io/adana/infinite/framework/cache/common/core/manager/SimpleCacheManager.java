@@ -2,9 +2,9 @@ package io.adana.infinite.framework.cache.common.core.manager;
 
 import io.adana.infinite.framework.cache.common.core.annotation.CacheType;
 import io.adana.infinite.framework.cache.common.core.builder.MultiLevelCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.LoadingCache;
-import io.adana.infinite.framework.cache.common.core.cache.RefreshCache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.LoadingCache;
+import io.adana.infinite.framework.cache.common.core.support.RefreshCache;
 import io.adana.infinite.framework.cache.common.core.factory.CacheFactory;
 import io.adana.infinite.framework.cache.common.core.factory.LocalCacheFactory;
 import io.adana.infinite.framework.cache.common.core.factory.RemoteCacheFactory;
@@ -36,7 +36,7 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
 
     private final ConcurrentHashMap<String, BroadcastManager<K, V>> broadcastManagers = new ConcurrentHashMap<>();
 
-    private final Map<CacheType, CacheFactory> factoryMap;
+    private final Map<CacheType, CacheFactory<K, V>> factoryMap;
 
     @Setter
     @Getter
@@ -45,8 +45,8 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
     public SimpleCacheManager(CacheBuilderTemplate<K, V> cacheBuilderTemplate) {
         this.cacheBuilderTemplate = cacheBuilderTemplate;
         this.factoryMap = Map.of(
-                CacheType.LOCAL, new LocalCacheFactory(cacheBuilderTemplate),
-                CacheType.REMOTE, new RemoteCacheFactory(cacheBuilderTemplate)
+                CacheType.LOCAL, new LocalCacheFactory<>(cacheBuilderTemplate),
+                CacheType.REMOTE, new RemoteCacheFactory<>(cacheBuilderTemplate)
         );
     }
 
@@ -95,8 +95,8 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
     @SuppressWarnings("resource")
     private Cache<K, V> create(QuickJavaConfig config) {
 
-        CacheFactory remoteFactory = factoryMap.get(CacheType.REMOTE);
-        CacheFactory localFactory = factoryMap.get(CacheType.LOCAL);
+        CacheFactory<K, V> remoteFactory = factoryMap.get(CacheType.REMOTE);
+        CacheFactory<K, V> localFactory = factoryMap.get(CacheType.LOCAL);
 
         CacheType cacheType = Objects.requireNonNullElse(config.getCacheType(), CacheType.REMOTE);
         Cache<K, V> cache = switch(cacheType) {

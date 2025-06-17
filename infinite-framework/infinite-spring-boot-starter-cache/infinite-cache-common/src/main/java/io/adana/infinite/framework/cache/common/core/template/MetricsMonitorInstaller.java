@@ -2,8 +2,8 @@ package io.adana.infinite.framework.cache.common.core.template;
 
 import io.adana.infinite.framework.cache.common.config.lifecycle.Lifecycle;
 import io.adana.infinite.framework.cache.common.config.lifecycle.LifecycleManager;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.manager.DefaultMetricsManager;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;

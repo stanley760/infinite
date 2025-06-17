@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.config.parser;
 
-import io.adana.infinite.framework.cache.common.core.cache.support.parser.DefaultKeyConvertorParser;
+import io.adana.infinite.framework.cache.common.core.support.parser.DefaultKeyConvertorParser;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;

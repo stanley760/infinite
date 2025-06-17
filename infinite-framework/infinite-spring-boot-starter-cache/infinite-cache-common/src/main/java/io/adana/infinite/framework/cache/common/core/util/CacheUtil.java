@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.cache.common.core.util;
 
-import io.adana.infinite.framework.cache.common.core.cache.AbstractCache;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.ProxyCache;
+import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.ProxyCache;
 import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
@@ -69,18 +69,13 @@ public class CacheUtil {
         }
     }
 
-    private static class FunctionCacheLoader<K, V> implements CacheLoader<K, V> {
-        private final Function<K, V> function;
-
-        public FunctionCacheLoader(Function<K, V> function) {
-            this.function = function;
-        }
+    private record FunctionCacheLoader<K, V>(Function<K, V> function) implements CacheLoader<K, V> {
 
         @Override
-        public V load(K key) throws Throwable {
-            return function.apply(key);
+            public V load(K key) throws Throwable {
+                return function.apply(key);
+            }
         }
-    }
 
     public static <K, V> CacheLoader<K, V> createProxyLoader(Cache<K, V> cache, CacheLoader<K, V> loader, Consumer<CacheEvent<K, V>> eventConsumer) {
         Objects.requireNonNull(cache, "cache cannot be null");

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.template;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 
 /**

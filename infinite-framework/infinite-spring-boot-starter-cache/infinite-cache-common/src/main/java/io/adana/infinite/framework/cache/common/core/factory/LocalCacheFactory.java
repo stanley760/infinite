@@ -2,7 +2,7 @@ package io.adana.infinite.framework.cache.common.core.factory;
 
 import io.adana.infinite.framework.cache.common.core.annotation.CacheType;
 import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.common.core.template.QuickJavaConfig;
@@ -15,16 +15,16 @@ import java.util.concurrent.TimeUnit;
  * @datetime 2025-05-21 15:18
  * @version: 1.0
  */
-public class LocalCacheFactory implements CacheFactory {
+public class LocalCacheFactory<K, V> implements CacheFactory<K, V> {
 
-    private final CacheBuilderTemplate cacheBuilderTemplate;
+    private final CacheBuilderTemplate<K, V> cacheBuilderTemplate;
 
-    public LocalCacheFactory(CacheBuilderTemplate cacheBuilderTemplate) {
+    public LocalCacheFactory(CacheBuilderTemplate<K, V> cacheBuilderTemplate) {
         this.cacheBuilderTemplate = cacheBuilderTemplate;
     }
 
     @Override
-    public <K, V> Cache<K, V> createCache(QuickJavaConfig config) {
+    public Cache<K, V> createCache(QuickJavaConfig config) {
         EmbeddedCacheBuilder cacheBuilder = (EmbeddedCacheBuilder) cacheBuilderTemplate.getCacheBuilder(0, config.getGroupName());
         if (cacheBuilder == null) {
             throw new CacheConfigException("no local cache builder: " + config.getGroupName());

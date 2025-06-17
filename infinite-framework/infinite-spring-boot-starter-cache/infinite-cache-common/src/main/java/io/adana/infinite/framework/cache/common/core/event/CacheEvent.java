@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.event;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;

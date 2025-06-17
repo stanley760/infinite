@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.common.core.manager;
 
-import io.adana.infinite.framework.cache.common.core.cache.Cache;
-import io.adana.infinite.framework.cache.common.core.cache.embedded.AbstractEmbeddedCache;
-import io.adana.infinite.framework.cache.common.core.cache.external.ExternalCacheConfig;
-import io.adana.infinite.framework.cache.common.core.cache.multi.MultiLevelCache;
-import io.adana.infinite.framework.cache.common.core.cache.support.CacheMessage;
+import io.adana.infinite.framework.cache.common.core.support.Cache;
+import io.adana.infinite.framework.cache.common.core.support.embedded.AbstractEmbeddedCache;
+import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
+import io.adana.infinite.framework.cache.common.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
@@ -48,7 +48,7 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
             throw new CacheConfigException("no value decoder");
         }
     }
-    // TODO jedis、lettuce、redisson
+    // TODO "jedis"、lettuce、redisson
     public abstract CacheResp publish(CacheMessage cacheMessage);
 
     public abstract void startSubscribe();
