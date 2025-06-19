@@ -10,7 +10,7 @@ import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.strategy.CacheLoadingStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.SimpleCacheLoadingStrategy;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.support.embedded.AbstractEmbeddedCache;
 import io.adana.infinite.framework.cache.common.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;

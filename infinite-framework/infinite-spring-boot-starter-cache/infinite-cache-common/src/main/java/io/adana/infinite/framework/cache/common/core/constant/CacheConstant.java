@@ -11,6 +11,7 @@ public interface CacheConstant {
 
     String DEFAULT_GROUP = "default";
 
+    boolean DEFAULT_ENABLED = true;
     /**
      * 数据源：本地缓存
      */

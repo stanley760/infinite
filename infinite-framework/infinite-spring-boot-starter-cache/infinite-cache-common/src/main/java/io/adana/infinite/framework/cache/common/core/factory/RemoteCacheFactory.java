@@ -37,12 +37,7 @@ public class RemoteCacheFactory<K, V> implements CacheFactory<K, V> {
             cacheBuilder.expireAfterWrite(config.getExpire().toMillis(), TimeUnit.MILLISECONDS);
         }
 
-        String prefix;
-        if (config.getGroupPrefix() != null && config.getGroupPrefix()) {
-            prefix = config.getGroupName() + "_" + config.getName();
-        } else {
-            prefix = config.getName();
-        }
+        String prefix = config.getName();
         if (cacheBuilder.getConfig().getKeyPrefixSupplier() != null) {
             Supplier<String> supplier = cacheBuilder.getConfig().getKeyPrefixSupplier();
             cacheBuilder.setKeyPrefixSupplier(() -> supplier.get() + prefix);

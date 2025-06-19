@@ -33,7 +33,6 @@ public class QuickJavaConfig {
     private Function<Object, byte[]> valueEncoder;
     private Function<byte[], Object> valueDecoder;
     private Boolean cacheNullValue;
-    private Boolean groupPrefix;
     private Boolean penetrationProtect;
     private Duration penetrationProtectTimeout;
     private RefreshPolicy refreshPolicy;

@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.core.support.multi;
 
 import io.adana.infinite.framework.cache.common.core.support.Cache;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import lombok.Getter;
 import lombok.Setter;
 

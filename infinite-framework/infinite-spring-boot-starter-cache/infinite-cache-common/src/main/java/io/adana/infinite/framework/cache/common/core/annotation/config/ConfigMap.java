@@ -1,8 +1,6 @@
-package io.adana.infinite.framework.cache.common.core.support.resolver;
+package io.adana.infinite.framework.cache.common.core.annotation.config;
 
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheExtendAnnotationConfig;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheInvokeConfig;
 
 import java.util.concurrent.ConcurrentHashMap;
 

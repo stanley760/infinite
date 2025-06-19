@@ -10,11 +10,11 @@ import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.common.core.function.ParserFunction;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;
-import io.adana.infinite.framework.cache.common.core.support.context.CacheContext;
+import io.adana.infinite.framework.cache.common.core.context.CacheContext;
 import io.adana.infinite.framework.cache.common.core.support.embedded.EmbeddedCacheConfig;
 import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
-import io.adana.infinite.framework.cache.common.core.support.generate.CacheNameGenerator;
-import io.adana.infinite.framework.cache.common.core.support.generate.DefaultCacheNameGenerator;
+import io.adana.infinite.framework.cache.common.core.generate.CacheNameGenerator;
+import io.adana.infinite.framework.cache.common.core.generate.DefaultCacheNameGenerator;
 import io.adana.infinite.framework.cache.common.core.support.parser.DefaultEncoderParser;
 import io.adana.infinite.framework.cache.common.core.support.parser.DefaultKeyConvertorParser;
 import io.adana.infinite.framework.cache.common.core.support.parser.KeyConvertorParser;
@@ -33,7 +33,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-06-13 17:34
  * @version: 1.0
@@ -179,9 +179,9 @@ public class ConfigProvider<K, V> implements Lifecycle {
         return new DefaultCacheNameGenerator(hiddenPackages);
     }
 
-    // todo
-    public CacheContext newContext(CacheManager<K, V> cacheManager) {
-        return new CacheContext(cacheManager, this, globalCacheConfig);
+
+    public CacheContext<K, V> newContext(CacheManager<K, V> cacheManager) {
+        return new CacheContext<>(cacheManager, this);
     }
 
 }

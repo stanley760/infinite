@@ -5,7 +5,7 @@ import io.adana.infinite.framework.cache.common.core.event.CacheEvent;
 import io.adana.infinite.framework.cache.common.core.exception.CacheInvokeException;
 import io.adana.infinite.framework.cache.common.core.strategy.CacheLoadingStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.SimpleCacheLoadingStrategy;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.util.CacheUtil;
 import lombok.Setter;
 

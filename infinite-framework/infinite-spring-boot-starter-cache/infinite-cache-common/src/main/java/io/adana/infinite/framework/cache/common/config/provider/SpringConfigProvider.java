@@ -7,10 +7,13 @@ import io.adana.infinite.framework.cache.common.config.parser.DefaultSpringKeyCo
 import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.metric.StatInfo;
-import io.adana.infinite.framework.cache.common.core.support.context.CacheContext;
-import io.adana.infinite.framework.cache.common.core.support.generate.CacheNameGenerator;
+import io.adana.infinite.framework.cache.common.core.context.CacheContext;
+import io.adana.infinite.framework.cache.common.core.factory.context.SpringCacheContextFactory;
+import io.adana.infinite.framework.cache.common.core.generate.CacheNameGenerator;
 import io.adana.infinite.framework.cache.common.core.support.parser.KeyConvertorParser;
+import io.adana.infinite.framework.cache.common.core.resolver.DefaultCacheResolver;
 import io.adana.infinite.framework.cache.common.core.template.CacheBuilderTemplate;
+import lombok.Getter;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -21,13 +24,14 @@ import java.util.function.Consumer;
 
 /**
  * @author stanley
- * @description: todo
+ * @description:
  * @datetime 2025-06-13 17:34
  * @version: 1.0
  */
 @Configuration
 public class SpringConfigProvider<K, V> implements ApplicationContextAware, Lifecycle {
 
+    @Getter
     private final ConfigProvider<K, V> delegate;
     private ApplicationContext applicationContext;
 
@@ -97,12 +101,11 @@ public class SpringConfigProvider<K, V> implements ApplicationContextAware, Life
         return delegate.getCacheBuilderTemplate();
     }
 
-    // todo
-    public CacheContext newContext(CacheManager<K, V> cacheManager) {
-        return new SpringCacheContext(cacheManager, this, getGlobalCacheConfig(), applicationContext);
+    public CacheContext<K, V> newContext(CacheManager<K, V> cacheManager) {
+        return new CacheContext<>(new DefaultCacheResolver<>(cacheManager, delegate),
+                new SpringCacheContextFactory<>(applicationContext));
     }
 
-    // todo
     public CacheNameGenerator createCacheNameGenerator(String[] hiddenPackages) {
         return delegate.createCacheNameGenerator(hiddenPackages);
     }

@@ -7,7 +7,7 @@ import io.adana.infinite.framework.cache.common.core.function.CacheMonitor;
 import io.adana.infinite.framework.cache.common.core.support.Cache;
 import io.adana.infinite.framework.cache.common.core.support.LoadingCache;
 import io.adana.infinite.framework.cache.common.core.support.RefreshCache;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;

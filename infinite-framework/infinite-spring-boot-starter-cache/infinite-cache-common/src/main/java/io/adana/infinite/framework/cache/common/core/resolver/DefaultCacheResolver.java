@@ -1,15 +1,12 @@
-package io.adana.infinite.framework.cache.common.core.support.resolver;
+package io.adana.infinite.framework.cache.common.core.resolver;
 
-import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
+import io.adana.infinite.framework.cache.common.core.annotation.config.*;
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.common.core.support.Cache;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheAnnotationConfig;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheExtendAnnotationConfig;
-import io.adana.infinite.framework.cache.common.core.support.config.PenetrationProtectConfig;
-import io.adana.infinite.framework.cache.common.core.support.context.CacheInvokeContext;
+import io.adana.infinite.framework.cache.common.core.context.CacheInvokeContext;
 import io.adana.infinite.framework.cache.common.core.template.QuickJavaConfig;
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,7 +14,7 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-06-17 15:42
  * @version: 1.0
@@ -29,26 +26,24 @@ public class DefaultCacheResolver<K, V> implements CacheResolver<K, V> {
 
     private final ConfigProvider<K, V> configProvider;
 
-    private final GlobalCacheConfig globalCacheConfig;
-
-    public DefaultCacheResolver(CacheManager<K, V> cacheManager, ConfigProvider<K, V> configProvider, GlobalCacheConfig globalCacheConfig) {
+    public DefaultCacheResolver(CacheManager<K, V> cacheManager, ConfigProvider<K, V> configProvider) {
         this.cacheManager = cacheManager;
         this.configProvider = configProvider;
-        this.globalCacheConfig = globalCacheConfig;
     }
 
     @Override
-    public Cache<K, V> resolveCache(CacheInvokeContext<K, V> invokeContext, CacheAnnotationConfig<K, V> annoConfig, ConfigMap<K, V> configMap) {
+    public Cache<K, V> resolveCache(CacheInvokeContext<K, V> invokeContext, CacheAnnotationConfig<K, V> annoConfig) {
         Cache<K, V> cache = annoConfig.getCache();
         if (cache != null) {
             return cache;
         }
 
         if (annoConfig instanceof CacheExtendAnnotationConfig) {
-            cache = createCacheByCacheExtendConfig((CacheExtendAnnotationConfig<K, V>) annoConfig, invokeContext);
-        } else if ((annoConfig instanceof CacheInvalidateAnnoConfig) || (annoConfig instanceof CacheUpdateAnnoConfig)) {
+            cache = createCacheByConfig((CacheExtendAnnotationConfig<K, V>) annoConfig, invokeContext);
+        } else if ((annoConfig instanceof CacheInvalidateAnnotationConfig) || (annoConfig instanceof CacheUpdateAnnotationConfig)) {
             cache = cacheManager.getCache(annoConfig.getGroup(), annoConfig.getName());
             if (cache == null) {
+                ConfigMap<K, V> configMap = invokeContext.getConfigMap();
                 CacheExtendAnnotationConfig<K, V> cac = configMap.getByCacheName(annoConfig.getGroup(), annoConfig.getName());
                 if (cac == null) {
                     String message = "can't find cache definition with area=" + annoConfig.getGroup()
@@ -58,14 +53,14 @@ public class DefaultCacheResolver<K, V> implements CacheResolver<K, V> {
                     log.error("Cache operation aborted because can't find cached definition", e);
                     return null;
                 }
-                cache = createCacheByCacheExtendConfig(cac, invokeContext);
+                cache = createCacheByConfig(cac, invokeContext);
             }
         }
         annoConfig.setCache(cache);
         return cache;
     }
 
-    private Cache<K, V> createCacheByCacheExtendConfig(CacheExtendAnnotationConfig<K, V> ac, CacheInvokeContext<K, V> invokeContext) {
+    private Cache<K, V> createCacheByConfig(CacheExtendAnnotationConfig<K, V> ac, CacheInvokeContext<K, V> invokeContext) {
         String group = ac.getGroup();
         String cacheName = ac.getName();
         if (CacheConstant.isUndefined(cacheName)) {

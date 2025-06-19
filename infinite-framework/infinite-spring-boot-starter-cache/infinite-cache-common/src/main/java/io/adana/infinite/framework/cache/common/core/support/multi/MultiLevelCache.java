@@ -4,7 +4,7 @@ import io.adana.infinite.framework.cache.common.core.domain.response.*;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
 import io.adana.infinite.framework.cache.common.core.support.Cache;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import lombok.Getter;
 
 import java.util.*;

@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.core.support.generate;
+package io.adana.infinite.framework.cache.common.core.generate;
 
 import io.adana.infinite.framework.cache.common.core.util.ClassUtil;
 

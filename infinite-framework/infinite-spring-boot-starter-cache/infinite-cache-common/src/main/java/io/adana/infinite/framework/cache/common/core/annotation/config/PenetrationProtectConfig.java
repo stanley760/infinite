@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.core.support.config;
+package io.adana.infinite.framework.cache.common.core.annotation.config;
 
 import lombok.Getter;
 import lombok.Setter;

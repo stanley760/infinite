@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.support.external;
 
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.support.decoder.DecoderMap;
 import io.adana.infinite.framework.cache.common.core.support.java.JavaValueEncoder;
 import lombok.Getter;

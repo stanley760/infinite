@@ -2,7 +2,7 @@ package io.adana.infinite.framework.cache.common.core.support.embedded;
 
 import io.adana.infinite.framework.cache.common.core.domain.response.*;
 import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
-import io.adana.infinite.framework.cache.common.core.support.config.CacheConfig;
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
