@@ -22,6 +22,7 @@ import java.util.function.Function;
 @NoArgsConstructor
 @AllArgsConstructor
 public class QuickJavaConfig {
+    @lombok.Builder.Default
     private String groupName = "default";
     private String name;
     private Duration expire;

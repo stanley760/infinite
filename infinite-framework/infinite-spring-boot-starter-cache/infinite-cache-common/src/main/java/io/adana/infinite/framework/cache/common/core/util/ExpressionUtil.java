@@ -29,7 +29,7 @@ public class ExpressionUtil {
             return config.getConditionEvaluator().apply(context);
         } catch (Exception e) {
             logger.error("Error evaluating condition for {}: {}", context.getMethod(), e.getMessage(), e);
-            return false;
+            return true;
         }
     }
 

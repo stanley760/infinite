@@ -1,11 +1,12 @@
 package io.adana.infinite.framework.cache.jedis.builder;
 
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
 import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
-import io.adana.infinite.framework.cache.jedis.manager.JedisBroadcastManager;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCache;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCacheConfig;
+import io.adana.infinite.framework.cache.jedis.manager.JedisBroadcastManager;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.util.Pool;
@@ -41,9 +42,9 @@ public class JedisCacheBuilder extends ExternalCacheBuilder<JedisCacheBuilder> {
     }
 
     @Override
-    public <K, V> BroadcastManager createBroadcastManager(CacheManager<K, V> cacheManager) {
+    public <K, V> BroadcastManager<K, V> createBroadcastManager(CacheManager<K, V> cacheManager) {
         CacheConfig<K, V> c = getConfig().clone();
-        return new JedisBroadcastManager(cacheManager, (JedisCacheConfig) c);
+        return new JedisBroadcastManager<K, V>(cacheManager, (JedisCacheConfig) c);
     }
 
     public JedisCacheBuilder jedisPool(Pool<Jedis> pool) {
@@ -73,12 +74,14 @@ public class JedisCacheBuilder extends ExternalCacheBuilder<JedisCacheBuilder> {
         getConfig().setReadFromSlave(readFromSlave);
     }
 
-    public JedisCacheBuilder jedisSlavePools(Pool<Jedis>... jedisSlavePools) {
+    @SafeVarargs
+    public final JedisCacheBuilder jedisSlavePools(Pool<Jedis>... jedisSlavePools) {
         getConfig().setJedisSlavePools(jedisSlavePools);
         return self();
     }
 
-    public void setJedisSlavePools(Pool<Jedis>... jedisSlavePools) {
+    @SafeVarargs
+    public final void setJedisSlavePools(Pool<Jedis>... jedisSlavePools) {
         getConfig().setJedisSlavePools(jedisSlavePools);
     }
 

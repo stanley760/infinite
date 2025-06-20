@@ -40,7 +40,7 @@ public class CacheInvalidateHandleStrategy<K, V> implements CacheHandleStrategy<
 
     private void invalidateCache(CacheInvokeContext<K, V> context, CacheInvalidateAnnotationConfig<K, V> config) {
         try (Cache<K, V> cache = cacheResolver.resolveCache(context, config)) {
-            if (cache == null || !ExpressionUtil.evaluateCondition(context, config)) {
+            if (cache == null || ExpressionUtil.evaluateCondition(context, config)) {
                 return;
             }
 

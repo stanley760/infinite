@@ -1,18 +1,19 @@
 ## 分布式缓存
 
-- [ ] 提供统一的API访问Cache，并可通过注解创建并配置Cache实例
-- [ ] 通过注解实现声明式的方法缓存，支持TTL和两级缓存
-- [ ] 增加了对 jedis 客户端的支持
+- [x] ~~提供统一的API访问Cache，并可通过注解创建并配置Cache实例~~
+- [x] ~~通过注解实现声明式的方法缓存，支持TTL和两级缓存~~
+- [x] ~~增加了对 jedis 客户端的支持~~
 - [ ] 增加了对 Lettuce 客户端的支持
 - [ ] 增加了对 Redisson 客户端的支持
-- [ ] 分布式多级缓存场景，缓存更新后，自动让所有的local cache失效
-- [ ] 支持异步Cache API
-- [ ] 缓存指标监控
-- [ ] 集成Hazelcast 缓存实例页面管理, 提供缓存实例的增删改查，业务缓存管理权限控制
+- [x] ~~分布式多级缓存场景，缓存更新后，自动让所有的local cache失效~~
+- [x] ~~支持异步Cache API~~
+- [x] ~~缓存指标监控~~
+- [ ] 增加对不同类型缓存对应的锁实现，保证缓存的每个操作都是线程安全的
+- [x] 集成Hazelcast 缓存实例页面管理, 提供缓存实例的增删改查，业务缓存管理权限控制
 
 ## Schedule
-- [ ] 需要剥离jedis和lettuce的依赖(lettuce直接使用spring-data-redis)
-- [ ] 抽象Cache基本的操作,公共配置代码，差异化在单独实现(避免jetcache的多层继承结构，导致代码耦合过高)
+- [ ] ~~需要剥离jedis和lettuce的依赖~~(lettuce直接使用spring-data-redis)
+- [x] ~~抽象Cache基本的操作,公共配置代码，差异化在单独实现(避免jetcache的多层继承结构，导致代码耦合过高)~~
 - [ ] 公用caffeine、jedis、lettuce、redisson等config,尽可能抽象出相同的配置代码逻辑。
 - [ ] 添加对@Cacheable、@CachePut、@CacheEvict等注解的支持
 - [ ] 添加英文文档

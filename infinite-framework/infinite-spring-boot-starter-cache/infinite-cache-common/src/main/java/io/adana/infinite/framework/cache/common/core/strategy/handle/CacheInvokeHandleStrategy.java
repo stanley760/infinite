@@ -41,7 +41,7 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
             }
 
             Object key = ExpressionUtil.evaluateKey(context, config);
-            if (key == null || !ExpressionUtil.evaluateCondition(context, config)) {
+            if (key == null || ExpressionUtil.evaluateCondition(context, config)) {
                 return loadAndCount(context, cache, (K) key);
             }
 

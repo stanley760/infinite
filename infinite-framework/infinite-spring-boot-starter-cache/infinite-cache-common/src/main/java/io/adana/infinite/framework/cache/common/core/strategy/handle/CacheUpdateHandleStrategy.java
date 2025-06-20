@@ -45,7 +45,7 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
             return;
         }
 
-        if (!ExpressionUtil.evaluateCondition(context, config)) {
+        if (ExpressionUtil.evaluateCondition(context, config)) {
             return;
         }
 
