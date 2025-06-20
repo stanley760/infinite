@@ -119,7 +119,7 @@ public class CacheConfigUtil {
             return null;
         }
         CacheUpdateAnnotationConfig cc = new CacheUpdateAnnotationConfig();
-        cc.setGroup(anno.area());
+        cc.setGroup(anno.group());
         cc.setName(anno.name());
         if (cc.getName() == null || cc.getName().trim().equals("")) {
             throw new CacheConfigException("name is required for @CacheUpdate: " + m.getClass().getName() + "." + m.getName());

@@ -15,11 +15,11 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 public @interface CacheUpdate {
     /**
-     * If you want to use multi backend cache system, you can setup multi "cache area" in configuration,
-     * this attribute specifies the name of the "cache area" you want to use.
-     * @return the name of cache area
+     * If you want to use multi backend cache system, you can setup multi "cache group" in configuration,
+     * this attribute specifies the name of the "cache group" you want to use.
+     * @return the name of cache group
      */
-    String area() default CacheConstant.DEFAULT_GROUP;
+    String group() default CacheConstant.DEFAULT_GROUP;
 
     /**
      * The name of this Cache instance which need a update operation.
