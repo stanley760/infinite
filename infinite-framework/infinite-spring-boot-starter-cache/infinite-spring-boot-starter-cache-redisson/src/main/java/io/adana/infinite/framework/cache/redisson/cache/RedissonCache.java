@@ -241,6 +241,38 @@ public class RedissonCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
+    public Object evalLuaScript(String script, K key, Object... args) {
+        try {
+            // 构建 Redis key
+            String cacheKey = getCacheKey(key);
+
+            // 转换 args 为字符串
+            List<Object> params = new ArrayList<>(args.length + 1);
+            params.add(cacheKey);
+            for (Object arg : args) {
+                params.add(arg instanceof String ? arg : String.valueOf(arg));
+            }
+
+            // 执行 Lua 脚本
+            // Redisson 使用 RScript 执行 Lua 脚本
+            return redisson.getScript()
+                    .eval(
+                            org.redisson.api.RScript.Mode.READ_WRITE,
+                            script,
+                            org.redisson.api.RScript.ReturnType.INTEGER,
+                            // 只有一个 key
+                            java.util.Collections.singletonList(cacheKey),
+                            // 其余作为参数
+                            params.subList(1, params.size()).toArray()
+                    );
+
+        } catch (Exception e) {
+            log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
+            return null;
+        }
+    }
+
+    @Override
     public CacheConfig<K, V> config() {
         return this.config;
     }

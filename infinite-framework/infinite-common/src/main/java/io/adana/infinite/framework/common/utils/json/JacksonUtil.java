@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.adana.infinite.framework.common.exception.ServerException;
+import io.vavr.control.Try;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,12 +32,10 @@ public class JacksonUtil {
      * @return json 字符串
      */
     public static String toJsonString(Object object) {
-        try {
-            return OBJECT_MAPPER.writeValueAsString(object);
-        } catch (JsonProcessingException e) {
-            logger.info("the exception happened in the processor toJsonString is:", e.getCause());
-            throw new ServerException("it's a error that cover the type of json to the type of string");
-        }
+        return Try.of(() -> OBJECT_MAPPER.writeValueAsString(object))
+                .onFailure(throwable -> logger.error("Failed to convert object to JSON string", throwable))
+                .getOrElseThrow(throwable -> new ServerException(
+                        "Failed to convert object to JSON string: " + throwable.getMessage(), throwable));
     }
 
     /**
@@ -46,12 +45,10 @@ public class JacksonUtil {
      * @return json 字符串
      */
     public static String toPrettyJsonString(Object obj) {
-        try {
-            return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
-            logger.error("the exception happened in the processor toJsonString with PrettyPrinter is:", e.getCause());
-            throw new ServerException("it errors that cover to the  type of string with PrettyPrinter");
-        }
+        return Try.of(() -> OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(obj))
+                .onFailure(throwable -> logger.error("Failed to convert object to JSON string with PrettyPrinter", throwable))
+                .getOrElseThrow(throwable -> new ServerException(
+                        "Failed to convert object to JSON string with PrettyPrinter: " + throwable.getMessage(), throwable));
     }
 
     /**
@@ -61,12 +58,10 @@ public class JacksonUtil {
      * @return byte数组
      */
     public static byte[] toJsonByteArray(Object object) {
-        try {
-            return OBJECT_MAPPER.writeValueAsBytes(object);
-        } catch (JsonProcessingException e) {
-            logger.error(" the exception happened in toJsonBytes is:", e.getCause());
-            throw new ServerException("it errors that coverting the array which is type of tyep.");
-        }
+        return Try.of(() -> OBJECT_MAPPER.writeValueAsBytes(object))
+                .onFailure(throwable -> logger.error("Failed to convert object to JSON byte array", throwable))
+                .getOrElseThrow(throwable -> new ServerException(
+                        "Failed to convert object to JSON byte array: " + throwable.getMessage(), throwable));
     }
 
     /**
@@ -78,29 +73,28 @@ public class JacksonUtil {
      * @return 该对象的类型
      */
     public static <T> T parseToObject(String json, Class<T> clazz) {
-        try {
-            return OBJECT_MAPPER.readValue(json, clazz);
-        } catch (JsonProcessingException e) {
-            logger.error(" the exception happened in parseObject is:", e.getCause());
-            throw new RuntimeException();
-        }
+        return Try.of(() -> OBJECT_MAPPER.readValue(json, clazz))
+                .onFailure(throwable -> logger.error("Failed to parse JSON to object", throwable))
+                .getOrElseThrow(throwable -> new ServerException(
+                        "Failed to parse JSON to object: " + throwable.getMessage(), throwable));
     }
 
     /**
      * Json 转化为 List 集合
      *
-     * @param json    json字符串
-     * @param classes List集合数组
-     * @param <T>     List内所在的类型
+     * @param json  json字符串
+     * @param clazz List集合数组
+     * @param <T>   List内所在的类型
      * @return List集合
      */
-    public static <T> List<T> parseToList(String json, Class<T>[] classes) {
+    public static <T> List<T> parseToList(String json, Class<T>[] clazz) {
         try {
-            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, List.class, classes));
+            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, List.class, clazz));
         } catch (JsonProcessingException e) {
             logger.error("the exception happened in parseToList is:", e.getCause());
             throw new RuntimeException();
         }
+
     }
 
     /**

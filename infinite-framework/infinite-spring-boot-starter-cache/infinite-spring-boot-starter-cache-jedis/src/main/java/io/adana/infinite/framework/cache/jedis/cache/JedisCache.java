@@ -54,6 +54,23 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
         validateConfig(config);
     }
 
+    public static void closeJedis(Object maybeJedis) {
+        if (maybeJedis instanceof Jedis) {
+            close((Jedis) maybeJedis);
+        }
+    }
+
+    private static void close(Closeable closeable) {
+        if (closeable == null) {
+            return;
+        }
+        try {
+            closeable.close();
+        } catch (Exception e) {
+            log.warn("close jedis resource error: {}", e.toString());
+        }
+    }
+
     private void validateConfig(JedisCacheConfig<K, V> config) {
         if (config.getJedis() == null && config.getJedisPool() == null) {
             throw new CacheConfigException("no jedis");
@@ -112,7 +129,6 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     private Object readCommands() {
         return command.getCommands(this, CommandType.READ);
     }
-
 
     private Object writeCommands() {
         return command.getCommands(this, CommandType.WRITE);
@@ -213,23 +229,6 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     }
 
-    public static void closeJedis(Object maybeJedis) {
-        if (maybeJedis instanceof Jedis) {
-            close((Jedis) maybeJedis);
-        }
-    }
-
-    private static void close(Closeable closeable) {
-        if (closeable == null) {
-            return;
-        }
-        try {
-            closeable.close();
-        } catch (Exception e) {
-            log.warn("close jedis resource error: {}", e.toString());
-        }
-    }
-
     private <T> void sync(T pipeline) {
         if (pipeline instanceof Pipeline) {
             ((Pipeline) pipeline).sync();
@@ -292,22 +291,22 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             StringBinaryCommands commands = (StringBinaryCommands) writeCommands;
             return this.<StringBinaryCommands, StringPipelineBinaryCommands, CacheResp>doWithPipeline(commands,
                     true, pipeline -> {
-                AtomicInteger failCount = new AtomicInteger(0);
-                List<Response<String>> responses = map.entrySet().stream().map(en -> {
-                    CacheValueHolder<V> holder = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
-                    return pipeline.psetex(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
-                }).toList();
+                        AtomicInteger failCount = new AtomicInteger(0);
+                        List<Response<String>> responses = map.entrySet().stream().map(en -> {
+                            CacheValueHolder<V> holder = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
+                            return pipeline.psetex(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
+                        }).toList();
 
-                sync(pipeline);
-                responses.forEach(resp -> {
-                    if (!"OK".equals(resp.get())) {
-                        failCount.getAndIncrement();
-                    }
-                });
-                return failCount.get() == 0 ? CacheResp.SUCCESS_WITHOUT_MSG :
-                        failCount.get() == map.size() ?
-                                CacheResp.FAIL_WITHOUT_MSG : CacheResp.PART_SUCCESS_WITHOUT_MSG;
-            });
+                        sync(pipeline);
+                        responses.forEach(resp -> {
+                            if (!"OK".equals(resp.get())) {
+                                failCount.getAndIncrement();
+                            }
+                        });
+                        return failCount.get() == 0 ? CacheResp.SUCCESS_WITHOUT_MSG :
+                                failCount.get() == map.size() ?
+                                        CacheResp.FAIL_WITHOUT_MSG : CacheResp.PART_SUCCESS_WITHOUT_MSG;
+                    });
         } catch (Exception ex) {
             log.error("the operation of putAll, parameters: {}, error: ", "map(" + map.size() + ")", ex);
             return new CacheResp(ex);
@@ -380,5 +379,36 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     @Override
     public CacheConfig<K, V> config() {
         return this.config;
+    }
+
+    @Override
+    public Object evalLuaScript(String script, K key, Object... args) {
+        UnifiedJedis jedis = config.getJedis();
+        if (jedis == null) {
+            log.warn("[evalLuaScript] Jedis client is null");
+            return null;
+        }
+
+        try {
+            // 构建 Redis key（转换为字符串）
+            byte[] keyBytes = buildKey(key);
+            String keyStr = new String(keyBytes);
+
+            // 构建参数数组：[key, arg1, arg2, ...]
+            String[] params = new String[1 + args.length];
+            params[0] = keyStr;
+            for (int i = 0; i < args.length; i++) {
+                params[1 + i] = args[i] instanceof String ? (String) args[i] : String.valueOf(args[i]);
+            }
+
+            // 执行 Lua 脚本
+            // eval(script, keyCount, key1, key2, ..., arg1, arg2, ...)
+            // keyCount = 1 表示 params 中第一个元素是 key，其余都是参数
+            return jedis.eval(script, 1, params);
+
+        } catch (Exception e) {
+            log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
+            return null;
+        }
     }
 }

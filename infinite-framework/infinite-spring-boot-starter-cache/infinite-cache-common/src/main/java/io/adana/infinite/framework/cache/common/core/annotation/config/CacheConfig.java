@@ -43,6 +43,8 @@ public class CacheConfig<K, V> implements Cloneable {
 
     private int tryLockLockCount = 2;
 
+    private long tryLockBackoffTime = 100; // milliseconds
+
     private boolean cachePenetrationProtect = false;
 
     private Duration penetrationProtectTimeout = null;

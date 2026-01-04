@@ -22,6 +22,7 @@ import java.util.function.Function;
  */
 public interface Cache<K, V> extends Closeable {
     Logger log = LoggerFactory.getLogger(Cache.class);
+
     /**
      * 获取缓存
      */
@@ -56,7 +57,6 @@ public interface Cache<K, V> extends Closeable {
         return resp.getResultCode() == CacheRespCode.SUCCESS;
     }
 
-
     default void putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         putAllWrapper(map, expireAfterWrite, timeUnit);
     }
@@ -71,13 +71,13 @@ public interface Cache<K, V> extends Closeable {
 
     /**
      * 检查缓存是否存在
+     *
      * @param key key
      * @return true:存在 false:不存在
      */
     default boolean exists(K key) {
         return get(key) != null;
     }
-
 
     CacheGetResp<V> getWrapper(K key);
 
@@ -89,8 +89,9 @@ public interface Cache<K, V> extends Closeable {
 
     /**
      * Computes a value associated with the specified key and stores the result in this cache.
-     * @param  key the key
-     * @param loader the value loader
+     *
+     * @param key            the key
+     * @param loader         the value loader
      * @param cacheNullValue true if null value returned by loader should put into cache use the key
      * @return the value associated with the key, or null if there is no mapping for the key and the loader returned null.
      */
@@ -116,20 +117,32 @@ public interface Cache<K, V> extends Closeable {
 
     CacheResp putAllWrapper(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit);
 
-
     /**
      * remove the key with value from cache if it exists, otherwise do nothing.
+     *
      * @param key key which will be removed from cache
      * @return the response
      */
     CacheResp evictWrapper(K key);
-
 
     CacheResp evictAllWrapper(Set<? extends K> keys);
 
     CacheResp putIfAbsentWrapper(K key, V value, long expireAfterWrite, TimeUnit timeUnit);
 
     <T> T unwrap(Class<T> clazz);
+
+    /**
+     * 执行 Lua 脚本（可选操作）
+     *
+     * @param script Lua 脚本
+     * @param key    键
+     * @param args   参数
+     * @return 执行结果，如果实现不支持则返回 null
+     */
+    default Object evalLuaScript(String script, K key, Object... args) {
+        log.debug("[evalLuaScript] Lua script not supported by default implementation");
+        return null;
+    }
 
     @Override
     default void close() {
@@ -158,21 +171,29 @@ public interface Cache<K, V> extends Closeable {
                 // 加锁成功，构建锁对象
                 log.debug("[tryLock] successfully get a lock. Key={}, UUID={}", key, uuid);
 
-                // 2. 释放逻辑优化：使用 Lua 脚本保证原子性
-
+                // 2. 释放逻辑：使用 Lua 脚本保证原子性（如果支持）
                 return () -> {
                     // Lua 脚本：如果 get(key) == uuid 则 del(key)，否则返回 0
                     // 这保证了只有锁的持有者才能释放锁，防止误删
                     String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
 
-                    // todo 执行 Lua 脚本
-//                    Object result = cache.eval(script, key, uuid);
-//
-//                    if (result.equals(1)) {
-//                        log.debug("[tryLock] successfully release the lock. Key={}", key);
-//                    } else {
-//                        log.warn("[tryLock] failed to release lock (lock expired or stolen). Key={}", key);
-//                    }
+                    // 尝试使用 Cache 实现的 evalLuaScript 方法
+                    Object result = cache.evalLuaScript(script, key, uuid);
+
+                    if (result instanceof Number && ((Number) result).longValue() == 1) {
+                        log.debug("[tryLock] successfully release the lock with Lua. Key={}", key);
+                    } else if (result == null) {
+                        // Lua 脚本不支持，使用降级方案（非原子性）
+                        Object currentValue = cache.get(key);
+                        if (uuid.equals(currentValue)) {
+                            cache.evict(key);
+                            log.debug("[tryLock] release lock with fallback method. Key={}", key);
+                        } else {
+                            log.warn("[tryLock] lock value mismatch, cannot release. Key={}", key);
+                        }
+                    } else {
+                        log.warn("[tryLock] failed to release lock (lock expired or stolen). Key={}", key);
+                    }
                 };
 
             } else if (lockResult.getResultCode() == CacheRespCode.EXISTS) {
@@ -187,8 +208,7 @@ public interface Cache<K, V> extends Closeable {
                 // 重试前休眠，避免忙等待
                 if (lockCount < config.getTryLockLockCount()) {
                     try {
-                        // todo 建议：使用配置的退避时间
-                        Thread.sleep(100);
+                        Thread.sleep(config.getTryLockBackoffTime());
                     } catch (InterruptedException e) {
                         Thread.currentThread().interrupt();
                         return null;
@@ -201,7 +221,7 @@ public interface Cache<K, V> extends Closeable {
         return null;
     }
 
-    default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action){
+    default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action) {
         try (AutoReleaseLock lock = tryLock(key, expire, timeUnit)) {
             if (lock != null) {
                 action.run();

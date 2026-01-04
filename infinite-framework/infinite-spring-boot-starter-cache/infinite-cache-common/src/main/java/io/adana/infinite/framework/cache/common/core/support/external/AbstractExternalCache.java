@@ -1,21 +1,23 @@
 package io.adana.infinite.framework.cache.common.core.support.external;
 
 import io.adana.infinite.framework.cache.common.core.annotation.KeyConvertor;
-import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
-import io.adana.infinite.framework.cache.common.core.support.RefreshCache;
 import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.common.core.exception.CacheException;
+import io.adana.infinite.framework.cache.common.core.support.AbstractCache;
+import io.adana.infinite.framework.cache.common.core.support.RefreshCache;
 import io.adana.infinite.framework.cache.common.core.util.ExternalKeyUtil;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
 /**
  * @author stanley
  * @description: The abstract external cache provides some common functionality for external cache implementations,
- *              such as jedis, lettuce, redisson, etc.
+ * such as jedis, lettuce, redisson, etc.
  * @datetime 2025-05-26 17:17
  * @version: 1.0
  */
+@Slf4j
 public abstract class AbstractExternalCache<K, V> extends AbstractCache<K, V> {
 
     private final ExternalCacheConfig<K, V> config;
@@ -70,4 +72,11 @@ public abstract class AbstractExternalCache<K, V> extends AbstractCache<K, V> {
         }
         return true;
     }
+
+    /**
+     * 默认实现：不支持 Lua 脚本
+     * 子类（如 JedisCache、RedissonCache）可以覆盖此方法以提供 Lua 脚本支持
+     */
+    @Override
+    public abstract Object evalLuaScript(String script, K key, Object... args);
 }

@@ -49,6 +49,7 @@
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <reflections.version>0.10.2</reflections.version>
+        <vavr.version>0.11.0</vavr.version>
         <!-- monitor -->
         <skywalking.version>9.0.0</skywalking.version>
         <spring-boot-admin.version>3.2.1</spring-boot-admin.version>
@@ -227,7 +228,11 @@
                 <version>${reflections.version}</version>
             </dependency>
 
-
+            <dependency>
+                <groupId>io.vavr</groupId>
+                <artifactId>vavr</artifactId>
+                <version>${vavr.version}</version>
+            </dependency>
             <dependency>
                 <groupId>cn.smallbun.screw</groupId>
                 <artifactId>screw-core</artifactId> <!-- 实现数据库文档 -->
