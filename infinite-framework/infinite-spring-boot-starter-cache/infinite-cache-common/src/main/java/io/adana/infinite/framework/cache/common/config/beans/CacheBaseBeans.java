@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.cache.common.config.beans;
 
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
-import io.adana.infinite.framework.cache.common.config.provider.SpringConfigProvider;
+import io.adana.infinite.framework.cache.common.config.ConfigProvider;
+import io.adana.infinite.framework.cache.common.config.SpringConfigProvider;
 import io.adana.infinite.framework.cache.common.core.support.parser.KeyConvertorParser;
 import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.common.core.manager.SimpleCacheManager;

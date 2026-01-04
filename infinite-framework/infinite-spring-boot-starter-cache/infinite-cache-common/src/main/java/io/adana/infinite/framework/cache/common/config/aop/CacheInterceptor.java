@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.config.aop;
 
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
+import io.adana.infinite.framework.cache.common.config.ConfigProvider;
 import io.adana.infinite.framework.cache.common.core.annotation.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.common.core.annotation.config.ConfigMap;
 import io.adana.infinite.framework.cache.common.core.context.CacheInvokeContext;

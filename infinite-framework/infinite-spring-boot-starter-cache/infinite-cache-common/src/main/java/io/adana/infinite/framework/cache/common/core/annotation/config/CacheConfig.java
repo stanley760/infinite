@@ -37,11 +37,11 @@ public class CacheConfig<K, V> implements Cloneable {
 
     private RefreshPolicy refreshPolicy;
 
-    private int lockCount = 2;
+    private int tryLockUnlockCount = 2;
 
-    private int unlockCount = 2;
+    private int tryLockInquiryCount = 1;
 
-    private int lockInquiryCount = 1;
+    private int tryLockLockCount = 2;
 
     private boolean cachePenetrationProtect = false;
 

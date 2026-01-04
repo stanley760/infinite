@@ -2,7 +2,6 @@ package io.adana.infinite.framework.cache.common.config;
 
 import io.adana.infinite.framework.cache.common.config.aspecj.CacheAspect;
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
 import io.adana.infinite.framework.cache.common.core.annotation.config.ConfigMap;
 import io.adana.infinite.framework.cache.common.core.handle.CacheHandleExecutor;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
@@ -12,6 +11,7 @@ import io.adana.infinite.framework.cache.common.core.strategy.handle.CacheHandle
 import io.adana.infinite.framework.cache.common.core.strategy.handle.CacheInvalidateHandleStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.handle.CacheInvokeHandleStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.handle.CacheUpdateHandleStrategy;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -51,7 +51,12 @@ public class CacheAspectConfiguration {
 
     @Bean
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheResolver cacheResolver(CacheManager cacheManager, ConfigProvider configProvider) {
+    public CacheResolver cacheResolver(@Autowired(required = false) CacheManager cacheManager,
+                                       @Autowired(required = false) ConfigProvider configProvider) {
+        if (cacheManager == null || configProvider == null) {
+            // 处理 Bean 不存在的情况，或者抛出异常
+            throw new IllegalStateException("CacheManager or ConfigProvider not found");
+        }
         return new DefaultCacheResolver(cacheManager, configProvider);
     }
 

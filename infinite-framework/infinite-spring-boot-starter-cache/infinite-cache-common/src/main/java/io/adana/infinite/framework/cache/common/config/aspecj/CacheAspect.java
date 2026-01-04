@@ -2,7 +2,7 @@ package io.adana.infinite.framework.cache.common.config.aspecj;
 
 import io.adana.infinite.framework.cache.common.config.aop.CachePointcut;
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
+import io.adana.infinite.framework.cache.common.config.ConfigProvider;
 import io.adana.infinite.framework.cache.common.core.annotation.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.common.core.annotation.config.ConfigMap;
 import io.adana.infinite.framework.cache.common.core.context.CacheInvokeContext;
@@ -27,8 +27,8 @@ import java.lang.reflect.Method;
  */
 @Aspect
 @Component
+@SuppressWarnings({"unchecked"})
 public class CacheAspect<K, V> {
-    private final ApplicationContext applicationContext;
     private final ConfigMap<K, V> configMap;
     private final GlobalCacheConfig<?> globalCacheConfig;
     private final CacheHandleExecutor<K, V> cacheHandleExecutor;
@@ -37,7 +37,6 @@ public class CacheAspect<K, V> {
 
     @Autowired
     public CacheAspect(ApplicationContext applicationContext, ConfigMap<K, V> configMap, GlobalCacheConfig<?> globalCacheConfig, CacheHandleExecutor<K, V> cacheHandleExecutor) {
-        this.applicationContext = applicationContext;
         this.configMap = configMap;
         this.globalCacheConfig = globalCacheConfig;
         this.cacheHandleExecutor = cacheHandleExecutor;

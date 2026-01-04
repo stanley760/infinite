@@ -3,7 +3,6 @@ package io.adana.infinite.framework.cache.common.config;
 import io.adana.infinite.framework.cache.common.config.annotation.EnableMethodCache;
 import io.adana.infinite.framework.cache.common.config.aop.CacheAdvisor;
 import io.adana.infinite.framework.cache.common.config.aop.CacheInterceptor;
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
 import io.adana.infinite.framework.cache.common.core.annotation.config.ConfigMap;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanDefinition;

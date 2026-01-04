@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.config.provider;
+package io.adana.infinite.framework.cache.common.config;
 
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.lifecycle.Lifecycle;

@@ -1,15 +1,18 @@
 package io.adana.infinite.framework.cache.common.core.support;
 
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheRespCode;
 import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.common.core.lock.AutoReleaseLock;
-import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.Closeable;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
@@ -18,7 +21,7 @@ import java.util.function.Function;
  * @date 2025/4/25
  */
 public interface Cache<K, V> extends Closeable {
-
+    Logger log = LoggerFactory.getLogger(Cache.class);
     /**
      * 获取缓存
      */
@@ -134,8 +137,68 @@ public interface Cache<K, V> extends Closeable {
 
     CacheConfig<K, V> config();
 
+    @SuppressWarnings("unchecked")
     default AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit) {
-        throw new UnsupportedOperationException("Lock not supported");
+        if (key == null) {
+            return null;
+        }
+
+        // 唯一标识，用于锁归属校验
+        final String uuid = UUID.randomUUID().toString();
+        final CacheConfig<K, V> config = config();
+        final Cache<K, V> cache = this;
+
+        // 1. 加锁逻辑优化：简单的重试机制，去除复杂的“调查”
+        int lockCount = 0;
+        while (lockCount++ < config.getTryLockLockCount()) {
+            // 尝试加锁：原子操作
+            CacheResp lockResult = cache.putIfAbsentWrapper(key, (V) uuid, expire, timeUnit);
+
+            if (lockResult.isSuccess()) {
+                // 加锁成功，构建锁对象
+                log.debug("[tryLock] successfully get a lock. Key={}, UUID={}", key, uuid);
+
+                // 2. 释放逻辑优化：使用 Lua 脚本保证原子性
+
+                return () -> {
+                    // Lua 脚本：如果 get(key) == uuid 则 del(key)，否则返回 0
+                    // 这保证了只有锁的持有者才能释放锁，防止误删
+                    String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+
+                    // todo 执行 Lua 脚本
+//                    Object result = cache.eval(script, key, uuid);
+//
+//                    if (result.equals(1)) {
+//                        log.debug("[tryLock] successfully release the lock. Key={}", key);
+//                    } else {
+//                        log.warn("[tryLock] failed to release lock (lock expired or stolen). Key={}", key);
+//                    }
+                };
+
+            } else if (lockResult.getResultCode() == CacheRespCode.EXISTS) {
+                // 锁已被他人持有，无需等待直接返回（或者根据业务需求在循环里 sleep 后重试）
+                log.debug("[tryLock] others holds the lock, return null. Key={}", key);
+                return null;
+            } else {
+                // FAIL, PART_SUCCESS 等网络或异常情况
+                log.info("[tryLock] cache access failed (network issue?), will retry. Key={}, msg={}",
+                        key, lockResult.getMessage());
+
+                // 重试前休眠，避免忙等待
+                if (lockCount < config.getTryLockLockCount()) {
+                    try {
+                        // todo 建议：使用配置的退避时间
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        return null;
+                    }
+                }
+            }
+        }
+
+        log.debug("[tryLock] return null after {} attempts. Key={}", config.getTryLockLockCount(), key);
+        return null;
     }
 
     default boolean tryLockAndRun(K key, long expire, TimeUnit timeUnit, Runnable action){

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.context;
 
-import io.adana.infinite.framework.cache.common.config.provider.ConfigProvider;
+import io.adana.infinite.framework.cache.common.config.ConfigProvider;
 import io.adana.infinite.framework.cache.common.core.factory.context.CacheContextFactory;
 import io.adana.infinite.framework.cache.common.core.factory.context.DefaultCacheContextFactory;
 import io.adana.infinite.framework.cache.common.core.manager.CacheManager;

@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.cache.common.config.provider;
+package io.adana.infinite.framework.cache.common.config;
 
 import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.lifecycle.Lifecycle;
@@ -39,6 +39,7 @@ import java.util.function.Function;
  * @version: 1.0
  */
 @Slf4j
+@SuppressWarnings("rawtypes")
 public class ConfigProvider<K, V> implements Lifecycle {
 
     private final LifecycleManager lifecycleManager;
