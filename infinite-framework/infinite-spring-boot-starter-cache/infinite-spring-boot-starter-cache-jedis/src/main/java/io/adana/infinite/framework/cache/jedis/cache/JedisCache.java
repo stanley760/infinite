@@ -9,10 +9,7 @@ import io.adana.infinite.framework.cache.jedis.executor.JedisCacheCommand;
 import io.adana.infinite.framework.cache.jedis.executor.JedisCommandExecutor;
 import lombok.extern.slf4j.Slf4j;
 import redis.clients.jedis.*;
-import redis.clients.jedis.commands.KeyBinaryCommands;
-import redis.clients.jedis.commands.KeyPipelineBinaryCommands;
-import redis.clients.jedis.commands.StringBinaryCommands;
-import redis.clients.jedis.commands.StringPipelineBinaryCommands;
+import redis.clients.jedis.commands.*;
 import redis.clients.jedis.params.SetParams;
 import redis.clients.jedis.providers.ClusterConnectionProvider;
 import redis.clients.jedis.util.Pool;
@@ -383,29 +380,34 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     @Override
     public Object evalLuaScript(String script, K key, Object... args) {
-        UnifiedJedis jedis = config.getJedis();
-        if (jedis == null) {
-            log.warn("[evalLuaScript] Jedis client is null");
-            return null;
-        }
+        try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
+            ScriptingKeyBinaryCommands commands = (ScriptingKeyBinaryCommands) writeCommands;
+            return this.<ScriptingKeyBinaryCommands, ScriptingKeyPipelineBinaryCommands, Object>doWithPipeline(
+                    commands, true, pipeline -> {
+                        // 构建 Redis key（转换为 byte[]）
+                        byte[] keyBytes = buildKey(key);
 
-        try {
-            // 构建 Redis key（转换为字符串）
-            byte[] keyBytes = buildKey(key);
-            String keyStr = new String(keyBytes);
+                        // 构建参数数组：[key, arg1, arg2, ...]
+                        byte[][] params = new byte[1 + args.length][];
+                        params[0] = keyBytes;
+                        for (int i = 0; i < args.length; i++) {
+                            Object arg = args[i];
+                            if (arg instanceof String) {
+                                params[1 + i] = ((String) arg).getBytes();
+                            } else if (arg instanceof byte[]) {
+                                params[1 + i] = (byte[]) arg;
+                            } else {
+                                params[1 + i] = String.valueOf(arg).getBytes();
+                            }
+                        }
 
-            // 构建参数数组：[key, arg1, arg2, ...]
-            String[] params = new String[1 + args.length];
-            params[0] = keyStr;
-            for (int i = 0; i < args.length; i++) {
-                params[1 + i] = args[i] instanceof String ? (String) args[i] : String.valueOf(args[i]);
-            }
-
-            // 执行 Lua 脚本
-            // eval(script, keyCount, key1, key2, ..., arg1, arg2, ...)
-            // keyCount = 1 表示 params 中第一个元素是 key，其余都是参数
-            return jedis.eval(script, 1, params);
-
+                        // 执行 Lua 脚本
+                        // eval(script, keyCount, key1, key2, ..., arg1, arg2, ...)
+                        // keyCount = 1 表示 params 中第一个元素是 key，其余都是参数
+                        Response<Object> response = pipeline.eval(script.getBytes(), 1, params);
+                        sync(pipeline);
+                        return response.get();
+                    });
         } catch (Exception e) {
             log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
             return null;
