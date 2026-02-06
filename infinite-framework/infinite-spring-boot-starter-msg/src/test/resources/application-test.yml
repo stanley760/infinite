@@ -1,0 +1,9 @@
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: test-producer-group
+  enhance:
+    annotation:
+      enabled: true
+    enabledIsolation: false
+    environment: test

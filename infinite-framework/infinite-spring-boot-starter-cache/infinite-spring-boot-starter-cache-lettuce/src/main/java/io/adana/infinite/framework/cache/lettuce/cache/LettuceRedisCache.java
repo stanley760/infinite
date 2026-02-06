@@ -5,17 +5,15 @@ import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetRes
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.common.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.common.core.support.external.AbstractExternalCache;
-import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 
 /**
  * @author stanley
- * @description:
+ * @description: todo implements this class.
  * @datetime 2025-05-14 10:29
  * @version: 1.0
  */
@@ -24,14 +22,14 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     private final LettuceRedisCacheConfig<K, V> config;
 
-    private final Function<Object, byte[]> valueEncoder;
+    //private final Function<Object, byte[]> valueEncoder;
 
-    private final Function<byte[], Object> valueDecoder;
+    //private final Function<byte[], Object> valueDecoder;
 
-    public LettuceRedisCache(ExternalCacheConfig<K, V> config) {
+    public LettuceRedisCache(LettuceRedisCacheConfig<K, V> config) {
         super(config);
         this.config = config;
-        
+
     }
 
 

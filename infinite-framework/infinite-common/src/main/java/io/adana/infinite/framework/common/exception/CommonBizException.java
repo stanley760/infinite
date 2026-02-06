@@ -28,6 +28,8 @@ public enum CommonBizException implements ResultCode {
      * 传入参数验证 ---  一般参数为空/null的情况
      */
     PARAMS_NOT_NULL(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "传入参数错误"),
+
+    CONFIG_ERROR(ResultCodeEnum.RESULT_NOT_FOUND.getCode(), "配置参数错误"),
     ;
 
 
