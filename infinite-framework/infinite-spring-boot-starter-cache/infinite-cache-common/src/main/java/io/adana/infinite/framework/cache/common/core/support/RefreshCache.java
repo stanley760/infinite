@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.cache.common.core.support;
 
+import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.decorator.AbstractCacheDecorator;
 import io.adana.infinite.framework.cache.common.core.domain.enums.RefreshPolicy;
 import io.adana.infinite.framework.cache.common.core.domain.response.CacheGetResp;
@@ -10,7 +11,6 @@ import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
 import io.adana.infinite.framework.cache.common.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.common.core.strategy.CacheLoadingStrategy;
 import io.adana.infinite.framework.cache.common.core.strategy.SimpleCacheLoadingStrategy;
-import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
 import io.adana.infinite.framework.cache.common.core.support.embedded.AbstractEmbeddedCache;
 import io.adana.infinite.framework.cache.common.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.common.core.support.multi.MultiLevelCache;
@@ -38,21 +38,16 @@ import java.util.function.Function;
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
 
-    @Setter
-    protected CacheLoadingStrategy<K, V> loadingStrategy;
-
     public static final byte[] LOCK_KEY_SUFFIX = "_#RL#".getBytes();
     public static final byte[] TIMESTAMP_KEY_SUFFIX = "_#TS#".getBytes();
-
     private final ConcurrentHashMap<Object, ScheduledFuture<?>> taskMap = new ConcurrentHashMap<>();
-
     private final ConcurrentHashMap<Object, Long> lastAccessTimeMap = new ConcurrentHashMap<>();
-
-    protected CacheConfig<K, V> config;
-
-    protected Consumer<CacheEvent<K, V>> eventConsumer;
-
+    private final ConcurrentHashMap<Object, ScheduledFuture<?>> delayedTaskMap = new ConcurrentHashMap<>();
     private final boolean multiLevelCache;
+    @Setter
+    protected CacheLoadingStrategy<K, V> loadingStrategy;
+    protected CacheConfig<K, V> config;
+    protected Consumer<CacheEvent<K, V>> eventConsumer;
 
     public RefreshCache(Cache<K, V> cache) {
         super(cache);
@@ -71,15 +66,16 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
     }
 
     private Object getTaskId(K key) {
-        Cache<K, V> c = concreteCache();
-        if (c instanceof AbstractEmbeddedCache) {
-            return ((AbstractEmbeddedCache<K, V>) c).buildKey(key);
-        } else if (c instanceof AbstractExternalCache) {
-            byte[] bs = ((AbstractExternalCache<K, V>) c).buildKey(key);
-            return ByteBuffer.wrap(bs);
-        } else {
-            log.error("can't getTaskId from {}", c.getClass());
-            return null;
+        try (Cache<K, V> c = concreteCache()) {
+            if (c instanceof AbstractEmbeddedCache) {
+                return ((AbstractEmbeddedCache<K, V>) c).buildKey(key);
+            } else if (c instanceof AbstractExternalCache) {
+                byte[] bs = ((AbstractExternalCache<K, V>) c).buildKey(key);
+                return ByteBuffer.wrap(bs);
+            } else {
+                log.error("can't getTaskId from {}", c.getClass());
+                return null;
+            }
         }
     }
 
@@ -97,7 +93,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         }
     }
 
-    protected void createUpdateRefreshTask(K key, CacheLoader<K,V> loader) {
+    protected void createUpdateRefreshTask(K key, CacheLoader<K, V> loader) {
         RefreshPolicy refreshPolicy = config.getRefreshPolicy();
         if (refreshPolicy == null) {
             return;
@@ -128,6 +124,8 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
     @Override
     public void close() {
         stopRefresh();
+        delayedTaskMap.forEach((key, future) -> future.cancel(false));
+        delayedTaskMap.clear();
         super.close();
     }
 
@@ -215,7 +213,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         }
     }
 
-    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<byte[], String> concreteCache, long currentTime) throws Throwable {
+    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<byte[], String> concreteCache, long currentTime) {
         AbstractExternalCache externalCache = (AbstractExternalCache) concreteCache;
         byte[] newKey = externalCache.buildKey(key);
         byte[] lockKey = combine(newKey, LOCK_KEY_SUFFIX);
@@ -250,8 +248,10 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         };
         boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
         if (!lockSuccess && multiLevelCache) {
-            CacheExecutor.heavyIOExecutor().schedule(
-                    () -> refreshUpperCaches(key), (long)(0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+            Object taskId = getTaskId(key);
+            ScheduledFuture<?> delayedFuture = CacheExecutor.heavyIOExecutor().schedule(
+                    () -> refreshUpperCaches(key), (long) (0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+            delayedTaskMap.put(taskId, delayedFuture);
         }
     }
 

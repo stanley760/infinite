@@ -11,7 +11,8 @@ target/
 .settings
 .springBeans
 .sts4-cache
-
+.claude
+claude_code_env.sh
 ### IntelliJ IDEA ###
 .idea
 *.iws
