@@ -47,7 +47,7 @@ public class CacheExecutor {
 
     public static ScheduledExecutorService defaultExecutor() {
         return initExecutorIfNeeded(() -> defaultExecutor, () -> {
-            ThreadFactory tf = createThreadFactory("JetCacheDefaultExecutor", false);
+            ThreadFactory tf = createThreadFactory("InfCacheDefaultExecutor", false);
             ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(DEFAULT_CORE_SIZE, tf);
             configureExecutor(executor);
             return executor;
@@ -61,7 +61,7 @@ public class CacheExecutor {
      */
     public static ScheduledExecutorService heavyIOExecutor() {
         return initExecutorIfNeeded(() -> heavyIOExecutor, () -> {
-            ThreadFactory tf = createThreadFactory("JetCacheHeavyIOExecutor", true);
+            ThreadFactory tf = createThreadFactory("InfCacheHeavyIOExecutor", true);
             ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(
                     HEAVY_IO_POOL_SIZE, tf, new ThreadPoolExecutor.DiscardPolicy());
             configureExecutor(executor);

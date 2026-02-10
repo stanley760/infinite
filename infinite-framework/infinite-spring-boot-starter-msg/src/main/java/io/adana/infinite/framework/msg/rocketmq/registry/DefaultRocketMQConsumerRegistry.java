@@ -283,11 +283,7 @@ public class DefaultRocketMQConsumerRegistry implements RocketMQConsumerRegistry
                 .getAnnotation(RocketMQMessageHandler.class);
 
         boolean throwException = handlerAnnotation != null && handlerAnnotation.throwException();
-        Boolean enableRetry = null;  // null表示使用类级别配置
-
-        if (handlerAnnotation != null && handlerAnnotation.enableRetry()) {
-            enableRetry = handlerAnnotation.enableRetry();
-        }
+        Boolean enableRetry =  handlerAnnotation != null && handlerAnnotation.enableRetry();
 
         // 创建监听器实例
         return new AnnotationRocketMQListener<>(

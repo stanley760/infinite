@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.common.config.linkhashmap;
 
-import io.adana.infinite.framework.cache.common.config.init.AbstractCacheInitialize;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.common.config.init.EmbeddedCacheAutoInitialize;
 import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
 import io.adana.infinite.framework.cache.common.core.condition.LinkHashMapCondition;
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
@@ -12,14 +11,14 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 /**
- * @author ywb
+ * @author stanley
  * @description:
  * @datetime 2025-06-10 17:14
  * @version: 1.0
  */
 @Configuration
 @Conditional(LinkHashMapCondition.class)
-public class LinkedHashMapAutoConfiguration extends AbstractCacheInitialize<EmbeddedCacheBuilder> {
+public class LinkedHashMapAutoConfiguration extends EmbeddedCacheAutoInitialize {
 
 
     @Override
@@ -28,9 +27,9 @@ public class LinkedHashMapAutoConfiguration extends AbstractCacheInitialize<Embe
     }
 
     @Override
-    public CacheBuilder<EmbeddedCacheBuilder> initCache(ConfigProperty property, String prefix) {
+    public EmbeddedCacheBuilder initCache(ConfigProperty property, String prefix) {
         EmbeddedCacheBuilder builder = new EmbeddedCacheBuilder().withLinkedHashMap();;
-        parseGeneralConfig(builder, property);
-        return builder.limit(Integer.parseInt(property.getProperty("limit", String.valueOf(CacheConstant.DEFAULT_LOCAL_LIMIT))));
+        super.parseGeneralConfig(builder, property);
+        return builder;
     }
 }

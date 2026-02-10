@@ -22,18 +22,17 @@ import java.util.Optional;
  **/
 @Slf4j
 @SuppressWarnings({"rawtypes", "unchecked"})
-public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends ExternalCacheBuilder<T> {
+public class LettuceRedisCacheBuilder extends ExternalCacheBuilder<LettuceRedisCacheBuilder> {
 
     public LettuceRedisCacheBuilder() {
         buildFunc((c) -> new LettuceRedisCache<>((LettuceRedisCacheConfig<?, ?>) c));
     }
 
     public static LettuceRedisCacheBuilder newBuilder() {
-        return new LettuceRedisCacheBuilder<>();
+        return new LettuceRedisCacheBuilder();
     }
 
     @Override
-
     public <K, V> LettuceRedisCacheConfig<K, V> getConfig() {
         return Optional.ofNullable((LettuceRedisCacheConfig<K, V>) this.config).orElseGet(LettuceRedisCacheConfig::new);
     }
@@ -49,7 +48,7 @@ public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends
         return new LettuceRedisBroadcastManager<>(cacheManager, clone);
     }
 
-    public T getRedisClient(AbstractRedisClient client) {
+    public LettuceRedisCacheBuilder redisClient(AbstractRedisClient client) {
         getConfig().setRedisClient(client);
         return self();
     }
@@ -58,7 +57,7 @@ public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends
         getConfig().setRedisClient(client);
     }
 
-    public <K, V> T getConnection(StatefulConnection<K, V> connection) {
+    public <K, V> LettuceRedisCacheBuilder connection(StatefulConnection<K, V> connection) {
         this.<K, V>getConfig().setConnection(connection);
         return self();
     }
@@ -67,7 +66,7 @@ public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends
         this.<K, V>getConfig().setConnection(connection);
     }
 
-    public <K, V> T getPubSubConnection(StatefulRedisPubSubConnection<K, V> connection) {
+    public <K, V> LettuceRedisCacheBuilder pubSubConnection(StatefulRedisPubSubConnection<K, V> connection) {
         this.<K, V>getConfig().setPubSubConnection(connection);
         return self();
     }
@@ -76,7 +75,7 @@ public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends
         this.<K, V>getConfig().setPubSubConnection(connection);
     }
 
-    public T getConnectionManager(LettuceRedisConnectionManager manager) {
+    public LettuceRedisCacheBuilder connectionManager(LettuceRedisConnectionManager manager) {
         getConfig().setManager(manager);
         return self();
     }
@@ -85,7 +84,7 @@ public class LettuceRedisCacheBuilder<T extends ExternalCacheBuilder<T>> extends
         getConfig().setManager(manager);
     }
 
-    public T getAsyncResultTimeoutInMillis(long timeoutInMillis) {
+    public LettuceRedisCacheBuilder asyncResultTimeoutInMillis(long timeoutInMillis) {
         getConfig().setAsyncResultTimeoutInMillis(timeoutInMillis);
         return self();
     }

@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.common.config.caffeine;
 
-import io.adana.infinite.framework.cache.common.config.init.AbstractCacheInitialize;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.common.config.init.EmbeddedCacheAutoInitialize;
 import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
 import io.adana.infinite.framework.cache.common.core.condition.CaffeineCondition;
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
@@ -19,17 +18,16 @@ import java.util.List;
  **/
 @Component
 @Conditional(CaffeineCondition.class)
-public class CaffeineAutoConfiguration extends AbstractCacheInitialize<EmbeddedCacheBuilder> {
+public class CaffeineAutoConfiguration extends EmbeddedCacheAutoInitialize {
     @Override
     public List<String> getCacheTypes() {
         return List.of(CacheConstant.CAFFEINE);
     }
 
     @Override
-    public CacheBuilder<EmbeddedCacheBuilder> initCache(ConfigProperty property, String prefix) {
+    public EmbeddedCacheBuilder initCache(ConfigProperty property, String prefix) {
         EmbeddedCacheBuilder cacheBuilder = new EmbeddedCacheBuilder().withCaffeine();
-        parseGeneralConfig(cacheBuilder, property);
-
-        return cacheBuilder.limit(Integer.parseInt(property.getProperty("limit", String.valueOf(CacheConstant.DEFAULT_LOCAL_LIMIT))));
+        super.parseGeneralConfig(cacheBuilder, property);
+        return cacheBuilder;
     }
 }

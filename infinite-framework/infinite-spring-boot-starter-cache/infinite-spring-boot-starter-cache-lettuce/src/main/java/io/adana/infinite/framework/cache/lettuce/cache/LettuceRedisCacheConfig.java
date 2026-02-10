@@ -25,7 +25,7 @@ public class LettuceRedisCacheConfig<K, V> extends ExternalCacheConfig<K, V> {
 
     private StatefulRedisPubSubConnection<K, V> pubSubConnection;
 
-    private LettuceRedisConnectionManager<K, V> manager = (LettuceRedisConnectionManager<K, V>) LettuceRedisConnectionManager.defaultManager();
+    private LettuceRedisConnectionManager<K, V> manager = LettuceRedisConnectionManager.defaultManager();
 
     private long asyncResultTimeoutInMillis = CacheConstant.ASYNC_RESULT_TIMEOUT.toMillis();
 

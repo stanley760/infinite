@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.jedis;
 
-import io.adana.infinite.framework.cache.common.config.init.AbstractCacheInitialize;
+import io.adana.infinite.framework.cache.common.config.init.ExternalCacheAutoInitialize;
 import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 @ConditionalOnClass({Jedis.class, JedisCacheBuilder.class})
 @Conditional(JedisCondition.class)
 @SuppressWarnings({"unchecked", "rawtypes"})
-public class JedisCacheAutoConfiguration extends AbstractCacheInitialize<JedisCacheBuilder> {
+public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<JedisCacheBuilder> {
     @Override
     public List<String> getCacheTypes() {
         return List.of(CacheConstant.JEDIS);

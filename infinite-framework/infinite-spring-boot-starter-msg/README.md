@@ -33,66 +33,6 @@
 
 ### 1. 引入依赖
 
-```xml
-
-<dependency>
-    <groupId>io.adana</groupId>
-    <artifactId>infinite-spring-boot-starter-msg</artifactId>
-    <version>1.0-SNAPSHOT</version>
-</dependency>
-```
-
-### 2. 配置 RocketMQ
-
-```yaml
-rocketmq:
-  name-server: localhost:9876
-  producer:
-    group: my-producer-group
-```
-
-### 3. 创建消息类
-
-```java
-
-@Data
-public class UserMessage extends BaseMQMessage {
-    private Long userId;
-    private String username;
-    private String email;
-}
-```
-
-### 4. 发送消息
-
-```java
-
-@Service
-public class UserService {
-
-    @RocketMQProducer(topic = "user-topic", tag = "user-created")
-    public void createUser(User user) {
-        // 业务逻辑...
-        // 方法执行完成后自动发送消息
-    }
-}
-```
-
-### 5. 消费消息
-
-```java
-
-@Component
-@RocketMQConsumer(topic = "user-topic", consumerGroup = "user-consumer-group")
-public class UserConsumer {
-
-    @RocketMQMessageHandler
-    public void handleUserCreated(UserMessage message) {
-        System.out.println("收到用户创建消息: " + message);
-    }
-}
-```
-
 ---
 
 ## 依赖引入
@@ -106,12 +46,6 @@ public class UserConsumer {
     <artifactId>infinite-spring-boot-starter-msg</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
-```
-
-### Gradle
-
-```gradle
-implementation 'io.adana:infinite-spring-boot-starter-msg:1.0-SNAPSHOT'
 ```
 
 ---

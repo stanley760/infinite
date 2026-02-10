@@ -30,8 +30,9 @@ public class LettuceRedisConnectionManager<K, V> {
     private LettuceRedisConnectionManager() {
     }
 
-    public static LettuceRedisConnectionManager<?, ?> defaultManager() {
-        return CONNECTION_MANAGER;
+    @SuppressWarnings("unchecked")
+    public static <K, V> LettuceRedisConnectionManager<K, V> defaultManager() {
+        return (LettuceRedisConnectionManager<K, V>) CONNECTION_MANAGER;
     }
 
     private LettuceObjects<K, V> getLettuceObjectsFromMap(AbstractRedisClient redisClient) {

@@ -13,10 +13,13 @@ import io.adana.infinite.framework.cache.lettuce.cache.LettuceRedisCacheConfig;
 import io.lettuce.core.RedisFuture;
 import io.lettuce.core.api.async.BaseRedisAsyncCommands;
 import io.lettuce.core.pubsub.RedisPubSubAdapter;
+import io.lettuce.core.pubsub.RedisPubSubListener;
+import io.lettuce.core.pubsub.api.async.RedisPubSubAsyncCommands;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @author stanley
@@ -34,8 +37,8 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
     private final LettuceRedisConnectionManager<K, V> connectionManager;
     private final BaseRedisAsyncCommands<K, V> asyncCommands;
     private volatile boolean subscribeThreadStarted;
-    private volatile RedisPubSubAdapter<K, V> redisPubSubAdapter;
-
+    private volatile RedisPubSubAdapter<byte[], byte[]> redisPubSubAdapter;
+    private final ReentrantLock reentrantLock = new ReentrantLock();
     public LettuceRedisBroadcastManager(CacheManager<K, V> cacheManager, LettuceRedisCacheConfig<K, V> config) {
         super(cacheManager);
         checkConfig(config);
@@ -71,12 +74,29 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
 
     @Override
     public void startSubscribe() {
-
+        reentrantLock.lock();
+        try {
+            if (subscribeThreadStarted) {
+                throw new IllegalStateException("startSubscribe has invoked");
+            }
+            this.redisPubSubAdapter = new RedisPubSubAdapter<>() {
+                @Override
+                public void message(byte[] channel, byte[] message) {
+                    CacheExecutor.defaultExecutor().execute(() -> processNotification(message, config.getValueDecoder()));
+                }
+            };
+            config.getPubSubConnection().addListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
+            RedisPubSubAsyncCommands<K, V> asyncCommands = config.getPubSubConnection().async();
+            asyncCommands.subscribe((K)channel);
+            this.subscribeThreadStarted = true;
+        }finally {
+            reentrantLock.unlock();
+        }
     }
 
     @Override
     public void close() throws Exception {
-        config.getPubSubConnection().removeListener(this.redisPubSubAdapter);
+        config.getPubSubConnection().removeListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
         config.getPubSubConnection().close();
     }
 }

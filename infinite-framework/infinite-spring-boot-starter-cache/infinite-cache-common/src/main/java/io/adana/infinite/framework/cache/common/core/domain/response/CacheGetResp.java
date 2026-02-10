@@ -14,8 +14,8 @@ public class CacheGetResp<V> extends CacheResp {
     private volatile CacheValueHolder<V> holder;
 
     // 常用结果对象，避免重复创建
-    public static final CacheGetResp<Void> NOT_EXISTS_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.NOT_EXISTS, null, null);
-    public static final CacheGetResp<Void> EXPIRED_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.EXPIRED, null, null);
+    public static final CacheGetResp<?> NOT_EXISTS_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.NOT_EXISTS, null, null);
+    public static final CacheGetResp<?> EXPIRED_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.EXPIRED, null, null);
 
     public CacheGetResp(CacheRespCode resultCode, String message, CacheValueHolder<V> holder) {
         super(CompletableFuture.completedFuture(new DataResp(resultCode, message, holder)));
