@@ -13,7 +13,7 @@
     <properties>
         <revision>1.1-SNAPSHOT</revision>
         <!--   related with web     -->
-        <springdoc.version>2.2.0</springdoc.version>
+        <springdoc.version>2.8.14</springdoc.version>
         <knife4j.version>4.5.0</knife4j.version>
         <!--    db    -->
         <druid.version>1.2.24</druid.version>
@@ -52,7 +52,7 @@
         <vavr.version>0.11.0</vavr.version>
         <!-- monitor -->
         <skywalking.version>9.0.0</skywalking.version>
-        <spring-boot-admin.version>3.2.1</spring-boot-admin.version>
+        <spring-boot-admin.version>3.5.9</spring-boot-admin.version>
         <opentracing.version>0.33.0</opentracing.version>
         <!-- Test unit -->
         <podam.version>8.0.1.RELEASE</podam.version>
@@ -62,13 +62,13 @@
         <xxl-job.version>2.4.0</xxl-job.version>
         <!--    job    -->
         <elastic-job.version>3.0.1</elastic-job.version>
-        <rocketmq-spring.version>2.2.3</rocketmq-spring.version>
+        <rocketmq-spring.version>2.3.5</rocketmq-spring.version>
         <!--    spring dependencies    -->
-        <spring.cloud.version>2023.0.0</spring.cloud.version>
-        <spring.cloud.alibaba.version>2023.0.1.2</spring.cloud.alibaba.version>
+        <spring.cloud.version>2025.0.0</spring.cloud.version>
+        <spring.cloud.alibaba.version>2023.0.3.3</spring.cloud.alibaba.version>
         <dubbo.version>3.2.14</dubbo.version>
         <spring.context.support.version>1.0.11</spring.context.support.version>
-        <spring.boot.version>3.2.1</spring.boot.version>
+        <spring.boot.version>3.5.9</spring.boot.version>
         <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
