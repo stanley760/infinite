@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * @author sakura
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Component;
  */
 @Getter
 @Setter
-@Component
 @ConfigurationProperties(LeafConstant.LEAF_PROPERTY_PREFIX_NAME)
 public class LeafProperties {
 
@@ -62,4 +60,18 @@ public class LeafProperties {
      */
     @Value("${leaf.jdbc.password:}")
     private String password;
+
+    /**
+     * distributed coordinator type: zookeeper or etcd
+     * default is zookeeper
+     */
+    @Value("${leaf.coordinator.type:zookeeper}")
+    private String coordinatorType;
+
+    /**
+     * etcd lease TTL in seconds for ephemeral nodes
+     * only used when coordinator type is etcd
+     */
+    @Value("${leaf.coordinator.lease.ttl:30}")
+    private Long leaseTtl;
 }

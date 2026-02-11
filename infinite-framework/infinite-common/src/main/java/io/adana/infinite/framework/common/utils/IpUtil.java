@@ -105,7 +105,7 @@ public class IpUtil {
         try {
             List<String> ipList = getHostAddress(null);
             // default the first
-            ip = (!ipList.isEmpty()) ? ipList.getFirst() : "";
+            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
         } catch (Exception ex) {
             ip = "";
             log.warn("Utils get IP warn", ex);
@@ -124,7 +124,7 @@ public class IpUtil {
         interfaceName = interfaceName.trim();
         try {
             List<String> ipList = getHostAddress(interfaceName);
-            ip = (!ipList.isEmpty()) ? ipList.getFirst() : "";
+            ip = (!ipList.isEmpty()) ? ipList.get(0) : "";
         } catch (Exception ex) {
             ip = "";
             log.warn("Utils get IP warn", ex);

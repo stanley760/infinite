@@ -4,11 +4,8 @@ import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
-import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -18,12 +15,13 @@ import java.util.List;
  * @author sakura
  */
 @Slf4j
-@Service("SnowflakeService")
 public class SnowflakeService implements DistributedIdApi {
 
-    @Resource
-    @Qualifier("snowflakeIdGenerator")
-    private IdGenerator idGen;
+    private final IdGenerator idGen;
+
+    public SnowflakeService(IdGenerator idGen) {
+        this.idGen = idGen;
+    }
 
     @Override
     public BaseResponse<String> getNextId(String key) {

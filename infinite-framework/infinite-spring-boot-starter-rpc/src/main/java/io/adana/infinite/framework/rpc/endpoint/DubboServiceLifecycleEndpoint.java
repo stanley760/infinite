@@ -5,10 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.actuate.endpoint.web.annotation.RestControllerEndpoint;
+import org.springframework.boot.actuate.endpoint.web.annotation.WebEndpoint;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.Map;
 
@@ -19,7 +21,7 @@ import java.util.Map;
  * @author infinite
  */
 @Slf4j
-@RestControllerEndpoint(id = "dubbo")
+@WebEndpoint(id = "dubbo")
 @ConditionalOnProperty(prefix = "infinite.rpc.lifecycle", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class DubboServiceLifecycleEndpoint {
 

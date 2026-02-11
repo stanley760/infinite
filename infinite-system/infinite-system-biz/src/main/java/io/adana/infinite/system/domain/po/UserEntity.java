@@ -3,8 +3,7 @@ package io.adana.infinite.system.domain.po;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -23,31 +22,31 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Table(value = "t_user", schema = "infinite")
-@ApiModel(description = "用户记录表")
+@Schema(description = "用户记录表")
 public class UserEntity extends BaseEntity<UserEntity> {
 
-    @ApiModelProperty(value = "用户编号")
+    @Schema(description = "用户编号")
     @Column("user_no")
     private String userNo;
 
     /**
      * user_name
      */
-    @ApiModelProperty(value = "用户真实名")
+    @Schema(description = "用户真实名")
     @Column("user_name")
     private String userName;
 
     /**
      * nick_name[note: the standard name is a nickName in this system.]
      */
-    @ApiModelProperty(value = "用户昵称")
+    @Schema(description = "用户昵称")
     @Column("nick_name")
     private String nickName;
 
     /**
      * password
      */
-    @ApiModelProperty(value = "密码")
+    @Schema(description = "密码")
     @Column("password")
     private String password;
 
@@ -55,21 +54,21 @@ public class UserEntity extends BaseEntity<UserEntity> {
      * gender: 0 -----> male
      * 1 -----> female
      */
-    @ApiModelProperty(value = "用户性别")
+    @Schema(description = "用户性别")
     @Column("gender")
     private Integer gender;
 
     /**
      * head portrait
      */
-    @ApiModelProperty(value = "头像")
+    @Schema(description = "头像")
     @Column("avatar")
     private String avatar;
 
     /**
      * the time when login in the system.
      */
-    @ApiModelProperty(value = "最近登录时间")
+    @Schema(description = "最近登录时间")
     @Column(value = "last_login_time")
     private LocalDateTime lastLoginTime;
 
@@ -79,34 +78,34 @@ public class UserEntity extends BaseEntity<UserEntity> {
      * 1 ----> enabled
      * 2 ----> locked
      */
-    @ApiModelProperty(value = "用户状态")
+    @Schema(description = "用户状态")
     @Column("status")
     private Integer status;
 
     /**
      * get the ip address when login out.
      */
-    @ApiModelProperty(value = "ip地址")
+    @Schema(description = "ip地址")
     @Column("ip_address")
     private String ipAddress;
 
     /**
      * e-mail
      */
-    @ApiModelProperty(value = "电子邮箱")
+    @Schema(description = "电子邮箱")
     @Column("email")
     private String email;
     /**
      * tel-phone number.
      */
-    @ApiModelProperty(value = "电话号码")
+    @Schema(description = "电话号码")
     @Column("telephone")
     private String telPhone;
 
     /**
      * Address
      */
-    @ApiModelProperty(value = "详细地址")
+    @Schema(description = "详细地址")
     @Column("detail_address")
     private String detailAddress;
 

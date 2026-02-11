@@ -2,6 +2,8 @@ package io.adana.infinite.framework.common.exception;
 
 import io.adana.infinite.framework.common.function.ThrowExceptionFunction;
 
+import java.text.MessageFormat;
+
 /**
  * the function of which get some exception to front end.
  *
@@ -85,6 +87,10 @@ public final class Asserts {
         return resultCode -> error(expression, resultCode);
     }
 
+    public static ThrowExceptionFunction isFalse(Boolean expression, Object... params) {
+        return resultCode -> error(expression, resultCode, params);
+    }
+
     /**
      * throw exception if the result of expression is false
      *
@@ -96,6 +102,12 @@ public final class Asserts {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }
 
+    }
+
+    public static void error(Boolean expression, ResultCode resultCode, Object... args) {
+        if (Boolean.TRUE.equals(expression)) {
+            throw new ServerException(MessageFormat.format(resultCode.getMsg(), args), resultCode.getCode());
+        }
     }
 
     /**

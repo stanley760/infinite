@@ -3,8 +3,7 @@ package io.adana.infinite.system.domain.po;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -21,16 +20,16 @@ import java.io.Serializable;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Table(value = "t_role_menu", schema = "infinite")
-@ApiModel(value = "角色部门关联表", description = "角色与部门关系")
+@Schema(description = "角色与部门关系")
 public class RoleDeptEntity extends BaseEntity<RoleDeptEntity> implements Serializable {
 
     private static final long serialVersionUID = -4114204709751455447L;
 
-    @ApiModelProperty("角色主键id")
+    @Schema(description = "角色主键id")
     @Column("role_id")
     private Long roleId;
 
-    @ApiModelProperty("部门主键id")
+    @Schema(description = "部门主键id")
     @Column("dept_id")
     private Long deptId;
 }

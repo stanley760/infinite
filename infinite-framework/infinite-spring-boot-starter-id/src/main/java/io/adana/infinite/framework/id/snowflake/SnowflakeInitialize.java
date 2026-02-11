@@ -11,23 +11,16 @@ import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.domain.po.EndPoint;
 import io.adana.infinite.framework.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
-import io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
-import org.apache.curator.framework.CuratorFramework;
-import org.apache.zookeeper.CreateMode;
-import org.apache.zookeeper.data.Stat;
 import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
@@ -43,15 +36,14 @@ import java.util.concurrent.TimeUnit;
  * @date 2023-04-16 19:06
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class SnowflakeInitialize {
 
     private final LeafProperties leafProperties;
 
-    private final ZookeeperCuratorApi curatorApi;
+    private final Object curatorApi;
 
-    private final CuratorFramework curator;
+    private final Object curator;
 
     private final Environment environment;
 
@@ -75,23 +67,23 @@ public class SnowflakeInitialize {
         // check the node is existed or not.if it isn't existed, the stat would be null.
         // otherwise, the node existed in zookeeper.
         try {
-            Objects.requireNonNull(curator, DistributedIdException.CURATORFRAMEWORK_NOT_BE_NULL.getMsg());
+                Objects.requireNonNull(curator, DistributedIdException.CURATORFRAMEWORK_NOT_BE_NULL.getMsg());
 
-            Stat stat = curatorApi.checkExists(nodePath);
-            CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
-                    .ip(ip)
-                    .port(port)
-                    .nodePath(nodePath)
-                    .filePath(filePath)
-                    .build();
-            if (stat == null) {
-                // zookeeper starup in first time.
-                rootNode = createRootNode(ip, port, nodePath, filePath);
-            } else {
-                // update workerId with the existed node.
-                updateByRootNode(rootNode);
-            }
-            return rootNode;
+                Object stat = invokeCuratorApi("checkExists", nodePath);
+                CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
+                        .ip(ip)
+                        .port(port)
+                        .nodePath(nodePath)
+                        .filePath(filePath)
+                        .build();
+                if (stat == null) {
+                    // zookeeper starup in first time.
+                    rootNode = createRootNode(ip, port, nodePath, filePath);
+                } else {
+                    // update workerId with the existed node.
+                    updateByRootNode(rootNode);
+                }
+                return rootNode;
         } catch (Exception e) {
             log.error("it errors in starting zookeeper's node is ", e);
             return loadWorkerIdByFile(ip, port, nodePath, filePath);
@@ -143,7 +135,8 @@ public class SnowflakeInitialize {
         // get the path of node.
         String nodePath = workerVO.getNodePath();
         // get all children nodes from the node of given path.
-        List<String> childrenNode = curatorApi.getChildren(nodePath);
+        @SuppressWarnings("unchecked")
+        List<String> childrenNode = (List<String>) invokeCuratorApi("getChildren", nodePath);
         Asserts.isFalse(CollectionUtils.isEmpty(childrenNode)).throwException(DistributedIdException.LOAD_CHILDREN_NODES_FAILED);
         // set the value into the map.
         childrenNode.forEach(node -> {
@@ -181,7 +174,7 @@ public class SnowflakeInitialize {
     }
 
     private Boolean checkInitTimeStamp(String zkAddress) throws Exception {
-        byte[] data = curatorApi.getData(zkAddress);
+        byte[] data = (byte[]) invokeCuratorApi("getData", zkAddress);
         EndPoint endPoint = parseData(new String(data));
         return endPoint.getCurrentTime() <= System.currentTimeMillis();
     }
@@ -229,7 +222,10 @@ public class SnowflakeInitialize {
     private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath) throws Exception {
         // the data of endpoint
         String data = buildData(ip, port);
-        String zkNodeAddress = curatorApi.createSpecialNode(CreateMode.PERSISTENT_SEQUENTIAL, nodePath, data);
+        // Use reflection to get CreateMode enum
+        Class<?> createModeClass = Class.forName("org.apache.zookeeper.CreateMode");
+        Object persistentSequential = Enum.valueOf((Class<Enum>) createModeClass, "PERSISTENT_SEQUENTIAL");
+        String zkNodeAddress = (String) invokeCuratorApi("createSpecialNode", persistentSequential, nodePath, data);
 
         return CurrentWorkerVO.builder()
                 .zkNodeAddress(zkNodeAddress)
@@ -274,7 +270,7 @@ public class SnowflakeInitialize {
             return;
         }
         try {
-            curatorApi.setData(nodePath, buildData(ip, port));
+            invokeCuratorApi("setData", nodePath, buildData(ip, port));
             lastTime = System.currentTimeMillis();
             workerVo.setLastTime(lastTime);
         } catch (Exception e) {
@@ -321,7 +317,7 @@ public class SnowflakeInitialize {
      */
     private void writeDataToFile(int workerId, File file) {
         try {
-            FileUtils.writeStringToFile(file, "workerId=" + workerId, Charset.defaultCharset(), false);
+            java.nio.file.Files.writeString(file.toPath(), "workerId=" + workerId);
             log.info("the local file cache the workerId is: {}", workerId);
         } catch (IOException ex) {
             log.error("update file cache error ", ex);
@@ -335,13 +331,29 @@ public class SnowflakeInitialize {
      */
     private void scheduledUploadData(CurrentWorkerVO workerVo) {
 
-        try (ScheduledExecutorService executorService = new ScheduledThreadPoolExecutor(1,
-                new BasicThreadFactory.Builder().namingPattern("schedule-upload-time").daemon(true).build())) {
-            //每3s上报数据
-            executorService.scheduleWithFixedDelay(() -> updateNewData(workerVo),
-                    1L, 3L, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.error("schedule upload data error", e);
+        ScheduledExecutorService executorService = new ScheduledThreadPoolExecutor(1,
+                new BasicThreadFactory.Builder().namingPattern("schedule-upload-time").daemon(true).build());
+        //每3s上报数据
+        executorService.scheduleWithFixedDelay(() -> updateNewData(workerVo),
+                1L, 3L, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Invoke curator API method by reflection to avoid compile-time dependency
+     */
+    private Object invokeCuratorApi(String methodName, Object... args) throws Exception {
+        Class<?> apiClass = Class.forName("io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi");
+        java.lang.reflect.Method method;
+        if (args.length == 1) {
+            method = apiClass.getMethod(methodName, String.class);
+            return method.invoke(curatorApi, args[0]);
+        } else if (args.length == 3) {
+            method = apiClass.getMethod(methodName, Class.forName("org.apache.zookeeper.CreateMode"), String.class, String.class);
+            return method.invoke(curatorApi, args[0], args[1], args[2]);
+        } else if ("setData".equals(methodName)) {
+            method = apiClass.getMethod(methodName, String.class, String.class);
+            return method.invoke(curatorApi, args[0], args[1]);
         }
+        throw new NoSuchMethodException("Method " + methodName + " not found");
     }
 }

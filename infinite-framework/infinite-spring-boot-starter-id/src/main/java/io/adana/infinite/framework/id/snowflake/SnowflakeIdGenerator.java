@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
-import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 @Slf4j
 @RequiredArgsConstructor
-@Service("snowflakeIdGenerator")
 public class SnowflakeIdGenerator implements IdGenerator {
 
     private final LeafProperties leafProperties;
