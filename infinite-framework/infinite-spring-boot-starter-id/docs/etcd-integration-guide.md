@@ -25,82 +25,146 @@ etcd:       ~5000 req/s
 ## 系统架构
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│                         应用层                                 │
-│  ┌─────────────────┐      ┌─────────────────┐                │
-│  │  应用实例 1      │      │  应用实例 2      │                │
-│  │  WorkerID: 0    │      │  WorkerID: 1    │                │
-│  └────────┬────────┘      └────────┬────────┘                │
-└───────────┼────────────────────────┼──────────────────────────┘
-            │                        │
-            ▼                        ▼
-┌───────────────────────────────────────────────────────────────┐
-│                      协调器抽象层                               │
-│                  ZookeeperCuratorApi                          │
-└───────────┬────────────────────────────────┬──────────────────┘
-            │                                │
-    ┌───────▼────────┐              ┌────────▼────────┐
-    │   ZooKeeper    │              │      etcd        │
-    │  (可选实现)     │              │   (推荐实现)     │
-    └────────────────┘              └─────────────────┘
+┌─────────────────────────────────────────────────────────────────────┐
+│                         infinite-spring-boot-starter-id             │
+│                                                                     │
+│  ┌──────────────────────────────────────────────────────────────┐ │
+│  │                  SnowflakeInitialize                          │ │
+│  │              (只依赖 CoordinatorApi 接口)                     │ │
+│  └──────────────────────────────────────────────────────────────┘ │
+│                              ▲                                      │
+│                              │                                      │
+│         ┌────────────────────┴────────────────────┐               │
+│         │                                         │               │
+│  ┌──────▼──────────────────────────────┐ ┌────────▼──────────────┐│
+│  │    ZookeeperCoordinatorAdapter      │ │  EtcdCoordinatorAdapter││
+│  │    (ZooKeeper 实现)                 │ │  (etcd 实现)          ││
+│  └──────┬──────────────────────────────┘ └────────┬──────────────┘│
+└─────────┼────────────────────────────────────────┼─────────────────┘
+          │                                        │
+   ┌──────▼──────┐                          ┌──────▼──────┐
+   │ zookeeper   │                          │   etcd      │
+   │  (optional) │                          │  (optional) │
+   └─────────────┘                          └─────────────┘
 ```
+
+### 架构说明
+
+1. **抽象接口层**：`CoordinatorApi` 定义了分布式协调的统一接口
+2. **适配器层**：各协调器实现自己的适配器，无需修改核心逻辑
+3. **零反射**：直接接口调用，类型安全，性能更优
+4. **模块独立**：etcd 模块不依赖 zookeeper 模块
 
 ## 实现细节
 
-### 1. etcd Client 实现
+### 1. CoordinatorApi 抽象接口
 
 ```java
 /**
- * etcd 客户端服务
- * 负责与 etcd 集群交互
+ * 分布式协调器抽象接口
+ * 定义所有协调器必须实现的核心方法
  */
-@Service
-public class EtcdClientServiceImpl implements EtcdClientApi {
+public interface CoordinatorApi {
 
-    private final Client client;
-    private final Lease leaseClient;
+    /**
+     * 检查节点是否存在
+     */
+    CoordinatorStat checkExists(String path) throws Exception;
 
-    public EtcdClientServiceImpl(EtcdProperties properties, Environment env) {
-        // 初始化 etcd 客户端
-        this.client = Client.builder()
-            .endpoints(properties.getEndpoints().split(","))
-            .build();
-        this.leaseClient = client.getLeaseClient();
-    }
+    /**
+     * 获取子节点列表
+     */
+    List<String> getChildren(String path) throws Exception;
 
-    @Override
-    public String createSequentialNode(String path, String data, long lease) {
-        // 使用事务创建顺序节点
-        // 1. 查询现有前缀的最大序列号
-        // 2. 使用事务原子性创建新节点
-        // ...
-    }
+    /**
+     * 创建持久化顺序节点
+     */
+    String createPersistentSequential(String path, String data) throws Exception;
+
+    /**
+     * 获取节点数据
+     */
+    byte[] getData(String path) throws Exception;
+
+    /**
+     * 设置节点数据
+     */
+    void setData(String path, String data) throws Exception;
 }
 ```
 
-### 2. 适配器模式
+### 2. etcd 适配器实现
 
 ```java
 /**
- * etcd 到 ZooKeeper API 适配器
- * 使现有 SnowflakeInitialize 代码无需修改
+ * etcd 协调器适配器
+ * 将 etcd 的 API 转换为 CoordinatorApi 接口
  */
 @Component
+@RequiredArgsConstructor
 @ConditionalOnProperty(value = "leaf.coordinator.type", havingValue = "etcd")
-public class EtcdToZookeeperAdapter implements ZookeeperCuratorApi {
+public class EtcdCoordinatorAdapter implements CoordinatorApi {
 
     private final EtcdClientApi etcdClient;
 
-    // 将 ZooKeeper API 调用转换为 etcd 操作
     @Override
-    public String createSpecialNode(CreateMode nodeType, String path, String data) {
-        // PERSISTENT_SEQUENTIAL -> etcd 顺序节点
-        // EPHEMERAL_SEQUENTIAL -> etcd 带租约的顺序节点
+    public CoordinatorStat checkExists(String path) throws Exception {
+        KeyValue kv = etcdClient.checkExists(path);
+        return new EtcdStat(kv);
     }
+
+    @Override
+    public String createPersistentSequential(String path, String data) throws Exception {
+        // etcd 使用 lease 实现 TTL，0 表示永久节点
+        return etcdClient.createSequentialNode(path, data, 0L);
+    }
+
+    @Override
+    public byte[] getData(String path) throws Exception {
+        return etcdClient.getData(path);
+    }
+
+    @Override
+    public void setData(String path, String data) throws Exception {
+        etcdClient.setData(path, data);
+    }
+
+    // ... 其他方法实现
 }
 ```
 
-### 3. Worker ID 分配流程
+### 3. ZooKeeper 适配器实现
+
+```java
+/**
+ * ZooKeeper 协调器适配器
+ * 将 ZooKeeper 的 API 转换为 CoordinatorApi 接口
+ */
+@RequiredArgsConstructor
+public class ZookeeperCoordinatorAdapter implements CoordinatorApi {
+
+    private final ZookeeperCuratorApi zookeeperCuratorApi;
+
+    @Override
+    public CoordinatorStat checkExists(String path) throws Exception {
+        Stat stat = zookeeperCuratorApi.checkExists(path);
+        return new ZookeeperStat(stat);
+    }
+
+    @Override
+    public String createPersistentSequential(String path, String data) throws Exception {
+        return zookeeperCuratorApi.createSepcialSequenceNode(
+                CreateMode.PERSISTENT_SEQUENTIAL,
+                path,
+                data
+        );
+    }
+
+    // ... 其他方法实现
+}
+```
+
+### 4. Worker ID 分配流程
 
 ```
                     ┌─────────────────┐
@@ -109,7 +173,8 @@ public class EtcdToZookeeperAdapter implements ZookeeperCuratorApi {
                              │
                              ▼
               ┌────────────────────────┐
-              │ 连接 etcd 集群          │
+              │ 根据 type 选择协调器    │
+              │ zookeeper / etcd       │
               └────────┬───────────────┘
                        │
                        ▼
@@ -164,6 +229,19 @@ leaf:
   # 关键配置：指定使用 etcd
   coordinator:
     type: etcd
+  snowflake:
+    enable: true
+```
+
+### 使用 ZooKeeper（默认）
+
+```yaml
+leaf:
+  enable: true
+  name: order-service
+  # 默认使用 zookeeper，可省略此配置
+  coordinator:
+    type: zookeeper
   snowflake:
     enable: true
 ```
@@ -234,6 +312,46 @@ public class OrderService {
     }
 }
 ```
+
+## 模块依赖
+
+### Maven 依赖
+
+```xml
+<!-- 核心模块：必需 -->
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-id</artifactId>
+</dependency>
+
+<!-- ZooKeeper 支持：使用 zookeeper 时引入 -->
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
+</dependency>
+
+<!-- etcd 支持：使用 etcd 时引入 -->
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-etcd</artifactId>
+</dependency>
+```
+
+### 依赖关系图
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  infinite-spring-boot-starter-id                            │
+│                                                             │
+│  依赖：infinite-common (必需)                                │
+│       infinite-spring-boot-starter-zookeeper (optional)     │
+│       infinite-spring-boot-starter-etcd (optional)          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**重要**：
+- `infinite-spring-boot-starter-etcd` **不依赖** `infinite-spring-boot-starter-zookeeper`
+- 两个协调器模块完全独立，按需引入
 
 ## 生产环境部署
 
@@ -494,7 +612,7 @@ public class WorkerIdCache {
     }
 
     private Integer loadWorkerId(String key) {
-        // 从 etcd 加载
+        // 从协调器加载
     }
 }
 ```
@@ -503,7 +621,7 @@ public class WorkerIdCache {
 
 ```java
 public List<String> batchGenerate(String key, int count) {
-    // 使用本机序列号减少 etcd 访问
+    // 使用本机序列号减少协调器访问
     List<String> ids = new ArrayList<>(count);
     for (int i = 0; i < count; i++) {
         ids.add(generateIdInternal());
@@ -512,6 +630,19 @@ public List<String> batchGenerate(String key, int count) {
 }
 ```
 
+## 架构优势
+
+### 相比反射方案的改进
+
+| 方面 | 反射方案 | 抽象接口方案 |
+|------|----------|--------------|
+| 类型安全 | ❌ 运行时错误 | ✅ 编译时检查 |
+| 代码可读性 | ❌ 难以理解 | ✅ 清晰明了 |
+| IDE 支持 | ❌ 无代码补全 | ✅ 完整支持 |
+| 性能 | ❌ 反射开销 | ✅ 直接调用 |
+| 可扩展性 | ❌ 需修改反射代码 | ✅ 实现接口即可 |
+| 模块解耦 | ⚠️ etcd 依赖 zookeeper | ✅ 模块完全独立 |
+
 ## 总结
 
 使用 etcd 替代 ZooKeeper 实现分布式 ID 生成的优势：
@@ -519,5 +650,7 @@ public List<String> batchGenerate(String key, int count) {
 1. **强一致性**：基于 Raft 算法保证
 2. **高性能**：比 ZooKeeper 快 2-3 倍
 3. **易运维**：API 简单，部署方便
-4. **平滑迁移**：适配器模式确保无代码改动
-5. **可靠性**：自动故障转移，数据持久化
+4. **类型安全**：抽象接口，编译时检查
+5. **模块独立**：etcd 和 zookeeper 模块互不依赖
+6. **可扩展性**：新增协调器只需实现接口
+7. **可靠性**：自动故障转移，数据持久化
