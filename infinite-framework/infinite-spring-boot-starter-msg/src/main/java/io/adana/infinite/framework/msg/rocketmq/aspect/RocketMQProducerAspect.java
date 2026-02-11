@@ -255,14 +255,39 @@ public class RocketMQProducerAspect {
     }
 
     /**
-     * 获取注解属性值
+     * 获取注解属性值（类型安全版本）
+     * <p>
+     * 使用 type 参数进行类型检查和安全转换，避免 ClassCastException
+     * </p>
+     *
+     * @param annotation 注解对象
+     * @param attribute  属性名称
+     * @param type       期望的返回类型
+     * @param <T>        泛型类型
+     * @return 属性值，如果属性不存在或类型不匹配则返回 null
      */
-    @SuppressWarnings("unchecked")
     private <T> T getAnnotationValue(Annotation annotation, String attribute, Class<T> type) {
         try {
             Method method = annotation.annotationType().getDeclaredMethod(attribute);
             Object value = method.invoke(annotation);
-            return (T) value;
+
+            if (value == null) {
+                return null;
+            }
+
+            // 使用 type.cast() 进行安全的类型转换
+            // 如果类型不匹配，会抛出 ClassCastException
+            return type.cast(value);
+        } catch (NoSuchMethodException e) {
+            log.warn("注解 {} 不存在属性 {}", annotation.annotationType().getSimpleName(), attribute);
+            return null;
+        } catch (ClassCastException e) {
+            log.error("注解属性类型不匹配: {}.{} 期望类型: {}, 实际类型: {}",
+                    annotation.annotationType().getSimpleName(),
+                    attribute,
+                    type,
+                    e.getMessage());
+            return null;
         } catch (Exception e) {
             log.error("获取注解属性值失败: {}.{}", annotation.annotationType().getSimpleName(), attribute, e);
             return null;

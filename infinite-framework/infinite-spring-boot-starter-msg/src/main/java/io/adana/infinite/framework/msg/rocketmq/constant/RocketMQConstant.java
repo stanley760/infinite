@@ -23,22 +23,12 @@ public interface RocketMQConstant {
     String MESSAGE_TYPE_JSON = "JSON";
     String MESSAGE_TYPE_BINARY = "BINARY";
 
-    // 消息状态常量
-    String MESSAGE_STATUS_SUCCESS = "SUCCESS";
-    String MESSAGE_STATUS_FAILED = "FAILED";
-    String MESSAGE_STATUS_PROCESSING = "PROCESSING";
-
     // 消息优先级常量
     int FIVE_SECOND = 5;
 
 
     // 重试前缀常量
     String RETRY_PREFIX = "retry_";
-
-    // 消息头常量
-    String HEADER_KEY_MESSAGE_ID = "messageId";
-    String HEADER_KEY_MESSAGE_TYPE = "messageType";
-    String HEADER_KEY_MESSAGE_PRIORITY = "messagePriority";
 
     // 其他常量
     String DEFAULT_TOPIC = "default_topic";
