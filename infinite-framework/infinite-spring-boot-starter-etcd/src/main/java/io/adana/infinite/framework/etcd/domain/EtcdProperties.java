@@ -28,7 +28,7 @@ public class EtcdProperties implements Serializable {
 
     /**
      * etcd server endpoints
-     * Example: http://localhost:2379,http://localhost:2380,http://localhost:2381
+     * Example: <a href="http://localhost:2379,http://localhost:2380,http://localhost:2381">...</a>
      */
     private String endpoints;
 

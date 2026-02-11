@@ -29,6 +29,12 @@
             <artifactId>infinite-spring-boot-starter-etcd</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Optional zookeeper support -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-common</artifactId>

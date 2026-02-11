@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.etcd.adapter;
+package io.adana.infinite.framework.id.adapter;
 
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.KeyValue;
@@ -10,11 +10,13 @@ import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.data.Stat;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+
 import java.util.List;
 
 /**
  * @author sakura
  * @description Adapter to make etcd compatible with ZookeeperCuratorApi interface
+ *              This adapter is placed in the id module to avoid circular dependencies
  * @date 2024-02-11
  */
 @Slf4j

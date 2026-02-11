@@ -41,9 +41,5 @@
             <artifactId>spring-boot-autoconfigure-processor</artifactId>
             <optional>true</optional>
         </dependency>
-        <dependency>
-            <groupId>io.adana</groupId>
-            <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
-        </dependency>
     </dependencies>
 </project>
