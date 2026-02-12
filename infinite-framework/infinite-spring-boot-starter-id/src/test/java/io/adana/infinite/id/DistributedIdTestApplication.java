@@ -1,6 +1,7 @@
 package io.adana.infinite.id;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +12,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
@@ -20,11 +20,10 @@ import java.util.List;
  * @author sakura
  */
 @Slf4j
-@ActiveProfiles(profiles = "dev")
 @RunWith(SpringRunner.class)
 @SpringBootApplication(scanBasePackages = "io.adana.infinite")
 @SpringBootTest
-@TestPropertySource(locations = "classpath:application-dev.yml")
+@ActiveProfiles("dev")
 public class DistributedIdTestApplication {
 
     @Autowired
@@ -37,7 +36,7 @@ public class DistributedIdTestApplication {
         log.info("****************************************************************");
     }
 
-    @Test
+    @Test(expected = ServerException.class)
     public void noKey() {
         BaseResponse<String> id = distributedIdApi.getNextId("");
         log.info("id:{}", id);

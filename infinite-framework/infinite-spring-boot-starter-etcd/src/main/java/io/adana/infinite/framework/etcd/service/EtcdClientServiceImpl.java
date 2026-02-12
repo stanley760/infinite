@@ -15,6 +15,8 @@ import io.etcd.jetcd.Lease;
 import io.etcd.jetcd.kv.GetResponse;
 import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.PutOption;
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 
@@ -22,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -38,10 +41,12 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
     private final Lease leaseClient;
     private final Environment env;
     private final AtomicLong activeLeases;
+    private final EtcdProperties.Retry retryConfig;
 
     public EtcdClientServiceImpl(EtcdProperties properties, Environment env) {
         this.env = env;
         this.activeLeases = new AtomicLong(0);
+        this.retryConfig = properties.getRetry() != null ? properties.getRetry() : new EtcdProperties.Retry();
 
         if (Strings.isNullOrEmpty(properties.getEndpoints())) {
             throw new IllegalArgumentException("etcd endpoints cannot be empty");
@@ -51,7 +56,72 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         this.kvClient = client.getKVClient();
         this.leaseClient = client.getLeaseClient();
 
-        log.info("etcd client initialized with endpoints: {}", properties.getEndpoints());
+        log.info("etcd client initialized with endpoints: {}, retry enabled: {}", properties.getEndpoints(), retryConfig.isEnabled());
+    }
+
+    /**
+     * Execute a CompletableFuture with retry logic for transient gRPC errors
+     *
+     * @param futureSupplier Supplier of the CompletableFuture to execute
+     * @param operationName  Name of the operation for logging
+     * @param <T>            Return type
+     * @return The result of the future
+     * @throws Exception if all retries are exhausted
+     */
+    private <T> T executeWithRetry(java.util.function.Supplier<CompletableFuture<T>> futureSupplier, String operationName) throws Exception {
+        if (!retryConfig.isEnabled()) {
+            return futureSupplier.get().get();
+        }
+
+        int attempt = 0;
+        Exception lastException = null;
+        long backoffMs = retryConfig.getInitialBackoffMs();
+
+        while (attempt <= retryConfig.getMaxAttempts()) {
+            try {
+                if (attempt > 0) {
+                    log.warn("Retry attempt {}/{} for operation: {}", attempt, retryConfig.getMaxAttempts(), operationName);
+                    TimeUnit.MILLISECONDS.sleep(backoffMs);
+                    backoffMs = Math.min(backoffMs * 2, retryConfig.getMaxBackoffMs());
+                }
+                return futureSupplier.get().get();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new ServerException("Operation interrupted: " + operationName, e);
+            } catch (ExecutionException e) {
+                lastException = e;
+                Throwable cause = e.getCause();
+
+                if (isRetryableError(cause)) {
+                    attempt++;
+                    if (attempt <= retryConfig.getMaxAttempts()) {
+                        log.warn("Transient gRPC error on attempt {}/{} for operation: {} - {}",
+                                attempt, retryConfig.getMaxAttempts(), operationName, cause.getMessage());
+                        continue;
+                    }
+                }
+                // Non-retryable error or exhausted retries
+                log.error("Failed to execute operation: {} after {} attempts", operationName, attempt, cause);
+                throw new ServerException("Failed to execute: " + operationName, e);
+            }
+        }
+
+        throw new ServerException("Failed to execute: " + operationName + " after " + attempt + " attempts", lastException);
+    }
+
+    /**
+     * Check if the exception is a retryable gRPC error
+     */
+    private boolean isRetryableError(Throwable throwable) {
+        if (throwable instanceof StatusRuntimeException) {
+            Status.Code code = ((StatusRuntimeException) throwable).getStatus().getCode();
+            return code == Status.Code.UNAVAILABLE
+                    || code == Status.Code.DEADLINE_EXCEEDED
+                    || code == Status.Code.INTERNAL
+                    || code == Status.Code.ABORTED
+                    || code == Status.Code.RESOURCE_EXHAUSTED;
+        }
+        return false;
     }
 
     @Override
@@ -62,7 +132,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence key = ByteSequence.from(formatPath, StandardCharsets.UTF_8);
         ByteSequence value = ByteSequence.from(data, StandardCharsets.UTF_8);
 
-        kvClient.put(key, value).get();
+        executeWithRetry(() -> kvClient.put(key, value), "createNode: " + formatPath);
         log.info("Created etcd node: {}", formatPath);
         return formatPath;
     }
@@ -88,28 +158,23 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         CompletableFuture<GetResponse> responseFuture = kvClient.get(prefixByteSeq, getOption);
 
         int nextSequence = 0;
-        try {
-            GetResponse response = responseFuture.get();
-            List<io.etcd.jetcd.KeyValue> existingKeys = response.getKvs();
+        GetResponse response = executeWithRetry(() -> responseFuture, "getKeysWithPrefix: " + prefix);
+        List<io.etcd.jetcd.KeyValue> existingKeys = response.getKvs();
 
-            // Find the highest sequence number
-            for (io.etcd.jetcd.KeyValue kv : existingKeys) {
-                String keyStr = kv.getKey().toString(StandardCharsets.UTF_8);
-                if (keyStr.startsWith(prefix)) {
-                    String seqStr = keyStr.substring(prefix.length());
-                    try {
-                        int seq = Integer.parseInt(seqStr);
-                        if (seq >= nextSequence) {
-                            nextSequence = seq + 1;
-                        }
-                    } catch (NumberFormatException ignored) {
-                        // Not a numeric sequence, skip
+        // Find the highest sequence number
+        for (io.etcd.jetcd.KeyValue kv : existingKeys) {
+            String keyStr = kv.getKey().toString(StandardCharsets.UTF_8);
+            if (keyStr.startsWith(prefix)) {
+                String seqStr = keyStr.substring(prefix.length());
+                try {
+                    int seq = Integer.parseInt(seqStr);
+                    if (seq >= nextSequence) {
+                        nextSequence = seq + 1;
                     }
+                } catch (NumberFormatException ignored) {
+                    // Not a numeric sequence, skip
                 }
             }
-        } catch (InterruptedException | ExecutionException e) {
-            log.error("Failed to get existing keys for prefix: {}", prefix, e);
-            throw new ServerException(EtcdException.GET_DATA_FAILED.getMsg(), EtcdException.GET_DATA_FAILED.getCode(), e);
         }
 
         // Create the new sequential key
@@ -117,15 +182,17 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence key = ByteSequence.from(actualPath, StandardCharsets.UTF_8);
         ByteSequence value = ByteSequence.from(data, StandardCharsets.UTF_8);
 
-        PutOption putOption = PutOption.DEFAULT;
+        PutOption putOption;
 
         // Add lease if specified (ephemeral node)
         if (lease > 0) {
             Long leaseId = grantLease(lease);
             putOption = PutOption.builder().withLeaseId(leaseId).build();
+        } else {
+            putOption = PutOption.DEFAULT;
         }
 
-        kvClient.put(key, value, putOption).get();
+        executeWithRetry(() -> kvClient.put(key, value, putOption), "createSequentialNode: " + actualPath);
         log.info("Created sequential etcd node: {}", actualPath);
 
         return actualPath;
@@ -139,7 +206,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence key = ByteSequence.from(path, StandardCharsets.UTF_8);
         ByteSequence value = ByteSequence.from(data, StandardCharsets.UTF_8);
 
-        kvClient.put(key, value).get();
+        executeWithRetry(() -> kvClient.put(key, value), "setData: " + path);
         log.info("Updated etcd node: {}", path);
 
         return getKeyValue(path);
@@ -150,7 +217,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         Asserts.isFalse(Strings.isNullOrEmpty(path)).throwException(EtcdException.NODE_PATH_NOT_BE_EMPTY);
 
         ByteSequence key = ByteSequence.from(path, StandardCharsets.UTF_8);
-        kvClient.delete(key).get();
+        executeWithRetry(() -> kvClient.delete(key), "deleteNode: " + path);
         log.info("Deleted etcd node: {}", path);
     }
 
@@ -161,14 +228,14 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence key = ByteSequence.from(path, StandardCharsets.UTF_8);
         CompletableFuture<GetResponse> future = kvClient.get(key);
 
-        GetResponse response = future.get();
+        GetResponse response = executeWithRetry(() -> future, "getData: " + path);
         List<io.etcd.jetcd.KeyValue> kvs = response.getKvs();
 
         if (kvs.isEmpty()) {
             return null;
         }
 
-        return kvs.get(0).getValue().getBytes();
+        return kvs.getFirst().getValue().getBytes();
     }
 
     @Override
@@ -182,7 +249,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
         CompletableFuture<GetResponse> future = kvClient.get(prefixByteSeq, getOption);
 
-        GetResponse response = future.get();
+        GetResponse response = executeWithRetry(() -> future, "getChildren: " + path);
 
         return response.getKvs().stream()
                 .map(kv -> kv.getKey().toString(StandardCharsets.UTF_8))
@@ -208,14 +275,14 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence key = ByteSequence.from(path, StandardCharsets.UTF_8);
         CompletableFuture<GetResponse> future = kvClient.get(key);
 
-        GetResponse response = future.get();
+        GetResponse response = executeWithRetry(() -> future, "getKeyValue: " + path);
         List<io.etcd.jetcd.KeyValue> kvs = response.getKvs();
 
         if (kvs.isEmpty()) {
             return null;
         }
 
-        return convertToKeyValue(kvs.get(0));
+        return convertToKeyValue(kvs.getFirst());
     }
 
     @Override
@@ -223,7 +290,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         CompletableFuture<io.etcd.jetcd.lease.LeaseGrantResponse> future =
                 leaseClient.grant(ttlSeconds);
 
-        io.etcd.jetcd.lease.LeaseGrantResponse response = future.get();
+        io.etcd.jetcd.lease.LeaseGrantResponse response = executeWithRetry(() -> future, "grantLease: " + ttlSeconds + "s");
         long leaseId = response.getID();
 
         log.info("Granted etcd lease: {} with TTL: {}s", leaseId, ttlSeconds);
@@ -238,7 +305,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
         try {
             // Use the keepAliveOnce method for simple keep-alive
-            leaseClient.keepAliveOnce(leaseId).get();
+            executeWithRetry(() -> leaseClient.keepAliveOnce(leaseId), "keepAlive: " + leaseId);
             activeLeases.incrementAndGet();
             log.debug("Keep-alive for etcd lease: {}", leaseId);
         } catch (Exception e) {
@@ -253,7 +320,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             return;
         }
 
-        leaseClient.revoke(leaseId).get();
+        executeWithRetry(() -> leaseClient.revoke(leaseId), "revokeLease: " + leaseId);
         activeLeases.decrementAndGet();
         log.info("Revoked etcd lease: {}", leaseId);
     }

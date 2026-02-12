@@ -59,4 +59,38 @@ public class EtcdProperties implements Serializable {
      * Lease TTL for ephemeral nodes in seconds
      */
     private long leaseTtl = 30L;
+
+    /**
+     * Retry configuration for transient failures
+     */
+    private Retry retry = new Retry();
+
+    /**
+     * Retry configuration inner class
+     */
+    @Data
+    public static class Retry implements Serializable {
+        @Serial
+        private static final long serialVersionUID = -3982444462907781374L;
+
+        /**
+         * Enable retry mechanism
+         */
+        private boolean enabled = true;
+
+        /**
+         * Maximum retry attempts
+         */
+        private int maxAttempts = 3;
+
+        /**
+         * Initial backoff in milliseconds
+         */
+        private long initialBackoffMs = 100;
+
+        /**
+         * Maximum backoff in milliseconds
+         */
+        private long maxBackoffMs = 5000;
+    }
 }

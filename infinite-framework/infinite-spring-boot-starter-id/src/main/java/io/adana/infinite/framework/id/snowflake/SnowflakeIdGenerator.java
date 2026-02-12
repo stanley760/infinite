@@ -13,11 +13,9 @@ import io.adana.infinite.framework.id.service.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.util.Strings;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -48,7 +46,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
         Asserts.isTrue(current > twepoch).throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
         CurrentWorkerVO workerVO = initialize.process(key);
         long workerId = workerVO.getWorkerId();
-        log.info("start success use zk workerid-{}", workerId);
+        log.info("start success use worker-{}", workerId);
 
         Asserts.isTrue(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID).throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
 
