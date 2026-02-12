@@ -79,7 +79,7 @@ public class SegmentBuffer {
     }
 
     public boolean isInitOk() {
-        return !initOk;
+        return initOk;
     }
 
     public void setInitOk(boolean initOk) {
@@ -128,6 +128,28 @@ public class SegmentBuffer {
 
     public void setUpdateTimestamp(long updateTimestamp) {
         this.updateTimestamp = updateTimestamp;
+    }
+
+    /**
+     * Check if current segment is running low and needs next buffer
+     * @return true if current segment is below 90% threshold
+     */
+    public boolean isNextSegmentRequired() {
+        Segment current = getCurrent();
+        long idle = current.getIdle();
+        double threshold = step * 0.9; // 90% threshold
+        return idle < threshold && !nextReady;
+    }
+
+    /**
+     * Switch to next segment buffer
+     */
+    public synchronized void switchToNextSegment() {
+        if (nextReady) {
+            switchPos();
+            nextReady = false;
+            updateTimestamp = System.currentTimeMillis();
+        }
     }
 
     @Override

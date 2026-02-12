@@ -75,7 +75,37 @@ public enum DistributedIdException implements ResultCode {
     /**
      * 获取curatorframework bean 对象为空
      */
-    CURATORFRAMEWORK_NOT_BE_NULL(ResultCodeEnum.RESULT_ERROR.getCode(), "get the bean of curatorFramework must not be null");
+    CURATOR_FRAMEWORK_NOT_BE_NULL(ResultCodeEnum.RESULT_ERROR.getCode(), "get the bean of curatorFramework must not be null"),
+
+    /**
+     * Segment mode must be enabled in configuration
+     */
+    SEGMENT_MODE_ENABLE_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "Segment mode must be enabled in configuration (leaf.segment.enable=true)"),
+
+    /**
+     * Batch size out of range
+     */
+    BATCH_SIZE_OUT_OF_RANGE(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "Batch count must be between 1 and 10000"),
+
+    /**
+     * Invalid prefix format
+     */
+    INVALID_PREFIX(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "Prefix must contain only alphanumeric characters, hyphens, and underscores"),
+
+    /**
+     * Segment buffer exhausted
+     */
+    SEGMENT_BUFFER_EXHAUSTED(ResultCodeEnum.RESULT_ERROR.getCode(), "Segment buffer exhausted, please retry"),
+
+    /**
+     * Database allocation failed
+     */
+    DATABASE_ALLOCATION_FAILED(ResultCodeEnum.RESULT_ERROR.getCode(), "Failed to allocate segment from database"),
+
+    /**
+     * Segment overflow
+     */
+    SEGMENT_OVERFLOW(ResultCodeEnum.RESULT_ERROR.getCode(), "Segment overflow exception");
 
 
     private final int code;

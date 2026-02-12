@@ -6,7 +6,11 @@ import io.adana.infinite.framework.id.coordinator.CoordinatorApi;
 import io.adana.infinite.framework.id.coordinator.EtcdCoordinatorAdapter;
 import io.adana.infinite.framework.id.coordinator.ZookeeperCoordinatorAdapter;
 import io.adana.infinite.framework.id.domain.LeafProperties;
+import io.adana.infinite.framework.id.impl.JdbcSegmentRepository;
+import io.adana.infinite.framework.id.repository.SegmentRepository;
+import io.adana.infinite.framework.id.segment.SegmentIDGen;
 import io.adana.infinite.framework.id.service.IdGenerator;
+import io.adana.infinite.framework.id.service.SegmentService;
 import io.adana.infinite.framework.id.service.SnowflakeService;
 import io.adana.infinite.framework.id.snowflake.SnowflakeIdGenerator;
 import io.adana.infinite.framework.id.snowflake.SnowflakeInitialize;
@@ -35,7 +39,7 @@ public class LeafIdConfiguration {
      * ZooKeeper 协调器适配器
      */
     @Bean
-    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "zookeeper", matchIfMissing = false)
+    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "zookeeper")
     public CoordinatorApi zookeeperCoordinatorAdapter(@Autowired(required = false) ZookeeperCuratorApi zookeeperCuratorApi) {
         if (zookeeperCuratorApi == null) {
             throw new IllegalStateException("ZookeeperCuratorApi bean is not available. Please ensure infinite.zookeeper.enable=true and zookeeper configuration is correct.");
@@ -47,7 +51,7 @@ public class LeafIdConfiguration {
      * etcd 协调器适配器
      */
     @Bean
-    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "etcd", matchIfMissing = false)
+    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "etcd")
     public CoordinatorApi etcdCoordinatorAdapter(
             @Autowired(required = false) EtcdClientApi etcdClient) {
         if (etcdClient == null) {
@@ -78,6 +82,27 @@ public class LeafIdConfiguration {
     @Bean
     public SnowflakeService snowflakeService(IdGenerator snowflakeIdGenerator) {
         return new SnowflakeService(snowflakeIdGenerator);
+    }
+
+
+    @Bean
+    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    public SegmentRepository segmentRepository(LeafProperties leafProperties) {
+        return new JdbcSegmentRepository(leafProperties);
+    }
+
+    @Bean
+    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    public SegmentIDGen segmentIDGen(SegmentRepository segmentRepository) {
+        return new SegmentIDGen(segmentRepository);
+    }
+
+    @Bean
+    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    public SegmentService segmentService(
+            LeafProperties leafProperties,
+            SegmentIDGen segmentIDGen) {
+        return new SegmentService(leafProperties, segmentIDGen);
     }
 
 }

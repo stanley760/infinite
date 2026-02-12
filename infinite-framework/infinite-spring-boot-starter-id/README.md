@@ -5,11 +5,12 @@
 ## 特性
 
 - [x] Snowflake 算法生成全局唯一 ID
+- [x] Segment 号段模式（基于数据库）
 - [x] 支持自定义 ID 长度
 - [x] 支持批量生成 ID
 - [x] 支持前缀生成
 - [x] 支持 ZooKeeper 和 etcd 两种协调器
-- [ ] Segment 模式（计划中）
+- [x] 双 Buffer 预加载机制
 
 ## 架构设计
 
@@ -109,6 +110,8 @@ infinite:
 
 ### 3. API 调用
 
+#### Snowflake 模式
+
 ```java
 @Autowired
 private DistributedIdApi distributedIdApi;
@@ -128,6 +131,24 @@ BaseResponse<String> user = distributedIdApi.getNextId("U", "user");
 BaseResponse<List<String>> resp = distributedIdApi.getNextId("ORD", "order", 5);
 ```
 
+#### Segment 模式
+
+```java
+@Autowired
+private DistributedIdApi distributedIdApi;
+
+// 生成单个 ID
+BaseResponse<String> order = distributedIdApi.getNextId("order");
+// 输出: {"code": 0, "msg": "success", "data": "1001"}
+
+// 批量生成 ID
+BaseResponse<List<String>> ids = distributedIdApi.getNextId("user", 10);
+
+// 生成带前缀的 ID
+BaseResponse<String> user = distributedIdApi.getNextId("U", "user");
+// 输出: {"code": 0, "msg": "success", "data": "U2001"}
+```
+
 ## 配置说明
 
 ### Leaf 配置项
@@ -138,6 +159,10 @@ BaseResponse<List<String>> resp = distributedIdApi.getNextId("ORD", "order", 5);
 | `leaf.name` | 应用名称，用于标识不同的业务 | - |
 | `leaf.coordinator.type` | 协调器类型：`zookeeper` 或 `etcd` | `zookeeper` |
 | `leaf.snowflake.enable` | 是否启用 Snowflake 算法 | `true` |
+| `leaf.segment-enable` | 是否启用 Segment 模式 | `false` |
+| `leaf.url` | 数据库连接 URL（Segment 模式必需） | - |
+| `leaf.username` | 数据库用户名（Segment 模式必需） | - |
+| `leaf.password` | 数据库密码（Segment 模式必需） | - |
 
 ### ZooKeeper 配置项
 
@@ -157,6 +182,294 @@ BaseResponse<List<String>> resp = distributedIdApi.getNextId("ORD", "order", 5);
 | `infinite.etcd.connect-timeout` | 连接超时时间（毫秒） | `5000` |
 | `infinite.etcd.request-timeout` | 请求超时时间（毫秒） | `5000` |
 | `infinite.etcd.ssl-enabled` | 是否启用 TLS | `false` |
+| `infinite.etcd.retry.enabled` | 是否启用重试机制 | `true` |
+| `infinite.etcd.retry.max-attempts` | 最大重试次数 | `3` |
+| `infinite.etcd.retry.initial-backoff-ms` | 初始退避时间（毫秒） | `100` |
+| `infinite.etcd.retry.max-backoff-ms` | 最大退避时间（毫秒） | `5000` |
+
+## Segment 模式详解
+
+Segment 模式是基于数据库的号段分配方案，参考美团 Leaf 的设计。相比 Snowflake 模式，Segment 模式具有以下特点：
+
+### 优势
+
+- ✅ 不依赖时钟，避免时钟回拨问题
+- ✅ ID 趋势递增，对数据库索引友好
+- ✅ 高性能，双 Buffer 预加载机制
+- ✅ 可自定义步长，灵活控制 ID 增长速度
+- ✅ 支持多业务隔离（不同 key）
+
+### 劣势
+
+- ❌ 依赖数据库，需要额外的数据库表
+- ❌ ID 不是严格递增（多实例并发时）
+- ❌ 需要定期维护数据库
+
+### 工作原理
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Segment 双 Buffer 机制                    │
+│                                                             │
+│  ┌──────────────────┐         ┌──────────────────┐        │
+│  │   Buffer 0       │         │   Buffer 1       │        │
+│  │  [1000-2000]     │◄───────►│  [2000-3000]     │        │
+│  │  current: 1500   │  切换   │  current: 0      │        │
+│  └──────────────────┘         └──────────────────┘        │
+│           │                            ▲                    │
+│           │ 使用到 90%                 │                    │
+│           └────────────────────────────┘                    │
+│                    触发异步加载下一个 Buffer                │
+│                                                             │
+│  ┌─────────────────────────────────────────────────────┐  │
+│  │              数据库 leaf_alloc 表                    │  │
+│  │  biz_tag  │  max_id  │  step  │  update_time       │  │
+│  │  order    │  3000    │  1000  │  2024-01-01        │  │
+│  │  user     │  5000    │  1000  │  2024-01-01        │  │
+│  └─────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 数据库表结构
+
+创建 `leaf_alloc` 表：
+
+```sql
+CREATE TABLE `leaf_alloc` (
+  `biz_tag` VARCHAR(128) NOT NULL COMMENT '业务标识',
+  `max_id` BIGINT(20) NOT NULL DEFAULT 1 COMMENT '当前最大ID',
+  `step` INT(11) NOT NULL COMMENT '步长',
+  `description` VARCHAR(256) DEFAULT NULL COMMENT '业务描述',
+  `update_time` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`biz_tag`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Leaf号段分配表';
+```
+
+初始化业务数据：
+
+```sql
+-- 订单业务
+INSERT INTO leaf_alloc (biz_tag, max_id, step, description) 
+VALUES ('order', 1, 1000, '订单ID');
+
+-- 用户业务
+INSERT INTO leaf_alloc (biz_tag, max_id, step, description) 
+VALUES ('user', 1, 1000, '用户ID');
+
+-- 支付业务
+INSERT INTO leaf_alloc (biz_tag, max_id, step, description) 
+VALUES ('payment', 1, 2000, '支付ID');
+```
+
+### Segment 模式配置
+
+#### 完整配置示例
+
+```yaml
+spring:
+  application:
+    name: order-service
+
+leaf:
+  enable: true
+  name: order-service
+  # 启用 Segment 模式
+  segment-enable: true
+  # 数据库配置
+  url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8&useSSL=false
+  username: root
+  password: your_password
+  
+  # 可选：同时启用 Snowflake 模式
+  snowflake:
+    enable: false
+  coordinator:
+    type: etcd
+
+# 如果同时启用 Snowflake，需要配置协调器
+infinite:
+  etcd:
+    enable: false
+```
+
+#### 仅使用 Segment 模式
+
+```yaml
+leaf:
+  enable: true
+  name: order-service
+  segment-enable: true
+  url: jdbc:mysql://localhost:3306/leaf
+  username: root
+  password: password
+  # 关闭 Snowflake
+  snowflake:
+    enable: false
+```
+
+### Segment API 使用
+
+#### 基础用法
+
+```java
+@Autowired
+private DistributedIdApi distributedIdApi;
+
+// 生成订单 ID
+BaseResponse<String> orderId = distributedIdApi.getNextId("order");
+System.out.println(orderId.getData()); // 输出: 1001
+
+// 生成用户 ID
+BaseResponse<String> userId = distributedIdApi.getNextId("user");
+System.out.println(userId.getData()); // 输出: 1001
+```
+
+#### 批量生成
+
+```java
+// 批量生成 100 个订单 ID
+BaseResponse<List<String>> orderIds = distributedIdApi.getNextId("order", 100);
+// 输出: [1002, 1003, 1004, ..., 1101]
+```
+
+#### 带前缀生成
+
+```java
+// 生成带前缀的订单号
+BaseResponse<String> orderNo = distributedIdApi.getNextId("ORD", "order");
+System.out.println(orderNo.getData()); // 输出: ORD1102
+
+// 批量生成带前缀的用户 ID
+BaseResponse<List<String>> userIds = distributedIdApi.getNextId("U", "user", 10);
+// 输出: [U1001, U1002, U1003, ..., U1010]
+```
+
+### 性能优化
+
+#### 1. 调整步长（step）
+
+根据业务 QPS 调整步长：
+
+```sql
+-- 高频业务（QPS > 1000）
+UPDATE leaf_alloc SET step = 5000 WHERE biz_tag = 'order';
+
+-- 低频业务（QPS < 100）
+UPDATE leaf_alloc SET step = 500 WHERE biz_tag = 'user';
+```
+
+#### 2. 预加载阈值
+
+当前 Segment 使用到 90% 时，会自动异步加载下一个 Segment，确保无缝切换。
+
+#### 3. 并发控制
+
+- 使用 ReadWriteLock 保证线程安全
+- 使用 AtomicBoolean 防止重复加载
+- 双 Buffer 机制避免阻塞
+
+### 监控指标
+
+建议监控以下指标：
+
+```java
+// 当前 Segment 剩余 ID 数量
+long idle = segment.getIdle();
+
+// Buffer 切换次数
+int switchCount = buffer.getSwitchCount();
+
+// 数据库更新频率
+long updateFrequency = System.currentTimeMillis() - buffer.getUpdateTimestamp();
+```
+
+### Segment vs Snowflake 对比
+
+| 特性 | Segment | Snowflake |
+|------|---------|-----------|
+| 依赖 | 数据库 | 协调器（ZooKeeper/etcd） |
+| 性能 | 高（内存操作） | 高（内存操作） |
+| ID 特点 | 趋势递增 | 趋势递增 + 时间戳 |
+| 时钟回拨 | 不受影响 | 需要处理 |
+| 扩展性 | 依赖数据库性能 | 依赖协调器性能 |
+| 运维成本 | 需要维护数据库表 | 需要维护协调器集群 |
+| 适用场景 | 对 ID 递增有要求的业务 | 需要全局唯一 + 时间信息 |
+
+### 最佳实践
+
+#### 1. 业务隔离
+
+不同业务使用不同的 `biz_tag`：
+
+```java
+// 订单业务
+distributedIdApi.getNextId("order");
+
+// 用户业务
+distributedIdApi.getNextId("user");
+
+// 支付业务
+distributedIdApi.getNextId("payment");
+```
+
+#### 2. 步长设置
+
+根据业务 QPS 设置合理的步长：
+
+- 低频业务（QPS < 100）：step = 500
+- 中频业务（QPS 100-1000）：step = 1000
+- 高频业务（QPS > 1000）：step = 5000
+
+#### 3. 数据库连接池
+
+使用连接池提升性能：
+
+```yaml
+leaf:
+  url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8
+  username: root
+  password: password
+  # 建议使用 HikariCP 或 Druid 连接池
+```
+
+#### 4. 定期清理
+
+定期检查和清理不再使用的业务标识：
+
+```sql
+-- 查看所有业务标识
+SELECT biz_tag, max_id, step, update_time FROM leaf_alloc;
+
+-- 删除废弃的业务
+DELETE FROM leaf_alloc WHERE biz_tag = 'deprecated_business';
+```
+
+### 故障处理
+
+#### 数据库连接失败
+
+```java
+try {
+    BaseResponse<String> id = distributedIdApi.getNextId("order");
+} catch (ServerException e) {
+    // 降级方案：使用本地 UUID 或时间戳
+    String fallbackId = UUID.randomUUID().toString();
+}
+```
+
+#### Segment 耗尽
+
+如果 Segment 耗尽且下一个 Buffer 未准备好，会抛出 `SegmentOverflowException`：
+
+```java
+try {
+    BaseResponse<String> id = distributedIdApi.getNextId("order");
+} catch (SegmentOverflowException e) {
+    // 重试或降级
+    Thread.sleep(100);
+    id = distributedIdApi.getNextId("order");
+}
+```
 
 ## API 使用示例
 
@@ -347,20 +660,56 @@ public class ConsulCoordinatorAdapter implements CoordinatorApi {
 
 ## 常见问题
 
-### Q: 如何选择协调器？
+### Snowflake 模式
+
+#### Q: 如何选择协调器？
 
 - **ZooKeeper**：适合已有 ZooKeeper 集群的环境，功能成熟稳定
 - **etcd**：适合云原生环境，性能更优，运维更简单
 
-### Q: 协调器挂了怎么办？
+#### Q: 协调器挂了怎么办？
 
 - Worker ID 已缓存到本地文件，应用重启后可继续使用
 - 协调器恢复后，应用会自动重新连接
 
-### Q: 可以同时使用多个协调器吗？
+#### Q: 可以同时使用多个协调器吗？
 
 - 不可以，每个应用实例只能选择一种协调器
 - 但不同应用可以选择不同的协调器
+
+### Segment 模式
+
+#### Q: Segment 和 Snowflake 可以同时使用吗？
+
+- 可以，两种模式可以同时启用
+- 通过不同的业务 key 区分使用场景
+
+#### Q: 数据库挂了怎么办？
+
+- 当前 Buffer 中的 ID 仍可继续使用
+- 建议配置数据库主从或集群保证高可用
+- 可以实现降级方案（如使用 UUID）
+
+#### Q: 如何保证 ID 的连续性？
+
+- Segment 模式不保证严格连续
+- 多实例并发时，ID 是趋势递增的
+- 如需严格连续，建议单实例部署
+
+#### Q: step 设置多大合适？
+
+- 根据业务 QPS 设置：step = QPS × 预加载时间（秒）
+- 例如：QPS 1000，预加载 10 秒，step = 10000
+- 建议最小 500，最大 10000
+
+#### Q: 如何迁移已有业务？
+
+```sql
+-- 设置起始 ID 为当前最大 ID + 1
+UPDATE leaf_alloc 
+SET max_id = (SELECT MAX(id) FROM your_business_table) + 1 
+WHERE biz_tag = 'your_business';
+```
 
 ## 参考文档
 

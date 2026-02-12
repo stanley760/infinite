@@ -104,6 +104,10 @@ public class BaseResponse<T> implements Serializable {
         return error(rc.getCode(), rc.getMsg(), null);
     }
 
+    public static <T> BaseResponse<T> error(String msg) {
+        return error(ResultCodeEnum.RESULT_ERROR.getCode(), msg, null);
+    }
+
     public static <T> BaseResponse<T> error(String msg, T data) {
         return error(ResultCodeEnum.RESULT_ERROR.getCode(), msg, data);
     }

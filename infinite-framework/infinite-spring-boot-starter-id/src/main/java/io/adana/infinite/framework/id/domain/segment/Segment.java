@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.id.domain.segment;
 
+import io.adana.infinite.framework.id.exception.SegmentOverflowException;
+
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -68,5 +70,27 @@ public class Segment {
 
     public void setRandomStep(int randomStep) {
         this.randomStep = randomStep;
+    }
+
+    /**
+     * Check if current segment is full
+     *
+     * @return true if segment has no more IDs available
+     */
+    public boolean isFull() {
+        return value.get() >= max;
+    }
+
+    /**
+     * Update segment with new values (thread-safe)
+     *
+     * @param newValue new starting value
+     * @param newMax   new maximum value
+     * @param newStep  new step size
+     */
+    public synchronized void updateSegment(long newValue, long newMax, int newStep) {
+        this.value.set(newValue);
+        this.max = newMax;
+        this.step = newStep;
     }
 }
