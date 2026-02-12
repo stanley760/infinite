@@ -3,7 +3,6 @@ package io.adana.infinite.id;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
-import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -12,6 +11,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
@@ -23,14 +23,12 @@ import java.util.List;
 @ActiveProfiles(profiles = "dev")
 @RunWith(SpringRunner.class)
 @SpringBootApplication(scanBasePackages = "io.adana.infinite")
-@SpringBootTest(classes = DistributedIdTestApplication.class)
+@SpringBootTest
+@TestPropertySource(locations = "classpath:application-dev.yml")
 public class DistributedIdTestApplication {
 
     @Autowired
     private DistributedIdApi distributedIdApi;
-
-    @Autowired
-    private ZookeeperProperties zookeeperProperties;
 
     public static void main(String[] args) {
         SpringApplication.run(DistributedIdTestApplication.class, args);
@@ -68,11 +66,6 @@ public class DistributedIdTestApplication {
     public void generateMultiIdWithPrefix() {
         BaseResponse<List<String>> resp = distributedIdApi.getNextId("U", "user", 5);
         log.info(JacksonUtil.toJsonString(resp));
-    }
-
-    @Test
-    public void loadProperties() {
-        log.info("zookeeper: {}", JacksonUtil.toJsonString(zookeeperProperties));
     }
 
 }

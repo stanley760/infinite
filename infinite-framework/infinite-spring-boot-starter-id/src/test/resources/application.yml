@@ -1,0 +1,39 @@
+# 基础配置 - 所有环境共享
+# 关键的 enable 开关放在这里，确保自动配置能正确评估
+server:
+  port: 9090
+  servlet:
+    context-path: /infinite-distributed-id
+
+# 环境特定的详细配置
+infinite:
+  etcd:
+    enable: true
+    endpoints: http://localhost:2379
+    connect-timeout: 5000
+    request-timeout: 5000
+
+leaf:
+  name: distributed_id_test
+  enable: true
+  coordinator:
+    type: etcd
+  snowflake:
+    enable: true
+
+#---
+## Zookeeper Profile
+#spring:
+#  config:
+#    activate:
+#      on-profile: zk
+#
+#infinite:
+#  etcd:
+#    enable: false
+#  zookeeper:
+#    enable: true
+#
+#leaf:
+#  coordinator:
+#    type: zookeeper

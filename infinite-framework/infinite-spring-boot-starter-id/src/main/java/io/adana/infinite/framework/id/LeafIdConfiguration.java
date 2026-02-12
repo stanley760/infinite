@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.id;
 
+import io.adana.infinite.framework.etcd.EtcdGlobalConfiguration;
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.id.coordinator.CoordinatorApi;
 import io.adana.infinite.framework.id.coordinator.EtcdCoordinatorAdapter;
@@ -9,8 +10,11 @@ import io.adana.infinite.framework.id.service.IdGenerator;
 import io.adana.infinite.framework.id.service.SnowflakeService;
 import io.adana.infinite.framework.id.snowflake.SnowflakeIdGenerator;
 import io.adana.infinite.framework.id.snowflake.SnowflakeInitialize;
+import io.adana.infinite.framework.zookeeper.ZkGlobalConfiguration;
 import io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -23,6 +27,7 @@ import org.springframework.core.env.Environment;
  * @version: 1.0
  */
 @AutoConfiguration
+@AutoConfigureAfter(value = {EtcdGlobalConfiguration.class, ZkGlobalConfiguration.class})
 @EnableConfigurationProperties(LeafProperties.class)
 public class LeafIdConfiguration {
 
@@ -30,8 +35,11 @@ public class LeafIdConfiguration {
      * ZooKeeper 协调器适配器
      */
     @Bean
-    @ConditionalOnProperty(value = "leaf.coordinator.type", havingValue = "zookeeper", matchIfMissing = true)
-    public ZookeeperCoordinatorAdapter zookeeperCoordinatorAdapter(ZookeeperCuratorApi zookeeperCuratorApi) {
+    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "zookeeper", matchIfMissing = false)
+    public CoordinatorApi zookeeperCoordinatorAdapter(@Autowired(required = false) ZookeeperCuratorApi zookeeperCuratorApi) {
+        if (zookeeperCuratorApi == null) {
+            throw new IllegalStateException("ZookeeperCuratorApi bean is not available. Please ensure infinite.zookeeper.enable=true and zookeeper configuration is correct.");
+        }
         return new ZookeeperCoordinatorAdapter(zookeeperCuratorApi);
     }
 
@@ -39,9 +47,12 @@ public class LeafIdConfiguration {
      * etcd 协调器适配器
      */
     @Bean
-    @ConditionalOnProperty(value = "leaf.coordinator.type", havingValue = "etcd")
-    public EtcdCoordinatorAdapter etcdCoordinatorAdapter(
-            EtcdClientApi etcdClient) {
+    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "etcd", matchIfMissing = false)
+    public CoordinatorApi etcdCoordinatorAdapter(
+            @Autowired(required = false) EtcdClientApi etcdClient) {
+        if (etcdClient == null) {
+            throw new IllegalStateException("EtcdClientApi bean is not available. Please ensure infinite.etcd.enable=true and etcd configuration is correct.");
+        }
         return new EtcdCoordinatorAdapter(etcdClient);
     }
 

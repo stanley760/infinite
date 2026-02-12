@@ -17,7 +17,6 @@ import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.PutOption;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -32,7 +31,6 @@ import java.util.stream.Collectors;
  * @date 2024-02-11
  */
 @Slf4j
-@Component
 public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     private final Client client;

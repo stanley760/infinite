@@ -15,7 +15,6 @@ import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;
 import org.apache.zookeeper.data.Stat;
 import org.springframework.core.env.Environment;
-import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -26,7 +25,6 @@ import java.util.List;
  * @description zookeeper operations using curator.
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class ZkCuratorService implements ZookeeperCuratorApi {
 
@@ -34,6 +32,11 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
     private final CuratorFramework curatorFramework;
 
     private final Environment env;
+
+    private static void checkParam(String path, String data) {
+        Asserts.isFalse(StringUtils.isBlank(path)).throwException(ZookeeperException.NODE_PATH_NOT_BE_EMPTY);
+        Asserts.isFalse(StringUtils.isBlank(data)).throwException(ZookeeperException.DATA_NOT_BE_EMPTY);
+    }
 
     /**
      * create a new node.
@@ -78,11 +81,6 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
                 .withMode(nodeType)
                 // set the data for the node of the given path.
                 .forPath(formatPath + "/" + instance, data.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static void checkParam(String path, String data) {
-        Asserts.isFalse(StringUtils.isBlank(path)).throwException(ZookeeperException.NODE_PATH_NOT_BE_EMPTY);
-        Asserts.isFalse(StringUtils.isBlank(data)).throwException(ZookeeperException.DATA_NOT_BE_EMPTY);
     }
 
     /**

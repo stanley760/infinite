@@ -3,12 +3,11 @@ package io.adana.infinite.framework.etcd;
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import io.adana.infinite.framework.etcd.service.EtcdClientServiceImpl;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 
 import java.util.Objects;
 
@@ -17,8 +16,7 @@ import java.util.Objects;
  * @description etcd global configuration
  * @date 2024-02-11
  */
-@Configuration
-@ComponentScan(basePackageClasses = EtcdGlobalConfiguration.class)
+@AutoConfiguration
 @ConditionalOnProperty(value = "infinite.etcd.enable", havingValue = "true")
 @EnableConfigurationProperties(EtcdProperties.class)
 public class EtcdGlobalConfiguration {
@@ -28,7 +26,7 @@ public class EtcdGlobalConfiguration {
     private final org.springframework.core.env.Environment env;
 
     public EtcdGlobalConfiguration(EtcdProperties etcdProperties,
-                                    org.springframework.core.env.Environment env) {
+                                   org.springframework.core.env.Environment env) {
         this.etcdProperties = etcdProperties;
         this.env = env;
     }
@@ -38,7 +36,7 @@ public class EtcdGlobalConfiguration {
      *
      * @return {@link EtcdClientServiceImpl}
      */
-    @Bean(initMethod = "init", destroyMethod = "close")
+    @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public EtcdClientServiceImpl etcdClient() {
         Objects.requireNonNull(etcdProperties, "etcd properties cannot be null");

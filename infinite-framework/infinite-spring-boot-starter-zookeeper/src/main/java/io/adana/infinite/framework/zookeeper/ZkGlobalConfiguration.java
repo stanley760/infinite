@@ -7,11 +7,11 @@ import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.framework.CuratorFrameworkFactory;
 import org.apache.curator.retry.ExponentialBackoffRetry;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 import java.util.Objects;
@@ -21,9 +21,9 @@ import java.util.Objects;
  * @author sakura
  * @description zookeeper global configuration.
  */
-@Configuration
-@ComponentScan(basePackageClasses = ZkGlobalConfiguration.class)
-@ConditionalOnProperty(value = "infinite.zookeeper.enable",havingValue = "true")
+@AutoConfiguration
+@ConditionalOnProperty(value = "infinite.zookeeper.enable", havingValue = "true")
+@EnableConfigurationProperties(ZookeeperProperties.class)
 public class ZkGlobalConfiguration {
 
     private final ZookeeperProperties zkProperties;
@@ -54,7 +54,7 @@ public class ZkGlobalConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ZookeeperCuratorApi zookeeperTemplate(CuratorFramework framework) {
+    public ZookeeperCuratorApi zookeeperCuratorApi(CuratorFramework framework) {
         return new ZkCuratorService(framework, env);
     }
 }

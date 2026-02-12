@@ -3,7 +3,6 @@ package io.adana.infinite.framework.zookeeper.domain;
 import io.adana.infinite.framework.zookeeper.constant.ZookeeperConstant;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -15,7 +14,6 @@ import java.io.Serializable;
  * @description ZookeeperProperties
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = ZookeeperConstant.INFINITE_ZK_PREFIX_NAME)
 public class ZookeeperProperties implements Serializable {
 

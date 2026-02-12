@@ -3,7 +3,6 @@ package io.adana.infinite.framework.etcd.domain;
 import io.adana.infinite.framework.etcd.constant.EtcdConstant;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,7 +13,6 @@ import java.io.Serializable;
  * @date 2024-02-11
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = EtcdConstant.INFINITE_ETCD_PREFIX_NAME)
 public class EtcdProperties implements Serializable {
 
