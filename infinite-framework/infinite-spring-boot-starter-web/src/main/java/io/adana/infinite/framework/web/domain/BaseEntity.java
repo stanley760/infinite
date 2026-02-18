@@ -2,6 +2,7 @@ package io.adana.infinite.framework.web.domain;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.core.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -50,7 +51,12 @@ public class BaseEntity<T extends Model<T>> extends Model<T> {
      */
     @Column(value = "updater_name")
     protected String updaterName;
-    @Id
+
+    /**
+     * the primary key identification.
+     * Uses custom distributed ID generator from infinite-spring-boot-starter-id module.
+     */
+    @Id(keyType = KeyType.Generator, value = "definedId")
     private Long id;
     /**
      * the flag which represents that is deleted.

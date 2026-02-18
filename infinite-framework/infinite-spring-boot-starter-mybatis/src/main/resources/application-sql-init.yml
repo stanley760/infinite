@@ -1,0 +1,32 @@
+# SQL 脚本自动执行配置示例
+# 将此配置添加到你的 application.yml 或 application-dev.yml 中
+
+infinite:
+  mybatis:
+    sql:
+      # 是否启用 SQL 脚本自动执行（默认 false）
+      enabled: true
+      
+      # 执行出错时是否继续（默认 false）
+      # true: 遇到错误继续执行后续脚本
+      # false: 遇到错误立即停止
+      continue-on-error: false
+      
+      # SQL 文件编码（默认 UTF-8）
+      encoding: UTF-8
+      
+      # SQL 语句分隔符（默认 ;）
+      separator: ;
+      
+      # Schema 脚本位置（DDL 脚本，如建表语句）
+      # 支持多个路径，按数组顺序执行
+      schema-locations:
+        - classpath*:db/schema/**/*.sql
+        # 可以添加更多路径
+        # - classpath*:sql/schema/**/*.sql
+      
+      # Data 脚本位置（DML 脚本，如初始化数据）
+      data-locations:
+        - classpath*:db/data/**/*.sql
+        # 可以添加更多路径
+        # - classpath*:sql/data/**/*.sql
