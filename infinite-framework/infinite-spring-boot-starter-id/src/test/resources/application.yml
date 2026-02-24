@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: infinite-distributed-id
+  profiles:
+    active: dev
+
+infinite:
+  etcd:
+    enable: true
+
+leaf:
+  enable: true

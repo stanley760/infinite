@@ -1,0 +1,210 @@
+package io.adana.infinite.framework.rpc.manager;
+
+import io.adana.infinite.framework.rpc.endpoint.ServiceBeanInfo;
+import io.adana.infinite.framework.rpc.endpoint.ServiceBeanInfo.ServiceStatus;
+import io.adana.infinite.framework.rpc.event.ServiceOfflineEvent;
+import io.adana.infinite.framework.rpc.event.ServiceOnlineEvent;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.spring.ServiceBean;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.ApplicationContext;
+
+import jakarta.annotation.PostConstruct;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Dubbo 服务生命周期管理器
+ * 负责管理 Dubbo ServiceBean 的上线、下线、状态查询等操作
+ *
+ * @author infinite
+ */
+@Slf4j
+public class DubboServiceLifecycleManager {
+
+    private final ApplicationContext applicationContext;
+    private final ApplicationEventPublisher eventPublisher;
+
+    /**
+     * 服务状态缓存
+     * key: serviceKey (interface:version:group)
+     * value: 服务状态
+     */
+    private final Map<String, ServiceStatus> serviceStatusCache = new ConcurrentHashMap<>();
+
+    /**
+     * 服务 Bean 缓存
+     */
+    private Map<String, ServiceBean<?>> serviceBeanCache = new ConcurrentHashMap<>();
+
+    public DubboServiceLifecycleManager(ApplicationContext applicationContext,
+                                        ApplicationEventPublisher eventPublisher) {
+        this.applicationContext = applicationContext;
+        this.eventPublisher = eventPublisher;
+    }
+
+    /**
+     * 初始化服务缓存
+     */
+    @PostConstruct
+    public void initServiceCache() {
+        Map<String, ServiceBean> serviceBeans = applicationContext.getBeansOfType(ServiceBean.class);
+        for (Map.Entry<String, ServiceBean> entry : serviceBeans.entrySet()) {
+            ServiceBean<?> serviceBean = entry.getValue();
+            String serviceKey = buildServiceKey(serviceBean);
+            serviceBeanCache.put(serviceKey, serviceBean);
+            // 初始化状态，如果已导出则为在线，否则为离线
+            ServiceStatus status = serviceBean.isExported() ? ServiceStatus.ONLINE : ServiceStatus.OFFLINE;
+            serviceStatusCache.put(serviceKey, status);
+        }
+        log.info("DubboServiceLifecycleManager initialized with {} services", serviceBeanCache.size());
+    }
+
+    /**
+     * 获取所有 Dubbo 服务
+     *
+     * @return 服务信息列表
+     */
+    public Map<String, ServiceBeanInfo> getAllServices() {
+        Map<String, ServiceBeanInfo> result = new LinkedHashMap<>();
+        for (Map.Entry<String, ServiceBean<?>> entry : serviceBeanCache.entrySet()) {
+            String serviceKey = entry.getKey();
+            ServiceBean<?> serviceBean = entry.getValue();
+            result.put(serviceKey, buildServiceInfo(serviceKey, serviceBean));
+        }
+        return result;
+    }
+
+    /**
+     * 获取服务状态
+     *
+     * @param serviceKey 服务唯一标识
+     * @return 服务状态
+     */
+    public ServiceStatus getServiceStatus(String serviceKey) {
+        return serviceStatusCache.getOrDefault(serviceKey, ServiceStatus.OFFLINE);
+    }
+
+    /**
+     * 上线指定服务
+     *
+     * @param serviceKey 服务唯一标识
+     * @throws IllegalArgumentException 如果服务不存在
+     */
+    public void onlineService(String serviceKey) {
+        ServiceBean<?> serviceBean = serviceBeanCache.get(serviceKey);
+        if (serviceBean == null) {
+            throw new IllegalArgumentException("Service not found: " + serviceKey);
+        }
+
+        if (serviceBean.isExported()) {
+            log.info("Service already exported: {}", serviceKey);
+            return;
+        }
+
+        try {
+            serviceBean.export();
+            serviceStatusCache.put(serviceKey, ServiceStatus.ONLINE);
+            ServiceBeanInfo serviceInfo = buildServiceInfo(serviceKey, serviceBean);
+            eventPublisher.publishEvent(new ServiceOnlineEvent(this, serviceInfo));
+            log.info("Service online success: {}", serviceKey);
+        } catch (Exception e) {
+            log.error("Service online failed: {}", serviceKey, e);
+            throw new RuntimeException("Failed to online service: " + serviceKey, e);
+        }
+    }
+
+    /**
+     * 下线指定服务
+     *
+     * @param serviceKey 服务唯一标识
+     * @throws IllegalArgumentException 如果服务不存在
+     */
+    public void offlineService(String serviceKey) {
+        ServiceBean<?> serviceBean = serviceBeanCache.get(serviceKey);
+        if (serviceBean == null) {
+            throw new IllegalArgumentException("Service not found: " + serviceKey);
+        }
+
+        if (!serviceBean.isExported()) {
+            log.info("Service already unexported: {}", serviceKey);
+            return;
+        }
+
+        try {
+            serviceBean.unexport();
+            serviceStatusCache.put(serviceKey, ServiceStatus.OFFLINE);
+            ServiceBeanInfo serviceInfo = buildServiceInfo(serviceKey, serviceBean);
+            eventPublisher.publishEvent(new ServiceOfflineEvent(this, serviceInfo));
+            log.info("Service offline success: {}", serviceKey);
+        } catch (Exception e) {
+            log.error("Service offline failed: {}", serviceKey, e);
+            throw new RuntimeException("Failed to offline service: " + serviceKey, e);
+        }
+    }
+
+    /**
+     * 上线所有服务
+     */
+    public void onlineAllServices() {
+        for (String serviceKey : serviceBeanCache.keySet()) {
+            try {
+                onlineService(serviceKey);
+            } catch (Exception e) {
+                log.error("Failed to online service: {}", serviceKey, e);
+            }
+        }
+    }
+
+    /**
+     * 下线所有服务
+     */
+    public void offlineAllServices() {
+        for (String serviceKey : serviceBeanCache.keySet()) {
+            try {
+                offlineService(serviceKey);
+            } catch (Exception e) {
+                log.error("Failed to offline service: {}", serviceKey, e);
+            }
+        }
+    }
+
+    /**
+     * 构建服务唯一标识
+     *
+     * @param serviceBean 服务 Bean
+     * @return 服务唯一标识
+     */
+    private String buildServiceKey(ServiceBean<?> serviceBean) {
+        String interfaceName = serviceBean.getInterface();
+        String version = serviceBean.getVersion() != null ? serviceBean.getVersion() : "0.0.0";
+        String group = serviceBean.getGroup() != null ? serviceBean.getGroup() : "default";
+        return interfaceName + ":" + version + ":" + group;
+    }
+
+    /**
+     * 构建服务信息
+     *
+     * @param serviceKey  服务唯一标识
+     * @param serviceBean 服务 Bean
+     * @return 服务信息
+     */
+    private ServiceBeanInfo buildServiceInfo(String serviceKey, ServiceBean<?> serviceBean) {
+        Map<String, String> parameters = new HashMap<>();
+        if (serviceBean.getParameters() != null) {
+            parameters.putAll(serviceBean.getParameters());
+        }
+
+        return ServiceBeanInfo.builder()
+                .serviceKey(serviceKey)
+                .interfaceName(serviceBean.getInterface())
+                .version(serviceBean.getVersion())
+                .group(serviceBean.getGroup())
+                .status(getServiceStatus(serviceKey))
+                .exported(serviceBean.isExported())
+                .protocol(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getName() : null)
+                .port(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getPort() : null)
+                .parameters(parameters)
+                .build();
+    }
+}

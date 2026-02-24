@@ -1,0 +1,22 @@
+server:
+  port: 9090
+  servlet:
+    context-path: /infinite-distributed-id
+
+infinite:
+  etcd:
+    endpoints: http://localhost:2379
+    connect-timeout: 10000
+    request-timeout: 10000
+    retry:
+      enabled: true
+      max-attempts: 5
+      initial-backoff-ms: 200
+      max-backoff-ms: 3000
+
+leaf:
+  name: distributed_id_test
+  coordinator:
+    type: etcd
+  snowflake:
+    enable: true

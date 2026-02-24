@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.adana</groupId>
+        <artifactId>infinite</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <packaging>pom</packaging>
+    <artifactId>infinite-framework</artifactId>
+    <description>
+        common framework dependencies in project.
+        1.related with dubbo, job, distributed middlewares, etc.
+        2.common utils class by reducing repeated code.
+    </description>
+    <url>https://github.com/stanley760/infinite</url>
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <modules>
+        <module>infinite-common</module>
+        <module>infinite-spring-boot-starter-cache</module>
+        <module>infinite-spring-boot-starter-rpc</module>
+        <module>infinite-spring-boot-starter-id</module>
+        <module>infinite-spring-boot-starter-job</module>
+        <module>infinite-spring-boot-starter-lock</module>
+        <module>infinite-spring-boot-starter-msg</module>
+        <module>infinite-spring-boot-starter-mybatis</module>
+        <module>infinite-spring-boot-starter-registercenter</module>
+        <module>infinite-spring-boot-starter-security</module>
+        <module>infinite-spring-boot-starter-web</module>
+        <module>infinite-spring-boot-starter-zookeeper</module>
+        <module>infinite-spring-boot-starter-etcd</module>
+    </modules>
+</project>

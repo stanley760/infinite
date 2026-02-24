@@ -1,4 +1,0 @@
-org.springframework.cloud.bootstrap.BootstrapConfiguration=\
-io.adana.infinite.common.center.nacos.CustomerNacosConfigBootstrapConfiguration
-org.springframework.context.ApplicationContextInitializer=\
-io.adana.infinite.common.center.nacos.NacosApplicationContextInitializer

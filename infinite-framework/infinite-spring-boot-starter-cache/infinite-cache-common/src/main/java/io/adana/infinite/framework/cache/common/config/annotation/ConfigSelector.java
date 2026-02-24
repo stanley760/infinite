@@ -1,0 +1,27 @@
+package io.adana.infinite.framework.cache.common.config.annotation;
+
+import io.adana.infinite.framework.cache.common.config.CacheAspectConfiguration;
+import io.adana.infinite.framework.cache.common.config.CacheProxyConfiguration;
+import org.springframework.context.annotation.AdviceMode;
+import org.springframework.context.annotation.AdviceModeImportSelector;
+import org.springframework.context.annotation.AutoProxyRegistrar;
+
+/**
+ * @author stanley
+ * @description:
+ * @datetime 2025-06-20 9:27
+ * @version: 1.0
+ */
+public class ConfigSelector extends AdviceModeImportSelector<EnableMethodCache> {
+
+    @Override
+    protected String[] selectImports(AdviceMode adviceMode) {
+        return switch (adviceMode) {
+            case PROXY -> new String[] {
+                    AutoProxyRegistrar.class.getName(),
+                    CacheProxyConfiguration.class.getName()
+            };
+            case ASPECTJ ->  new String[]{CacheAspectConfiguration.class.getName()};
+        };
+    }
+}

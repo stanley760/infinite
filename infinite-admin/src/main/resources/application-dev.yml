@@ -10,6 +10,14 @@ spring:
     username: root
     password: 123456
 
+# SQL 脚本自动执行配置（开发环境启用）
+infinite:
+  mybatis:
+    sql:
+      enabled: true  # 启用 SQL 脚本自动执行
+      continue-on-error: false  # 遇到错误立即停止
+      encoding: UTF-8
+
 dubbo:
   scan:
     base-packages: io.adana.infinite.admin.service
