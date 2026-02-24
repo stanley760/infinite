@@ -41,7 +41,7 @@ public class RedisLockServiceImpl implements DistributedLockService<String> {
      * @return {@link java.lang.String}
      */
     @Override
-    public String acquire(String key, String value, long expireTime, long acquireLockTimeout) {
+    public String acquire(String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
         long expire = expireTime <= 0 ? properties.getExpire() : expireTime;
 
         DefaultRedisScript<String> script = new DefaultRedisScript<>();

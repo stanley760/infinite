@@ -13,6 +13,7 @@ import io.etcd.jetcd.Client;
 import io.etcd.jetcd.KV;
 import io.etcd.jetcd.Lease;
 import io.etcd.jetcd.kv.GetResponse;
+import io.etcd.jetcd.lease.LeaseGrantResponse;
 import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.PutOption;
 import io.grpc.Status;
@@ -22,7 +23,6 @@ import org.springframework.core.env.Environment;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -297,10 +297,10 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     @Override
     public Long grantLease(long ttlSeconds) throws Exception {
-        CompletableFuture<io.etcd.jetcd.lease.LeaseGrantResponse> future =
+        CompletableFuture<LeaseGrantResponse> future =
                 leaseClient.grant(ttlSeconds);
 
-        io.etcd.jetcd.lease.LeaseGrantResponse response = executeWithRetry(() -> future, "grantLease: " + ttlSeconds + "s");
+        LeaseGrantResponse response = executeWithRetry(() -> future, "grantLease: " + ttlSeconds + "s");
         long leaseId = response.getID();
 
         log.info("Granted etcd lease: {} with TTL: {}s", leaseId, ttlSeconds);

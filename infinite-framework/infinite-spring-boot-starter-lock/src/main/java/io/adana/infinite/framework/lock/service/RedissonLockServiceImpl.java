@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.lock.service;
 
 import io.adana.infinite.framework.common.exception.Asserts;
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.function.FunctionUtils;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;
 import lombok.RequiredArgsConstructor;
@@ -34,17 +35,16 @@ public class RedissonLockServiceImpl implements DistributedLockService<RLock> {
      * @return {@link org.redisson.api.RLock}
      */
     @Override
-    public RLock acquire(String key, String value, long expireTime, long acquireLockTimeout) {
+    public RLock acquire(String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
         RLock instance = redissonClient.getLock(key + value);
         Asserts.isFalse(Objects.isNull(instance)).throwException(DistributedLockException.INSTANCE_NOT_NULL);
         try {
             boolean result = instance.tryLock(acquireLockTimeout, expireTime, TimeUnit.MILLISECONDS);
             return result ? instance : null;
         } catch (Exception e) {
-            log.info("acquire lock error: ", e);
-            Thread.currentThread().interrupt();
+            log.error("acquire lock error: ", e);
+            throw new ServerException("acquire lock error", e);
         }
-        return null;
     }
 
     /**

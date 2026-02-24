@@ -2,6 +2,7 @@ package io.adana.infinite.framework.lock.service;
 
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.Asserts;
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.lock.condition.InfiniteZkCondition;
 import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;
@@ -52,8 +53,8 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
             boolean result = mutex.acquire(acquireLockTimeout, TimeUnit.MILLISECONDS);
             return result ? mutex : null;
         } catch (Exception e) {
-            log.info("acquiring the lock that errors:" ,e);
-            return null;
+            log.error("acquiring the lock that errors:" ,e);
+            throw new ServerException("acquiring the the lock that errors:", e);
         }
     }
 

@@ -72,7 +72,7 @@ public class DistributedLockFactory implements InitializingBean {
                 countDownLatch.countDown();
                 TimeUnit.MILLISECONDS.sleep(retryIntervalTimeout);
             }while (System.currentTimeMillis() - currentTime < acquireLockTimeout);
-        } catch (InterruptedException e) {
+        } catch (Exception e) {
             log.info("acquiring the lock errors:", e);
             Thread.currentThread().interrupt();
             throw new ServerException("try to acquiring the lock have an error. check and find item stack information.");

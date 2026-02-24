@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.lock.service;
 
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.KeyValue;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
@@ -35,7 +36,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
     private static final ScheduledExecutorService LEASE_KEEP_ALIVE_EXECUTOR = Executors.newSingleThreadScheduledExecutor();
 
     @Override
-    public Long acquire(String key, String value, long expireTime, long acquireLockTimeout) {
+    public Long acquire(String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
         long expire = expireTime <= 0 ? properties.getExpire() : expireTime;
         String lockPath = LOCK_PATH_PREFIX + key;
 
@@ -59,7 +60,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
                     // 节点不存在，尝试创建（带有租约的临时节点）
                     Long leaseId = etcdClientApi.grantLease(adjustedLeaseTtl);
                     String path = etcdClientApi.createNode(lockPath, value);
-                    log.debug("Acquired Etcd lock: {} with lease: {}", key, leaseId);
+                    log.debug("Acquired Etcd lock: {} with lease: {}, path:{}", key, leaseId, path);
 
                     // 启动租约保活机制，处理网络分区
                     startLeaseKeepAlive(key, leaseId, adjustedLeaseTtl);
@@ -74,17 +75,16 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
                 // 等待一段时间后重试
                 TimeUnit.MILLISECONDS.sleep(properties.getRetryIntervalTimeout());
             } catch (Exception e) {
-                log.warn("Failed to acquire lock {}: {}", key, e.getMessage());
                 try {
                     TimeUnit.MILLISECONDS.sleep(properties.getRetryIntervalTimeout());
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                 }
+                throw new ServerException(String.format("Failed to acquire lock %s: %s", key, e.getMessage()));
             }
         }
 
-        log.warn("Failed to acquire lock {} within timeout {}ms", key, acquireLockTimeout);
-        return null;
+        throw new ServerException(String.format("Failed to acquire lock %s within timeout %s ms", key, acquireLockTimeout));
     }
 
     /**
@@ -106,7 +106,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
             } catch (Exception e) {
                 log.warn("Failed to keep alive Etcd lease for lock {}: {}", key, e.getMessage());
                 // 如果保活失败，可能是网络分区，尝试重新连接
-                tryReconnect(key, leaseId, leaseTtl);
+                tryReconnect(key, leaseId);
             }
         }, keepAliveInterval, keepAliveInterval, TimeUnit.MILLISECONDS);
     }
@@ -114,10 +114,11 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
     /**
      * 尝试重新连接并重新获取租约，处理网络分区场景
      */
-    private void tryReconnect(String key, Long leaseId, long leaseTtl) {
+    private void tryReconnect(String key, Long leaseId) {
         for (int i = 0; i < 3; i++) {
             try {
-                TimeUnit.SECONDS.sleep(1 << i); // 指数退避重试
+                // 指数退避重试
+                TimeUnit.SECONDS.sleep(1 << i);
                 etcdClientApi.keepAlive(leaseId);
                 log.debug("Reconnected and kept alive Etcd lease for lock {}: {}", key, leaseId);
                 return;

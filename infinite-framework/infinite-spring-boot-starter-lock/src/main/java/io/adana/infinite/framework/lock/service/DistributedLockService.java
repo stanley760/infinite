@@ -16,7 +16,7 @@ public interface DistributedLockService<T> {
      * @param acquireLockTimeout the max time that allow to acquire the lock.
      * @return {@link java.lang.Object}
      */
-    T acquire(String key,String value, long expireTime, long acquireLockTimeout);
+    T acquire(String key,String value, long expireTime, long acquireLockTimeout) throws Exception;
 
     /**
      * the function of release the special lock.

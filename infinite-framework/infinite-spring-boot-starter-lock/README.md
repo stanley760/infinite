@@ -1,7 +1,7 @@
 ## 分布式锁
 #### features:
 <ol>
-    <li>采用策略模式分别实现redis、redisson、zookeeper的分布式</li>
+    <li>采用策略模式分别实现redis、redisson、zookeeper、etcd的分布式</li>
     <li>使用aop实现java注解+ yaml配置快速上手</li>
 </ol>
 
@@ -68,10 +68,35 @@ spring:
     timeout: 6000
 
 ```
+##### 2.3 使用 Etcd 分布式锁需要额外配置
+```yaml
+infinite:
+  etcd:
+    enable: true
+    endpoints: http://localhost:2379,http://localhost:2380
+    connect-timeout: 5000
+    request-timeout: 5000
+    idle-timeout: 30000
+    ssl-enabled: false
+    lease-ttl: 30
+    retry:
+      enabled: true
+      max-attempts: 3
+      initial-backoff-ms: 100
+      max-backoff-ms: 5000
+```
+引入 infinite-spring-boot-starter-etcd:
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-etcd</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+```
 #### 3. 使用注解@DistributedLock给业务代码赋能
 ```java
 @DistributedLock(value = "pushOrder", names = {"#params.id"}, expire = 5000, lockReleaseAutomatically = true)
 public void pushOrder(OrderParams params) {
-    
+
 }
 ```
