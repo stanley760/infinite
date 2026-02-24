@@ -9,6 +9,7 @@ import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.framework.lock.domain.po.DistributedLockInfo;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;
 import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
+import io.adana.infinite.framework.lock.service.DistributedLockService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -60,8 +61,10 @@ public class DistributedLockAspect {
                     .concat(SymbolConstant.SYMBOL_HASH)
                     .concat(keyBuilder.assembleDistributedLockKey(joinPoint, distributedLock.names()));
             // acquire the lock
+            @SuppressWarnings("unchecked")
+            Class<? extends DistributedLockService<?>> lockServiceClass = (Class<? extends DistributedLockService<?>>) distributedLock.lockService();
             lockInfo = factory.acquire(lockName, distributedLock.value(), distributedLock.expire(),
-                    distributedLock.acquireLockTimeout(), distributedLock.lockService());
+                    distributedLock.acquireLockTimeout(), lockServiceClass);
             Asserts.isFalse(Objects.isNull(lockInfo)).throwException(DistributedLockException.ACQUIRE_LOCK_FAILURE);
             return joinPoint.proceed();
         } finally {

@@ -28,10 +28,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * @version: 1.0
  */
 @Slf4j
-@SuppressWarnings("unchecked")
 public class DistributedLockFactory implements InitializingBean {
 
-    private static final Map<Class<? extends DistributedLockService>, DistributedLockService<?>> SERVICE_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<? extends DistributedLockService<?>>, DistributedLockService<?>> SERVICE_CACHE = new ConcurrentHashMap<>();
 
     @Setter
     private DistributedLockProperties lockProperties;
@@ -51,16 +50,16 @@ public class DistributedLockFactory implements InitializingBean {
      * @param serviceParams lock implementations
      * @return {@link DistributedLockInfo}
      */
-    public DistributedLockInfo acquire(String key, String value, long expireTime, long acquireLockTimeout, Class<? extends DistributedLockService> serviceParams) {
+    public DistributedLockInfo<?> acquire(String key, String value, long expireTime, long acquireLockTimeout, Class<? extends DistributedLockService<?>> serviceParams) {
         expireTime = expireTime < 0 ? lockProperties.getExpire() : expireTime;
         acquireLockTimeout = acquireLockTimeout < 0 ? lockProperties.getAcquireLockTimeout() : acquireLockTimeout;
-        AtomicReference<DistributedLockService> lockService = new AtomicReference<>();
+        AtomicReference<DistributedLockService<?>> lockService = new AtomicReference<>();
         FunctionUtils.run(serviceParams == null).handle(() -> lockService.set(currentLockService), () -> {
             DistributedLockService<?> service = SERVICE_CACHE.get(serviceParams);
             Asserts.isFalse(service == null).throwException(DistributedLockException.LOCK_IMPLEMENTATION_NOT_BE_EMPTY);
             lockService.set(service);
         });
-        DistributedLockService currentServiceClass = lockService.get();
+        DistributedLockService<?> currentServiceClass = lockService.get();
         int retryTimes = lockProperties.getRetryTimes();
         long retryIntervalTimeout = lockProperties.getRetryIntervalTimeout();
         CountDownLatch countDownLatch = new CountDownLatch(retryTimes);
@@ -93,16 +92,25 @@ public class DistributedLockFactory implements InitializingBean {
      * @param lock the entity of lock.
      * @return {@link java.lang.Boolean}
      */
-    public Boolean release(DistributedLockInfo lock) {
+    public <T> Boolean release(DistributedLockInfo<T> lock) {
+        if (lock == null || lock.getLockService() == null) {
+            return false;
+        }
 
-        return lock != null && lock.getLockService().release(lock.getKey(), lock.getValue(), lock.getInstance());
+        @SuppressWarnings("unchecked")
+        DistributedLockService<T> service = (DistributedLockService<T>) lock.getLockService();
+        return service.release(lock.getKey(), lock.getValue(), lock.getInstance());
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
         //check some parameteres of the setting's file
         checkConfigItems();
-        lockServices.forEach(lock -> SERVICE_CACHE.put(lock.getClass(), lock));
+        lockServices.forEach(lock -> {
+            @SuppressWarnings("unchecked")
+            Class<? extends DistributedLockService<?>> lockClass = (Class<? extends DistributedLockService<?>>) lock.getClass();
+            SERVICE_CACHE.put(lockClass, lock);
+        });
         Class<? extends DistributedLockService<?>> currentLock = lockProperties.getLockService();
         FunctionUtils.run(Objects.isNull(currentLock)).handle(() -> this.currentLockService = lockServices.get(0), () -> {
             this.currentLockService = SERVICE_CACHE.get(currentLock);
