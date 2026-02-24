@@ -43,7 +43,18 @@
     <version>${infinite.version}</version>
 </dependency>
 
-<!-- Redis/Redisson 锁无需额外依赖 -->
+<!-- 使用 Redis 锁（可选，需要额外依赖【默认使用了lettuce,如需要jedis需要额外引入并排除lettuce】） -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+
+<!-- 使用 Redisson 锁（可选，需要额外依赖） -->
+<dependency>
+    <groupId>org.redisson</groupId>
+    <artifactId>redisson-spring-boot-starter</artifactId>
+    <version>${redisson.version}</version>
+</dependency>
 ```
 
 ### 2. 配置
@@ -85,6 +96,7 @@ infinite:
       max-backoff-ms: 5000
 
 # Redis 配置（仅当使用 Redis/Redisson 锁时需要）
+# 单节点模式（默认）
 spring:
   redis:
     host: 127.0.0.1
@@ -98,6 +110,97 @@ spring:
         max-idle: 10
         min-idle: 0
 ```
+
+### 3. Redis 高可用配置
+
+#### 3.1 哨兵模式配置
+
+当使用 Redis 哨兵模式时，配置如下：
+
+```yaml
+# Redis 哨兵模式配置
+spring:
+  redis:
+    database: 0
+    timeout: 6000ms
+    password: your-redis-password
+    sentinel:
+      master: mymaster                 # 哨兵监控的主节点名称
+      nodes: 127.0.0.1:26379,127.0.0.1:26380,127.0.0.1:26381
+    jedis:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+```
+
+#### 3.2 主从模式配置
+
+当使用 Redis 主从模式时，配置如下：
+
+```yaml
+# Redis 主从模式配置
+spring:
+  redis:
+    database: 0
+    timeout: 6000ms
+    password: your-redis-password
+    host: 127.0.0.1          # 主节点地址
+    port: 6379               # 主节点端口
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+      shutdown-timeout: 100ms
+```
+
+#### 3.3 集群模式配置
+
+当使用 Redis 集群模式时，配置如下：
+
+```yaml
+# Redis 集群模式配置
+spring:
+  redis:
+    database: 0
+    timeout: 6000ms
+    password: your-redis-password
+    cluster:
+      nodes: 127.0.0.1:7000,127.0.0.1:7001,127.0.0.1:7002,127.0.0.1:7003,127.0.0.1:7004,127.0.0.1:7005
+      max-redirects: 3
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+      shutdown-timeout: 100ms
+```
+
+#### 3.4 Redisson 额外配置
+
+如果使用 Redisson 锁服务，还可以添加 Redisson 特定的配置：
+
+```yaml
+# Redisson 额外配置（可选）
+redisson:
+  thread-pool-size: 16
+  netty-thread-pool-size: 32
+  codec: org.redisson.codec.JsonJacksonCodec
+  transport-mode: NIO
+  # Redisson 哨兵模式配置（可选，如使用 spring.redis.sentinel 配置则可省略）
+  # sentinelServersConfig:
+  #   masterName: mymaster
+  #   sentinelAddresses:
+  #     - "redis://127.0.0.1:26379"
+  #     - "redis://127.0.0.1:26380"
+  #     - "redis://127.0.0.1:26381"
+  #   password: your-redis-password
+  #   database: 0
+
 
 ## 使用方式
 
