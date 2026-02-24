@@ -78,11 +78,6 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
                 // 等待一段时间后重试
                 TimeUnit.MILLISECONDS.sleep(properties.getRetryIntervalTimeout());
             } catch (Exception e) {
-                try {
-                    TimeUnit.MILLISECONDS.sleep(properties.getRetryIntervalTimeout());
-                } catch (InterruptedException ignored) {
-                    Thread.currentThread().interrupt();
-                }
                 throw new ServerException(String.format("Failed to acquire lock %s: %s", key, e.getMessage()));
             }
         }
@@ -147,11 +142,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
                     etcdClientApi.deleteNode(lockPath);
                     // 撤销租约
                     if (instance != null) {
-                        try {
-                            etcdClientApi.revokeLease(instance);
-                        } catch (Exception e) {
-                            log.warn("Failed to revoke lease {}: {}", instance, e.getMessage());
-                        }
+                        etcdClientApi.revokeLease(instance);
                     }
                     log.debug("Released Etcd lock: {}", key);
                     return true;

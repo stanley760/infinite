@@ -32,20 +32,17 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
     /**
      * acquire the special lock
      *
-     * @param key the key
-     * @param value  the value
-     * @param expireTime expiration date.
+     * @param key                the key
+     * @param value              the value
+     * @param expireTime         expiration date.
      * @param acquireLockTimeout the max time that allow to acquire the lock.
      * @return {@link InterProcessMutex}
      */
     @Override
-    public InterProcessMutex acquire(String key, String value, long expireTime, long acquireLockTimeout) {
+    public InterProcessMutex acquire(String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
         CuratorFrameworkState state = curatorFramework.getState();
         Asserts.isFalse(!CuratorFrameworkState.STARTED.equals(state)).throwException(DistributedLockException.CURATOR_INSTANCE_NOT_STARTED);
-        final String path = DistributedLockConstant.ZOOKEEPER_LOCK_NODE_PATH.concat(SymbolConstant.SYMBOL_FORWARDSLASH)
-                .concat(key)
-                .concat(SymbolConstant.SYMBOL_FORWARDSLASH)
-                .concat(value) ;
+        final String path = DistributedLockConstant.ZOOKEEPER_LOCK_NODE_PATH.concat(SymbolConstant.SYMBOL_FORWARDSLASH).concat(key).concat(SymbolConstant.SYMBOL_FORWARDSLASH).concat(value);
         // create a shared reentrant lock
         InterProcessMutex mutex = new InterProcessMutex(curatorFramework, path);
         try {
@@ -53,7 +50,7 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
             boolean result = mutex.acquire(acquireLockTimeout, TimeUnit.MILLISECONDS);
             return result ? mutex : null;
         } catch (Exception e) {
-            log.error("acquiring the lock that errors:" ,e);
+            log.error("acquiring the lock that errors:", e);
             throw new ServerException("acquiring the the lock that errors:", e);
         }
     }
@@ -61,8 +58,8 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
     /**
      * unlock the special lock.
      *
-     * @param key the key.
-     * @param value  the value
+     * @param key      the key.
+     * @param value    the value
      * @param instance the lock instance.
      * @return {@link java.lang.Boolean}
      */
@@ -73,7 +70,7 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
             instance.release();
             return true;
         } catch (Exception e) {
-            log.info("releasing the lock that errors:" ,e);
+            log.info("releasing the lock that errors: ", e);
         }
         return false;
     }
