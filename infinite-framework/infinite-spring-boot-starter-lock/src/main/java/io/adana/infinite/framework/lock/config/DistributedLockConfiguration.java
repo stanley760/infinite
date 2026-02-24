@@ -2,12 +2,12 @@ package io.adana.infinite.framework.lock.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import io.adana.infinite.framework.lock.builder.DefaultDistributedLockKeyBuilder;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
 import io.adana.infinite.framework.lock.service.DistributedLockService;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
-import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.factory.BeanFactory;
@@ -17,6 +17,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.core.Ordered;
+import org.springframework.core.convert.support.GenericConversionService;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
@@ -36,6 +37,20 @@ import java.util.List;
 public class DistributedLockConfiguration {
 
     private final DistributedLockProperties lockProperties;
+
+    /**
+     * 注册自定义转换器，使 lockService 属性支持字符串到类类型的转换
+     *
+     * @param conversionService Spring 的转换服务
+     * @return 转换服务
+     */
+    @Bean
+    public DistributedLockServiceConverter distributedLockServiceConverter(
+            GenericConversionService conversionService) {
+        DistributedLockServiceConverter converter = new DistributedLockServiceConverter();
+        conversionService.addConverter(converter);
+        return converter;
+    }
 
     /**
      * defined a bean with the name is distributedLockFactory to spring container.

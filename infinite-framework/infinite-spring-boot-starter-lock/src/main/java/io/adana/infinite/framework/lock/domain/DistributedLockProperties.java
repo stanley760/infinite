@@ -45,7 +45,9 @@ public class DistributedLockProperties {
     private Long retryIntervalTimeout = 200L;
 
     /**
-     * configure one or more implementations, and load the method order by item location.
+     * 锁服务实现，支持两种配置方式：
+     * 1. 简单名称方式（推荐）：如 "redis"、"redisson"、"zookeeper"、"etcd"
+     * 2. 类路径方式：如 "io.adana.infinite.framework.lock.service.RedisLockServiceImpl"
      */
     private Class<? extends DistributedLockService<?>> lockService;
 }
