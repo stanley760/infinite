@@ -12,12 +12,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum CommonWebException implements ResultCode {
-
-    /**
-     * get the data must not be empty.
-     */
-    GET_NEXT_ID_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "the id must not be empty by calling the interface of which named getNextId."),
-
     /**
      * the bean name must not be empty.
      */

@@ -1,13 +1,12 @@
-package io.adana.infinite.framework.web.generator;
+package io.adana.infinite.framework.mybatis.config;
 
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.keygen.IKeyGenerator;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.json.Json2ObjectUtil;
-import io.adana.infinite.framework.web.domain.constant.WebConstant;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
-import io.adana.infinite.framework.web.exception.CommonWebException;
+import io.adana.infinite.framework.mybatis.exception.MybatisException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -26,6 +25,7 @@ public class DefinedIdGenerator implements IKeyGenerator {
 
     private final DistributedIdApi distributedIdApi;
 
+    private static final String DEFAULT_ID_KEY = "TABLE";
     /**
      * 生成分布式 ID
      * 
@@ -43,7 +43,7 @@ public class DefinedIdGenerator implements IKeyGenerator {
         String data = Json2ObjectUtil.covert2Object(resp, String.class);
         
         // 验证生成的 ID 是否有效
-        Asserts.isFalse(StringUtils.isBlank(data)).throwException(CommonWebException.GET_NEXT_ID_ERROR);
+        Asserts.isFalse(StringUtils.isBlank(data)).throwException(MybatisException.GET_NEXT_ID_ERROR);
         
         log.debug("Generated ID for table [{}]: {}", idKey, data);
         return data;
@@ -58,8 +58,8 @@ public class DefinedIdGenerator implements IKeyGenerator {
      */
     private String extractTableName(Object entity) {
         if (entity == null) {
-            log.warn("Entity is null, using default ID key: {}", WebConstant.ID_KEY);
-            return WebConstant.ID_KEY;
+            log.warn("Entity is null, using default ID key: {}", DEFAULT_ID_KEY);
+            return DEFAULT_ID_KEY;
         }
 
         Class<?> entityClass = entity.getClass();
@@ -67,15 +67,15 @@ public class DefinedIdGenerator implements IKeyGenerator {
 
         if (tableAnnotation == null) {
             log.debug("Entity [{}] has no @Table annotation, using default ID key: {}", 
-                    entityClass.getSimpleName(), WebConstant.ID_KEY);
-            return WebConstant.ID_KEY;
+                    entityClass.getSimpleName(), DEFAULT_ID_KEY);
+            return DEFAULT_ID_KEY;
         }
 
         String tableName = tableAnnotation.value();
         if (StringUtils.isBlank(tableName)) {
             log.debug("Entity [{}] has empty table name, using default ID key: {}", 
-                    entityClass.getSimpleName(), WebConstant.ID_KEY);
-            return WebConstant.ID_KEY;
+                    entityClass.getSimpleName(), DEFAULT_ID_KEY);
+            return DEFAULT_ID_KEY;
         }
 
         // 返回表名作为 ID key

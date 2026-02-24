@@ -3,7 +3,6 @@ package io.adana.infinite.framework.mybatis.config;
 import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.keygen.KeyGeneratorFactory;
 import com.mybatisflex.spring.boot.MyBatisFlexCustomizer;
-import io.adana.infinite.framework.web.generator.DefinedIdGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
