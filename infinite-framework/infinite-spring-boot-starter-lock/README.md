@@ -100,3 +100,69 @@ public void pushOrder(OrderParams params) {
 
 }
 ```
+
+## 使用说明
+
+### 1. 引入依赖
+
+根据需要选择引入以下依赖：
+
+#### 使用 Redis 锁
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-lock</artifactId>
+</dependency>
+```
+
+#### 使用 Redisson 锁
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-lock</artifactId>
+</dependency>
+```
+
+#### 使用 ZooKeeper 锁
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-lock</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
+</dependency>
+```
+
+#### 使用 Etcd 锁
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-lock</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-etcd</artifactId>
+</dependency>
+```
+
+### 2. 配置
+
+#### 使用 ZooKeeper 锁
+```yaml
+infinite:
+  zookeeper:
+    nodes: 127.0.0.1:2181
+  lock:
+    lock-service: io.adana.infinite.framework.lock.service.ZookeeperLockServiceImpl
+```
+
+#### 使用 Etcd 锁
+```yaml
+infinite:
+  etcd:
+    endpoints: http://localhost:2379,http://localhost:2380
+  lock:
+    lock-service: io.adana.infinite.framework.lock.service.EtcdLockServiceImpl
+```

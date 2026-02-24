@@ -7,7 +7,9 @@ import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Service;
+import io.adana.infinite.framework.lock.condition.InfiniteEtcdCondition;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -24,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Slf4j
 @Service("etcdLockService")
 @RequiredArgsConstructor
+@Conditional(InfiniteEtcdCondition.class)
 public class EtcdLockServiceImpl implements DistributedLockService<Long> {
 
     private final EtcdClientApi etcdClientApi;

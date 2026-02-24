@@ -12,6 +12,11 @@ public class CommonConfigConstant {
      */
     public static final String INFINITE_ZK_PREFIX_NAME = "infinite.zookeeper";
 
+    /**
+     * etcd's prefix name.
+     */
+    public static final String INFINITE_ETCD_PREFIX_NAME = "infinite.etcd";
+
     private CommonConfigConstant() {
 
     }
