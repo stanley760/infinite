@@ -36,5 +36,9 @@
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-zookeeper</artifactId>
         </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-etcd</artifactId>
+        </dependency>
     </dependencies>
 </project>

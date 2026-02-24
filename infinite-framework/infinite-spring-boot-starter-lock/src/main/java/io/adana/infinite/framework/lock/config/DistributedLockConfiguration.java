@@ -7,6 +7,7 @@ import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
 import io.adana.infinite.framework.lock.service.DistributedLockService;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
+import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.factory.BeanFactory;
@@ -31,7 +32,7 @@ import java.util.List;
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 @ComponentScan(basePackages = {"io.adana.infinite.common.lock.*"})
-@EnableConfigurationProperties(value = {DistributedLockProperties.class, ZookeeperProperties.class})
+@EnableConfigurationProperties(value = {DistributedLockProperties.class, ZookeeperProperties.class, EtcdProperties.class})
 public class DistributedLockConfiguration {
 
     private final DistributedLockProperties lockProperties;

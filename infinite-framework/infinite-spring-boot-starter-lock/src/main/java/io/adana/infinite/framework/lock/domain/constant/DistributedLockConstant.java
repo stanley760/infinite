@@ -26,6 +26,16 @@ public class DistributedLockConstant {
      */
     public static final String ZOOKEEPER_LOCK_NODE_PATH = "/lock";
 
+    /**
+     * etcd's lock path prefix
+     */
+    public static final String ETCD_LOCK_PATH_PREFIX = "/infinite/locks/";
+
+    /**
+     * Etcd lock service implementation class name
+     */
+    public static final String ETCD_LOCK_SERVICE = "io.adana.infinite.framework.lock.service.EtcdLockServiceImpl";
+
     private DistributedLockConstant() {
         // do nothing
     }
