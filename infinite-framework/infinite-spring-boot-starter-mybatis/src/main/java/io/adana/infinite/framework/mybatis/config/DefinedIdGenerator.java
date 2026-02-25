@@ -10,7 +10,6 @@ import io.adana.infinite.framework.mybatis.exception.MybatisException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.stereotype.Component;
 
 /**
  * @author sakura
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
  * 如果实体类没有 @Table 注解或表名为空，则使用默认的 key
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class DefinedIdGenerator implements IKeyGenerator {
 

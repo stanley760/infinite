@@ -35,7 +35,7 @@ public class DubboServiceLifecycleManager {
     /**
      * 服务 Bean 缓存
      */
-    private Map<String, ServiceBean<?>> serviceBeanCache = new ConcurrentHashMap<>();
+    private final Map<String, ServiceBean<?>> serviceBeanCache = new ConcurrentHashMap<>();
 
     public DubboServiceLifecycleManager(ApplicationContext applicationContext,
                                         ApplicationEventPublisher eventPublisher) {
@@ -47,6 +47,7 @@ public class DubboServiceLifecycleManager {
      * 初始化服务缓存
      */
     @PostConstruct
+    @SuppressWarnings("rawtypes")
     public void initServiceCache() {
         Map<String, ServiceBean> serviceBeans = applicationContext.getBeansOfType(ServiceBean.class);
         for (Map.Entry<String, ServiceBean> entry : serviceBeans.entrySet()) {

@@ -118,7 +118,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
     @SuppressWarnings("unchecked")
     private boolean setUploadProgress2Redis(FileUploadRequestDTO param, String uploadDirPath,
                                             String fileName, File confFile, byte isComplete) {
-
+        //todo 考虑改用infinite-spring-boot-starter-cache
         RedisCache<String, String, String> redisCache = SpringContextUtil.getBean(RedisCache.class);
         if (isComplete == Byte.MAX_VALUE) {
             redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "true");

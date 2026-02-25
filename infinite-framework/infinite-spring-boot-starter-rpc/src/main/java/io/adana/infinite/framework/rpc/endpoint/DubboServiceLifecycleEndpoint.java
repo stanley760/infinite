@@ -33,9 +33,9 @@ public class DubboServiceLifecycleEndpoint {
 
     /**
      * 查询所有服务列表
-     *
+     * <p>
      * GET /actuator/dubbo/services
-     *
+     * </p>
      * @return 服务列表
      */
     @GetMapping("/services")
@@ -52,9 +52,9 @@ public class DubboServiceLifecycleEndpoint {
 
     /**
      * 查询指定服务状态
-     *
+     * <p>
      * GET /actuator/dubbo/services/{serviceKey}
-     *
+     * </p>
      * @param serviceKey 服务唯一标识 (需要 URL 编码)
      * @return 服务信息
      */
@@ -74,12 +74,35 @@ public class DubboServiceLifecycleEndpoint {
                     .body(ApiResponse.error(500, "Failed to get service: " + e.getMessage()));
         }
     }
+    @GetMapping("/services/online/all")
+    public ResponseEntity<ApiResponse<String>> onlineAllServices() {
+        try {
+            lifecycleManager.onlineAllServices();
+            return ResponseEntity.ok(ApiResponse.success("All services online successfully"));
+        } catch (Exception e) {
+            log.error("Failed to online all services", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "Failed to online all services: " + e.getMessage()));
+        }
+    }
+
+    @GetMapping("/services/offline/all")
+    public ResponseEntity<ApiResponse<String>> offlineAllServices() {
+        try {
+            lifecycleManager.offlineAllServices();
+            return ResponseEntity.ok(ApiResponse.success("All services offline successfully"));
+        } catch (Exception e) {
+            log.error("Failed to offline all services", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error(500, "Failed to offline all services: " + e.getMessage()));
+        }
+    }
 
     /**
      * 上线指定服务
-     *
+     * <p>
      * POST /actuator/dubbo/services/{serviceKey}/online
-     *
+     * </p>
      * @param serviceKey 服务唯一标识 (需要 URL 编码)
      * @return 操作结果
      */
@@ -101,9 +124,9 @@ public class DubboServiceLifecycleEndpoint {
 
     /**
      * 下线指定服务
-     *
+     * <p>
      * POST /actuator/dubbo/services/{serviceKey}/offline
-     *
+     * </p>
      * @param serviceKey 服务唯一标识 (需要 URL 编码)
      * @return 操作结果
      */

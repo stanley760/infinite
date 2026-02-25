@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.rpc.event;
 
 import io.adana.infinite.framework.rpc.endpoint.ServiceBeanInfo;
+import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 /**
@@ -8,6 +9,7 @@ import org.springframework.context.ApplicationEvent;
  *
  * @author infinite
  */
+@Getter
 public class ServiceOnlineEvent extends ApplicationEvent {
 
     private final ServiceBeanInfo serviceInfo;
@@ -17,7 +19,4 @@ public class ServiceOnlineEvent extends ApplicationEvent {
         this.serviceInfo = serviceInfo;
     }
 
-    public ServiceBeanInfo getServiceInfo() {
-        return serviceInfo;
-    }
 }

@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 /**
  * @author sakura
- * @descprition
+ * @descprition 下个版本删除该类，统一使用infinite-spring-boot-starter-cache 管理redis缓存
  * @function RedisCache
  * @date 2022/7/16 16:33
  */

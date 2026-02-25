@@ -18,6 +18,7 @@ import java.util.List;
  * @datetime 2023-10-18 17:56
  * @version: 1.0
  */
+//todo 考虑改用infinite-spring-boot-starter-cache
 @Import(RedisCache.class)
 @AutoConfiguration(after = RedisAutoConfiguration.class)
 public class IdempontentConfig {

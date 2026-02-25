@@ -40,7 +40,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Service
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
-
+    //todo 考虑改用infinite-spring-boot-starter-cache
     private final RedisCache<String, String, String> redisCache;
 
     private final FilePathUtil filePathUtil;
