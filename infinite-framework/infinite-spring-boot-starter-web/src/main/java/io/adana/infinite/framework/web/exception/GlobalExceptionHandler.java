@@ -18,7 +18,8 @@ import org.yaml.snakeyaml.constructor.DuplicateKeyException;
  * @date 2020/7/22 16:33
  * @description the function of intercepted Exception within the back-end
  */
-@RestControllerAdvice(basePackages = "io.adana.infinite.**")
+// todo 
+@RestControllerAdvice(basePackages = "io.adana.infinite")
 public class GlobalExceptionHandler {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 

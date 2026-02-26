@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.common.exception;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -8,6 +9,7 @@ import lombok.Setter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Objects;
 
 /**
  * @author sakura
@@ -40,6 +42,11 @@ public class BaseResponse<T> implements Serializable {
         this.msg = rc.getMsg();
         this.code = rc.getCode();
         this.data = data;
+    }
+
+    public BaseResponse(int code, String msg) {
+        this.code = code;
+        this.msg = msg;
     }
 
     public BaseResponse(int code, String msg, T data) {
@@ -133,6 +140,10 @@ public class BaseResponse<T> implements Serializable {
         return new BaseResponse<>(rc.getCode(), rc.getMsg(), data);
     }
 
+    public static <T> BaseResponse<T> error(int code, String msg) {
+        return new BaseResponse<>(code, msg);
+    }
+
     /**
      * @param code the code must be not null.
      * @param msg  the msg must be not null.
@@ -142,6 +153,27 @@ public class BaseResponse<T> implements Serializable {
      */
     public static <T> BaseResponse<T> error(int code, String msg, T data) {
         return new BaseResponse<>(code, msg, data);
+    }
+
+    public static boolean isSuccess(Integer code) {
+        return Objects.equals(code, ResultCodeEnum.RESULT_OK.getCode());
+    }
+
+    @JsonIgnore
+    public boolean isSuccess() {
+        return isSuccess(code);
+    }
+
+    @JsonIgnore
+    public boolean isError() {
+        return !isSuccess(code);
+    }
+
+    public void checkError() throws ServerException {
+        if (isSuccess()) {
+            return;
+        }
+        throw new ServerException(msg, code);
     }
 
     /**

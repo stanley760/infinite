@@ -33,3 +33,4 @@ build/
 /infinte-gateway/.mvn/
 .flattened-pom.xml
 /infinite-framework/.flattened-pom.xml
+.gitnexus

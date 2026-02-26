@@ -1,10 +1,17 @@
 package io.adana.infinite.framework.common.exception;
 
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+
 /**
  * @author Lenovo
  * @date 2020/7/22 16:38
  * @description
  */
+@Setter
+@Getter
+@EqualsAndHashCode(callSuper = true)
 public class ServerException extends RuntimeException {
     private String msg = "server errors,try again please";
     private int code = 5000;
@@ -40,19 +47,4 @@ public class ServerException extends RuntimeException {
         this.code = code;
     }
 
-    public String getMsg() {
-        return msg;
-    }
-
-    public void setMsg(String msg) {
-        this.msg = msg;
-    }
-
-    public int getCode() {
-        return code;
-    }
-
-    public void setCode(int code) {
-        this.code = code;
-    }
 }

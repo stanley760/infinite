@@ -26,9 +26,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpHeaders;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
-import static io.adana.infinite.framework.web.utils.WebFramworkUtil.HEADER_TENANT_ID;
+import static io.adana.infinite.framework.web.utils.WebFrameworkUtil.HEADER_TENANT_ID;
 
 /**
  * @author sakura
@@ -44,6 +47,53 @@ import static io.adana.infinite.framework.web.utils.WebFramworkUtil.HEADER_TENAN
 @EnableConfigurationProperties(SwaggerProperties.class)
 @ConditionalOnProperty(prefix = "springdoc.api-docs", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class Swagger3Config {
+
+    public static GroupedOpenApi buildGroupedOpenApi(String group) {
+        return buildGroupedOpenApi(group, group);
+    }
+
+    public static GroupedOpenApi buildGroupedOpenApi(String group, String path) {
+        return GroupedOpenApi.builder()
+                .group(group)
+                .pathsToMatch("/admin-api/" + path + "/**", "/app-api/" + path + "/**")
+                .addOperationCustomizer((operation, handlerMethod) -> operation
+                        .addParametersItem(buildTenantHeaderParameter())
+                        .addParametersItem(buildSecurityHeaderParameter()))
+                .build();
+    }
+
+    /**
+     * 构建 Tenant 租户编号请求头参数
+     *
+     * @return 多租户参数
+     */
+    private static Parameter buildTenantHeaderParameter() {
+        return new Parameter()
+                // header 名
+                .name(HEADER_TENANT_ID)
+                .description("租户编号")
+                // 请求 header
+                .in(String.valueOf(SecurityScheme.In.HEADER))
+                // 默认：使用租户编号为 1
+                .schema(new IntegerSchema()._default(1L).name(HEADER_TENANT_ID).description("租户编号"));
+    }
+
+    /**
+     * 构建 Authorization 认证请求头参数
+     * <p>
+     * 解决 Knife4j <a href="https://gitee.com/xiaoym/knife4j/issues/I69QBU">Authorize 未生效，请求header里未包含参数</a>
+     *
+     * @return 认证参数
+     */
+    private static Parameter buildSecurityHeaderParameter() {
+        return new Parameter()
+                .name(HttpHeaders.AUTHORIZATION)
+                .description("认证 Token")
+                .in(String.valueOf(SecurityScheme.In.HEADER))
+                .schema(new StringSchema()._default("Bearer test1").name(HEADER_TENANT_ID).description("认证 Token"));
+    }
+
+    // ========== 分组 OpenAPI 配置 ==========
 
     /**
      * @return Docket
@@ -93,8 +143,6 @@ public class Swagger3Config {
                 .license(new License().name(properties.getLicense()).url(properties.getLicenseUrl()));
     }
 
-
-
     /**
      * 自定义 OpenAPI 处理器
      */
@@ -112,58 +160,11 @@ public class Swagger3Config {
                 propertyResolverUtils, openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
     }
 
-    // ========== 分组 OpenAPI 配置 ==========
-
     /**
      * 所有模块的 API 分组
      */
     @Bean
     public GroupedOpenApi allGroupedOpenApi() {
         return buildGroupedOpenApi("all", "");
-    }
-
-    public static GroupedOpenApi buildGroupedOpenApi(String group) {
-        return buildGroupedOpenApi(group, group);
-    }
-
-    public static GroupedOpenApi buildGroupedOpenApi(String group, String path) {
-        return GroupedOpenApi.builder()
-                .group(group)
-                .pathsToMatch("/admin-api/" + path + "/**", "/app-api/" + path + "/**")
-                .addOperationCustomizer((operation, handlerMethod) -> operation
-                        .addParametersItem(buildTenantHeaderParameter())
-                        .addParametersItem(buildSecurityHeaderParameter()))
-                .build();
-    }
-
-    /**
-     * 构建 Tenant 租户编号请求头参数
-     *
-     * @return 多租户参数
-     */
-    private static Parameter buildTenantHeaderParameter() {
-        return new Parameter()
-                // header 名
-                .name(HEADER_TENANT_ID)
-                .description("租户编号")
-                // 请求 header
-                .in(String.valueOf(SecurityScheme.In.HEADER))
-                // 默认：使用租户编号为 1
-                .schema(new IntegerSchema()._default(1L).name(HEADER_TENANT_ID).description("租户编号"));
-    }
-
-    /**
-     * 构建 Authorization 认证请求头参数
-     *
-     * 解决 Knife4j <a href="https://gitee.com/xiaoym/knife4j/issues/I69QBU">Authorize 未生效，请求header里未包含参数</a>
-     *
-     * @return 认证参数
-     */
-    private static Parameter buildSecurityHeaderParameter() {
-        return new Parameter()
-                .name(HttpHeaders.AUTHORIZATION)
-                .description("认证 Token")
-                .in(String.valueOf(SecurityScheme.In.HEADER))
-                .schema(new StringSchema()._default("Bearer test1").name(HEADER_TENANT_ID).description("认证 Token"));
     }
 }
