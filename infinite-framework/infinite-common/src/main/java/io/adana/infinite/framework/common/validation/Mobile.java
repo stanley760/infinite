@@ -1,10 +1,8 @@
-package io.adana.infinite.framework.web.annotation;
+package io.adana.infinite.framework.common.validation;
 
 
-import io.adana.infinite.framework.web.validator.MobileValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
-
 
 import java.lang.annotation.*;
 

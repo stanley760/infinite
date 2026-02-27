@@ -1,4 +1,4 @@
-package io.adana.infinite.security.operatelog;
+package io.adana.infinite.security.service.operatelog;
 
 import com.mzt.logapi.beans.LogRecord;
 import com.mzt.logapi.service.ILogRecordService;

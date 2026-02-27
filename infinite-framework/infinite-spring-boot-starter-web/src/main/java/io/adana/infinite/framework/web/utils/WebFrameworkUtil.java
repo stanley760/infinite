@@ -44,7 +44,7 @@ public class WebFrameworkUtil {
      */
     public static Long getTenantId(HttpServletRequest request) {
         String tenantId = request.getHeader(HEADER_TENANT_ID);
-        return NumberUtils.isNumber(tenantId) ? Long.valueOf(tenantId) : null;
+        return NumberUtils.isCreatable(tenantId) ? Long.valueOf(tenantId) : null;
     }
 
     /**
@@ -56,7 +56,7 @@ public class WebFrameworkUtil {
      */
     public static Long getVisitTenantId(HttpServletRequest request) {
         String tenantId = request.getHeader(HEADER_VISIT_TENANT_ID);
-        return NumberUtils.isNumber(tenantId) ? Long.valueOf(tenantId) : null;
+        return NumberUtils.isCreatable(tenantId) ? Long.valueOf(tenantId) : null;
     }
 
     public static void setLoginUserId(ServletRequest request, Long userId) {
@@ -132,11 +132,11 @@ public class WebFrameworkUtil {
         return NumberUtils.toInt(terminalValue, TerminalEnum.UNKNOWN.getTerminal());
     }
 
-    public static void setCommonResult(ServletRequest request, BaseResponse<?> result) {
+    public static void setBaseResponse(ServletRequest request, BaseResponse<?> result) {
         request.setAttribute(REQUEST_ATTRIBUTE_COMMON_RESULT, result);
     }
 
-    public static BaseResponse<?> getCommonResult(ServletRequest request) {
+    public static BaseResponse<?> getBaseResponse(ServletRequest request) {
         return (BaseResponse<?>) request.getAttribute(REQUEST_ATTRIBUTE_COMMON_RESULT);
     }
 

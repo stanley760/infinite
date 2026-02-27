@@ -1,8 +1,8 @@
-package io.adana.infinite.security.config;
+package io.adana.infinite.security.config.operatelog;
 
 import com.mzt.logapi.service.ILogRecordService;
 import com.mzt.logapi.starter.annotation.EnableLogRecord;
-import io.adana.infinite.security.operatelog.OperateLogRecordServiceImpl;
+import io.adana.infinite.security.service.operatelog.OperateLogRecordServiceImpl;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;

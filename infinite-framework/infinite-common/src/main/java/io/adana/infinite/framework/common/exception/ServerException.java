@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.common.exception;
 
+import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +15,7 @@ import lombok.Setter;
 @EqualsAndHashCode(callSuper = true)
 public class ServerException extends RuntimeException {
     private String msg = "server errors,try again please";
-    private int code = 5000;
+    private int code = CommonBizConstant.SERVER_ERROR_CODE;
 
     public ServerException() {
         super();

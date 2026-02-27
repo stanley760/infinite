@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.validator;
 
 import io.adana.infinite.framework.common.utils.CommonUtil;
-import io.adana.infinite.framework.web.annotation.Mobile;
+import io.adana.infinite.framework.common.validation.Mobile;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.lang3.StringUtils;

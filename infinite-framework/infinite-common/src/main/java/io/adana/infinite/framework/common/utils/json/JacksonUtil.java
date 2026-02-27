@@ -2,12 +2,14 @@ package io.adana.infinite.framework.common.utils.json;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.vavr.control.Try;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -141,5 +143,23 @@ public class JacksonUtil {
      */
     public static JavaType getCollectionType(ObjectMapper mapper, Class<?> collectionClass, Class<?>... elementClasses) {
         return mapper.getTypeFactory().constructParametricType(collectionClass, elementClasses);
+    }
+
+    public static JsonNode parseTree(String text) {
+        try {
+            return OBJECT_MAPPER.readTree(text);
+        } catch (IOException e) {
+            logger.error("json parse err,json:{}", text, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static JsonNode parseTree(byte[] text) {
+        try {
+            return OBJECT_MAPPER.readTree(text);
+        } catch (IOException e) {
+            logger.error("json parse err,json:{}", text, e);
+            throw new RuntimeException(e);
+        }
     }
 }
