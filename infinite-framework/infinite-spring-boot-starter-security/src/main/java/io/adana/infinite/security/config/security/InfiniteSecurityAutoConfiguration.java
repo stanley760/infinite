@@ -23,8 +23,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 /**
  * Spring Security 自动配置类，主要用于相关组件的配置
- *
- * 参见 https://stackoverflow.com/questions/53847050/spring-boot-delegatebuilder-cannot-be-null-on-autowiring-authenticationmanager 文档。
+ * 参见 <a href="https://stackoverflow.com/questions/53847050/spring-boot-delegatebuilder-cannot-be-null-on-autowiring-authenticationmanager">...</a> 文档。
  *
  * @author ss
  */
@@ -72,7 +71,7 @@ public class InfiniteSecurityAutoConfiguration {
         return new TokenAuthenticationFilter(securityProperties, globalExceptionHandler, oauth2TokenApi);
     }
 
-    @Bean("security") // 使用 Spring Security 的缩写，方便使用
+    @Bean("ss") // 使用 Spring Security 的缩写，方便使用
     public SecurityFrameworkService securityFrameworkService(PermissionCommonApi permissionApi) {
         return new SecurityFrameworkServiceImpl(permissionApi);
     }

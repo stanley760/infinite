@@ -108,6 +108,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
                 return CacheExecutor.heavyIOExecutor().scheduleWithFixedDelay(
                         refreshTask, refreshMillis, refreshMillis, TimeUnit.MILLISECONDS);
             });
+            assert taskId != null;
             lastAccessTimeMap.put(taskId, System.currentTimeMillis());
         }
     }
@@ -251,6 +252,7 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
             Object taskId = getTaskId(key);
             ScheduledFuture<?> delayedFuture = CacheExecutor.heavyIOExecutor().schedule(
                     () -> refreshUpperCaches(key), (long) (0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+            assert taskId != null;
             delayedTaskMap.put(taskId, delayedFuture);
         }
     }

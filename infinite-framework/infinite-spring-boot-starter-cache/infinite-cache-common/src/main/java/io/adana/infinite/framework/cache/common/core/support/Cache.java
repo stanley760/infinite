@@ -69,16 +69,6 @@ public interface Cache<K, V> extends Closeable {
         evictAllWrapper(keys);
     }
 
-    /**
-     * 检查缓存是否存在
-     *
-     * @param key key
-     * @return true:存在 false:不存在
-     */
-    default boolean exists(K key) {
-        return get(key) != null;
-    }
-
     CacheGetResp<V> getWrapper(K key);
 
     MultiGetResp<K, V> getAllWrapper(Set<? extends K> keys);
@@ -150,74 +140,155 @@ public interface Cache<K, V> extends Closeable {
 
     CacheConfig<K, V> config();
 
+    /**
+     * Lua 脚本：如果 get(key) == uuid 则 del(key)，否则返回 0
+     * 保证只有锁的持有者才能释放锁，防止误删
+     */
+    String LOCK_RELEASE_LUA = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
+
+    /**
+     * 检查锁是否已过期
+     */
+    default boolean isLockExpired(long expireTimestamp) {
+        return System.currentTimeMillis() >= expireTimestamp;
+    }
+
+    /**
+     * 带重试的 backoff 休眠
+     */
+    private static boolean backoffSleep(long backoffTimeMs, int currentCount, int maxCount) {
+        if (currentCount < maxCount) {
+            try {
+                Thread.sleep(backoffTimeMs);
+                return false;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 执行带重试的调查机制，确认是否实际加锁成功
+     * @return true 表示实际已加锁成功，false 表示加锁失败
+     */
+    private boolean inquireLockStatus(Cache<K, V> cache, K key, String uuid, CacheConfig<K, V> config) {
+        int inquiryCount = 0;
+        while (inquiryCount++ < config.getTryLockInquiryCount()) {
+            CacheGetResp<V> inquiryResult = cache.getWrapper(key);
+            if (inquiryResult.isSuccess()) {
+                if (uuid.equals(inquiryResult.getValue())) {
+                    log.debug("[tryLock] inquiry succeeded - lock actually obtained. Key={}", key);
+                    return true;
+                } else {
+                    log.debug("[tryLock] inquiry succeeded - not the owner. Key={}", key);
+                    return false;
+                }
+            }
+            log.info("[tryLock] inquiry failed [{}/{}]: Key={}, msg={}",
+                    inquiryCount, config.getTryLockInquiryCount(), key, inquiryResult.getMessage());
+
+            // 调查重试前 backoff
+            if (backoffSleep(config.getTryLockBackoffTime(), inquiryCount, config.getTryLockInquiryCount())) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 执行加锁操作（带重试和调查机制）
+     * @return lock 对象，失败返回 null
+     */
     @SuppressWarnings("unchecked")
     default AutoReleaseLock tryLock(K key, long expire, TimeUnit timeUnit) {
         if (key == null) {
             return null;
         }
 
-        // 唯一标识，用于锁归属校验
         final String uuid = UUID.randomUUID().toString();
         final CacheConfig<K, V> config = config();
         final Cache<K, V> cache = this;
+        final long expireTimestamp = System.currentTimeMillis() + timeUnit.toMillis(expire);
 
-        // 1. 加锁逻辑优化：简单的重试机制，去除复杂的“调查”
+        // 释放锁逻辑（带重试）
+        AutoReleaseLock lock = () -> {
+            int unlockCount = 0;
+            while (unlockCount++ < config.getTryLockUnlockCount()) {
+                if (isLockExpired(expireTimestamp)) {
+                    log.info("[tryLock] unlock skipped - lock expired. Key={}", key);
+                    return;
+                }
+
+                // 尝试 Lua 脚本释放
+                Object luaResult = cache.evalLuaScript(LOCK_RELEASE_LUA, key, uuid);
+                if (luaResult instanceof Number && ((Number) luaResult).longValue() == 1) {
+                    log.debug("[tryLock] unlock succeeded with Lua [{}/{}]. Key={}",
+                            unlockCount, config.getTryLockUnlockCount(), key);
+                    return;
+                }
+                if (luaResult instanceof Number && ((Number) luaResult).longValue() == 0) {
+                    log.warn("[tryLock] unlock failed - lock value mismatch. Key={}", key);
+                    return;
+                }
+
+                // Lua 不支持，降级到普通删除
+                CacheResp unlockResult = cache.evictWrapper(key);
+                if (unlockResult.isSuccess()) {
+                    log.debug("[tryLock] unlock succeeded with fallback [{}/{}]. Key={}",
+                            unlockCount, config.getTryLockUnlockCount(), key);
+                    return;
+                }
+                if (unlockResult.getResultCode() == CacheRespCode.FAIL
+                        || unlockResult.getResultCode() == CacheRespCode.PART_SUCCESS) {
+                    log.info("[tryLock] unlock failed [{}/{}], will retry. Key={}, msg={}",
+                            unlockCount, config.getTryLockUnlockCount(), key, unlockResult.getMessage());
+                    continue;
+                }
+                log.warn("[tryLock] unlock failed with unexpected result. Key={}, result={}",
+                        key, unlockResult.getResultCode());
+                return;
+            }
+            log.warn("[tryLock] unlock failed after {} attempts. Key={}", config.getTryLockUnlockCount(), key);
+        };
+
+        // 加锁逻辑
         int lockCount = 0;
         while (lockCount++ < config.getTryLockLockCount()) {
-            // 尝试加锁：原子操作
             CacheResp lockResult = cache.putIfAbsentWrapper(key, (V) uuid, expire, timeUnit);
 
             if (lockResult.isSuccess()) {
-                // 加锁成功，构建锁对象
-                log.debug("[tryLock] successfully get a lock. Key={}, UUID={}", key, uuid);
+                log.debug("[tryLock] lock obtained [{}/{}]. Key={}", lockCount, config.getTryLockLockCount(), key);
+                return lock;
+            }
 
-                // 2. 释放逻辑：使用 Lua 脚本保证原子性（如果支持）
-                return () -> {
-                    // Lua 脚本：如果 get(key) == uuid 则 del(key)，否则返回 0
-                    // 这保证了只有锁的持有者才能释放锁，防止误删
-                    String script = "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end";
-
-                    // 尝试使用 Cache 实现的 evalLuaScript 方法
-                    Object result = cache.evalLuaScript(script, key, uuid);
-
-                    if (result instanceof Number && ((Number) result).longValue() == 1) {
-                        log.debug("[tryLock] successfully release the lock with Lua. Key={}", key);
-                    } else if (result == null) {
-                        // Lua 脚本不支持，使用降级方案（非原子性）
-                        Object currentValue = cache.get(key);
-                        if (uuid.equals(currentValue)) {
-                            cache.evict(key);
-                            log.debug("[tryLock] release lock with fallback method. Key={}", key);
-                        } else {
-                            log.warn("[tryLock] lock value mismatch, cannot release. Key={}", key);
-                        }
-                    } else {
-                        log.warn("[tryLock] failed to release lock (lock expired or stolen). Key={}", key);
-                    }
-                };
-
-            } else if (lockResult.getResultCode() == CacheRespCode.EXISTS) {
-                // 锁已被他人持有，无需等待直接返回（或者根据业务需求在循环里 sleep 后重试）
-                log.debug("[tryLock] others holds the lock, return null. Key={}", key);
+            if (lockResult.getResultCode() == CacheRespCode.EXISTS) {
+                log.debug("[tryLock] lock held by others. Key={}", key);
                 return null;
-            } else {
-                // FAIL, PART_SUCCESS 等网络或异常情况
-                log.info("[tryLock] cache access failed (network issue?), will retry. Key={}, msg={}",
-                        key, lockResult.getMessage());
+            }
 
-                // 重试前休眠，避免忙等待
-                if (lockCount < config.getTryLockLockCount()) {
-                    try {
-                        Thread.sleep(config.getTryLockBackoffTime());
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return null;
-                    }
-                }
+            // 网络或异常情况，执行调查机制
+            boolean isInquirySuccess = (lockResult.getResultCode() == CacheRespCode.FAIL
+                    || lockResult.getResultCode() == CacheRespCode.PART_SUCCESS);
+            if (!isInquirySuccess) {
+                log.warn("[tryLock] unexpected lock result. Key={}, result={}", key, lockResult.getResultCode());
+                return null;
+            }
+
+            log.info("[tryLock] lock failed, inquiring... Key={}, msg={}", key, lockResult.getMessage());
+
+            // 调查确认实际加锁状态
+            if (inquireLockStatus(cache, key, uuid, config)) {
+                return lock;
+            }
+
+            // 调查失败，backoff 后重试
+            if (backoffSleep(config.getTryLockBackoffTime(), lockCount, config.getTryLockLockCount())) {
+                return null;
             }
         }
 
-        log.debug("[tryLock] return null after {} attempts. Key={}", config.getTryLockLockCount(), key);
+        log.debug("[tryLock] lock failed after {} attempts. Key={}", config.getTryLockLockCount(), key);
         return null;
     }
 

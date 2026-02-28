@@ -36,11 +36,11 @@ public class CacheConfig<K, V> implements Cloneable {
     private Boolean cacheNullValue = false;
 
     private RefreshPolicy refreshPolicy;
-
+    // 释放锁重试次数
     private int tryLockUnlockCount = 2;
-
+    // 调查次数
     private int tryLockInquiryCount = 1;
-
+    // 加锁重试次数
     private int tryLockLockCount = 2;
 
     private long tryLockBackoffTime = 100; // milliseconds
