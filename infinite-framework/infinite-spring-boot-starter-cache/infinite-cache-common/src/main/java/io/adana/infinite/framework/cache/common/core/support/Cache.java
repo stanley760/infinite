@@ -149,7 +149,7 @@ public interface Cache<K, V> extends Closeable {
     /**
      * 检查锁是否已过期
      */
-    default boolean isLockExpired(long expireTimestamp) {
+    private boolean isLockExpired(long expireTimestamp) {
         return System.currentTimeMillis() >= expireTimestamp;
     }
 

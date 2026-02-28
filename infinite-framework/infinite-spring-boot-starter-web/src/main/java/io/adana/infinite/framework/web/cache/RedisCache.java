@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.web.cache;
 
-import io.adana.infinite.framework.common.utils.DateUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,9 +7,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 /**
@@ -30,69 +26,6 @@ public class RedisCache<K, S,V> {
     @Qualifier("redisTemplate")
     public void setRedisTemplate(RedisTemplate<K, V> redisTemplate) {
         this.redisTemplate = redisTemplate;
-    }
-
-    /**
-     * the key expire in the time which set the value.
-     *
-     * @param key      key which stored in redis
-     * @param timeout  timeout.
-     * @param timeUnit the unit of time.
-     */
-    public boolean expire(K key, Long timeout, TimeUnit timeUnit) {
-        try {
-            if (timeout > 0) {
-                redisTemplate.expire(key, timeout, timeUnit);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error("expire fail:{}", e.getMessage(), e);
-            return false;
-        }
-    }
-
-    public Boolean expire(K key, Long timeout) {
-        return redisTemplate.expire(key, Duration.ofMillis(timeout));
-    }
-
-    /**
-     * the key expire in the time
-     *
-     * @param key  key which stored in redis
-     * @param date {@link Date}
-     */
-    public boolean expireAt(K key, Date date) {
-        try {
-            if (date != null && !date.after(new Date())) {
-                redisTemplate.expireAt(key, date);
-            }
-            return true;
-        } catch (Exception e) {
-            log.error("expire fail:{}", e.getMessage(), e);
-            return false;
-        }
-    }
-
-    /**
-     * the same function above the method
-     *
-     * @param key       the caching's key.
-     * @param localDate the time with the type of localDate.
-     */
-    public void expireAt(K key, LocalDate localDate) {
-        Objects.requireNonNull(localDate, "the date object must not be null.");
-        expireAt(key, DateUtil.covertToDate(localDate));
-    }
-
-    /**
-     * the same function above the method
-     *
-     * @param key           the caching's key.
-     * @param localDateTime the time with the type of localDateTime.
-     */
-    public void expireAt(K key, LocalDateTime localDateTime) {
-        ObjectUtils.requireNonEmpty(localDateTime, "the localDateTime must not be null.");
-        expireAt(key, DateUtil.covertToDate(localDateTime));
     }
 
     /**
@@ -135,31 +68,6 @@ public class RedisCache<K, S,V> {
     }
 
     /**
-     * rename the key in addition to the newKey not exists
-     *
-     * @param oldKey resource value
-     * @param newKey destination value
-     */
-    public void renameKey(K oldKey, K newKey) {
-        try {
-            redisTemplate.rename(oldKey, newKey);
-        } catch (Exception e) {
-            log.error("rename fail:{}", e.getMessage(), e);
-        }
-    }
-
-    /**
-     * rename the key when new key is not existed.
-     *
-     * @param oldKey resource value
-     * @param newKey destination value
-     * @return {@link Boolean}
-     */
-    public boolean renameKeyIfAbsent(K oldKey, K newKey) {
-        return Boolean.TRUE.equals(redisTemplate.renameIfAbsent(oldKey, newKey));
-    }
-
-    /**
      * get the value of the special key.
      *
      * @param key the key must be not null.
@@ -167,17 +75,6 @@ public class RedisCache<K, S,V> {
      */
     public V get(K key) {
         return key == null ? null : redisTemplate.opsForValue().get(key);
-    }
-
-    /**
-     * get the life of key.
-     *
-     * @param key      key stored in redis
-     * @param timeUnit the unit of time
-     * @return {@link Long}
-     */
-    public Long getExpire(K key, TimeUnit timeUnit) {
-        return redisTemplate.getExpire(key, timeUnit);
     }
 
     /**
@@ -294,23 +191,5 @@ public class RedisCache<K, S,V> {
         return (Map<K, V>) redisTemplate.opsForHash().entries(key);
     }
 
-    /**
-     * permanent key , remove the expired time
-     *
-     * @param key key stored in redis
-     */
-    public void persistentKey(K key) {
-        redisTemplate.persist(key);
-    }
-
-    /**
-     * Find all keys matching the given {@code pattern}.
-     *
-     * @param pattern must not be {@literal null}.
-     * @return {@literal null} when used in pipeline / transaction.
-     */
-    public Collection<K> getKeys(K pattern) {
-        return redisTemplate.keys(pattern);
-    }
 }
 
