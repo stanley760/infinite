@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.cache.common.core.util;
 
-import io.adana.infinite.framework.cache.common.core.support.embedded.LinkedHashMapCache;
 import io.adana.infinite.framework.cache.common.core.executor.CacheExecutor;
+import io.adana.infinite.framework.cache.common.core.support.embedded.LinkedHashMapCache;
 
 import java.lang.ref.WeakReference;
 import java.util.Iterator;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -18,12 +17,12 @@ import java.util.concurrent.TimeUnit;
 @SuppressWarnings("rawtypes")
 public class Cleaner {
 
-    private static final ConcurrentLinkedQueue<WeakReference<LinkedHashMapCache>> LINKED_HASH_MAP_CACHES = new ConcurrentLinkedQueue<>();
+    private static final ConcurrentLinkedQueue<WeakReference<LinkedHashMapCache>> LINKED_HASH_MAP_CACHES
+            = new ConcurrentLinkedQueue<>();
 
     static {
-        try (ScheduledExecutorService executorService = CacheExecutor.defaultExecutor()) {
-            executorService.scheduleWithFixedDelay(Cleaner::run, 60, 60, TimeUnit.SECONDS);
-        }
+        CacheExecutor.defaultExecutor()
+            .scheduleWithFixedDelay(Cleaner::run, 60, 60, TimeUnit.SECONDS);
     }
 
     public static void add(LinkedHashMapCache cache) {

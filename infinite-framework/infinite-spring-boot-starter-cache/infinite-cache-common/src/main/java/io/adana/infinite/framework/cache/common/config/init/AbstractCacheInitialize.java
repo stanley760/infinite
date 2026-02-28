@@ -65,7 +65,7 @@ public abstract class AbstractCacheInitialize<T extends CacheBuilder<T>> impleme
                 continue;
             }
             ConfigProperty ct = resolver.subTree(group + ".");
-            log.info("init cache area {} , type= {}", group, typeNames.getFirst());
+            log.info("init cache area {} , type= {}", group, typeNames.get(0));
             CacheBuilder<T> c = initCache(ct, local ? "local." + group : "remote." + group);
             cacheBuilders.put(group, c);
         }

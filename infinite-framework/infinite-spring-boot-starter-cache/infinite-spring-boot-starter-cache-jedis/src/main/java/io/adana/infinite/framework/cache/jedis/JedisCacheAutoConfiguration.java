@@ -67,7 +67,7 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
             }
 
             builder.setSlaveReadWeights(slavesWeights);
-            if (slavesObjects.getFirst() instanceof Pool) {
+            if (slavesObjects.get(0) instanceof Pool) {
                 builder.setJedisSlavePools(slavesObjects.toArray(new Pool[0]));
             } else {
                 builder.setSlaves(slavesObjects.toArray(new UnifiedJedis[0]));

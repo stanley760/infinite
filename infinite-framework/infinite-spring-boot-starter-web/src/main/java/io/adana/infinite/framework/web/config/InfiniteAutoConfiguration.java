@@ -1,7 +1,11 @@
 package io.adana.infinite.framework.web.config;
 
 import com.google.common.collect.Maps;
+import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
+import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
+import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
+import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
 import org.springframework.beans.factory.annotation.Value;
@@ -81,17 +85,17 @@ public class InfiniteAutoConfiguration {
 
         };
     }
-// todo 
-//    @Bean
-//    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-//    public GlobalExceptionHandler globalExceptionHandler(ApiErrorLogCommonApi apiErrorLogApi) {
-//        return new GlobalExceptionHandler(applicationName, apiErrorLogApi);
-//    }
-//
-//    @Bean
-//    public GlobalResponseBodyHandler globalResponseBodyHandler() {
-//        return new GlobalResponseBodyHandler();
-//    }
+
+    @Bean
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public GlobalExceptionHandler globalExceptionHandler(ApiErrorLogCommonApi apiErrorLogApi) {
+        return new GlobalExceptionHandler(applicationName, apiErrorLogApi);
+    }
+
+    @Bean
+    public GlobalResponseBodyHandler globalResponseBodyHandler() {
+        return new GlobalResponseBodyHandler();
+    }
 
     // ========== Filter 相关 ==========
 
@@ -111,22 +115,26 @@ public class InfiniteAutoConfiguration {
         // 创建 CorsConfiguration 对象
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.addAllowedOriginPattern("*"); // 设置访问源地址
-        config.addAllowedHeader("*"); // 设置访问源请求头
-        config.addAllowedMethod("*"); // 设置访问源请求方法
+        // 设置访问源地址
+        config.addAllowedOriginPattern("*");
+        // 设置访问源请求头
+        config.addAllowedHeader("*");
+        // 设置访问源请求方法
+        config.addAllowedMethod("*");
         // 创建 UrlBasedCorsConfigurationSource 对象
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config); // 对接口配置跨域设置
+        // 对接口配置跨域设置
+        source.registerCorsConfiguration("/**", config);
         return createFilterBean(new CorsFilter(source), WebFilterOrderEnum.CORS_FILTER);
     }
-// todo 
-//    /**
-//     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容
-//     */
-//    @Bean
-//    public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
-//        return createFilterBean(new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
-//    }
+
+    /**
+     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容
+     */
+    @Bean
+    public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
+        return createFilterBean(new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
+    }
 
 
     /**

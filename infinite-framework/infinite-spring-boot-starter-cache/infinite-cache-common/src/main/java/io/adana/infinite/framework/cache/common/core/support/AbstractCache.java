@@ -318,23 +318,24 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
     }
 
     private static <K, V> Object buildLoaderLockKey(Cache<K, V> c, K key) {
-        switch (c) {
-            case AbstractEmbeddedCache<K, V> abstractEmbeddedCache -> {
-                return abstractEmbeddedCache.buildKey(key);
-            }
-            case AbstractExternalCache<K, V> abstractExternalCache -> {
-                byte[] bytes = abstractExternalCache.buildKey(key);
+        switch (c.getClass().getSimpleName()) {
+            case "AbstractEmbeddedCache":
+                AbstractEmbeddedCache<K, V> embeddedCache = (AbstractEmbeddedCache<K, V>) c;
+                return embeddedCache.buildKey(key);
+            case "AbstractExternalCache":
+                AbstractExternalCache<K, V> externalCache = (AbstractExternalCache<K, V>) c;
+                byte[] bytes = externalCache.buildKey(key);
                 return ByteBuffer.wrap(bytes);
-            }
-            case MultiLevelCache<K, V> multiLevelCache -> {
+            case "MultiLevelCache":
+                MultiLevelCache<K, V> multiLevelCache = (MultiLevelCache<K, V>) c;
                 c = multiLevelCache.getCaches()[0];
                 return buildLoaderLockKey(c, key);
-            }
-            case ProxyCache<K, V> proxyCache -> {
+            case "ProxyCache":
+                ProxyCache<K, V> proxyCache = (ProxyCache<K, V>) c;
                 c = proxyCache.getTargetCache();
                 return buildLoaderLockKey(c, key);
-            }
-            case null, default -> throw new CacheException("impossible");
+            default:
+                throw new CacheException("impossible");
         }
     }
 

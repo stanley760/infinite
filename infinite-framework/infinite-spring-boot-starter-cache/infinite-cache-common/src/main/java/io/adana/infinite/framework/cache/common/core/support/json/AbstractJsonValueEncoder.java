@@ -124,36 +124,35 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private JsonData[] encode(Object value) {
-        switch (value) {
-            case null -> {
-                return null;
-            }
-            case CacheValueHolder h -> {
-                Object bizObject = h.getValue();
-                h.setValue(null);
-                JsonData[] result = new JsonData[2];
-                result[0] = encodeJsonData(h);
-                result[1] = encodeJsonData(bizObject);
-                h.setValue(bizObject);
-                return result;
-            }
-            case CacheMessage cm -> {
-                Object[] keys = cm.getKeys();
-                cm.setKeys(null);
-                JsonData[] result = keys == null ? new JsonData[1] : new JsonData[keys.length + 1];
-                result[0] = encodeJsonData(cm);
-                if (keys != null) {
-                    for (int i = 0; i < keys.length; i++) {
-                        result[i + 1] = encodeJsonData(keys[i]);
-                    }
-                }
-                cm.setKeys(keys);
-                return result;
-            }
-            default -> {
-                return new JsonData[]{encodeJsonData(value)};
-            }
+        if (value == null) {
+            return null;
         }
+
+        if (value instanceof CacheValueHolder h) {
+            Object bizObject = h.getValue();
+            h.setValue(null);
+            JsonData[] result = new JsonData[2];
+            result[0] = encodeJsonData(h);
+            result[1] = encodeJsonData(bizObject);
+            h.setValue(bizObject);
+            return result;
+        }
+
+        if (value instanceof CacheMessage cm) {
+            Object[] keys = cm.getKeys();
+            cm.setKeys(null);
+            JsonData[] result = keys == null ? new JsonData[1] : new JsonData[keys.length + 1];
+            result[0] = encodeJsonData(cm);
+            if (keys != null) {
+                for (int i = 0; i < keys.length; i++) {
+                    result[i + 1] = encodeJsonData(keys[i]);
+                }
+            }
+            cm.setKeys(keys);
+            return result;
+        }
+
+        return new JsonData[]{encodeJsonData(value)};
     }
 
     private JsonData encodeJsonData(Object value) {

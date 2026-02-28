@@ -116,8 +116,8 @@ public class ConfigProvider<K, V> implements Lifecycle {
         for (CacheBuilder<?> builder : globalCacheConfig.getLocalCacheBuilders().values()) {
             EmbeddedCacheBuilder eb = (EmbeddedCacheBuilder) builder;
             EmbeddedCacheConfig<Object, Object> config = eb.getConfig();
-            if (config.getKeyConvertor() instanceof ParserFunction<Object>(String value)) {
-                eb.setKeyConvertor(parseKeyConvertor(value));
+            if (config.getKeyConvertor() instanceof ParserFunction f) {
+                eb.setKeyConvertor(parseKeyConvertor(f.value()));
             }
         }
     }
@@ -128,8 +128,8 @@ public class ConfigProvider<K, V> implements Lifecycle {
             ExternalCacheConfig<Object, Object> config = eb.getConfig();
             Function<Object, Object> keyConvertor = config.getKeyConvertor();
             Function<Object, byte[]> valueEncoder = config.getValueEncoder();
-            if (keyConvertor instanceof ParserFunction<Object>(String value)) {
-                eb.setKeyConvertor(parseKeyConvertor(value));
+            if (keyConvertor instanceof ParserFunction f) {
+                eb.setKeyConvertor(parseKeyConvertor(f.value()));
             }
             if (valueEncoder instanceof ParserFunction f) {
                 eb.setValueEncoder(parseValueEncoder(f.value()));

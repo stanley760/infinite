@@ -83,7 +83,7 @@ public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<L
                 }
                 connection = c;
                 if (enablePubSub) {
-                    pubSubConnection = redisClient.connectPubSub(new LettuceRedisCacheCodec<>(), uriList.getFirst());
+                    pubSubConnection = redisClient.connectPubSub(new LettuceRedisCacheCodec<>(), uriList.get(0));
                 }
             }
         }

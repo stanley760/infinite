@@ -15,6 +15,7 @@ import java.util.List;
  * <p>
  * CQRS命令端 - 用于创建新用户
  * </p>
+ * @author ss
  */
 @Data
 @Schema(description = "创建用户命令")

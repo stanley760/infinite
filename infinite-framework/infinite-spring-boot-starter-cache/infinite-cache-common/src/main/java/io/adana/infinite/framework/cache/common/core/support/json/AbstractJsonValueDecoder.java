@@ -28,28 +28,27 @@ public abstract class AbstractJsonValueDecoder extends AbstractValueDecoder {
         }
 
         Object obj = readObject(context);
-        switch (obj) {
-            case null -> {
-                return null;
-            }
-            case CacheValueHolder h -> {
-                h.setValue(readObject(context));
-                return h;
-            }
-            case CacheMessage cm -> {
-                if (objCount > 1) {
-                    Object[] keys = new Object[objCount - 1];
-                    for (int i = 0; i < objCount - 1; i++) {
-                        keys[i] = readObject(context);
-                    }
-                    cm.setKeys(keys);
-                }
-                return cm;
-            }
-            default -> {
-                return obj;
-            }
+        if (obj == null) {
+            return null;
         }
+
+        if (obj instanceof CacheValueHolder h) {
+            h.setValue(readObject(context));
+            return h;
+        }
+
+        if (obj instanceof CacheMessage cm) {
+            if (objCount > 1) {
+                Object[] keys = new Object[objCount - 1];
+                for (int i = 0; i < objCount - 1; i++) {
+                    keys[i] = readObject(context);
+                }
+                cm.setKeys(keys);
+            }
+            return cm;
+        }
+
+        return obj;
 
     }
 

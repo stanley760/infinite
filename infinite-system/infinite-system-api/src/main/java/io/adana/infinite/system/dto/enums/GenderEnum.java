@@ -10,6 +10,7 @@ import lombok.Getter;
  * <p>
  * 用于 API 层的性别参数限制
  * </p>
+ * @author ss
  */
 @Schema(description = "性别枚举")
 public enum GenderEnum {
@@ -44,27 +45,21 @@ public enum GenderEnum {
      */
     @JsonCreator
     public static GenderEnum fromValue(Object value) {
-        switch (value) {
-            case null -> {
-                return UNKNOWN;
-            }
-            case Number number -> {
-                return fromCode(number.intValue());
-            }
-            case String s -> {
-                String strValue = s.toUpperCase();
+        if (value == null) {
+            return UNKNOWN;
+        } else if (value instanceof Number number) {
+            return fromCode(number.intValue());
+        } else if (value instanceof String s) {
+            String strValue = s.toUpperCase();
+            try {
+                return valueOf(strValue);
+            } catch (IllegalArgumentException e) {
+                // 尝试按数字解析
                 try {
-                    return valueOf(strValue);
-                } catch (IllegalArgumentException e) {
-                    // 尝试按数字解析
-                    try {
-                        return fromCode(Integer.parseInt(strValue));
-                    } catch (NumberFormatException ex) {
-                        return UNKNOWN;
-                    }
+                    return fromCode(Integer.parseInt(strValue));
+                } catch (NumberFormatException ex) {
+                    return UNKNOWN;
                 }
-            }
-            default -> {
             }
         }
         return UNKNOWN;
