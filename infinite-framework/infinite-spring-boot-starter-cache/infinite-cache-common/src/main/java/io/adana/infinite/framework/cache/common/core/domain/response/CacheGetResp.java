@@ -17,6 +17,22 @@ public class CacheGetResp<V> extends CacheResp {
     public static final CacheGetResp<?> NOT_EXISTS_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.NOT_EXISTS, null, null);
     public static final CacheGetResp<?> EXPIRED_WITHOUT_MSG = new CacheGetResp<>(CacheRespCode.EXPIRED, null, null);
 
+    /**
+     * 获取"不存在"响应的泛型实例，避免类型转换
+     */
+    @SuppressWarnings("unchecked")
+    public static <V> CacheGetResp<V> notExists() {
+        return (CacheGetResp<V>) NOT_EXISTS_WITHOUT_MSG;
+    }
+
+    /**
+     * 获取"已过期"响应的泛型实例，避免类型转换
+     */
+    @SuppressWarnings("unchecked")
+    public static <V> CacheGetResp<V> expired() {
+        return (CacheGetResp<V>) EXPIRED_WITHOUT_MSG;
+    }
+
     public CacheGetResp(CacheRespCode resultCode, String message, CacheValueHolder<V> holder) {
         super(CompletableFuture.completedFuture(new DataResp(resultCode, message, holder)));
     }

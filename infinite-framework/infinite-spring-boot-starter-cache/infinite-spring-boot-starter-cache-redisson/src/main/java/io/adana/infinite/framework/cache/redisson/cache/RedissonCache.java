@@ -97,18 +97,17 @@ public class RedissonCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected CacheGetResp<V> operateGet(K key) {
         try {
             final RBucket<byte[]> bucket = redisson.getBucket(getCacheKey(key), ByteArrayCodec.INSTANCE);
             final CacheValueHolder<V> holder = decoder(key, bucket.get());
             if (Objects.isNull(holder)) {
-                return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+                return CacheGetResp.notExists();
             }
             final long now =  System.currentTimeMillis();
             final long expire = holder.getExpireTime();
             if(expire > 0 && now > expire){
-                return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
+                return CacheGetResp.expired();
             }
             return new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
 
@@ -147,10 +146,10 @@ public class RedissonCache<K, V> extends AbstractExternalCache<K, V> {
                         .map(holder -> {
                             long expire = holder.getExpireTime();
                             return (expire > 0 && now >= expire)
-                                    ? CacheGetResp.EXPIRED_WITHOUT_MSG
+                                    ? CacheGetResp.expired()
                                     : new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
                         })
-                        .orElse(CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
+                        .orElse(CacheGetResp.notExists());
                 map.put(k, result);
             });
             return new MultiGetResp<>(CacheRespCode.SUCCESS, null, map);

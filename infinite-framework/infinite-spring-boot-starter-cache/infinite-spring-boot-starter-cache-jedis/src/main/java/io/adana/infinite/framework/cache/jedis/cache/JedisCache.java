@@ -64,7 +64,7 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
         try {
             closeable.close();
         } catch (Exception e) {
-            log.warn("close jedis resource error: {}", e.toString());
+            log.error("close jedis resource error: {}", e.toString());
         }
     }
 
@@ -139,11 +139,11 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             if (bytes != null) {
                 CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply(bytes);
                 if (System.currentTimeMillis() >= holder.getExpireTime()) {
-                    return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
+                    return CacheGetResp.expired();
                 }
                 return new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
             }
-            return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+            return CacheGetResp.notExists();
         } catch (Exception ex) {
             log.error("The operation of get key: {} have an error:", key, ex);
             return new CacheGetResp<>(ex);
@@ -176,7 +176,7 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
                                     byte[] value = results.get(i);
                                     K key = keyList.get(i);
                                     map.put(key, value != null ? parseCacheResult(value)
-                                            : (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
+                                            : CacheGetResp.notExists());
                                 }, HashMap::putAll);
                         result.putAll(resultMap);
                         return new MultiGetResp<>(CacheRespCode.SUCCESS, null, resultMap);
@@ -191,12 +191,12 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
 
     private CacheGetResp<V> parseCacheResult(byte[] value) {
         if (value == null) {
-            return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+            return CacheGetResp.notExists();
         }
 
         CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply(value);
         return System.currentTimeMillis() >= holder.getExpireTime()
-                ? (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG
+                ? CacheGetResp.expired()
                 : new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
     }
 

@@ -33,6 +33,8 @@ public interface CacheConstant {
 
     String REDISSON = "redisson";
 
+    String SPRING_DATA = "springdata";
+
     int DEFAULT_LOCAL_LIMIT = 100;
 
     /**

@@ -60,13 +60,12 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     protected abstract boolean putIfAbsentValueHolder(Object key, CacheValueHolder<V> valueHolder);
 
-    @SuppressWarnings("unchecked")
     protected CacheGetResp<V> parseHolderResult(CacheValueHolder<V> holder) {
         long now = System.currentTimeMillis();
         if (holder == null) {
-            return (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG;
+            return CacheGetResp.notExists();
         } else if (now >= holder.getExpireTime()) {
-            return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
+            return CacheGetResp.expired();
         } else {
             lock.lock();
             try{
@@ -74,7 +73,7 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
                 if (config.isExpireAfterAccess()) {
                     long expireAfterAccess = config.getExpireAfterAccessIn();
                     if (now >= accessTime + expireAfterAccess) {
-                        return (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG;
+                        return CacheGetResp.notExists();
                     }
                 }
                 holder.setAccessTime(now);

@@ -197,13 +197,13 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
                             if (kv != null && kv.hasValue()) {
                                 CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply((byte[]) kv.getValue());
                                 if (System.currentTimeMillis() >= holder.getExpireTime()) {
-                                    resultMap.put(key, (CacheGetResp<V>) CacheGetResp.EXPIRED_WITHOUT_MSG);
+                                    resultMap.put(key, CacheGetResp.expired());
                                 } else {
                                     CacheGetResp<V> r = new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
                                     resultMap.put(key, r);
                                 }
                             } else {
-                                resultMap.put(key, (CacheGetResp<V>) CacheGetResp.NOT_EXISTS_WITHOUT_MSG);
+                                resultMap.put(key, CacheGetResp.notExists());
                             }
                         }
                         return new DataResp(CacheRespCode.SUCCESS, null, resultMap);

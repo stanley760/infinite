@@ -11,7 +11,10 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = RpcConstant.BIZ_NAME)
+/**
+ * @author sakura
+ */
+@FeignClient(name = RpcConstant.BIZ_NAME, fallbackFactory = ApiErrorLogCommonApiFallbackFactory.class)
 @Tag(name = "RPC 服务 - API 异常日志")
 public interface ApiErrorLogCommonApi {
 
