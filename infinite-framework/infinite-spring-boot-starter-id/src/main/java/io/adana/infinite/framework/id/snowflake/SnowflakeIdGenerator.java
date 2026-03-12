@@ -19,7 +19,9 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Snowflake ID Generator (Optimized for High Concurrency)
@@ -129,30 +131,46 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
+     * 等待有效的时间戳（处理时钟回拨）
+     *
+     * @param config Worker配置
+     * @return 有效的时间戳
+     */
+    private long waitForValidTimestamp(WorkerConfig config) {
+        long currentTimestamp = System.currentTimeMillis();
+        IdState currentState = config.state.get();
+
+        if (currentTimestamp < currentState.timestamp) {
+            long offset = currentState.timestamp - currentTimestamp;
+            if (offset <= LeafConstant.DEFAULT_OFFSET) {
+                // 使用 LockSupport.parkNanos 替代 Thread.sleep，更轻量高效
+                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(offset));
+                return System.currentTimeMillis();
+            } else {
+                throw new ServerException("Clock moved backwards. Refusing to generate id");
+            }
+        }
+
+        return currentTimestamp;
+    }
+
+    /**
      * 使用 CAS 方式生成下一个 ID
      *
      * @param config Worker配置
      * @return 生成的ID
      */
     private long nextId(WorkerConfig config) {
+        // 先处理时钟回拨，避免在 CAS 循环中阻塞
+        long currentTimestamp = waitForValidTimestamp(config);
+
         while (true) {
             IdState currentState = config.state.get();
-            long currentTimestamp = System.currentTimeMillis();
 
-            // 处理时钟回拨
+            // 再次检查时钟（防止并发情况下的回拨）
             if (currentTimestamp < currentState.timestamp) {
-                long offset = currentState.timestamp - currentTimestamp;
-                if (offset <= LeafConstant.DEFAULT_OFFSET) {
-                    try {
-                        Thread.sleep(offset);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new ServerException("Clock backward detected and wait interrupted");
-                    }
-                    continue;
-                } else {
-                    throw new ServerException("Clock moved backwards. Refusing to generate id");
-                }
+                currentTimestamp = waitForValidTimestamp(config);
+                continue;
             }
 
             if (currentTimestamp == currentState.timestamp) {
@@ -229,14 +247,18 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
-     * 返回下一个最新的时间戳
+     * 返回下一个最新的时间戳（优化版，避免 CPU 空转）
      *
      * @param lastTimestamp 当前最新时间戳
      * @return 下一个时间戳
      */
     private long tilNextMillis(long lastTimestamp) {
         long timestamp = System.currentTimeMillis();
-        while (timestamp <= lastTimestamp) {
+        if (timestamp <= lastTimestamp) {
+            // 计算需要等待的时间（至少等待到下一毫秒）
+            long waitTime = lastTimestamp - timestamp + 1;
+            // 使用 LockSupport.parkNanos 精确等待，避免 CPU 空转
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(waitTime));
             timestamp = System.currentTimeMillis();
         }
         return timestamp;
