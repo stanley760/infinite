@@ -9,7 +9,6 @@ import io.adana.infinite.framework.id.segment.SegmentIDGen;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,6 @@ import java.util.List;
  * @date 2025/04/18 00:18
  **/
 @Slf4j
-@Service("SegmentService")
 @RequiredArgsConstructor
 public class SegmentService implements IdGenerator {
 

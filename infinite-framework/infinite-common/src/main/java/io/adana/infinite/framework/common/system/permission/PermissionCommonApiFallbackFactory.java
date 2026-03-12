@@ -4,7 +4,6 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.system.permission.dto.DeptDataPermissionRespDTO;
 import org.springframework.cloud.openfeign.FallbackFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * @author stanley
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Component;
  * @datetime 2026-03-04 10:23
  * @version: 1.0
  */
-@Component
+//@Component
 public class PermissionCommonApiFallbackFactory implements FallbackFactory<PermissionCommonApi> {
     @Override
     public PermissionCommonApi create(Throwable cause) {

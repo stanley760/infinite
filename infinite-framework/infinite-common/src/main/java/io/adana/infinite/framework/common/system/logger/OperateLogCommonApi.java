@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
  * @description
  * @date 2026/02/26 11:45
  **/
-@FeignClient(name = RpcConstant.SYSTEM_NAME, primary = false)
+@FeignClient(name = RpcConstant.SYSTEM_NAME, fallbackFactory = OperateLogCommonApiFallbackFactory.class)
 public interface OperateLogCommonApi {
     String PREFIX = RpcConstant.SYSTEM_API_PREFIX + "/operate-log";
 

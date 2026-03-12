@@ -19,14 +19,11 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.locks.LockSupport;
 
 /**
- * Snowflake ID Generator (Optimized for High Concurrency)
+ * Snowflake ID Generator (Meituan Leaf Style)
  * <p>
- * 采用基于 CAS（Compare-And-Swap）的无锁实现，符合美团 Leaf Snowflake 算法规范
+ * 采用 synchronized 同步实现，符合美团 Leaf Snowflake 算法规范
  * </p>
  * ID结构:
  * |--- 41 bits timestamp ---|--- 10 bits workerId ---|--- 12 bits sequence ---|
@@ -57,19 +54,12 @@ public class SnowflakeIdGenerator implements IdGenerator {
      */
     private static class WorkerConfig {
         final long workerId;
-        final AtomicReference<IdState> state;
+        long lastTimestamp = -1L;
+        long sequence = 0L;
 
         WorkerConfig(long workerId) {
             this.workerId = workerId;
-            this.state = new AtomicReference<>(new IdState(-1L, 0L));
         }
-    }
-
-    /**
-         * ID 状态，包含时间戳和序列号
-         * 使用不可变对象保证线程安全
-         */
-        private record IdState(long timestamp, long sequence) {
     }
 
     /**
@@ -116,14 +106,14 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
-     * 生成下一个 ID（无锁实现）
+     * 生成下一个 ID（synchronized 同步实现）
      *
      * @param prefix 前缀
      * @param key    键名
      * @return BaseResponse<String>
      */
     @Override
-    public BaseResponse<String> getNextId(String prefix, String key) {
+    public synchronized BaseResponse<String> getNextId(String prefix, String key) {
         WorkerConfig config = getWorkerConfig(key);
         long id = nextId(config);
         return new BaseResponse<>(ResultCodeEnum.RESULT_OK,
@@ -131,82 +121,51 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
-     * 等待有效的时间戳（处理时钟回拨）
-     *
-     * @param config Worker配置
-     * @return 有效的时间戳
-     */
-    private long waitForValidTimestamp(WorkerConfig config) {
-        long currentTimestamp = System.currentTimeMillis();
-        IdState currentState = config.state.get();
-
-        if (currentTimestamp < currentState.timestamp) {
-            long offset = currentState.timestamp - currentTimestamp;
-            if (offset <= LeafConstant.DEFAULT_OFFSET) {
-                // 使用 LockSupport.parkNanos 替代 Thread.sleep，更轻量高效
-                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(offset));
-                return System.currentTimeMillis();
-            } else {
-                throw new ServerException("Clock moved backwards. Refusing to generate id");
-            }
-        }
-
-        return currentTimestamp;
-    }
-
-    /**
-     * 使用 CAS 方式生成下一个 ID
+     * 生成下一个 ID（美团 Leaf 风格实现）
      *
      * @param config Worker配置
      * @return 生成的ID
      */
     private long nextId(WorkerConfig config) {
-        // 先处理时钟回拨，避免在 CAS 循环中阻塞
-        long currentTimestamp = waitForValidTimestamp(config);
+        long timestamp = timeGen();
 
-        while (true) {
-            IdState currentState = config.state.get();
-
-            // 再次检查时钟（防止并发情况下的回拨）
-            if (currentTimestamp < currentState.timestamp) {
-                currentTimestamp = waitForValidTimestamp(config);
-                continue;
-            }
-
-            if (currentTimestamp == currentState.timestamp) {
-                // 同一毫秒，序列号自增
-                long nextSequence = (currentState.sequence + 1) & LeafConstant.SEQUENCE_MASK;
-
-                if (nextSequence == 0) {
-                    // 序列号溢出，等待下一毫秒
-                    currentTimestamp = tilNextMillis(currentTimestamp);
-                    long initialSequence = ThreadLocalRandom.current().nextInt(100);
-                    IdState newState = new IdState(currentTimestamp, initialSequence);
-                    if (config.state.compareAndSet(currentState, newState)) {
-                        return assembleId(currentTimestamp, config.workerId, initialSequence);
+        // 处理时钟回拨
+        if (timestamp < config.lastTimestamp) {
+            long offset = config.lastTimestamp - timestamp;
+            if (offset <= LeafConstant.DEFAULT_OFFSET) {
+                try {
+                    wait(offset << 1);
+                    timestamp = timeGen();
+                    if (timestamp < config.lastTimestamp) {
+                        throw new ServerException("Clock moved backwards. Refusing to generate id");
                     }
-                    continue;
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new ServerException("Clock backward wait interrupted");
                 }
-
-                IdState newState = new IdState(currentTimestamp, nextSequence);
-                if (config.state.compareAndSet(currentState, newState)) {
-                    return assembleId(currentTimestamp, config.workerId, nextSequence);
-                }
-                // CAS 失败，重试
             } else {
-                // 新的毫秒，重置序列号
-                long initialSequence = ThreadLocalRandom.current().nextInt(100);
-                IdState newState = new IdState(currentTimestamp, initialSequence);
-                if (config.state.compareAndSet(currentState, newState)) {
-                    return assembleId(currentTimestamp, config.workerId, initialSequence);
-                }
-                // CAS 失败，重试
+                throw new ServerException("Clock moved backwards. Refusing to generate id");
             }
         }
+
+        if (config.lastTimestamp == timestamp) {
+            // 同一毫秒内，序列号自增（保持 Snowflake 趋势递增特性）
+            config.sequence = (config.sequence + 1) & LeafConstant.SEQUENCE_MASK;
+            if (config.sequence == 0) {
+                // 序列号溢出，等待下一毫秒
+                timestamp = tilNextMillis(config.lastTimestamp);
+            }
+        } else {
+            // 新的毫秒，序列号随机初始化（提供一定的随机性）
+            config.sequence = ThreadLocalRandom.current().nextInt(100);
+        }
+
+        config.lastTimestamp = timestamp;
+        return assembleId(timestamp, config.workerId, config.sequence);
     }
 
     /**
-     * 批量生成 ID（优化版，减少锁竞争）
+     * 批量生成 ID（synchronized 同步实现）
      *
      * @param prefix 前缀
      * @param key    键名
@@ -214,7 +173,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
      * @return BaseResponse<List<String>>
      */
     @Override
-    public BaseResponse<List<String>> getNextId(String prefix, String key, int count) {
+    public synchronized BaseResponse<List<String>> getNextId(String prefix, String key, int count) {
         Asserts.isTrue(count > 0 && count <= LeafConstant.MAX_BATCH_SIZE)
                 .throwException(DistributedIdException.BATCH_SIZE_OUT_OF_RANGE);
 
@@ -233,6 +192,15 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
+     * 获取当前时间戳
+     *
+     * @return 当前时间戳（毫秒）
+     */
+    private long timeGen() {
+        return System.currentTimeMillis();
+    }
+
+    /**
      * 组装 ID
      *
      * @param timestamp 时间戳
@@ -247,19 +215,15 @@ public class SnowflakeIdGenerator implements IdGenerator {
     }
 
     /**
-     * 返回下一个最新的时间戳（优化版，避免 CPU 空转）
+     * 等待下一毫秒
      *
-     * @param lastTimestamp 当前最新时间戳
-     * @return 下一个时间戳
+     * @param lastTimestamp 上次时间戳
+     * @return 下一毫秒的时间戳
      */
     private long tilNextMillis(long lastTimestamp) {
-        long timestamp = System.currentTimeMillis();
-        if (timestamp <= lastTimestamp) {
-            // 计算需要等待的时间（至少等待到下一毫秒）
-            long waitTime = lastTimestamp - timestamp + 1;
-            // 使用 LockSupport.parkNanos 精确等待，避免 CPU 空转
-            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(waitTime));
-            timestamp = System.currentTimeMillis();
+        long timestamp = timeGen();
+        while (timestamp <= lastTimestamp) {
+            timestamp = timeGen();
         }
         return timestamp;
     }

@@ -14,7 +14,7 @@ import jakarta.validation.Valid;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
-@FeignClient(name = RpcConstant.SYSTEM_NAME)
+@FeignClient(name = RpcConstant.SYSTEM_NAME, fallbackFactory = OAuth2TokenCommonApiFallbackFactory.class)
 @Tag(name = "RPC 服务 - OAuth2.0 令牌")
 public interface OAuth2TokenCommonApi {
 
@@ -43,8 +43,8 @@ public interface OAuth2TokenCommonApi {
     @PutMapping(PREFIX + "/refresh")
     @Operation(summary = "刷新访问令牌")
     @Parameters({
-        @Parameter(name = "refreshToken", description = "刷新令牌", required = true, example = "haha"),
-        @Parameter(name = "clientId", description = "客户端编号", required = true, example = "yudaoyuanma")
+            @Parameter(name = "refreshToken", description = "刷新令牌", required = true, example = "haha"),
+            @Parameter(name = "clientId", description = "客户端编号", required = true, example = "yudaoyuanma")
     })
     BaseResponse<OAuth2AccessTokenRespDTO> refreshAccessToken(@RequestParam("refreshToken") String refreshToken,
                                                               @RequestParam("clientId") String clientId);

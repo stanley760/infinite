@@ -6,7 +6,6 @@ import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenChe
 import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenCreateReqDTO;
 import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenRespDTO;
 import org.springframework.cloud.openfeign.FallbackFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * @author stanley
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
  * @datetime 2026-03-04 10:19
  * @version: 1.0
  */
-@Component
 public class OAuth2TokenCommonApiFallbackFactory implements FallbackFactory<OAuth2TokenCommonApi> {
     @Override
     public OAuth2TokenCommonApi create(Throwable cause) {

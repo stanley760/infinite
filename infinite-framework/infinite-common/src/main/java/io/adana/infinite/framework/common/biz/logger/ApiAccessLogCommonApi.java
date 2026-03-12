@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 /**
  * @author ss
  */
-@FeignClient(name = RpcConstant.BIZ_NAME)
+@FeignClient(name = RpcConstant.BIZ_NAME, fallbackFactory = ApiAccessLogCommonApiFallbackFactory.class)
 @Tag(name = "RPC 服务 - API 访问日志")
 public interface ApiAccessLogCommonApi {
 
