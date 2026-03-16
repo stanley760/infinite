@@ -57,7 +57,7 @@ public class CacheProxyConfiguration<K, V> implements ImportAware, ApplicationCo
 
     @Bean(name = CacheAdvisor.CACHE_ADVISOR_BEAN_NAME)
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheAdvisor cacheAdvisor(CacheInterceptor cacheInterceptor) {
+    public CacheAdvisor cacheAdvisor(CacheInterceptor<K, V> cacheInterceptor) {
         CacheAdvisor advisor = new CacheAdvisor();
         advisor.setAdvice(cacheInterceptor);
         advisor.setBasePackages(this.enableMethodCache.getStringArray("basePackages"));
@@ -67,7 +67,7 @@ public class CacheProxyConfiguration<K, V> implements ImportAware, ApplicationCo
 
     @Bean
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheInterceptor cacheInterceptor() {
+    public CacheInterceptor<K, V> cacheInterceptor() {
         return new CacheInterceptor<>();
     }
 }
