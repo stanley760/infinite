@@ -1,0 +1,19 @@
+# sentinel-dashboard/pom.xml 修改说明
+#
+# 找到 sentinel-datasource-nacos 依赖，将 <scope>test</scope> 移除
+#
+# 修改前:
+# <dependency>
+#     <groupId>com.alibaba.csp</groupId>
+#     <artifactId>sentinel-datasource-nacos</artifactId>
+#     <scope>test</scope>
+# </dependency>
+#
+# 修改后:
+# <dependency>
+#     <groupId>com.alibaba.csp</groupId>
+#     <artifactId>sentinel-datasource-nacos</artifactId>
+# </dependency>
+#
+# 如果该依赖被注释掉了，取消注释并去掉 <scope>test</scope> 即可。
+# 版本号由父 pom 的 dependencyManagement 统一管理，无需手动指定。

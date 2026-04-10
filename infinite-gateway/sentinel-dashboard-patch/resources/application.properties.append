@@ -1,0 +1,9 @@
+# sentinel-dashboard/src/main/resources/application.properties
+# 在文件末尾追加以下配置
+
+# Nacos 连接配置（与 infinite-gateway application.yml 中保持一致）
+nacos.server-addr=127.0.0.1:8848
+# namespace 填写 Nacos 命名空间 ID（不是名称），与客户端 spring.profiles.active 对应
+# 例如 dev 环境的 namespace ID，在 Nacos 控制台「命名空间」页面查看
+# 如果使用 public 命名空间，留空即可
+nacos.namespace=
