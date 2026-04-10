@@ -25,7 +25,7 @@ import java.util.stream.IntStream;
  *
  * 目的：在非 prod 环境时，打印 request 和 response 两条日志到日志文件（控制台）中。
  *
- * @author 芋道源码
+ * @author ss
  */
 @Slf4j
 public class ApiAccessLogInterceptor implements HandlerInterceptor {
@@ -91,13 +91,14 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
                     .filter(i -> clazzContents.get(i).contains(" " + method.getName() + "("))
                     .mapToObj(i -> i + 1)
                     .findFirst();
-            if (!lineNumber.isPresent()) {
+            if (lineNumber.isEmpty()) {
                 return;
             }
             // 打印结果
-            System.out.printf("\tController 方法路径：%s(%s.java:%d)\n", clazz.getName(), clazz.getSimpleName(), lineNumber.get());
-        } catch (Exception ignore) {
+           log.info("\tController 方法路径{}({}}.java:{}})\n", clazz.getName(), clazz.getSimpleName(), lineNumber.get());
+        } catch (Exception e) {
             // 忽略异常。原因：仅仅打印，非重要逻辑
+            log.error("打印controller发生了异常: {}", e.getMessage());
         }
     }
 
