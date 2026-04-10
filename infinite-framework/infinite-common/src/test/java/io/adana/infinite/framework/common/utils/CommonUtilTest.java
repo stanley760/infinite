@@ -2,9 +2,7 @@ package io.adana.infinite.framework.common.utils;
 
 import com.google.common.hash.Hashing;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.junit.jupiter.api.Test;
-import org.springframework.format.annotation.NumberFormat;
 
 import java.nio.charset.StandardCharsets;
 

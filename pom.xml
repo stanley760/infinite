@@ -14,7 +14,7 @@
         <module>infinite-admin</module>
         <module>infinite-framework</module>
         <module>infinite-system</module>
-<!--        <module>infinite-gateway</module>-->
+        <module>infinite-gateway</module>
     </modules>
 
     <properties>
