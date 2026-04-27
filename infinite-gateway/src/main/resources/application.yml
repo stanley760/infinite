@@ -9,6 +9,7 @@ spring:
       server-addr: 127.0.0.1:8848
       discovery:
         namespace: ${spring.profiles.active:dev}
+        group: DEFAULT_GROUP
       config:
         namespace: ${spring.profiles.active:dev}
         file-extension: yaml
@@ -42,3 +43,20 @@ spring:
             groupId: SENTINEL_GROUP
             data-type: json
             rule-type: gw-api-group
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      access: unrestricted
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
