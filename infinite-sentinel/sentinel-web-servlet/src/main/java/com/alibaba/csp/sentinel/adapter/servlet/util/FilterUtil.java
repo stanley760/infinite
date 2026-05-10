@@ -15,14 +15,13 @@
  */
 package com.alibaba.csp.sentinel.adapter.servlet.util;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import com.alibaba.csp.sentinel.adapter.servlet.config.WebServletConfig;
 import com.alibaba.csp.sentinel.util.StringUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+import java.io.PrintWriter;
 
 /**
  * Util class for web servlet filter.
@@ -33,7 +32,11 @@ import com.alibaba.csp.sentinel.util.StringUtil;
  */
 public final class FilterUtil {
 
+    public static final String DEFAULT_BLOCK_MSG = "Blocked by Sentinel (flow limiting)";
     private static final String PATH_SPLIT = "/";
+
+    private FilterUtil() {
+    }
 
     public static String filterTarget(HttpServletRequest request) {
         String pathInfo = getResourcePath(request);
@@ -50,7 +53,7 @@ public final class FilterUtil {
 
         if (lastSlashIndex >= 0) {
             pathInfo = pathInfo.substring(0, lastSlashIndex) + "/"
-                + StringUtil.trim(pathInfo.substring(lastSlashIndex + 1));
+                    + StringUtil.trim(pathInfo.substring(lastSlashIndex + 1));
         } else {
             pathInfo = PATH_SPLIT + StringUtil.trim(pathInfo);
         }
@@ -151,7 +154,7 @@ public final class FilterUtil {
                 continue;
             }
 
-            pathChars[level++] = (char)buf.length();
+            pathChars[level++] = (char) buf.length();
             buf.append(element).append(PATH_SPLIT);
         }
 
@@ -184,8 +187,4 @@ public final class FilterUtil {
 
         return i;
     }
-
-    public static final String DEFAULT_BLOCK_MSG = "Blocked by Sentinel (flow limiting)";
-
-    private FilterUtil() {}
 }
