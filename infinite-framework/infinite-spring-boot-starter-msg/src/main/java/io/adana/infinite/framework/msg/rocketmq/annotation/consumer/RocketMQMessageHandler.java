@@ -6,24 +6,21 @@ import java.lang.annotation.*;
  * RocketMQ消息处理方法注解
  * <p>
  * 使用在{@link RocketMQConsumer}注解的类中，标记消息处理方法。
- * 一个消费者类中可以有多个处理方法，但实际只会调用一个（基于消息类型匹配）。
+ * 一个消费者类中可以有多个处理方法，会调用所有参数类型匹配且条件满足的方法。
  * </p>
  *
  * <p>特性：</p>
  * <ul>
  *   <li>支持SpEL表达式进行消息过滤</li>
- *   <li>支持异常处理策略配置</li>
- *   <li>支持自定义重试配置（可覆盖类级别配置）</li>
- *   <li>方法参数必须继承自{@link io.adana.infinite.framework.msg.rocketmq.domain.BaseMQMessage}</li>
+ *   <li>支持异常是否触发RocketMQ重试</li>
+ *   <li>方法参数类型即消息体反序列化目标类型</li>
  * </ul>
  *
  * <p>示例：</p>
  * <pre>{@code
  * @RocketMQConsumer(
  *     topic = "order-topic",
- *     consumerGroup = "order-consumer-group",
- *     enableCustomRetry = true,
- *     maxRetryTimes = 3
+ *     consumerGroup = "order-consumer-group"
  * )
  * public class OrderConsumer {
  *
@@ -39,18 +36,13 @@ import java.lang.annotation.*;
  *         System.out.println("处理小额订单: " + message);
  *     }
  *
- *     // 禁用自定义重试，使用RocketMQ默认重试
- *     @RocketMQMessageHandler(enableRetry = false)
- *     public void handleSpecialOrder(OrderMessage message) {
- *         // 特殊订单处理逻辑
- *     }
  * }
  * }</pre>
  *
  * <p>方法签名要求：</p>
  * <ul>
  *   <li>方法必须有且只有一个参数</li>
- *   <li>参数类型必须继承自{@link io.adana.infinite.framework.msg.rocketmq.domain.BaseMQMessage}</li>
+ *   <li>参数类型必须能被全局ObjectMapper从消息体反序列化</li>
  *   <li>返回类型可以是void或任意类型（返回值会被忽略）</li>
  *   <li>方法可以抛出异常（根据throwException配置决定是否真的抛出）</li>
  * </ul>
@@ -58,7 +50,6 @@ import java.lang.annotation.*;
  * @author stanley
  * @version v1.0
  * @see RocketMQConsumer
- * @see io.adana.infinite.framework.msg.rocketmq.listener.RocketMQMessageListener
  * @since 1.0.0
  */
 @Target(ElementType.METHOD)
@@ -88,23 +79,8 @@ public @interface RocketMQMessageHandler {
      * 是否抛出异常触发RocketMQ重试
      * <p>true: 方法抛出异常时，会触发RocketMQ的重试机制</p>
      * <p>false: 方法抛出异常时，会捕获异常并记录日志，不触发重试</p>
-     * <p>注意：</p>
-     * <ul>
-     *   <li>如果enableCustomRetry=true，会先触发自定义重试</li>
-     *   <li>自定义重试用完后，如果throwException=true，才会触发RocketMQ重试</li>
-     * </ul>
      *
      * @return 是否抛出异常
      */
     boolean throwException() default true;
-
-    /**
-     * 是否启用自定义重试
-     * <p>使用类级别的配置（@RocketMQConsumer的enableCustomRetry）</p>
-     * <p>true: 启用自定义重试（覆盖类级别配置）</p>
-     * <p>false: 禁用自定义重试（覆盖类级别配置）</p>
-     *
-     * @return 是否启用自定义重试
-     */
-    boolean enableRetry() default false;
 }

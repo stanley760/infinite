@@ -13,6 +13,7 @@ import io.adana.infinite.framework.common.biz.logger.dto.ApiAccessLogCreateReqDT
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.ServletUtil;
+import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.web.annotation.ApiAccessLog;
 import io.adana.infinite.framework.web.config.WebProperties;
@@ -115,7 +116,7 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             accessLog.setResultCode(CommonBizConstant.SERVER_SUCCESS_CODE).setResultMsg("");
         }
         // 设置请求字段
-        accessLog.setTraceId(TraceContext.traceId()).setApplicationName(applicationName).setRequestUrl(request.getRequestURI()).setRequestMethod(request.getMethod()).setUserAgent(ServletUtil.getUserAgent(request)).setUserIp(ServletUtil.getClientIP(request));
+        accessLog.setTraceId(TraceUtils.getTraceId()).setApplicationName(applicationName).setRequestUrl(request.getRequestURI()).setRequestMethod(request.getMethod()).setUserAgent(ServletUtil.getUserAgent(request)).setUserIp(ServletUtil.getClientIP(request));
         String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
         Boolean requestEnable = accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
         // 默认记录，所以判断 !false

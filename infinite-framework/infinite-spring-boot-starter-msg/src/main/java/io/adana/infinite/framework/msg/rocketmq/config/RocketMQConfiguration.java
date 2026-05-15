@@ -2,10 +2,20 @@ package io.adana.infinite.framework.msg.rocketmq.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import io.adana.infinite.framework.msg.rocketmq.template.RocketMQRestTemplate;
+import io.adana.infinite.framework.msg.rocketmq.aspect.RocketMQProducerAspect;
+import io.adana.infinite.framework.msg.rocketmq.core.DefaultRocketMQOperations;
+import io.adana.infinite.framework.msg.rocketmq.core.RocketMQLocalTransactionExecutor;
+import io.adana.infinite.framework.msg.rocketmq.core.RocketMQDestinationResolver;
+import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
+import io.adana.infinite.framework.msg.rocketmq.core.RocketMQTransactionListenerAdapter;
+import io.adana.infinite.framework.msg.rocketmq.registry.DefaultRocketMQConsumerRegistry;
+import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerBeanPostProcessor;
+import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerRegistry;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.apache.rocketmq.spring.support.RocketMQMessageConverter;
+import org.apache.rocketmq.client.producer.TransactionMQProducer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +25,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.messaging.converter.CompositeMessageConverter;
 import org.springframework.messaging.converter.MappingJackson2MessageConverter;
 import org.springframework.messaging.converter.MessageConverter;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -25,7 +36,7 @@ import java.util.List;
  * that cannot parse in rocketMQ
  * @date 2025/12/05 00:00
  **/
-@ConditionalOnProperty("rocketmq.enabled")
+@ConditionalOnProperty(prefix = "rocketmq", name = "enabled", havingValue = "true", matchIfMissing = true)
 @Configuration
 @EnableConfigurationProperties(RocketMQProperties.class)
 public class RocketMQConfiguration {
@@ -34,8 +45,52 @@ public class RocketMQConfiguration {
     private Environment environment;
 
     @Bean
-    public RocketMQRestTemplate rocketMQRestTemplate(RocketMQTemplate rocketMQTemplate) {
-        return new RocketMQRestTemplate(rocketMQTemplate);
+    public RocketMQDestinationResolver rocketMQDestinationResolver(RocketMQProperties properties) {
+        if (!StringUtils.hasText(properties.getEnvironment())) {
+            String[] activeProfiles = environment.getActiveProfiles();
+            if (activeProfiles.length > 0) {
+                properties.setEnvironment(activeProfiles[0]);
+            }
+        }
+        return new RocketMQDestinationResolver(properties);
+    }
+
+    @Bean
+    public RocketMQOperations rocketMQOperations(RocketMQTemplate rocketMQTemplate,
+                                                 RocketMQDestinationResolver destinationResolver) {
+        return new DefaultRocketMQOperations(rocketMQTemplate, destinationResolver);
+    }
+
+    @Bean
+    public RocketMQTransactionListenerAdapter rocketMQTransactionListenerAdapter(
+            RocketMQTemplate rocketMQTemplate,
+            ObjectProvider<RocketMQLocalTransactionExecutor> executorsProvider) {
+        List<RocketMQLocalTransactionExecutor> executors = executorsProvider.stream().toList();
+        RocketMQTransactionListenerAdapter adapter = new RocketMQTransactionListenerAdapter(executors);
+        if (rocketMQTemplate.getProducer() instanceof TransactionMQProducer transactionMQProducer) {
+            transactionMQProducer.setTransactionListener(adapter);
+        }
+        return adapter;
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "rocketmq.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
+    public RocketMQProducerAspect rocketMQProducerAspect(RocketMQOperations rocketMQOperations) {
+        return new RocketMQProducerAspect(rocketMQOperations);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    public RocketMQConsumerRegistry rocketMQConsumerRegistry(RocketMQDestinationResolver destinationResolver,
+                                                             Environment environment,
+                                                             ObjectProvider<ObjectMapper> objectMapper) {
+        return new DefaultRocketMQConsumerRegistry(destinationResolver, environment, objectMapper);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    public RocketMQConsumerBeanPostProcessor rocketMQConsumerBeanPostProcessor(RocketMQConsumerRegistry registry) {
+        return new RocketMQConsumerBeanPostProcessor(registry);
     }
 
     @Bean
@@ -53,9 +108,4 @@ public class RocketMQConfiguration {
         return converter;
     }
 
-    @Bean
-    @ConditionalOnProperty(name = "rocketmq.enhance.enabledIsolation", havingValue = "true")
-    public EnvironmentIsolationConfig environmentSetup(RocketMQProperties properties) {
-        return new EnvironmentIsolationConfig(properties, environment);
-    }
 }

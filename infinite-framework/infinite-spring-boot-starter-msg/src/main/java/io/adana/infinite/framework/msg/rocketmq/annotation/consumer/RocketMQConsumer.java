@@ -19,11 +19,10 @@ import java.lang.annotation.Target;
  * <p>特性：</p>
  * <ul>
  *   <li>自动注册RocketMQ监听器容器</li>
- *   <li>支持环境隔离，自动添加环境后缀</li>
  *   <li>支持集群模式和广播模式</li>
- *   <li>支持自定义重试机制</li>
- *   <li>支持消息过滤和条件表达式</li>
- *   <li>完全兼容现有的继承方式</li>
+ *   <li>支持并发消费和顺序消费</li>
+ *   <li>支持RocketMQ Broker重试机制</li>
+ *   <li>支持处理方法条件表达式</li>
  * </ul>
  *
  * <p>示例：</p>
@@ -31,9 +30,7 @@ import java.lang.annotation.Target;
  * @RocketMQConsumer(
  *     topic = "user-topic",
  *     tag = "user-created || user-updated",
- *     consumerGroup = "user-consumer-group",
- *     enableCustomRetry = true,
- *     maxRetryTimes = 3
+ *     consumerGroup = "user-consumer-group"
  * )
  * public class UserConsumer {
  *
@@ -50,31 +47,9 @@ import java.lang.annotation.Target;
  * }
  * }</pre>
  *
- * <p>与现有方式对比：</p>
- * <pre>{@code
- * // 旧方式：继承基类
- * @Component
- * public class LegacyConsumer extends RocketMQMessageListener<UserMessage> {
- *     @Override
- *     public void handleMessage(UserMessage message) {
- *         // 处理逻辑
- *     }
- * }
- *
- * // 新方式：使用注解
- * @RocketMQConsumer(topic = "user-topic", consumerGroup = "user-consumer-group")
- * public class AnnotationConsumer {
- *     @RocketMQMessageHandler
- *     public void handle(UserMessage message) {
- *         // 处理逻辑
- *     }
- * }
- * }</pre>
- *
  * @author stanley
  * @version v1.0
  * @see RocketMQMessageHandler
- * @see io.adana.infinite.framework.msg.rocketmq.listener.RocketMQMessageListener
  * @since 1.0.0
  */
 @Target(ElementType.TYPE)
@@ -103,21 +78,6 @@ public @interface RocketMQConsumer {
      * @return Tag名称
      */
     String tag() default RocketMQConstant.DEFAULT_TAG;
-
-    /**
-     * 消息类型
-     * <p>指定消息体的序列化/反序列化方式</p>
-     * <p>支持三种类型：</p>
-     * <ul>
-     *   <li>{@link RocketMQConstant#MESSAGE_TYPE_TEXT}: 纯文本消息</li>
-     *   <li>{@link RocketMQConstant#MESSAGE_TYPE_JSON}: JSON格式的消息（默认）</li>
-     *   <li>{@link RocketMQConstant#MESSAGE_TYPE_BINARY}: 二进制消息</li>
-     * </ul>
-     * <p>根据不同的消息类型，框架会使用不同的序列化策略和校验规则</p>
-     *
-     * @return 消息类型
-     */
-    String messageType() default RocketMQConstant.MESSAGE_TYPE_JSON;
 
     /**
      * 消费者组名称
@@ -166,39 +126,9 @@ public @interface RocketMQConsumer {
     int maxReconsumeTimes() default -1;
 
     /**
-     * 是否启用自定义重试机制
-     * <p>false: 不启用，使用RocketMQ默认的重试机制</p>
-     * <p>true: 启用自定义重试，会在应用层面重试</p>
-     * <p>自定义重试的特点：</p>
-     * <ul>
-     *   <li>可以在重试前添加自定义逻辑（如延迟重试）</li>
-     *   <li>可以修改消息内容后重试</li>
-     *   <li>重试次数超过阈值后可以进入DLQ或记录日志</li>
-     * </ul>
-     *
-     * @return 是否启用自定义重试
+     * 是否按队列顺序消费。
      */
-    boolean enableCustomRetry() default false;
-
-    /**
-     * 自定义重试最大次数
-     * <p>默认5次</p>
-     * <p>只有enableCustomRetry=true时生效</p>
-     * <p>超过此次数后，会调用最大重试处理逻辑</p>
-     *
-     * @return 自定义重试最大次数
-     */
-    int maxRetryTimes() default 5;
-
-    /**
-     * 自定义重试延迟时间（秒）
-     * <p>默认5秒</p>
-     * <p>只有enableCustomRetry=true时生效</p>
-     * <p>每次重试前会等待指定秒数</p>
-     *
-     * @return 自定义重试延迟时间（秒）
-     */
-    int retryDelaySeconds() default 5;
+    boolean orderly() default false;
 
     /**
      * 消息模型枚举

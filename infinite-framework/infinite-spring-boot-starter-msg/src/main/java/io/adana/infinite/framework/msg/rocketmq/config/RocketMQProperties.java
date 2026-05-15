@@ -43,4 +43,14 @@ public class RocketMQProperties {
      * </pre>
      */
     private String environment;
+
+    /**
+     * 是否启用注解能力。
+     */
+    private boolean annotationEnabled = true;
+
+    /**
+     * 默认发送超时时间，单位毫秒。
+     */
+    private long defaultTimeout = 3000;
 }

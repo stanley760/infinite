@@ -5,6 +5,7 @@ import com.mzt.logapi.service.ILogRecordService;
 import io.adana.infinite.framework.common.system.logger.OperateLogCommonApi;
 import io.adana.infinite.framework.common.system.logger.dto.OperateLogCreateReqDTO;
 import io.adana.infinite.framework.common.utils.ServletUtil;
+import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.vavr.control.Try;
@@ -62,7 +63,7 @@ public class OperateLogRecordServiceImpl implements ILogRecordService {
     public void record(LogRecord logRecord) {
         OperateLogCreateReqDTO reqDTO = new OperateLogCreateReqDTO();
         Try.run(() -> {
-            reqDTO.setTraceId(TraceContext.traceId());
+            reqDTO.setTraceId(TraceUtils.getTraceId());
             // 补充用户信息
             fillUserFields(reqDTO);
             // 补全模块信息

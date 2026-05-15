@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.msg.rocketmq.domain;
 
-import io.adana.infinite.framework.msg.rocketmq.Utils.TraceIdUtil;
+import io.adana.infinite.framework.common.utils.TraceUtils;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -28,7 +28,7 @@ public abstract class BaseMQMessage {
     /**
      * 跟踪id，用于slf4j等日志记录跟踪id，方便查询业务链
      */
-    protected String traceId = TraceIdUtil.getTraceId();
+    protected String traceId = TraceUtils.getTraceId();
     /**
      * 重试次数，用于判断重试次数，超过重试次数发送异常警告
      */
