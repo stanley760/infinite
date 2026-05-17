@@ -13,7 +13,7 @@ public class RocketMQDestinationResolver {
     }
 
     public String destination(String topic, String tag) {
-        String resolvedTopic = applyEnvironment(topic);
+        String resolvedTopic = topic(topic);
         if (!StringUtils.hasText(tag) || RocketMQConstant.DEFAULT_TAG.equals(tag) || "*".equals(tag)) {
             return resolvedTopic;
         }
@@ -21,20 +21,28 @@ public class RocketMQDestinationResolver {
     }
 
     public String topic(String topic) {
-        return applyEnvironment(topic);
+        if (!StringUtils.hasText(topic)) {
+            throw new IllegalArgumentException("topic must not be blank");
+        }
+        return appendEnvironment(topic);
     }
 
     public String consumerGroup(String consumerGroup) {
-        if (properties.isEnabledIsolation() && StringUtils.hasText(properties.getEnvironment())) {
-            return consumerGroup + RocketMQConstant.UNDERLINE + properties.getEnvironment();
+        if (!StringUtils.hasText(consumerGroup)) {
+            throw new IllegalArgumentException("consumerGroup must not be blank");
         }
-        return consumerGroup;
+        return appendEnvironment(consumerGroup);
     }
 
-    private String applyEnvironment(String value) {
-        if (properties.isEnabledIsolation() && StringUtils.hasText(properties.getEnvironment())) {
-            return value + RocketMQConstant.UNDERLINE + properties.getEnvironment();
+    private String appendEnvironment(String value) {
+        if (!properties.isEnabledIsolation()) {
+            return value;
         }
-        return value;
+        String environment = properties.getEnvironment();
+        if (!StringUtils.hasText(environment)) {
+            environment = "prod";
+        }
+        String suffix = RocketMQConstant.UNDERLINE + environment;
+        return value.endsWith(suffix) ? value : value + suffix;
     }
 }

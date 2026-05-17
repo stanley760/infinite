@@ -1,7 +1,9 @@
 package io.adana.infinite.framework.msg.rocketmq.registry;
 
 import io.adana.infinite.framework.msg.rocketmq.annotation.consumer.RocketMQConsumer;
+import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.beans.factory.config.BeanPostProcessor;
+import org.springframework.core.annotation.AnnotationUtils;
 
 public class RocketMQConsumerBeanPostProcessor implements BeanPostProcessor {
 
@@ -13,8 +15,8 @@ public class RocketMQConsumerBeanPostProcessor implements BeanPostProcessor {
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) {
-        Class<?> targetClass = bean.getClass();
-        if (targetClass.isAnnotationPresent(RocketMQConsumer.class)) {
+        Class<?> targetClass = AopProxyUtils.ultimateTargetClass(bean);
+        if (AnnotationUtils.findAnnotation(targetClass, RocketMQConsumer.class) != null) {
             registry.registerConsumer(bean, beanName);
         }
         return bean;

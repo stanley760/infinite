@@ -53,4 +53,18 @@ public class RocketMQProperties {
      * 默认发送超时时间，单位毫秒。
      */
     private long defaultTimeout = 3000;
+
+    /**
+     * 兼容旧项目的自定义注解消费配置。
+     * <p>新项目建议优先使用 RocketMQ 官方 @RocketMQMessageListener。</p>
+     */
+    private final Consumer consumer = new Consumer();
+
+    @Data
+    public static class Consumer {
+        /**
+         * 是否启用框架自定义 @RocketMQConsumer 消费注册。
+         */
+        private boolean enabled = false;
+    }
 }

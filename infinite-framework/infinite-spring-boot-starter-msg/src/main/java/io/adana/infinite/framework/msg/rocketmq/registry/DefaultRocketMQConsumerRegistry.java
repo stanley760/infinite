@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.msg.rocketmq.registry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.adana.infinite.framework.msg.rocketmq.annotation.consumer.RocketMQConsumer;
 import io.adana.infinite.framework.msg.rocketmq.annotation.consumer.RocketMQMessageHandler;
 import io.adana.infinite.framework.msg.rocketmq.consumer.ConsumeMode;
@@ -12,9 +13,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.apache.rocketmq.client.exception.MQClientException;
 import org.apache.rocketmq.remoting.protocol.heartbeat.MessageModel;
+import org.springframework.aop.framework.AopProxyUtils;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 
@@ -37,7 +40,7 @@ public class DefaultRocketMQConsumerRegistry implements RocketMQConsumerRegistry
                                            ObjectProvider<ObjectMapper> objectMapperProvider) {
         this.destinationResolver = destinationResolver;
         this.environment = environment;
-        this.objectMapper = objectMapperProvider.getIfAvailable(ObjectMapper::new);
+        this.objectMapper = objectMapperProvider.getIfAvailable(DefaultRocketMQConsumerRegistry::defaultObjectMapper);
     }
 
     @Override
@@ -47,8 +50,12 @@ public class DefaultRocketMQConsumerRegistry implements RocketMQConsumerRegistry
 
     @Override
     public void registerConsumer(Object consumerBean, String beanName) {
-        RocketMQConsumer annotation = consumerBean.getClass().getAnnotation(RocketMQConsumer.class);
-        RocketMQConsumerEndpoint endpoint = buildEndpoint(consumerBean, beanName, annotation);
+        Class<?> targetClass = AopProxyUtils.ultimateTargetClass(consumerBean);
+        RocketMQConsumer annotation = AnnotationUtils.findAnnotation(targetClass, RocketMQConsumer.class);
+        if (annotation == null) {
+            throw new IllegalStateException("@RocketMQConsumer annotation not found: " + beanName);
+        }
+        RocketMQConsumerEndpoint endpoint = buildEndpoint(consumerBean, beanName, targetClass, annotation);
         try {
             DefaultMQPushConsumer consumer = createConsumer(endpoint);
             consumers.add(consumer);
@@ -59,8 +66,8 @@ public class DefaultRocketMQConsumerRegistry implements RocketMQConsumerRegistry
         }
     }
 
-    private RocketMQConsumerEndpoint buildEndpoint(Object bean, String beanName, RocketMQConsumer annotation) {
-        List<RocketMQConsumerEndpoint.HandlerMethod> handlers = findHandlers(bean.getClass());
+    private RocketMQConsumerEndpoint buildEndpoint(Object bean, String beanName, Class<?> targetClass, RocketMQConsumer annotation) {
+        List<RocketMQConsumerEndpoint.HandlerMethod> handlers = findHandlers(targetClass);
         if (handlers.isEmpty()) {
             throw new IllegalStateException("@RocketMQConsumer bean must declare at least one @RocketMQMessageHandler method: " + beanName);
         }
@@ -147,6 +154,12 @@ public class DefaultRocketMQConsumerRegistry implements RocketMQConsumerRegistry
             throw new IllegalStateException("rocketmq.name-server must be configured");
         }
         return nameServer;
+    }
+
+    private static ObjectMapper defaultObjectMapper() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        return objectMapper;
     }
 
     @PreDestroy

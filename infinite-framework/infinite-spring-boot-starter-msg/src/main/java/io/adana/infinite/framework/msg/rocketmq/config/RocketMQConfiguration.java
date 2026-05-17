@@ -12,15 +12,16 @@ import io.adana.infinite.framework.msg.rocketmq.registry.DefaultRocketMQConsumer
 import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerBeanPostProcessor;
 import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerRegistry;
 import jakarta.annotation.Resource;
+import org.apache.rocketmq.client.producer.TransactionMQProducer;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.apache.rocketmq.spring.support.RocketMQMessageConverter;
-import org.apache.rocketmq.client.producer.TransactionMQProducer;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.messaging.converter.CompositeMessageConverter;
@@ -37,9 +38,9 @@ import java.util.List;
  * that cannot parse in rocketMQ
  * @date 2025/12/05 00:00
  **/
-@ConditionalOnProperty(prefix = "rocketmq", name = "enabled", havingValue = "true", matchIfMissing = true)
+@AutoConfiguration(afterName = "org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration")
 @ConditionalOnClass(name = "org.apache.rocketmq.spring.core.RocketMQTemplate")
-@Configuration
+@ConditionalOnProperty(prefix = "rocketmq", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(RocketMQProperties.class)
 public class RocketMQConfiguration {
 
@@ -47,6 +48,7 @@ public class RocketMQConfiguration {
     private Environment environment;
 
     @Bean
+    @ConditionalOnMissingBean
     public RocketMQDestinationResolver rocketMQDestinationResolver(RocketMQProperties properties) {
         if (!StringUtils.hasText(properties.getEnvironment())) {
             String[] activeProfiles = environment.getActiveProfiles();
@@ -58,12 +60,14 @@ public class RocketMQConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
     public RocketMQOperations rocketMQOperations(RocketMQTemplate rocketMQTemplate,
                                                  RocketMQDestinationResolver destinationResolver) {
         return new DefaultRocketMQOperations(rocketMQTemplate, destinationResolver);
     }
 
     @Bean
+    @ConditionalOnMissingBean
     public RocketMQTransactionListenerAdapter rocketMQTransactionListenerAdapter(
             RocketMQTemplate rocketMQTemplate,
             ObjectProvider<RocketMQLocalTransactionExecutor> executorsProvider) {
@@ -76,13 +80,15 @@ public class RocketMQConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
     @ConditionalOnProperty(prefix = "rocketmq.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
     public RocketMQProducerAspect rocketMQProducerAspect(RocketMQOperations rocketMQOperations) {
         return new RocketMQProducerAspect(rocketMQOperations);
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true")
     public RocketMQConsumerRegistry rocketMQConsumerRegistry(RocketMQDestinationResolver destinationResolver,
                                                              Environment environment,
                                                              ObjectProvider<ObjectMapper> objectMapper) {
@@ -90,13 +96,15 @@ public class RocketMQConfiguration {
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true")
     public RocketMQConsumerBeanPostProcessor rocketMQConsumerBeanPostProcessor(RocketMQConsumerRegistry registry) {
         return new RocketMQConsumerBeanPostProcessor(registry);
     }
 
     @Bean
     @Primary
+    @ConditionalOnMissingBean(RocketMQMessageConverter.class)
     public RocketMQMessageConverter rocketMQMessageConverter() {
         RocketMQMessageConverter converter = new RocketMQMessageConverter();
         CompositeMessageConverter compositeMessageConverter = (CompositeMessageConverter) converter.getMessageConverter();

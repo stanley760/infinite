@@ -64,7 +64,7 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         }
 
         List<? extends Message<?>> messages = payloads.stream()
-                .map(payload -> buildMessage(payload, resolveKey(payload, null), request.getUserProperties()))
+                .map(payload -> buildMessage(payload, request.getKey(), request.getUserProperties()))
                 .toList();
 
         int batchSize = request.getBatchSize();

@@ -5,7 +5,7 @@
 
 - ✅ **统一发送链路**：JavaConfig 和注解方式最终都走同一条发送链路
 - ✅ **多种发送模式**：支持同步、异步、单向、顺序、延迟、批量、事务消息
-- ✅ **注解驱动**：通过 `@RocketMQSend` 和 `@RocketMQConsumer` 简化开发
+- ✅ **注解驱动**：通过 `@RocketMQSend` 简化生产端发送，兼容保留 `@RocketMQConsumer`
 - ✅ **环境隔离**：自动为 topic 和 consumerGroup 添加环境后缀
 - ✅ **链路追踪**：自动注入 traceId，与 SkyWalking 集成
 - ✅ **条件过滤**：支持 SpEL 表达式进行消息过滤
@@ -36,10 +36,10 @@ rocketmq:
     environment: dev
     annotation-enabled: true
     consumer:
-      enabled: true
+      enabled: false
 ```
 
-启用环境隔离后，生产和消费使用同一个 `RocketMQDestinationResolver`，topic 和 consumerGroup 会统一追加环境后缀。
+启用环境隔离后，生产和消费使用同一个 `RocketMQDestinationResolver`，topic 和 consumerGroup 会统一追加环境后缀。未显式配置 `environment` 时优先读取 `spring.profiles.active`，仍为空时使用 `prod`；如果名称已经带有当前环境后缀，不会重复追加。
 ```yaml
 # 配置
 rocketmq: 
@@ -51,6 +51,18 @@ topic: "order-topic" -> "order-topic_dev"
 consumerGroup: "order-group" -> "order-group_dev"
 
 ```
+
+## 开源项目 SOP
+
+该 starter 按 Spring Boot Starter 的官方风格组织：
+
+- 自动装配在 `RocketMQTemplate` 存在且 `rocketmq.enabled=true` 时生效。
+- 默认组件均使用 `@ConditionalOnMissingBean`，业务系统可覆盖 `RocketMQOperations`、`RocketMQDestinationResolver`、`RocketMQMessageConverter` 等 Bean。
+- JavaConfig 和注解发送统一构造 `RocketMQSendRequest`，最终委托 `RocketMQTemplate`，不重复实现官方 starter 已提供的发送能力。
+- 消费端新项目优先使用官方 `@RocketMQMessageListener`；自定义 `@RocketMQConsumer` 仅作为多 handler 条件分发的兼容能力，默认关闭。
+- RocketMQ 消费失败重试和 DLQ 由 Broker 原生机制承接，starter 只透出 `maxReconsumeTimes`、handler 是否抛异常等必要控制点。
+- 消息体建议提供稳定业务 key，便于顺序消息、幂等处理和控制台排查。
+
 ## JavaConfig 发送
 
 ```java
@@ -207,6 +219,33 @@ public void processPayment(PaymentMessage message) {
 - [OrderCancelConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderCancelConsumer.java) - 延迟消息消费
 
 ## 注解消费
+
+新项目建议优先使用 RocketMQ 官方 `@RocketMQMessageListener`，避免重复实现监听容器、消费重试和 DLQ 语义：
+
+```java
+@Component
+@RocketMQMessageListener(
+        topic = "order-event_dev",
+        consumerGroup = "order-service_dev",
+        selectorExpression = "created || status-changed"
+)
+public class OrderEventListener implements RocketMQListener<OrderCreatedMessage> {
+
+    @Override
+    public void onMessage(OrderCreatedMessage message) {
+        // consume message
+    }
+}
+```
+
+`@RocketMQConsumer` 是兼容旧项目的轻量封装，默认关闭。只有需要框架内置的多 handler 条件分发时，再显式开启：
+
+```yaml
+rocketmq:
+  enhance:
+    consumer:
+      enabled: true
+```
 
 ```java
 @RocketMQConsumer(
