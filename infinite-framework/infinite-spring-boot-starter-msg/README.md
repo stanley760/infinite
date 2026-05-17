@@ -241,8 +241,18 @@ kafka:
     environment: dev
     annotation-enabled: true
     consumer:
-      enabled: true
+      enabled: false
       concurrency: 3
+    retry:
+      enabled: true
+      max-attempts: 3
+      initial-interval: 1000
+      multiplier: 2.0
+      max-interval: 10000
+    dlt:
+      enabled: true
+      suffix: .DLT
+      same-partition: true
 
 spring:
   kafka:
@@ -266,6 +276,25 @@ spring:
 topic: "order-event" -> "order-event_dev"
 consumerGroup: "order-service" -> "order-service_dev"
 ```
+
+### Kafka 消费建议
+
+Kafka 消费默认推荐使用 Spring Kafka 官方 `@KafkaListener`，starter 不重复实现监听容器、错误处理和重试语义：
+
+```java
+@Component
+public class OrderEventListener {
+
+    @KafkaListener(topics = "order-event_dev", groupId = "order-service_dev")
+    public void onMessage(OrderCreatedMessage message) {
+        // consume message
+    }
+}
+```
+
+开启 `kafka.enhance.retry.enabled=true` 后，starter 会在没有业务自定义 `CommonErrorHandler` 时自动注册 Spring Kafka 官方 `DefaultErrorHandler`。同时开启 `kafka.enhance.dlt.enabled=true` 后，重试耗尽的消息会通过 `DeadLetterPublishingRecoverer` 发布到原 topic 加后缀的 DLT，例如 `order-event_dev.DLT`。
+
+如需完全自定义重试、异常分类、DLT 路由或 `@RetryableTopic`，声明自己的 `CommonErrorHandler` 即可覆盖 starter 默认实现。
 
 ### Kafka JavaConfig 发送
 
@@ -316,6 +345,15 @@ public class OrderService {
 支持模式：`SYNC`、`ASYNC`、`ONEWAY`、`BATCH`。
 
 ### Kafka 注解消费
+
+`@KafkaConsumer` 是兼容旧项目的轻量封装，默认关闭。新项目建议优先使用 Spring Kafka 官方 `@KafkaListener`；只有确实需要框架内置的多 handler 条件分发时，再显式开启：
+
+```yaml
+kafka:
+  enhance:
+    consumer:
+      enabled: true
+```
 
 ```java
 @KafkaConsumer(

@@ -10,20 +10,21 @@ import io.adana.infinite.framework.msg.kafka.registry.DefaultKafkaConsumerRegist
 import io.adana.infinite.framework.msg.kafka.registry.KafkaConsumerBeanPostProcessor;
 import io.adana.infinite.framework.msg.kafka.registry.KafkaConsumerRegistry;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.util.StringUtils;
 
-@Configuration
+@AutoConfiguration(after = KafkaAutoConfiguration.class)
 @ConditionalOnClass(KafkaTemplate.class)
 @ConditionalOnProperty(prefix = "kafka", name = "enabled", havingValue = "true", matchIfMissing = false)
 @EnableConfigurationProperties(KafkaEnhanceProperties.class)
@@ -51,13 +52,15 @@ public class KafkaConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
     @ConditionalOnProperty(prefix = "kafka.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
     public KafkaProducerAspect kafkaProducerAspect(KafkaOperations kafkaOperations) {
         return new KafkaProducerAspect(kafkaOperations);
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "kafka.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "kafka.enhance.consumer", name = "enabled", havingValue = "true")
     public KafkaConsumerRegistry kafkaConsumerRegistry(KafkaDestinationResolver destinationResolver,
                                                        KafkaEnhanceProperties enhanceProperties,
                                                        KafkaProperties kafkaProperties,
@@ -67,7 +70,8 @@ public class KafkaConfiguration {
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "kafka.enhance.consumer", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "kafka.enhance.consumer", name = "enabled", havingValue = "true")
     public KafkaConsumerBeanPostProcessor kafkaConsumerBeanPostProcessor(KafkaConsumerRegistry registry) {
         return new KafkaConsumerBeanPostProcessor(registry);
     }

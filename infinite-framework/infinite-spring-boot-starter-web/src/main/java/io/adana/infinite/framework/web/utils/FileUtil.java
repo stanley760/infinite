@@ -7,13 +7,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
-import sun.misc.Unsafe;
 
 import java.io.*;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.math.BigInteger;
-import java.nio.ByteBuffer;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.security.MessageDigest;
@@ -29,7 +25,8 @@ public class FileUtil {
 
     private final static Logger log = LoggerFactory.getLogger(FileUtil.class);
 
-    private FileUtil () {}
+    private FileUtil() {
+    }
 
     public static String trimDiagonal(String path) {
 
@@ -65,11 +62,21 @@ public class FileUtil {
 
             mappedByteBuffer.force();
             try {
-                Field theUnsafe = Unsafe.class.getDeclaredField("theUnsafe");
-                theUnsafe.setAccessible(true);
-                Unsafe unsafe = (Unsafe) theUnsafe.get(null);
-                Method invokeCleaner = Unsafe.class.getMethod("invokeCleaner", ByteBuffer.class);
-                invokeCleaner.invoke(unsafe, mappedByteBuffer);
+                Class<?> directBufferClass = Class.forName("sun.nio.ch.DirectBuffer");
+                if (directBufferClass.isInstance(mappedByteBuffer)) {
+                    // Java 9+ 使用 DirectBuffer.cleaner().clean()
+                    java.lang.reflect.Method cleanerMethod = directBufferClass.getMethod("cleaner");
+                    Object cleaner = cleanerMethod.invoke(mappedByteBuffer);
+                    if (cleaner != null) {
+                        // Cleaner 类在不同 JDK 版本中的位置可能不同
+                        try {
+                            java.lang.reflect.Method cleanMethod = cleaner.getClass().getMethod("clean");
+                            cleanMethod.invoke(cleaner);
+                        } catch (NoSuchMethodException e) {
+                            log.warn("Cleaner.clean() method not found, skipping manual cleanup");
+                        }
+                    }
+                }
                 log.info("clean MappedByteBuffer completed!!!");
             } catch (Exception e) {
                 log.error("clean MappedByteBuffer error!!!", e);
@@ -79,8 +86,8 @@ public class FileUtil {
         }
     }
 
-    public static void close(final Closeable closeable){
-        if(closeable != null){
+    public static void close(final Closeable closeable) {
+        if (closeable != null) {
             try {
                 closeable.close();
             } catch (IOException e) {
@@ -89,7 +96,7 @@ public class FileUtil {
         }
     }
 
-    public static void close (FileInputStream in, MappedByteBuffer byteBuffer) {
+    public static void close(FileInputStream in, MappedByteBuffer byteBuffer) {
 
         if (null != in) {
             try {
