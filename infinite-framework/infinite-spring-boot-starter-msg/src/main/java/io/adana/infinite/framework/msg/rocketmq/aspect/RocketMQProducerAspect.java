@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.msg.rocketmq.aspect;
 
-import io.adana.infinite.framework.msg.rocketmq.annotation.producer.RocketMQSend;
+import io.adana.infinite.framework.msg.rocketmq.annotation.RocketMQSend;
 import io.adana.infinite.framework.msg.rocketmq.core.ExceptionPolicy;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQSendRequest;

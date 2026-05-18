@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.msg.rocketmq.annotation.producer;
+package io.adana.infinite.framework.msg.rocketmq.annotation;
 
 import io.adana.infinite.framework.msg.rocketmq.core.ExceptionPolicy;
 import io.adana.infinite.framework.msg.rocketmq.core.SendMode;

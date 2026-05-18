@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.msg.kafka.annotation.producer;
+package io.adana.infinite.framework.msg.kafka.annotation;
 
 import io.adana.infinite.framework.msg.kafka.core.KafkaExceptionPolicy;
 import io.adana.infinite.framework.msg.kafka.core.KafkaSendMode;

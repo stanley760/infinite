@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.msg.kafka.aspect;
 
-import io.adana.infinite.framework.msg.kafka.annotation.producer.KafkaSend;
+import io.adana.infinite.framework.msg.kafka.annotation.KafkaSend;
 import io.adana.infinite.framework.msg.kafka.core.KafkaExceptionPolicy;
 import io.adana.infinite.framework.msg.kafka.core.KafkaOperations;
 import io.adana.infinite.framework.msg.kafka.core.KafkaSendMode;
