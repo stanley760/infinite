@@ -5,7 +5,7 @@
 
 - ✅ **统一发送链路**：JavaConfig 和注解方式最终都走同一条发送链路
 - ✅ **多种发送模式**：支持同步、异步、单向、顺序、延迟、批量、事务消息
-- ✅ **注解驱动**：通过 `@RocketMQSend` 简化生产端发送，兼容保留 `@RocketMQConsumer`
+- ✅ **注解驱动**：通过 `@RocketMQSend` / `@KafkaSend` 简化生产端发送，消费端使用官方监听注解
 - ✅ **环境隔离**：自动为 topic 和 consumerGroup 添加环境后缀
 - ✅ **链路追踪**：自动注入 traceId，与 SkyWalking 集成
 - ✅ **条件过滤**：支持 SpEL 表达式进行消息过滤
@@ -35,8 +35,6 @@ rocketmq:
     enabled-isolation: true
     environment: dev
     annotation-enabled: true
-    consumer:
-      enabled: false
 ```
 
 启用环境隔离后，生产和消费使用同一个 `RocketMQDestinationResolver`，topic 和 consumerGroup 会统一追加环境后缀。未显式配置 `environment` 时优先读取 `spring.profiles.active`，仍为空时使用 `prod`；如果名称已经带有当前环境后缀，不会重复追加。
@@ -59,8 +57,8 @@ consumerGroup: "order-group" -> "order-group_dev"
 - 自动装配在 `RocketMQTemplate` 存在且 `rocketmq.enabled=true` 时生效。
 - 默认组件均使用 `@ConditionalOnMissingBean`，业务系统可覆盖 `RocketMQOperations`、`RocketMQDestinationResolver`、`RocketMQMessageConverter` 等 Bean。
 - JavaConfig 和注解发送统一构造 `RocketMQSendRequest`，最终委托 `RocketMQTemplate`，不重复实现官方 starter 已提供的发送能力。
-- 消费端新项目优先使用官方 `@RocketMQMessageListener`；自定义 `@RocketMQConsumer` 仅作为多 handler 条件分发的兼容能力，默认关闭。
-- RocketMQ 消费失败重试和 DLQ 由 Broker 原生机制承接，starter 只透出 `maxReconsumeTimes`、handler 是否抛异常等必要控制点。
+- 消费端统一使用官方 `@RocketMQMessageListener`，不重复实现监听容器、消费重试和 DLQ 语义。
+- RocketMQ 消费失败重试和 DLQ 由 Broker 原生机制承接。
 - 消息体建议提供稳定业务 key，便于顺序消息、幂等处理和控制台排查。
 
 ## JavaConfig 发送
@@ -81,6 +79,43 @@ public class OrderEventPublisher {
                 .tag("created")
                 .key(message.getOrderId())
                 .shardingKey(message.getOrderId())
+                .payload(message)
+                .timeout(Duration.ofSeconds(3))
+                .build());
+    }
+}
+```
+
+### 官方生产者重试
+
+RocketMQ 的发送重试由官方客户端控制。`retryTimesWhenSendFailed` 控制同步发送失败重试次数，`retryTimesWhenSendAsyncFailed` 控制异步发送失败重试次数，`retryNextServer` 表示失败后是否切换到下一台 broker。
+
+```yaml
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: order-service-producer
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+    retry-times-when-send-async-failed: 2
+    retry-next-server: true
+```
+
+```java
+@Service
+public class OrderEventPublisher {
+    private final RocketMQOperations rocketMQOperations;
+
+    public OrderEventPublisher(RocketMQOperations rocketMQOperations) {
+        this.rocketMQOperations = rocketMQOperations;
+    }
+
+    public SendResult publish(OrderCreatedMessage message) {
+        return (SendResult) rocketMQOperations.send(RocketMQSendRequest.builder()
+                .mode(SendMode.SYNC)
+                .topic("order-event")
+                .tag("created")
+                .key(message.getOrderId())
                 .payload(message)
                 .timeout(Duration.ofSeconds(3))
                 .build());
@@ -195,34 +230,17 @@ public void processPayment(PaymentMessage message) {
 }
 ```
 
-## 完整示例代码
+## RocketMQ 官方消费
 
-项目中提供了完整的示例代码，位于 `src/test/java/io/adana/infinite/framework/msg/rocketmq/example` 目录：
+使用 RocketMQ 官方 `@RocketMQMessageListener`：
 
-### 消息体示例
-- [OrderCreatedMessage](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/message/OrderCreatedMessage.java) - 继承 BaseMQMessage 的订单创建消息
-- [OrderStatusChangedMessage](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/message/OrderStatusChangedMessage.java) - 订单状态变更消息
-- [PaymentMessage](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/message/PaymentMessage.java) - 不继承 BaseMQMessage 的支付消息
-- [LogMessage](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/message/LogMessage.java) - 日志消息
-
-### 生产者示例
-- [OrderEventPublisher](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/producer/OrderEventPublisher.java) - JavaConfig 方式发送消息
-- [OrderService](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/producer/OrderService.java) - 注解方式发送消息（13个不同场景）
-- [OrderTransactionExecutor](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/producer/OrderTransactionExecutor.java) - 事务消息执行器
-
-### 消费者示例
-- [OrderEventConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderEventConsumer.java) - 基础并发消费
-- [OrderFilterConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderFilterConsumer.java) - 条件过滤消费
-- [OrderOrderlyConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderOrderlyConsumer.java) - 顺序消费
-- [ConfigBroadcastConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/ConfigBroadcastConsumer.java) - 广播模式消费
-- [OrderExceptionConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderExceptionConsumer.java) - 异常处理策略
-- [OrderCancelConsumer](src/test/java/io/adana/infinite/framework/msg/rocketmq/example/consumer/OrderCancelConsumer.java) - 延迟消息消费
-
-## 注解消费
-
-新项目建议优先使用 RocketMQ 官方 `@RocketMQMessageListener`，避免重复实现监听容器、消费重试和 DLQ 语义：
+### 基础并发消费
 
 ```java
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.stereotype.Component;
+
 @Component
 @RocketMQMessageListener(
         topic = "order-event_dev",
@@ -238,36 +256,89 @@ public class OrderEventListener implements RocketMQListener<OrderCreatedMessage>
 }
 ```
 
-`@RocketMQConsumer` 是兼容旧项目的轻量封装，默认关闭。只有需要框架内置的多 handler 条件分发时，再显式开启：
+### 顺序消费
 
-```yaml
-rocketmq:
-  enhance:
-    consumer:
-      enabled: true
-```
+顺序消费需要生产端使用稳定的 `shardingKey`，同一个 key 的消息才会进入同一个队列并保持顺序。
 
 ```java
-@RocketMQConsumer(
-        topic = "order-event",
-        tag = "created || status-changed",
-        consumerGroup = "order-service",
-        orderly = true
-)
-public class OrderEventConsumer {
+import org.apache.rocketmq.spring.annotation.ConsumeMode;
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.stereotype.Component;
 
-    @RocketMQMessageHandler(condition = "#message.orderId != null")
-    public void handle(OrderCreatedMessage message) {
-        // consume message
+@Component
+@RocketMQMessageListener(
+        topic = "order-event_dev",
+        consumerGroup = "order-service-orderly_dev",
+        selectorExpression = "created || status-changed",
+        consumeMode = ConsumeMode.ORDERLY,
+        consumeThreadNumber = 4,
+        maxReconsumeTimes = 3
+)
+public class OrderEventOrderlyListener implements RocketMQListener<OrderCreatedMessage> {
+
+    @Override
+    public void onMessage(OrderCreatedMessage message) {
+        // consume orderly message
     }
 }
 ```
 
-消费端由 `DefaultRocketMQConsumerRegistry` 扫描 `@RocketMQConsumer`，启动 `DefaultMQPushConsumer`，支持集群/广播模式、并发/顺序消费、Tag 订阅、多 handler 条件匹配。
+### 广播消费
+
+广播模式下，同一个 consumer group 内每个实例都会收到一份消息，适合本地缓存刷新、配置同步等场景。
+
+```java
+import org.apache.rocketmq.spring.annotation.MessageModel;
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@RocketMQMessageListener(
+        topic = "config-event_dev",
+        consumerGroup = "config-service-broadcast_dev",
+        selectorExpression = "refresh",
+        messageModel = MessageModel.BROADCASTING
+)
+public class ConfigRefreshListener implements RocketMQListener<ConfigRefreshMessage> {
+
+    @Override
+    public void onMessage(ConfigRefreshMessage message) {
+        // refresh local cache
+    }
+}
+```
+
+### SQL92 过滤
+
+需要 Broker 开启 SQL 过滤能力。普通 Tag 过滤继续使用默认 `selectorExpression` 即可。
+
+```java
+import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
+import org.apache.rocketmq.spring.annotation.SelectorType;
+import org.apache.rocketmq.spring.core.RocketMQListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@RocketMQMessageListener(
+        topic = "payment-event_dev",
+        consumerGroup = "payment-service_dev",
+        selectorType = SelectorType.SQL92,
+        selectorExpression = "amount > 100 and status = 'SUCCESS'"
+)
+public class PaymentEventListener implements RocketMQListener<PaymentMessage> {
+
+    @Override
+    public void onMessage(PaymentMessage message) {
+        // consume filtered message
+    }
+}
+```
 
 ## Kafka 增强支持
 
-Kafka 实现贴合 Kafka 自身模型，不提供 RocketMQ 的 Tag、延迟级别、半消息事务等语义。当前能力包括统一发送入口、注解发送、注解消费、环境隔离、traceId header 透传、基于 record key 的分区顺序、手动 ack 消费确认。
+Kafka 实现贴合 Kafka 自身模型，不提供 RocketMQ 的 Tag、延迟级别、半消息事务等语义。当前能力包括统一发送入口、注解发送、环境隔离、traceId header 透传、基于 record key 的分区顺序，以及基于官方 `CommonErrorHandler` 的重试和 DLT 配置。
 
 ### Kafka 基础配置
 
@@ -279,9 +350,6 @@ kafka:
     enabled-isolation: true
     environment: dev
     annotation-enabled: true
-    consumer:
-      enabled: false
-      concurrency: 3
     retry:
       enabled: true
       max-attempts: 3
@@ -316,17 +384,123 @@ topic: "order-event" -> "order-event_dev"
 consumerGroup: "order-service" -> "order-service_dev"
 ```
 
-### Kafka 消费建议
+### Kafka 官方消费
 
-Kafka 消费默认推荐使用 Spring Kafka 官方 `@KafkaListener`，starter 不重复实现监听容器、错误处理和重试语义：
+消费端使用 Spring Kafka 官方 `@KafkaListener`，并发、ack、重试、DLT、反序列化和生命周期管理均交给 Spring Kafka 官方能力处理。
+
+#### 基础消费
 
 ```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
 @Component
 public class OrderEventListener {
 
     @KafkaListener(topics = "order-event_dev", groupId = "order-service_dev")
     public void onMessage(OrderCreatedMessage message) {
         // consume message
+    }
+}
+```
+
+#### 并发消费
+
+```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventConcurrentListener {
+
+    @KafkaListener(
+            topics = "order-event_dev",
+            groupId = "order-service_dev",
+            concurrency = "3"
+    )
+    public void onMessage(OrderCreatedMessage message) {
+        // consume message concurrently
+    }
+}
+```
+
+#### 读取 key、topic 和 header
+
+```java
+import io.adana.infinite.framework.common.domain.consts.TraceConstants;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.KafkaHeaders;
+import org.springframework.messaging.handler.annotation.Header;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventHeaderListener {
+
+    @KafkaListener(topics = "order-event_dev", groupId = "order-service_dev")
+    public void onMessage(@Payload OrderCreatedMessage message,
+                          @Header(KafkaHeaders.RECEIVED_KEY) String key,
+                          @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
+                          @Header(name = TraceConstants.TRACE_ID, required = false) String traceId) {
+        // consume message with metadata
+    }
+}
+```
+
+#### 手动 ack (应对并发多线程中，offset更新了，但是消息消费失败的情况)
+
+```yaml
+spring:
+  kafka:
+    listener:
+      ack-mode: manual
+```
+
+```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventManualAckListener {
+
+    @KafkaListener(topics = "order-event_dev", groupId = "order-service_dev")
+    public void onMessage(OrderCreatedMessage message, Acknowledgment acknowledgment) {
+        try {
+            // 执行业务逻辑
+            processOrder(message);
+
+            // 成功后才提交 offset
+            acknowledgment.acknowledge();
+
+        } catch (Exception e) {
+            // 不提交 offset,让 Spring Kafka 的 DefaultErrorHandler 处理重试
+            // 重试耗尽后会自动发送到 DLT
+            log.error("消息消费失败,将触发重试: {}", message.getOrderId(), e);
+            throw e; // 抛出异常触发重试机制
+        }
+    }
+
+    private void processOrder(OrderCreatedMessage message) {
+        // 业务逻辑
+    }
+}
+```
+
+#### DLT 消费
+
+开启 `kafka.enhance.dlt.enabled=true` 后，默认 DLT topic 为原 topic 加后缀，例如 `order-event_dev.DLT`。
+
+```java
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventDltListener {
+
+    @KafkaListener(topics = "order-event_dev.DLT", groupId = "order-service-dlt_dev")
+    public void onDltMessage(OrderCreatedMessage message) {
+        // persist or alert failed message
     }
 }
 ```
@@ -360,6 +534,44 @@ public class OrderEventPublisher {
 
 同一个 key 的消息会进入同一个 partition，Kafka 只保证单 partition 内有序。
 
+### 官方生产者重试
+
+Kafka 的发送重试由官方 producer 控制，推荐直接通过 `spring.kafka.producer.properties` 开启幂等和重试，避免在业务层再包一层重发逻辑。
+
+```yaml
+spring:
+  kafka:
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        retries: 3
+        delivery.timeout.ms: 120000
+        retry.backoff.ms: 1000
+        max.in.flight.requests.per.connection: 5
+```
+
+```java
+@Service
+public class OrderEventPublisher {
+    private final KafkaOperations kafkaOperations;
+
+    public OrderEventPublisher(KafkaOperations kafkaOperations) {
+        this.kafkaOperations = kafkaOperations;
+    }
+
+    public Object publish(OrderCreatedMessage message) {
+        return kafkaOperations.send(KafkaSendRequest.builder()
+                .mode(KafkaSendMode.SYNC)
+                .topic("order-event")
+                .key(message.getOrderId())
+                .payload(message)
+                .timeout(Duration.ofSeconds(3))
+                .build());
+    }
+}
+```
+
 ### Kafka 注解发送
 
 ```java
@@ -383,30 +595,3 @@ public class OrderService {
 
 支持模式：`SYNC`、`ASYNC`、`ONEWAY`、`BATCH`。
 
-### Kafka 注解消费
-
-`@KafkaConsumer` 是兼容旧项目的轻量封装，默认关闭。新项目建议优先使用 Spring Kafka 官方 `@KafkaListener`；只有确实需要框架内置的多 handler 条件分发时，再显式开启：
-
-```yaml
-kafka:
-  enhance:
-    consumer:
-      enabled: true
-```
-
-```java
-@KafkaConsumer(
-        topics = {"order-event"},
-        consumerGroup = "order-service",
-        concurrency = 3
-)
-public class OrderEventConsumer {
-
-    @KafkaMessageHandler(condition = "#message.orderId != null")
-    public void handle(OrderCreatedMessage message) {
-        // consume message
-    }
-}
-```
-
-消费端由 `DefaultKafkaConsumerRegistry` 扫描 `@KafkaConsumer`，启动 `ConcurrentMessageListenerContainer`。消费成功后手动提交 offset；handler 抛出异常时不提交 offset，由 Spring Kafka 容器错误处理策略决定重试、暂停或进入 DLT。

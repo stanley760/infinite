@@ -8,9 +8,6 @@ import io.adana.infinite.framework.msg.rocketmq.core.RocketMQLocalTransactionExe
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQDestinationResolver;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQTransactionListenerAdapter;
-import io.adana.infinite.framework.msg.rocketmq.registry.DefaultRocketMQConsumerRegistry;
-import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerBeanPostProcessor;
-import io.adana.infinite.framework.msg.rocketmq.registry.RocketMQConsumerRegistry;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.client.producer.TransactionMQProducer;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
@@ -84,22 +81,6 @@ public class RocketMQConfiguration {
     @ConditionalOnProperty(prefix = "rocketmq.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
     public RocketMQProducerAspect rocketMQProducerAspect(RocketMQOperations rocketMQOperations) {
         return new RocketMQProducerAspect(rocketMQOperations);
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true")
-    public RocketMQConsumerRegistry rocketMQConsumerRegistry(RocketMQDestinationResolver destinationResolver,
-                                                             Environment environment,
-                                                             ObjectProvider<ObjectMapper> objectMapper) {
-        return new DefaultRocketMQConsumerRegistry(destinationResolver, environment, objectMapper);
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "rocketmq.enhance.consumer", name = "enabled", havingValue = "true")
-    public RocketMQConsumerBeanPostProcessor rocketMQConsumerBeanPostProcessor(RocketMQConsumerRegistry registry) {
-        return new RocketMQConsumerBeanPostProcessor(registry);
     }
 
     @Bean
