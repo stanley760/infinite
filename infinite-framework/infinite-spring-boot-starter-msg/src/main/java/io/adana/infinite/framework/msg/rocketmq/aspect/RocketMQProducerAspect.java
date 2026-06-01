@@ -58,15 +58,31 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         EvaluationData before = EvaluationData.before(method, joinPoint.getArgs(),
                 parameterNameDiscoverer.getParameterNames(method), beanFactory);
 
+        // 检查条件过滤
         if (StringUtils.hasText(send.condition()) && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
+            log.debug("RocketMQ message sending skipped due to condition: method={}", method.getName());
             return joinPoint.proceed();
         }
 
+        // 执行业务方法
         Object result = joinPoint.proceed();
         EvaluationData after = before.withResult(result);
+        
+        // 构建发送请求
         RocketMQSendRequest request = buildRequest(send, after);
-
+        
+        // 根据时机执行发送
+        long startTime = System.currentTimeMillis();
         Object sendResult = executeByTiming(send, request);
+        long elapsed = System.currentTimeMillis() - startTime;
+        
+        // 记录发送结果(仅同步模式)
+        if (send.mode() == SendMode.SYNC || send.mode() == SendMode.ORDERLY || 
+            send.mode() == SendMode.DELAY || send.mode() == SendMode.TRANSACTION) {
+            log.debug("RocketMQ message sent successfully: topic={}, tag={}, mode={}, elapsed={}ms", 
+                    request.getTopic(), request.getTag(), send.mode(), elapsed);
+        }
+        
         return send.returnResult() ? sendResult : result;
     }
 

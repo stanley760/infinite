@@ -53,4 +53,26 @@ public class RocketMQProperties {
      * 默认发送超时时间，单位毫秒。
      */
     private long defaultTimeout = 3000;
+    
+    /**
+     * 顺序消息配置
+     */
+    private final Orderly orderly = new Orderly();
+
+    @Data
+    public static class Orderly {
+        /**
+         * 顺序消息重试间隔(毫秒)
+         * <p>顺序消息消费失败后的重试间隔</p>
+         * <p>默认: 1000ms</p>
+         */
+        private long retryIntervalMs = 1000;
+        
+        /**
+         * 顺序消息挂起最大时间(毫秒)
+         * <p>超过此时间后,消息会被跳过,避免阻塞其他消息</p>
+         * <p>默认: 60000 (60秒)</p>
+         */
+        private long suspendMaxTimeMs = 60000;
+    }
 }

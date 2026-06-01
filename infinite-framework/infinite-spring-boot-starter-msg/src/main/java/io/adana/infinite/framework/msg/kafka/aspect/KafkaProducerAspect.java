@@ -59,15 +59,30 @@ public class KafkaProducerAspect implements BeanFactoryAware {
         EvaluationData before = EvaluationData.before(method, joinPoint.getArgs(),
                 parameterNameDiscoverer.getParameterNames(method), beanFactory);
 
+        // 检查条件过滤
         if (StringUtils.hasText(send.condition()) && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
+            log.debug("Kafka message sending skipped due to condition: method={}", method.getName());
             return joinPoint.proceed();
         }
 
+        // 执行业务方法
         Object result = joinPoint.proceed();
         EvaluationData after = before.withResult(result);
+        
+        // 构建发送请求
         KafkaSendRequest request = buildRequest(send, after);
-
+        
+        // 根据时机执行发送
+        long startTime = System.currentTimeMillis();
         Object sendResult = executeByTiming(send, request);
+        long elapsed = System.currentTimeMillis() - startTime;
+        
+        // 记录发送结果
+        if (send.mode() == KafkaSendMode.SYNC || send.mode() == KafkaSendMode.TRANSACTIONAL) {
+            log.debug("Kafka message sent successfully: topic={}, mode={}, elapsed={}ms", 
+                    request.getTopic(), send.mode(), elapsed);
+        }
+        
         return send.returnResult() ? sendResult : result;
     }
 
@@ -119,6 +134,7 @@ public class KafkaProducerAspect implements BeanFactoryAware {
                 .payloads(payloads)
                 .timeout(Duration.ofMillis(send.timeout()))
                 .callback(resolveCallback(send.callbackBean()))
+                .transactionalId(evaluateText(send.transactionalId(), data))
                 .build();
     }
 

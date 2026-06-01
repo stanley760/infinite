@@ -17,15 +17,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * @author stanley
+ */
 @Slf4j
 public class DefaultRocketMQOperations implements RocketMQOperations {
 
-    private final RocketMQTemplate rocketMQTemplate;
+    private final RocketMQTemplate rocketmqTemplate;
     private final RocketMQDestinationResolver destinationResolver;
 
-    public DefaultRocketMQOperations(RocketMQTemplate rocketMQTemplate,
+    public DefaultRocketMQOperations(RocketMQTemplate rocketmqTemplate,
                                      RocketMQDestinationResolver destinationResolver) {
-        this.rocketMQTemplate = rocketMQTemplate;
+        this.rocketmqTemplate = rocketmqTemplate;
         this.destinationResolver = destinationResolver;
     }
 
@@ -37,23 +40,23 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         long timeout = request.getTimeout().toMillis();
 
         return switch (request.getMode()) {
-            case SYNC -> rocketMQTemplate.syncSend(destination, message, timeout);
+            case SYNC -> rocketmqTemplate.syncSend(destination, message, timeout);
             case ASYNC -> {
-                rocketMQTemplate.asyncSend(destination, message, callback(request), timeout);
+                rocketmqTemplate.asyncSend(destination, message, callback(request), timeout);
                 yield null;
             }
             case ONEWAY -> {
-                rocketMQTemplate.sendOneWay(destination, message);
+                rocketmqTemplate.sendOneWay(destination, message);
                 yield null;
             }
-            case ORDERLY -> rocketMQTemplate.syncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), timeout);
+            case ORDERLY -> rocketmqTemplate.syncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), timeout);
             case ORDERLY_ASYNC -> {
-                rocketMQTemplate.asyncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), callback(request), timeout);
+                rocketmqTemplate.asyncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), callback(request), timeout);
                 yield null;
             }
-            case DELAY -> rocketMQTemplate.syncSend(destination, message, timeout, validDelayLevel(request.getDelayLevel()));
+            case DELAY -> rocketmqTemplate.syncSend(destination, message, timeout, validDelayLevel(request.getDelayLevel()));
             case BATCH -> sendBatch(destination, request);
-            case TRANSACTION -> rocketMQTemplate.sendMessageInTransaction(destination, message, request.getTransactionArg());
+            case TRANSACTION -> rocketmqTemplate.sendMessageInTransaction(destination, message, request.getTransactionArg());
         };
     }
 
@@ -69,12 +72,12 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
 
         int batchSize = request.getBatchSize();
         if (batchSize <= 0 || messages.size() <= batchSize) {
-            return rocketMQTemplate.syncSend(destination, messages, request.getTimeout().toMillis());
+            return rocketmqTemplate.syncSend(destination, messages, request.getTimeout().toMillis());
         }
 
         SendResult last = null;
         for (List<? extends Message<?>> batch : split(messages, batchSize)) {
-            last = rocketMQTemplate.syncSend(destination, batch, request.getTimeout().toMillis());
+            last = rocketmqTemplate.syncSend(destination, batch, request.getTimeout().toMillis());
         }
         return last;
     }
@@ -90,8 +93,8 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         }
         String traceId = null;
 
-        if (payload instanceof BaseMQMessage baseMQMessage) {
-            traceId = baseMQMessage.getTraceId();
+        if (payload instanceof BaseMQMessage msg) {
+            traceId = msg.getTraceId();
         }
 
         if (!StringUtils.hasText(traceId)) {
@@ -99,7 +102,12 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         }
 
         builder.setHeader(TraceConstants.TRACE_ID, traceId);
-        userProperties.forEach(builder::setHeader);
+
+        // 添加用户自定义属性
+        if (userProperties != null) {
+            userProperties.forEach(builder::setHeader);
+        }
+
         return builder.build();
     }
 
@@ -107,8 +115,8 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         if (StringUtils.hasText(key)) {
             return key;
         }
-        if (payload instanceof BaseMQMessage baseMQMessage) {
-            return baseMQMessage.getKey();
+        if (payload instanceof BaseMQMessage msg) {
+            return msg.getKey();
         }
         return null;
     }
