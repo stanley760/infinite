@@ -12,14 +12,12 @@ import io.vavr.control.Try;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.skywalking.apm.toolkit.trace.TraceContext;
 
 import java.util.List;
 
 /**
  * @author stanley
  * @version v1.0
- * @description
  * @date 2026/02/26 11:32
  **/
 @Slf4j

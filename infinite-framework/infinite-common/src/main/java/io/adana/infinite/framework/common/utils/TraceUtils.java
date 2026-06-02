@@ -1,7 +1,8 @@
 package io.adana.infinite.framework.common.utils;
 
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
-import org.apache.skywalking.apm.toolkit.trace.TraceContext;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.api.trace.Span;
 import org.slf4j.MDC;
 
 import java.util.UUID;
@@ -9,7 +10,6 @@ import java.util.UUID;
 /**
  * @author stanley
  * @version v1.0
- * @description
  * @date 2025/12/05 00:20
  **/
 public class TraceUtils {
@@ -18,7 +18,7 @@ public class TraceUtils {
     }
 
     public static String getTraceId() {
-        String traceId = getSkyWalkingTraceId();
+        String traceId = getOpenTelemetryTraceId();
         if (hasText(traceId)) {
             putMdc(traceId);
             return traceId;
@@ -44,11 +44,14 @@ public class TraceUtils {
         MDC.remove(TraceConstants.TRACE_ID);
     }
 
-    private static String getSkyWalkingTraceId() {
+    private static String getOpenTelemetryTraceId() {
         try {
-            String traceId = TraceContext.traceId();
-            if (hasText(traceId) && !TraceConstants.SKYWALKING_NO_TRACE_ID.equals(traceId)) {
-                return traceId;
+            Span currentSpan = Span.fromContext(Context.current());
+            if (currentSpan != null && currentSpan.getSpanContext().isValid()) {
+                String traceId = currentSpan.getSpanContext().getTraceId();
+                if (hasText(traceId)) {
+                    return traceId;
+                }
             }
             return null;
         } catch (Throwable ignored) {

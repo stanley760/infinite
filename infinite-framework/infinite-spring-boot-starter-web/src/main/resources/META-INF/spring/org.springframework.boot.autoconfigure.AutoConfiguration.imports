@@ -3,3 +3,4 @@ io.adana.infinite.framework.web.config.idempontent.IdempontentConfig
 io.adana.infinite.framework.web.config.swagger.Swagger3Config
 io.adana.infinite.framework.web.config.strategy.StrategyBizConfig
 io.adana.infinite.framework.web.config.InfiniteAutoConfiguration
+io.adana.infinite.framework.web.config.OpenTelemetryAutoConfiguration
