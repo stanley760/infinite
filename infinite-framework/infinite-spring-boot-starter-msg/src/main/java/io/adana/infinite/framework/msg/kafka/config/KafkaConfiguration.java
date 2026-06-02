@@ -16,9 +16,15 @@ import org.springframework.core.env.Environment;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.util.StringUtils;
 
+/**
+ * Kafka configuration class
+ *
+ * @author stanley
+ * @date 2026/06/02
+ */
 @AutoConfiguration(after = KafkaAutoConfiguration.class)
 @ConditionalOnClass(KafkaTemplate.class)
-@ConditionalOnProperty(prefix = "kafka", name = "enabled", havingValue = "true", matchIfMissing = false)
+@ConditionalOnProperty(prefix = "kafka", name = "enabled", havingValue = "true")
 @EnableConfigurationProperties(KafkaEnhanceProperties.class)
 public class KafkaConfiguration {
 
@@ -48,5 +54,18 @@ public class KafkaConfiguration {
     @ConditionalOnProperty(prefix = "kafka.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
     public KafkaProducerAspect kafkaProducerAspect(KafkaOperations kafkaOperations) {
         return new KafkaProducerAspect(kafkaOperations);
+    }
+
+    /**
+     * Kafka 消费者监听器后置处理器
+     * <p>
+     * 当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
+     * </p>
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "kafka.enhance", name = "enabled-isolation", havingValue = "true")
+    public KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(KafkaDestinationResolver destinationResolver) {
+        return new KafkaListenerBeanPostProcessor(destinationResolver);
     }
 }

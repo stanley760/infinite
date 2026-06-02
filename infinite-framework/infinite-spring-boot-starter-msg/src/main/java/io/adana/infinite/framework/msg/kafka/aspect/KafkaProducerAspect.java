@@ -1,11 +1,8 @@
 package io.adana.infinite.framework.msg.kafka.aspect;
 
 import io.adana.infinite.framework.msg.kafka.annotation.KafkaSend;
-import io.adana.infinite.framework.msg.kafka.core.KafkaExceptionPolicy;
-import io.adana.infinite.framework.msg.kafka.core.KafkaOperations;
-import io.adana.infinite.framework.msg.kafka.core.KafkaSendMode;
-import io.adana.infinite.framework.msg.kafka.core.KafkaSendRequest;
-import io.adana.infinite.framework.msg.kafka.core.KafkaSendTiming;
+import io.adana.infinite.framework.msg.kafka.core.*;
+import io.adana.infinite.framework.msg.common.EvaluationData;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -13,13 +10,11 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -68,21 +63,21 @@ public class KafkaProducerAspect implements BeanFactoryAware {
         // 执行业务方法
         Object result = joinPoint.proceed();
         EvaluationData after = before.withResult(result);
-        
+
         // 构建发送请求
         KafkaSendRequest request = buildRequest(send, after);
-        
+
         // 根据时机执行发送
         long startTime = System.currentTimeMillis();
         Object sendResult = executeByTiming(send, request);
         long elapsed = System.currentTimeMillis() - startTime;
-        
+
         // 记录发送结果
         if (send.mode() == KafkaSendMode.SYNC || send.mode() == KafkaSendMode.TRANSACTIONAL) {
-            log.debug("Kafka message sent successfully: topic={}, mode={}, elapsed={}ms", 
+            log.debug("Kafka message sent successfully: topic={}, mode={}, elapsed={}ms",
                     request.getTopic(), send.mode(), elapsed);
         }
-        
+
         return send.returnResult() ? sendResult : result;
     }
 
@@ -183,27 +178,5 @@ public class KafkaProducerAspect implements BeanFactoryAware {
         return expression.contains("#") || expression.contains("@") || expression.contains("T(");
     }
 
-    private record EvaluationData(StandardEvaluationContext context, Object result) {
 
-        static EvaluationData before(Method method, Object[] args, String[] parameterNames, BeanFactory beanFactory) {
-            StandardEvaluationContext context = new StandardEvaluationContext();
-            context.setBeanResolver(new BeanFactoryResolver(beanFactory));
-            if (args != null) {
-                for (int i = 0; i < args.length; i++) {
-                    context.setVariable("p" + i, args[i]);
-                    context.setVariable("a" + i, args[i]);
-                    if (parameterNames != null && i < parameterNames.length) {
-                        context.setVariable(parameterNames[i], args[i]);
-                    }
-                }
-            }
-            context.setVariable("method", method);
-            return new EvaluationData(context, null);
-        }
-
-        EvaluationData withResult(Object result) {
-            context.setVariable("result", result);
-            return new EvaluationData(context, result);
-        }
-    }
 }

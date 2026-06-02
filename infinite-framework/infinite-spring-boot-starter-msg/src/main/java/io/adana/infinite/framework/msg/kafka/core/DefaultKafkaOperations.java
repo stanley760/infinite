@@ -2,7 +2,7 @@ package io.adana.infinite.framework.msg.kafka.core;
 
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
-import io.adana.infinite.framework.msg.kafka.domain.BaseKafkaMessage;
+import io.adana.infinite.framework.msg.common.BaseMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.internals.RecordHeader;
@@ -163,7 +163,7 @@ public class DefaultKafkaOperations implements KafkaOperations {
 
     private void addHeaders(ProducerRecord<String, Object> record, Object payload, Map<String, String> headers) {
         String traceId = null;
-        if (payload instanceof BaseKafkaMessage baseKafkaMessage) {
+        if (payload instanceof BaseMessage baseKafkaMessage) {
             traceId = baseKafkaMessage.getTraceId();
             addHeader(record, "source", baseKafkaMessage.getSource());
         }
@@ -188,7 +188,7 @@ public class DefaultKafkaOperations implements KafkaOperations {
         if (StringUtils.hasText(key)) {
             return key;
         }
-        if (payload instanceof BaseKafkaMessage baseKafkaMessage) {
+        if (payload instanceof BaseMessage baseKafkaMessage) {
             return baseKafkaMessage.getKey();
         }
         return null;

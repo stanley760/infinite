@@ -2,7 +2,7 @@ package io.adana.infinite.framework.msg.rocketmq.core;
 
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
-import io.adana.infinite.framework.msg.rocketmq.domain.BaseMQMessage;
+import io.adana.infinite.framework.msg.common.BaseMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
@@ -93,7 +93,7 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         }
         String traceId = null;
 
-        if (payload instanceof BaseMQMessage msg) {
+        if (payload instanceof BaseMessage msg) {
             traceId = msg.getTraceId();
         }
 
@@ -115,7 +115,7 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         if (StringUtils.hasText(key)) {
             return key;
         }
-        if (payload instanceof BaseMQMessage msg) {
+        if (payload instanceof BaseMessage msg) {
             return msg.getKey();
         }
         return null;

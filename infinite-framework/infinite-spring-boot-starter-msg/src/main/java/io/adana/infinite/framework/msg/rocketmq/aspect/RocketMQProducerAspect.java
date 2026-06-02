@@ -1,11 +1,8 @@
 package io.adana.infinite.framework.msg.rocketmq.aspect;
 
 import io.adana.infinite.framework.msg.rocketmq.annotation.RocketMQSend;
-import io.adana.infinite.framework.msg.rocketmq.core.ExceptionPolicy;
-import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
-import io.adana.infinite.framework.msg.rocketmq.core.RocketMQSendRequest;
-import io.adana.infinite.framework.msg.rocketmq.core.SendMode;
-import io.adana.infinite.framework.msg.rocketmq.core.SendTiming;
+import io.adana.infinite.framework.msg.rocketmq.core.*;
+import io.adana.infinite.framework.msg.common.EvaluationData;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -14,13 +11,11 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.BeanFactoryAware;
-import org.springframework.context.expression.BeanFactoryResolver;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -67,22 +62,22 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         // 执行业务方法
         Object result = joinPoint.proceed();
         EvaluationData after = before.withResult(result);
-        
+
         // 构建发送请求
         RocketMQSendRequest request = buildRequest(send, after);
-        
+
         // 根据时机执行发送
         long startTime = System.currentTimeMillis();
         Object sendResult = executeByTiming(send, request);
         long elapsed = System.currentTimeMillis() - startTime;
-        
+
         // 记录发送结果(仅同步模式)
-        if (send.mode() == SendMode.SYNC || send.mode() == SendMode.ORDERLY || 
+        if (send.mode() == SendMode.SYNC || send.mode() == SendMode.ORDERLY ||
             send.mode() == SendMode.DELAY || send.mode() == SendMode.TRANSACTION) {
-            log.debug("RocketMQ message sent successfully: topic={}, tag={}, mode={}, elapsed={}ms", 
+            log.debug("RocketMQ message sent successfully: topic={}, tag={}, mode={}, elapsed={}ms",
                     request.getTopic(), request.getTag(), send.mode(), elapsed);
         }
-        
+
         return send.returnResult() ? sendResult : result;
     }
 
@@ -182,27 +177,5 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         return expression.contains("#") || expression.contains("@") || expression.contains("T(");
     }
 
-    private record EvaluationData(StandardEvaluationContext context, Object result) {
 
-        static EvaluationData before(Method method, Object[] args, String[] parameterNames, BeanFactory beanFactory) {
-            StandardEvaluationContext context = new StandardEvaluationContext();
-            context.setBeanResolver(new BeanFactoryResolver(beanFactory));
-            if (args != null) {
-                for (int i = 0; i < args.length; i++) {
-                    context.setVariable("p" + i, args[i]);
-                    context.setVariable("a" + i, args[i]);
-                    if (parameterNames != null && i < parameterNames.length) {
-                        context.setVariable(parameterNames[i], args[i]);
-                    }
-                }
-            }
-            context.setVariable("method", method);
-            return new EvaluationData(context, null);
-        }
-
-        EvaluationData withResult(Object result) {
-            context.setVariable("result", result);
-            return new EvaluationData(context, result);
-        }
-    }
 }

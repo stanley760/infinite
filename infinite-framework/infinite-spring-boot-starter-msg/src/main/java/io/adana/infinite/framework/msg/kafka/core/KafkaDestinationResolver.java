@@ -18,6 +18,12 @@ public class KafkaDestinationResolver {
         return appendEnvironment(topic);
     }
 
+    /**
+     * 获取消费者组
+     *
+     * @param consumerGroup 消费者组
+     * @return  {@link java.lang.String}
+     */
     public String consumerGroup(String consumerGroup) {
         if (!StringUtils.hasText(consumerGroup)) {
             throw new IllegalArgumentException("consumerGroup must not be blank");

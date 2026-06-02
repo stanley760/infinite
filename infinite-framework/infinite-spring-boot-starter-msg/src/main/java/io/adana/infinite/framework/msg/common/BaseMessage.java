@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.msg.rocketmq.domain;
+package io.adana.infinite.framework.msg.common;
 
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import lombok.Data;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * @date 2025/12/05 00:22
  **/
 @Data
-public abstract class BaseMQMessage {
+public abstract class BaseMessage {
     /**
      * 业务键，用于RocketMQ控制台查看消费情况
      */
