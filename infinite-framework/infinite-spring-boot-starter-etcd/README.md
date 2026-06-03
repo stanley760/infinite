@@ -184,73 +184,30 @@ log.info("Performance: avgLatency={}ms, maxLatency={}ms",
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
 | `infinite.etcd.enable` | 是否启用 etcd | `false` |
-| `infinite.etcd.endpoints` | etcd 服务器地址 | - |
+| `infinite.etcd.endpoints` | etcd 服务器地址（逗号分隔） | - |
 | `infinite.etcd.connect-timeout` | 连接超时（毫秒） | `5000` |
-| `infinite.etcd.request-timeout` | 请求超时（毫秒） | `5000` |
-| `infinite.etcd.idle-timeout` | 空闲超时（毫秒） | `30000` |
-| `infinite.etcd.ssl-enabled` | 是否启用 SSL | `false` |
-| `infinite.etcd.authority` | 认证信息（user:pass） | - |
-| `infinite.etcd.lease-ttl` | 租约 TTL（秒） | `30` |
+| `infinite.etcd.ssl-enabled` | 是否启用 SSL/TLS | `false` |
+| `infinite.etcd.username` | etcd 认证用户名（RBAC） | - |
+| `infinite.etcd.password` | etcd 认证密码（RBAC） | - |
+| `infinite.etcd.auto-renewal-enabled` | 是否启用自动 Lease 续期 | `true` |
+| `infinite.etcd.auto-renewal-interval` | 自动续期间隔（秒） | `10` |
 
-### Leaf 协调器配置
+### 重试配置
 
-| 配置项 | 说明 | 可选值 |
+| 配置项 | 说明 | 默认值 |
 |--------|------|--------|
-| `leaf.coordinator.type` | 协调器类型 | `zookeeper`, `etcd` |
-| `leaf.coordinator.lease-ttl` | 临时节点租约 TTL（秒） | 数字 |
+| `infinite.etcd.retry.enabled` | 是否启用重试机制 | `true` |
+| `infinite.etcd.retry.max-attempts` | 最大重试次数 | `3` |
+| `infinite.etcd.retry.initial-backoff-ms` | 初始退避时间（毫秒） | `100` |
+| `infinite.etcd.retry.max-backoff-ms` | 最大退避时间（毫秒） | `5000` |
 
-## 架构设计
+### 监控配置
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Application Layer                         │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐       │
-│  │ SnowflakeId  │  │ Segment ID   │  │ Distributed  │       │
-│  │ Generator    │  │ Generator    │  │ Lock         │       │
-│  └──────────────┘  └──────────────┘  └──────────────┘       │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Coordinator Abstraction Layer               │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  ZookeeperCuratorApi (Interface)                    │   │
-│  └─────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────┘
-          │                                    │
-          ▼                                    ▼
-┌──────────────────┐              ┌──────────────────────┐
-│ ZooKeeper Impl   │              │ etcd Impl            │
-│ ┌──────────────┐ │              │ ┌──────────────────┐ │
-│ │ ZkCurator    │ │              │ │ EtcdClient       │ │
-│ │ Service      │ │              │ │ Service          │ │
-│ └──────────────┘ │              │ └──────────────────┘ │
-└──────────────────┘              └──────────────────────┘
-```
-
-## 工作原理
-
-### Worker ID 分配流程
-
-1. **应用启动**：连接 etcd 集群
-2. **检查父节点**：检查 `/snowflake/{app}/{key}/forever` 是否存在
-3. **获取或分配 Worker ID**：
-   - 如果是首次启动，创建顺序节点获取 Worker ID
-   - 如果已存在，读取已有节点列表，匹配当前 IP:Port 获取 Worker ID
-4. **本地缓存**：将 Worker ID 持久化到本地文件
-5. **心跳维持**：定时更新 etcd 中的节点数据（带租约自动续期）
-
-### etcd 与 ZooKeeper 映射
-
-| ZooKeeper | etcd |
-|-----------|------|
-| `PERSISTENT` | 普通 KV（无租约） |
-| `PERSISTENT_SEQUENTIAL` | 顺序 KV（key + 序号） |
-| `EPHEMERAL` | 带 Lease 的 KV |
-| `EPHEMERAL_SEQUENTIAL` | 带 Lease 的顺序 KV |
-| `getChildren(path)` | `get(prefix)` |
-| `exists(path)` | `get(key)` |
-| `watch` | `watch` |
+| 配置项 | 说明 | 默认值 |
+|--------|------|--------|
+| `infinite.etcd.metrics.enabled` | 是否启用指标收集 | `true` |
+| `infinite.etcd.metrics.report-interval-seconds` | 指标上报间隔（秒） | `60` |
+| `infinite.etcd.metrics.enable-latency-tracking` | 是否启用延迟追踪 | `true` |
 
 ## 部署建议
 

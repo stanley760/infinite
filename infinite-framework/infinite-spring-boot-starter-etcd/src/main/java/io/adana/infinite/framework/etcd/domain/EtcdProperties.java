@@ -50,10 +50,14 @@ public class EtcdProperties implements Serializable {
     private Boolean sslEnabled = false;
 
     /**
-     * Authority for authentication (username:password)
+     * Username for etcd authentication (RBAC)
      */
-    private String authority;
+    private String username;
 
+    /**
+     * Password for etcd authentication (RBAC)
+     */
+    private String password;
 
     /**
      * Enable automatic lease renewal

@@ -16,6 +16,9 @@ import io.etcd.jetcd.options.DeleteOption;
 import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.PutOption;
 import io.etcd.jetcd.options.WatchOption;
+import io.netty.handler.ssl.SslContext;
+import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
 import lombok.extern.slf4j.Slf4j;
 
 import java.nio.charset.StandardCharsets;
@@ -67,7 +70,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         if (properties.getMetrics() != null && properties.getMetrics().isEnabled()) {
             boolean enableLatencyTracking = properties.getMetrics().isEnableLatencyTracking();
             this.metricsCollector = new EtcdMetricsCollector(clientId, enableLatencyTracking);
-            
+
             // Start periodic metrics reporting
             int reportInterval = properties.getMetrics().getReportIntervalSeconds();
             startMetricsReporting(reportInterval);
@@ -80,10 +83,24 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         // Build etcd client with configuration
-        this.client = Client.builder()
+        ClientBuilder clientBuilder = Client.builder()
                 .endpoints(properties.getEndpoints().split(","))
-                .connectTimeout(java.time.Duration.ofMillis(properties.getConnectTimeout()))
-                .build();
+                .connectTimeout(java.time.Duration.ofMillis(properties.getConnectTimeout()));
+
+        // Configure SSL/TLS if enabled
+        if (Boolean.TRUE.equals(properties.getSslEnabled())) {
+            clientBuilder.sslContext(buildSslContext());
+            log.info("SSL/TLS enabled for etcd connection");
+        }
+
+        // Configure authentication if username and password are provided
+        if (!Strings.isNullOrEmpty(properties.getUsername()) && !Strings.isNullOrEmpty(properties.getPassword())) {
+            clientBuilder.user(ByteSequence.from(properties.getUsername(), StandardCharsets.UTF_8));
+            clientBuilder.password(ByteSequence.from(properties.getPassword(), StandardCharsets.UTF_8));
+            log.info("Authentication enabled for etcd connection with user: {}", properties.getUsername());
+        }
+
+        this.client = clientBuilder.build();
         this.kvClient = client.getKVClient();
         this.leaseClient = client.getLeaseClient();
         this.watchClient = client.getWatchClient();
@@ -198,13 +215,13 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         if (throwable == null) {
             return false;
         }
-        
+
         String className = throwable.getClass().getSimpleName();
         String message = throwable.getMessage();
         if (message == null) {
             message = "";
         }
-        
+
         return message.contains("UNAVAILABLE") ||
                message.contains("DEADLINE_EXCEEDED") ||
                message.contains("CANCELLED") ||
@@ -750,7 +767,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         if (metricsCollector == null || intervalSeconds <= 0) {
             return;
         }
-        
+
         metricsReportingTask = renewalScheduler.scheduleAtFixedRate(() -> {
             try {
                 EtcdMetricsCollector.EtcdMetricsSnapshot snapshot = metricsCollector.getMetricsSnapshot();
@@ -759,8 +776,24 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 log.error("Failed to report metrics", e);
             }
         }, intervalSeconds, intervalSeconds, TimeUnit.SECONDS);
-        
+
         log.info("Started metrics reporting with interval: {}s", intervalSeconds);
+    }
+
+    /**
+     * Build SSLContext for TLS connections
+     * This method creates a basic SSLContext that trusts all certificates.
+     * For production use, you should configure proper certificate validation.
+     */
+    private SslContext buildSslContext() {
+        try {
+            return SslContextBuilder.forClient()
+                    .trustManager(InsecureTrustManagerFactory.INSTANCE)
+                    .build();
+        } catch (Exception e) {
+            log.error("Failed to build SSLContext", e);
+            throw new RuntimeException("Failed to build SSLContext", e);
+        }
     }
 
     @Override
@@ -769,7 +802,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         if (metricsReportingTask != null) {
             metricsReportingTask.cancel(false);
         }
-        
+
         // Stop all auto-renewal tasks
         renewalTasks.values().forEach(future -> future.cancel(false));
         renewalScheduler.shutdown();

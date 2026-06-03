@@ -10,16 +10,11 @@ infinite:
     endpoints: http://localhost:2379,http://localhost:2380,http://localhost:2381
     # 连接超时时间（毫秒）
     connect-timeout: 5000
-    # 请求超时时间（毫秒）
-    request-timeout: 5000
-    # 空闲超时时间（毫秒）
-    idle-timeout: 30000
     # 是否启用 SSL/TLS
     ssl-enabled: false
     # 认证信息（用户名:密码）
-    # authority: user:password
-    # 临时节点的租约 TTL（秒）
-    lease-ttl: 30
+    # user:
+    # password:
 
 # ============================================
 # Leaf 分布式 ID 配置（使用 etcd）
