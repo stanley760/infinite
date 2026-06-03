@@ -4,6 +4,7 @@ import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.KeyValue;
 import lombok.RequiredArgsConstructor;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -18,41 +19,45 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
 
     @Override
     public CoordinatorStat checkExists(String path) throws Exception {
-        KeyValue kv = etcdClient.checkExists(path);
+        // Call new async API and block for result
+        KeyValue kv = etcdClient.exists(path)
+            .thenApply(exists -> exists ? etcdClient.get(path).join() : null)
+            .get();
         return new EtcdStat(kv);
     }
 
     @Override
     public List<String> getChildren(String path) throws Exception {
-        return etcdClient.getChildren(path);
+        // Call new async API and block for result
+        String prefix = path.endsWith("/") ? path : path + "/";
+        return etcdClient.getKeysByPrefix(prefix).get();
     }
 
     @Override
     public String createPersistentSequential(String path, String data) throws Exception {
+        // Call new async API and block for result
         // etcd uses lease for TTL, 0 means persistent
-        return etcdClient.createSequentialNode(path, data, 0L);
+        return etcdClient.createSequentialNode(path, data).get();
     }
 
     @Override
     public byte[] getData(String path) throws Exception {
-        return etcdClient.getData(path);
+        // Call new async API and block for result
+        KeyValue kv = etcdClient.get(path).get();
+        return kv != null && kv.getValue() != null ? kv.getValue().getBytes(StandardCharsets.UTF_8) : null;
     }
 
     @Override
     public void setData(String path, String data) throws Exception {
-        etcdClient.setData(path, data);
+        // Call new async API and block for result
+        etcdClient.put(path, data).get();
     }
 
-    private static class EtcdStat implements CoordinatorStat {
-        private final KeyValue kv;
-
-        EtcdStat(KeyValue kv) {
-            this.kv = kv;
-        }
+    private record EtcdStat(KeyValue kv) implements CoordinatorStat {
 
         @Override
-        public boolean exists() {
-            return kv != null;
+            public boolean exists() {
+                return kv != null;
+            }
         }
-    }
 }

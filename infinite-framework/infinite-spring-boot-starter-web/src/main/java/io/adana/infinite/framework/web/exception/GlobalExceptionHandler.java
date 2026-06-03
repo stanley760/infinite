@@ -19,13 +19,11 @@ import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.annotation.PostConstruct;
-import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ValidationException;
 import org.apache.commons.collections4.SetUtils;
-import org.apache.skywalking.apm.toolkit.trace.TraceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -67,7 +65,7 @@ public class GlobalExceptionHandler {
 
     private final ApiErrorLogCommonApi apiErrorLogApi;
 
-    @Autowired
+
     public GlobalExceptionHandler(String applicationName, ApiErrorLogCommonApi apiErrorLogApi) {
         this.applicationName = applicationName;
         this.apiErrorLogApi = apiErrorLogApi;
@@ -352,7 +350,7 @@ public class GlobalExceptionHandler {
         // 插入异常日志
         createExceptionLog(req, ex);
         // 返回 ERROR CommonResult
-        return BaseResponse.error(ResultCodeEnum.RESULT_ERROR);
+        return BaseResponse.error(ResultCodeEnum.SYSTEM_ERROR);
     }
 
     private void createExceptionLog(HttpServletRequest req, Throwable e) {

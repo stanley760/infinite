@@ -98,7 +98,7 @@ public class BaseResponse<T> implements Serializable {
     }
 
     public static <T> BaseResponse<T> error() {
-        return error(ResultCodeEnum.RESULT_ERROR);
+        return error(ResultCodeEnum.SYSTEM_ERROR);
     }
 
     /**
@@ -112,11 +112,11 @@ public class BaseResponse<T> implements Serializable {
     }
 
     public static <T> BaseResponse<T> error(String msg) {
-        return error(ResultCodeEnum.RESULT_ERROR.getCode(), msg, null);
+        return error(ResultCodeEnum.SYSTEM_ERROR.getCode(), msg, null);
     }
 
     public static <T> BaseResponse<T> error(String msg, T data) {
-        return error(ResultCodeEnum.RESULT_ERROR.getCode(), msg, data);
+        return error(ResultCodeEnum.SYSTEM_ERROR.getCode(), msg, data);
     }
 
     /**
@@ -126,7 +126,7 @@ public class BaseResponse<T> implements Serializable {
      * @return any type
      */
     public static <T> BaseResponse<T> error(T data) {
-        return error(ResultCodeEnum.RESULT_ERROR.getMsg(), data);
+        return error(ResultCodeEnum.SYSTEM_ERROR.getMsg(), data);
     }
 
     /**

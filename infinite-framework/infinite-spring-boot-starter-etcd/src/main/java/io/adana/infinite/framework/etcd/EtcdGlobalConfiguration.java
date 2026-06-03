@@ -23,12 +23,8 @@ public class EtcdGlobalConfiguration {
 
     private final EtcdProperties etcdProperties;
 
-    private final org.springframework.core.env.Environment env;
-
-    public EtcdGlobalConfiguration(EtcdProperties etcdProperties,
-                                   org.springframework.core.env.Environment env) {
+    public EtcdGlobalConfiguration(EtcdProperties etcdProperties) {
         this.etcdProperties = etcdProperties;
-        this.env = env;
     }
 
     /**
@@ -40,7 +36,7 @@ public class EtcdGlobalConfiguration {
     @ConditionalOnMissingBean
     public EtcdClientServiceImpl etcdClient() {
         Objects.requireNonNull(etcdProperties, "etcd properties cannot be null");
-        return new EtcdClientServiceImpl(etcdProperties, env);
+        return new EtcdClientServiceImpl(etcdProperties);
     }
 
     /**

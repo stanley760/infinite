@@ -58,12 +58,12 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
         while (System.currentTimeMillis() - startTime < acquireLockTimeout) {
             try {
                 // 尝试创建节点，使用 CAS 原子操作
-                KeyValue existingNode = etcdClientApi.checkExists(lockPath);
-                if (existingNode == null) {
+                Boolean exists = etcdClientApi.exists(lockPath).get();
+                if (Boolean.FALSE.equals(exists)) {
                     // 节点不存在，尝试创建（带有租约的临时节点）
-                    Long leaseId = etcdClientApi.grantLease(adjustedLeaseTtl);
-                    String path = etcdClientApi.createNode(lockPath, value);
-                    log.debug("Acquired Etcd lock: {} with lease: {}, path:{}", key, leaseId, path);
+                    Long leaseId = etcdClientApi.grantLease(adjustedLeaseTtl).get();
+                    etcdClientApi.putWithLease(lockPath, value, leaseId).get();
+                    log.debug("Acquired Etcd lock: {} with lease: {}, path:{}", key, leaseId, lockPath);
 
                     // 启动租约保活机制，处理网络分区
                     startLeaseKeepAlive(key, leaseId, adjustedLeaseTtl);
@@ -71,8 +71,11 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
                     return leaseId;
                 } else {
                     // 节点存在，检查是否已过期
-                    String existingValue = existingNode.getValue();
-                    log.debug("Lock {} is held by: {}", key, existingValue);
+                    KeyValue existingNode = etcdClientApi.get(lockPath).get();
+                    if (existingNode != null) {
+                        String existingValue = existingNode.getValue();
+                        log.debug("Lock {} is held by: {}", key, existingValue);
+                    }
                 }
 
                 // 等待一段时间后重试
@@ -99,7 +102,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
             }
 
             try {
-                etcdClientApi.keepAlive(leaseId);
+                etcdClientApi.keepAliveOnce(leaseId).get();
                 log.debug("Kept alive Etcd lease for lock {}: {}", key, leaseId);
             } catch (Exception e) {
                 log.warn("Failed to keep alive Etcd lease for lock {}: {}", key, e.getMessage());
@@ -117,7 +120,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
             try {
                 // 指数退避重试
                 TimeUnit.SECONDS.sleep(1 << i);
-                etcdClientApi.keepAlive(leaseId);
+                etcdClientApi.keepAliveOnce(leaseId).get();
                 log.debug("Reconnected and kept alive Etcd lease for lock {}: {}", key, leaseId);
                 return;
             } catch (Exception e) {
@@ -134,15 +137,15 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
         String lockPath = LOCK_PATH_PREFIX + key;
 
         try {
-            KeyValue existingNode = etcdClientApi.checkExists(lockPath);
+            KeyValue existingNode = etcdClientApi.get(lockPath).get();
             if (existingNode != null) {
                 String existingValue = existingNode.getValue();
                 if (StringUtils.equals(existingValue, value)) {
                     // 验证值匹配后删除节点
-                    etcdClientApi.deleteNode(lockPath);
+                    etcdClientApi.delete(lockPath).get();
                     // 撤销租约
                     if (instance != null) {
-                        etcdClientApi.revokeLease(instance);
+                        etcdClientApi.revokeLease(instance).get();
                     }
                     log.debug("Released Etcd lock: {}", key);
                     return true;

@@ -1,114 +1,194 @@
 package io.adana.infinite.framework.etcd.api;
 
 import io.adana.infinite.framework.etcd.domain.KeyValue;
+import io.adana.infinite.framework.etcd.domain.WatchEvent;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
  * @author sakura
- * @description etcd client API - compatible interface for ZookeeperCuratorApi
+ * @description etcd client API - provides etcd-native operations for distributed coordination
+ *              Following internet company standards: clean separation, async-first, extensible
  * @date 2024-02-11
  */
 public interface EtcdClientApi {
 
-    /**
-     * Create a persistent node with the given path and data
-     *
-     * @param path the node path
-     * @param data the node data
-     * @return the actual created path
-     * @throws Exception if creation fails
-     */
-    String createNode(String path, String data) throws Exception;
+    // ==================== Basic KV Operations ====================
 
     /**
-     * Create a sequential node (similar to ZooKeeper's PERSISTENT_SEQUENTIAL)
-     * This will append a sequence number to the key
+     * Put a key-value pair into etcd
      *
-     * @param path  the base path
-     * @param data  the node data
-     * @param lease lease id in seconds (0 for persistent, >0 for ephemeral)
-     * @return the actual created path with sequence number
-     * @throws Exception if creation fails
+     * @param key   the key
+     * @param value the value
+     * @return CompletableFuture of the operation result
      */
-    String createSequentialNode(String path, String data, long lease) throws Exception;
+    CompletableFuture<KeyValue> put(String key, String value);
 
     /**
-     * Set data for an existing node
+     * Put a key-value pair with lease
      *
-     * @param path the node path
-     * @param data the data to set
-     * @return the KeyValue after update
-     * @throws Exception if update fails
+     * @param key    the key
+     * @param value  the value
+     * @param leaseId the lease ID (for ephemeral keys)
+     * @return CompletableFuture of the operation result
      */
-    KeyValue setData(String path, String data) throws Exception;
+    CompletableFuture<KeyValue> putWithLease(String key, String value, long leaseId);
 
     /**
-     * Delete a node
+     * Get value by key
      *
-     * @param path the node path
-     * @throws Exception if deletion fails
+     * @param key the key
+     * @return CompletableFuture of KeyValue, null if not exists
      */
-    void deleteNode(String path) throws Exception;
+    CompletableFuture<KeyValue> get(String key);
 
     /**
-     * Get data for a node
+     * Delete a key
      *
-     * @param path the node path
-     * @return the node data as byte array
-     * @throws Exception if get fails
+     * @param key the key to delete
+     * @return CompletableFuture indicating completion
      */
-    byte[] getData(String path) throws Exception;
+    CompletableFuture<Void> delete(String key);
 
     /**
-     * Get all children keys under a given prefix/path
+     * Check if a key exists
      *
-     * @param path the parent path
-     * @return list of child key names (without full path)
-     * @throws Exception if operation fails
+     * @param key the key
+     * @return CompletableFuture of true if exists
      */
-    List<String> getChildren(String path) throws Exception;
+    CompletableFuture<Boolean> exists(String key);
+
+    // ==================== Prefix Operations ====================
 
     /**
-     * Check if a node exists
+     * Get all key-value pairs with given prefix
      *
-     * @param path the node path
-     * @return the KeyValue if exists, null otherwise
-     * @throws Exception if check fails
+     * @param prefix the key prefix
+     * @return CompletableFuture of list of KeyValues
      */
-    KeyValue checkExists(String path) throws Exception;
+    CompletableFuture<List<KeyValue>> getPrefix(String prefix);
 
     /**
-     * Get full KeyValue for a path
+     * Get all keys with given prefix (keys only, no values)
      *
-     * @param path the node path
-     * @return the KeyValue object
-     * @throws Exception if get fails
+     * @param prefix the key prefix
+     * @return CompletableFuture of list of keys
      */
-    KeyValue getKeyValue(String path) throws Exception;
+    CompletableFuture<List<String>> getKeysByPrefix(String prefix);
 
     /**
-     * Create or renew a lease
+     * Delete all keys with given prefix
      *
-     * @param ttlSeconds TTL in seconds
-     * @return the lease ID
-     * @throws Exception if lease creation fails
+     * @param prefix the key prefix
+     * @return CompletableFuture indicating completion
      */
-    Long grantLease(long ttlSeconds) throws Exception;
+    CompletableFuture<Long> deletePrefix(String prefix);
+
+    // ==================== Sequential Node Operations (ZooKeeper Compatibility) ====================
 
     /**
-     * Keep a lease alive
+     * Create a sequential node (compatible with ZooKeeper's PERSISTENT_SEQUENTIAL)
+     * This generates a unique sequence number and appends it to the base path
      *
-     * @param leaseId the lease ID
-     * @throws Exception if keep-alive fails
+     * @param basePath the base path (e.g., "/workers/node-")
+     * @param data     the node data
+     * @return CompletableFuture of the actual created path with sequence number
      */
-    void keepAlive(Long leaseId) throws Exception;
+    CompletableFuture<String> createSequentialNode(String basePath, String data);
+
+    /**
+     * Create an ephemeral sequential node (compatible with ZooKeeper's EPHEMERAL_SEQUENTIAL)
+     *
+     * @param basePath the base path (e.g., "/workers/node-")
+     * @param data     the node data
+     * @param ttlSeconds TTL in seconds for the lease
+     * @return CompletableFuture of the actual created path with sequence number
+     */
+    CompletableFuture<String> createEphemeralSequentialNode(String basePath, String data, long ttlSeconds);
+
+    // ==================== Lease Management ====================
+
+    /**
+     * Grant a new lease
+     *
+     * @param ttlSeconds time-to-live in seconds
+     * @return CompletableFuture of the lease ID
+     */
+    CompletableFuture<Long> grantLease(long ttlSeconds);
 
     /**
      * Revoke a lease
      *
-     * @param leaseId the lease ID
-     * @throws Exception if revoke fails
+     * @param leaseId the lease ID to revoke
+     * @return CompletableFuture indicating completion
      */
-    void revokeLease(Long leaseId) throws Exception;
+    CompletableFuture<Void> revokeLease(long leaseId);
+
+    /**
+     * Keep a lease alive (single keep-alive)
+     *
+     * @param leaseId the lease ID
+     * @return CompletableFuture indicating completion
+     */
+    CompletableFuture<Void> keepAliveOnce(long leaseId);
+
+    /**
+     * Start auto-renewal for a lease
+     * The lease will be automatically renewed until stopped or revoked
+     *
+     * @param leaseId the lease ID
+     * @return CompletableFuture of the auto-renewal task ID
+     */
+    CompletableFuture<String> startAutoRenewal(long leaseId);
+
+    /**
+     * Stop auto-renewal for a lease
+     *
+     * @param renewalTaskId the auto-renewal task ID
+     * @return CompletableFuture indicating completion
+     */
+    CompletableFuture<Void> stopAutoRenewal(String renewalTaskId);
+
+    // ==================== Watch Mechanism ====================
+
+    /**
+     * Watch for changes on a specific key
+     *
+     * @param key      the key to watch
+     * @param listener the event listener
+     * @return CompletableFuture of the watch ID
+     */
+    CompletableFuture<String> watchKey(String key, Consumer<WatchEvent> listener);
+
+    /**
+     * Watch for changes on keys with a prefix
+     *
+     * @param prefix   the key prefix to watch
+     * @param listener the event listener
+     * @return CompletableFuture of the watch ID
+     */
+    CompletableFuture<String> watchPrefix(String prefix, Consumer<WatchEvent> listener);
+
+    /**
+     * Cancel a watch
+     *
+     * @param watchId the watch ID
+     * @return CompletableFuture indicating completion
+     */
+    CompletableFuture<Void> cancelWatch(String watchId);
+
+    // ==================== Transaction Support ====================
+
+    /**
+     * Execute a transaction (compare-and-swap operations)
+     *
+     * @param txn the transaction builder
+     * @return CompletableFuture of the transaction result
+     */
+    CompletableFuture<Boolean> executeTransaction(EtcdTransaction txn);
+
+    // ==================== Legacy Methods (for backward compatibility) ====================
+
 }

@@ -17,7 +17,7 @@ public class SegmentOverflowException extends RuntimeException {
 
     public SegmentOverflowException(String message) {
         super(message);
-        this.code = ResultCodeEnum.RESULT_ERROR.getCode();
+        this.code = ResultCodeEnum.SYSTEM_ERROR.getCode();
         this.message = message;
     }
 

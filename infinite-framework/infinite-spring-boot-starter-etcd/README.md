@@ -1,6 +1,18 @@
 # infinite-spring-boot-starter-etcd
 
-etcd 分布式协调 Spring Boot Starter，可以作为 ZooKeeper 的替代方案用于 Snowflake 分布式 ID 生成。
+etcd 分布式协调 Spring Boot Starter，基于 etcd 原生特性设计，提供企业级分布式协调能力。
+
+## 🎯 核心特性
+
+- **Async-first API**：所有操作返回 `CompletableFuture`，高性能异步编程模型
+- **etcd 原生语义**：put/get/delete/prefix operations，符合 etcd 设计理念
+- **Watch 机制**：实时监控 key 变化，支持单键和前缀监听
+- **Transaction 支持**：原子性 Compare-and-Swap 操作，保证分布式一致性
+- **Lease 自动续期**：后台自动维护 Lease 生命周期，避免节点丢失
+- **Metrics 监控**：内置指标收集（操作计数、延迟追踪、错误统计）
+- **配置验证**：启动时自动校验配置合法性，提前发现问题
+- **异常分类**：按类别组织异常码，快速定位问题根因
+- **向后兼容**：保留旧 API（@Deprecated），平滑迁移无侵入
 
 ## 特性
 
@@ -12,18 +24,20 @@ etcd 分布式协调 Spring Boot Starter，可以作为 ZooKeeper 的替代方�
 - **分布式锁**：基于 etcd 实现分布式锁
 - **配置中心**：支持配置的集中管理和动态推送
 
-## 与 ZooKeeper 对比
+## 📊 与 ZooKeeper 对比
 
 | 特性 | ZooKeeper | etcd |
 |------|-----------|------|
 | 一致性协议 | ZAB | Raft |
-| API 复杂度 | 复杂 | 简单 (HTTP/gRPC) |
+| API 风格 | 阻塞同步 | 异步非阻塞 (CompletableFuture) |
+| 数据模型 | 树形目录 | 扁平 Key-Value |
+| Watch 机制 | 一次性触发 | 持续监听 |
+| Lease/TTL | 临时节点 | Lease + 自动续期 |
+| Transaction | 不支持 | 支持 (CAS 操作) |
 | 性能 | 较低 | 较高 |
 | 运维复杂度 | 高 | 中 |
-| Watch 机制 | 有 | 有 (Watch) |
-| TTL/临时节点 | 有 | 有 (Lease) |
-| 事务支持 | 有 | 有 (Txn) |
 | 学习曲线 | 陡峭 | 平缓 |
+| 云原生支持 | 一般 | 优秀 (Kubernetes 标配) |
 
 ## 快速开始
 
@@ -59,20 +73,108 @@ leaf:
     enable: true
 ```
 
-### 3. 使用示例
+### 3. API 使用示例
 
+#### 基础 KV 操作
 ```java
-@RestController
-public class TestController {
+@Autowired
+private EtcdClientApi etcdClient;
 
-    @Autowired
-    private SnowflakeService snowflakeService;
+// PUT 操作
+CompletableFuture<KeyValue> putFuture = etcdClient.put("/config/app-version", "1.0.0");
+putFuture.thenAccept(kv -> {
+    log.info("Put success: key={}, revision={}", kv.getKey(), kv.getRevision());
+});
 
-    @GetMapping("/id")
-    public String generateId() {
-        return snowflakeService.getNextId("order");
+// GET 操作
+CompletableFuture<KeyValue> getFuture = etcdClient.get("/config/app-version");
+getFuture.thenAccept(kv -> {
+    if (kv != null) {
+        log.info("Got value: {}", kv.getValue());
     }
+});
+
+// DELETE 操作
+etcdClient.delete("/config/temp-key").thenRun(() -> {
+    log.info("Delete success");
+});
+```
+
+#### Watch 机制
+```java
+// Watch 单个 key
+String watchId = etcdClient.watchKey("/config/app-version", event -> {
+    log.info("Config changed: {} -> {}", 
+        event.getPrevValue(), 
+        event.getValue()
+    );
+}).get();
+
+// Watch 前缀（监控整个目录）
+etcdClient.watchPrefix("/services/", event -> {
+    if (event.getEventType() == WatchEvent.EventType.PUT) {
+        log.info("New service registered: {}", event.getKey());
+    } else {
+        log.info("Service removed: {}", event.getKey());
+    }
+}).get();
+
+// 取消 Watch
+etcdClient.cancelWatch(watchId).get();
+```
+
+#### Transaction (CAS)
+```java
+// Compare-and-Swap
+EtcdTransaction txn = EtcdTransaction.createCompareAndSwap(
+    "/counter",      // key
+    "100",           // 期望当前值
+    "101"            // 新值
+);
+
+boolean success = etcdClient.executeTransaction(txn).get();
+if (success) {
+    log.info("CAS succeeded");
+} else {
+    log.warn("CAS failed - value was modified");
 }
+```
+
+#### Lease 自动续期
+```java
+// 创建 Lease 并启动自动续期
+Long leaseId = etcdClient.grantLease(30).get(); // 30秒 TTL
+String renewalTaskId = etcdClient.startAutoRenewal(leaseId).get();
+
+// 创建带 Lease 的节点（临时节点）
+etcdClient.putWithLease("/services/worker-1", "metadata", leaseId).get();
+
+// 应用关闭时清理
+@PreDestroy
+public void cleanup() {
+    etcdClient.stopAutoRenewal(renewalTaskId).join();
+    etcdClient.revokeLease(leaseId).join();
+}
+```
+
+#### Metrics 监控
+```java
+@Autowired
+private EtcdMetricsCollector metricsCollector;
+
+// 获取指标快照
+EtcdMetricsSnapshot snapshot = metricsCollector.getMetricsSnapshot();
+
+log.info("Operations: total={}, errors={}, retries={}", 
+    snapshot.getTotalOperations(), 
+    snapshot.getErrorCount(), 
+    snapshot.getRetryCount()
+);
+
+log.info("Performance: avgLatency={}ms, maxLatency={}ms", 
+    snapshot.getAvgLatencyMs(), 
+    snapshot.getMaxLatencyMs()
+);
 ```
 
 ## 配置说明

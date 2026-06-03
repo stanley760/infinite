@@ -15,7 +15,7 @@ public enum ResultCodeEnum {
     REQUEST_REPEATE_ERROR(CommonBizConstant.REQUEST_REPEAT_CODE, "request repeat, try it again"),
     RESOURCE_FORBIDDEN(CommonBizConstant.RESOURCE_FORBIDDEN_CODE, "access denied "),
     RESULT_NOT_FOUND(CommonBizConstant.NOT_FOUND_CODE, "not found"),
-    RESULT_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "service error"),
+    SYSTEM_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "service error"),
     RESULT_OK(CommonBizConstant.SERVER_SUCCESS_CODE, "success"),
     RESULT_EXIST(CommonBizConstant.RESULT_EXIST_CODE, "the recode exists"),
     RESULT_OPERATE_FREQUENTLY(CommonBizConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),

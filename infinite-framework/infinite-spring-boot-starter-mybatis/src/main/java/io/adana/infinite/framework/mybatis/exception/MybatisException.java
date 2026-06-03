@@ -16,12 +16,12 @@ public enum MybatisException implements ResultCode {
     /**
      * get the data must not be empty.
      */
-    GET_NEXT_ID_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "the id must not be empty by calling the interface of which named getNextId."),
+    GET_NEXT_ID_ERROR(ResultCodeEnum.SYSTEM_ERROR.getCode(), "the id must not be empty by calling the interface of which named getNextId."),
 
     /**
      * the bean name must not be empty.
      */
-    GET_BEAN_NAME_ERROR(ResultCodeEnum.RESULT_ERROR.getCode(), "the bean name must not be empty.");
+    GET_BEAN_NAME_ERROR(ResultCodeEnum.SYSTEM_ERROR.getCode(), "the bean name must not be empty.");
 
     private final int code;
 
