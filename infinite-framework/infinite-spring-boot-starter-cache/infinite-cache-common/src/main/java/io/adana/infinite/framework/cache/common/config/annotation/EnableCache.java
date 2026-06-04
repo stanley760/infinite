@@ -6,7 +6,7 @@ package io.adana.infinite.framework.cache.common.config.annotation;
 import java.lang.annotation.*;
 
 /**
- * @author huangli
+ * @author ss
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

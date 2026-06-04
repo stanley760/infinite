@@ -8,7 +8,7 @@ import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
 import java.lang.annotation.*;
 
 /**
- * @author huangli
+ * @authorss
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

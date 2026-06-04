@@ -9,7 +9,7 @@ import java.lang.annotation.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * @author huangli
+ * @author ss
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)

@@ -7,8 +7,8 @@ import org.springframework.core.Ordered;
 import java.lang.annotation.*;
 
 /**
- * Created on 2016/11/16.
- * @author huangli
+ * Created on 2026/11/16.
+ * @author ss
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -41,9 +41,14 @@ public @interface EnableMethodCache {
      * Indicate the ordering of the execution of the caching advisor
      * when multiple advices are applied at a specific joinpoint.
      * The default is {@link Ordered#LOWEST_PRECEDENCE}.
+     * {@link io.adana.infinite.framework.cache.common.config.CacheProxyConfiguration} see the method of Name is cacheAdvisor.
      */
     int order() default Ordered.LOWEST_PRECEDENCE;
 
+    /**
+     * @see io.adana.infinite.framework.cache.common.config.CacheProxyConfiguration see the method of Name is cacheAdvisor.
+     * @return {@link java.util.Arrays}
+     */
     String[] basePackages();
 
 }

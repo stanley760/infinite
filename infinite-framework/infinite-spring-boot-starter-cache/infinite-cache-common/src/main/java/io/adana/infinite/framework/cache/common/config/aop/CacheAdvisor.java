@@ -13,18 +13,18 @@ import org.springframework.aop.support.AbstractBeanFactoryPointcutAdvisor;
  * @version: 1.0
  */
 @Setter
-public class CacheAdvisor extends AbstractBeanFactoryPointcutAdvisor {
+public class CacheAdvisor<K, V> extends AbstractBeanFactoryPointcutAdvisor {
 
     public static final String CACHE_ADVISOR_BEAN_NAME = "cache2.internalCacheAdvisor";
 
     @Resource
-    private ConfigMap<?, ?> configMap;
+    private ConfigMap<K, V> configMap;
 
     private String[] basePackages;
 
     @Override
     public Pointcut getPointcut() {
-        CachePointcut pointcut = new CachePointcut<>(basePackages);
+        CachePointcut<K, V> pointcut = new CachePointcut<>(basePackages);
         pointcut.setConfigMap(configMap);
         return pointcut;
     }

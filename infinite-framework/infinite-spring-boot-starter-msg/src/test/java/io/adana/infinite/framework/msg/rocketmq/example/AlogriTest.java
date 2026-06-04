@@ -139,6 +139,33 @@ public class AlogriTest {
         return maxProfit;
     }
 
+    public boolean canJump(int[] nums) {
+        int step = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (i > step) {
+                return false;
+            }
+            step = Math.max(step, i + nums[i]);
+        }
+        return true;
+    }
+
+    // {2,3,1,1,4};
+    public int jump(int[] nums) {
+        int ans = 0;
+        int jump = 0;
+        int nextJump = 0;
+        for (int i = 0; i < nums.length - 1; i++) {
+            nextJump = Math.max(nextJump, i + nums[i]);
+            System.out.println("i:" + i + ", nextJump:" + nextJump);
+            if (i == jump) {
+                jump = nextJump;
+                ans++;
+            }
+        }
+        return ans;
+    }
+
     public static void main(String[] args) {
         int[] nums1 = {0};
         int[] nums2 = {1};
@@ -175,5 +202,11 @@ public class AlogriTest {
         System.out.println("max profit:" + profit);
         int mulprofit = new AlogriTest().maxProfitMultiple(nums9);
         System.out.println("max profit multiple:" + mulprofit);
+
+        int[] nums10 = {2,3,1,1,4};
+        boolean canJump = new AlogriTest().canJump(nums10);
+        System.out.println("can jump:" + canJump);
+        int jump = new AlogriTest().jump(nums10);
+        System.out.println("jump:" + jump);
     }
 }
