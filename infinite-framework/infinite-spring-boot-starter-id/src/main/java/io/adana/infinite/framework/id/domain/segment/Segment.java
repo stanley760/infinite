@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.id.domain.segment;
 
-import io.adana.infinite.framework.id.exception.SegmentOverflowException;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -10,43 +11,20 @@ import java.util.concurrent.atomic.AtomicLong;
  * @description
  * @date 2025/04/18 00:08
  **/
+@Getter
 public class Segment {
     private final SegmentBuffer buffer;
+    @Setter
     private AtomicLong value = new AtomicLong(0);
+    @Setter
     private volatile long max;
+    @Setter
     private volatile int step;
+    @Setter
     private volatile int randomStep;
 
     public Segment(SegmentBuffer buffer) {
         this.buffer = buffer;
-    }
-
-    public AtomicLong getValue() {
-        return value;
-    }
-
-    public void setValue(AtomicLong value) {
-        this.value = value;
-    }
-
-    public long getMax() {
-        return max;
-    }
-
-    public void setMax(long max) {
-        this.max = max;
-    }
-
-    public int getStep() {
-        return step;
-    }
-
-    public void setStep(int step) {
-        this.step = step;
-    }
-
-    public SegmentBuffer getBuffer() {
-        return buffer;
     }
 
     public long getIdle() {
@@ -62,14 +40,6 @@ public class Segment {
                 ",step:" +
                 step +
                 ")";
-    }
-
-    public int getRandomStep() {
-        return randomStep;
-    }
-
-    public void setRandomStep(int randomStep) {
-        this.randomStep = randomStep;
     }
 
     /**

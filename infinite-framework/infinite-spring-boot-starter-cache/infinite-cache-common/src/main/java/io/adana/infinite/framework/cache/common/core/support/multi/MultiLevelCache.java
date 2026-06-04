@@ -179,6 +179,11 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
     }
 
     @Override
+    public boolean putIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        throw new UnsupportedOperationException("putIfAbsent is not supported by MultiLevelCache");
+    }
+
+    @Override
     protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         CompletableFuture<DataResp> future = CompletableFuture.completedFuture(null);
         for (Cache c : caches) {

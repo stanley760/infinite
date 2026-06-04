@@ -20,7 +20,7 @@ public enum DistributedIdModel {
 
     private String name;
 
-    private DistributedIdModel(String name) {
+    DistributedIdModel(String name) {
         this.name = name;
     }
 

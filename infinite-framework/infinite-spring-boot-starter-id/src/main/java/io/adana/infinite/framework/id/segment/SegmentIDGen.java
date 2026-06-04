@@ -37,7 +37,8 @@ public class SegmentIDGen {
 
     private final SegmentRepository segmentRepository;
     private final int defaultStepSize = 1000;
-    private final double threshold = 0.9; // 90% threshold for pre-fetch
+    // 90% threshold for pre-fetch
+    private final double threshold = 0.9;
 
     // Cache of segment buffers per key
     private final Map<String, SegmentBuffer> cache = new ConcurrentHashMap<>();
@@ -68,7 +69,7 @@ public class SegmentIDGen {
                 rLock.lock();
 
                 Segment current = buffer.getCurrent();
-                
+
                 // Check if we need to prepare next segment (before incrementing)
                 if (buffer.isNextSegmentRequired() && !buffer.getThreadRunning().get()) {
                     executor.submit(() -> updateNextSegment(buffer));
@@ -81,11 +82,11 @@ public class SegmentIDGen {
                 if (id > current.getMax()) {
                     // Need to switch to next segment
                     rLock.unlock();
-                    
+
                     Lock wLock = buffer.wLock();
                     try {
                         wLock.lock();
-                        
+
                         // Double check after acquiring write lock
                         if (buffer.getCurrent().getValue().get() > buffer.getCurrent().getMax()) {
                             if (buffer.isNextReady()) {
@@ -100,7 +101,7 @@ public class SegmentIDGen {
                         }
                         // Another thread already switched, retry
                         continue;
-                        
+
                     } finally {
                         wLock.unlock();
                     }
@@ -131,6 +132,7 @@ public class SegmentIDGen {
             SegmentBuffer buffer = new SegmentBuffer();
             buffer.setKey(k);
             buffer.setStep(defaultStepSize);
+            buffer.setThreshold(threshold);
             initializeSegment(buffer);
             return buffer;
         });

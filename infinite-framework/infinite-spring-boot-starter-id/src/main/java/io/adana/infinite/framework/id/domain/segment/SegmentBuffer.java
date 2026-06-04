@@ -41,6 +41,8 @@ public class SegmentBuffer {
 
     private volatile long updateTimestamp;
 
+    private volatile double threshold = 0.9;
+
     public SegmentBuffer() {
         segments = new Segment[]{new Segment(this), new Segment(this)};
         currentPos = 0;
@@ -130,15 +132,23 @@ public class SegmentBuffer {
         this.updateTimestamp = updateTimestamp;
     }
 
+    public double getThreshold() {
+        return threshold;
+    }
+
+    public void setThreshold(double threshold) {
+        this.threshold = threshold;
+    }
+
     /**
      * Check if current segment is running low and needs next buffer
-     * @return true if current segment is below 90% threshold
+     * @return true if current segment is below configured threshold
      */
     public boolean isNextSegmentRequired() {
         Segment current = getCurrent();
         long idle = current.getIdle();
-        double threshold = step * 0.9; // 90% threshold
-        return idle < threshold && !nextReady;
+        double thresholdValue = step * (1 - threshold);
+        return idle < thresholdValue && !nextReady;
     }
 
     /**
@@ -154,17 +164,15 @@ public class SegmentBuffer {
 
     @Override
     public String toString() {
-        final StringBuilder sb = new StringBuilder("SegmentBuffer{");
-        sb.append("key='").append(key).append('\'');
-        sb.append(", segments=").append(Arrays.toString(segments));
-        sb.append(", currentPos=").append(currentPos);
-        sb.append(", nextReady=").append(nextReady);
-        sb.append(", initOk=").append(initOk);
-        sb.append(", threadRunning=").append(threadRunning);
-        sb.append(", step=").append(step);
-        sb.append(", minStep=").append(minStep);
-        sb.append(", updateTimestamp=").append(updateTimestamp);
-        sb.append('}');
-        return sb.toString();
+        return "SegmentBuffer{" + "key='" + key + '\'' +
+                ", segments=" + Arrays.toString(segments) +
+                ", currentPos=" + currentPos +
+                ", nextReady=" + nextReady +
+                ", initOk=" + initOk +
+                ", threadRunning=" + threadRunning +
+                ", step=" + step +
+                ", minStep=" + minStep +
+                ", updateTimestamp=" + updateTimestamp +
+                '}';
     }
 }

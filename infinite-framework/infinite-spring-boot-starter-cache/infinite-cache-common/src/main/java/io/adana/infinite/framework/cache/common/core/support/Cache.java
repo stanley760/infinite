@@ -57,6 +57,11 @@ public interface Cache<K, V> extends Closeable {
         return resp.getResultCode() == CacheRespCode.SUCCESS;
     }
 
+    default boolean putIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        CacheResp resp = putIfAbsentWrapper(key, value, expireAfterWrite, timeUnit);
+        return resp.getResultCode() == CacheRespCode.SUCCESS;
+    }
+
     default void putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         putAllWrapper(map, expireAfterWrite, timeUnit);
     }

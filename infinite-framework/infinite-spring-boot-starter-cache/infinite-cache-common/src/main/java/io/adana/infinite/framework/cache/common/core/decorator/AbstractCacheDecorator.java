@@ -65,6 +65,11 @@ public abstract class AbstractCacheDecorator<K, V> implements ProxyCache<K, V> {
     }
 
     @Override
+    public boolean putIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        return delegate.putIfAbsent(key, value, expireAfterWrite, timeUnit);
+    }
+
+    @Override
     public boolean evict(K key) {
         return delegate.evict(key);
     }
