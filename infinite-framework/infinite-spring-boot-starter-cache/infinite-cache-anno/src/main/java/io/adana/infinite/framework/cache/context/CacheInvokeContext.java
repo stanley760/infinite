@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.cache.context;
 
-import io.adana.infinite.framework.cache.annotation.Invoker;
 import io.adana.infinite.framework.cache.config.CacheExtendAnnotationConfig;
 import io.adana.infinite.framework.cache.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.config.ConfigMap;

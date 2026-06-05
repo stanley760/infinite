@@ -14,7 +14,9 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
+import io.adana.infinite.framework.cache.annotation.Cached;
+import io.adana.infinite.framework.cache.annotation.CacheUpdate;
+import io.adana.infinite.framework.cache.annotation.CacheInvalidate;
 import java.lang.reflect.Method;
 
 /**
@@ -57,11 +59,12 @@ public class CacheAspect<K, V> {
         Method method = signature.getMethod();
         Object target = pjp.getTarget();
 
-        CacheInvokeConfig<K, V> cac = null;
-        if (target != null) {
-            String key = CachePointcut.getKey(method, target.getClass());
-            cac = configMap.getByMethodInfo(key);
-        }
+        return executeCacheHandle(pjp, target, method);
+    }
+
+    public Object executeCacheHandle(ProceedingJoinPoint pjp, Object target, Method method) throws Throwable {
+        CacheInvokeConfig<K, V> cac = (target != null) ?
+                configMap.getByMethodInfo(CachePointcut.getKey(method, target.getClass())) : null;
 
         if (cac == null || cac == CacheInvokeConfig.getNoCacheInvokeConfigInstance()) {
             return pjp.proceed();

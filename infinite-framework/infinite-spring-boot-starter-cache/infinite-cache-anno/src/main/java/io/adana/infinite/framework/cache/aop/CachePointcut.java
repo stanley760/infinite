@@ -125,6 +125,7 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
             return true;
         } else {
             cac = new CacheInvokeConfig<>();
+            // todo check it that is necessary to be a condition.
             CacheConfigUtil.parse(cac, method);
 
             String name = method.getName();
@@ -133,7 +134,7 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
 
             if (!cac.isEnableCacheContext() && cac.getCacheExtendAnnotationConfig() == null &&
                     cac.getInvalidateAnnoConfigs() == null && cac.getUpdateAnnoConfig() == null) {
-                CacheInvokeConfig<K, V> configInstance = (CacheInvokeConfig<K, V>) CacheInvokeConfig.getNoCacheInvokeConfigInstance();
+                CacheInvokeConfig<K, V> configInstance = CacheInvokeConfig.getNoCacheInvokeConfigInstance();
                 configMap.putByMethodInfo(key, configInstance);
                 return false;
             } else {

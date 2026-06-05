@@ -20,12 +20,12 @@ import java.util.concurrent.TimeUnit;
  * @version 1.0
  */
 public class CacheConfigUtil {
-    private static CacheExtendAnnotationConfig parseCached(Method m) {
+    private static <K, V> CacheExtendAnnotationConfig<K, V> parseCached(Method m) {
         Cached anno = m.getAnnotation(Cached.class);
         if (anno == null) {
             return null;
         }
-        CacheExtendAnnotationConfig<?, ?> cc = new CacheExtendAnnotationConfig<>();
+        CacheExtendAnnotationConfig<K, V> cc = new CacheExtendAnnotationConfig<>();
         cc.setGroup(anno.group());
         cc.setName(anno.name());
         cc.setCacheType(anno.cacheType());
@@ -81,8 +81,8 @@ public class CacheConfigUtil {
         return policy;
     }
 
-    public static List<CacheInvalidateAnnotationConfig> parseCacheInvalidates(Method m) {
-        List<CacheInvalidateAnnotationConfig> annoList = null;
+    public static <K, V> List<CacheInvalidateAnnotationConfig<K, V>> parseCacheInvalidates(Method m) {
+        List<CacheInvalidateAnnotationConfig<K, V>> annoList = null;
         CacheInvalidate ci = m.getAnnotation(CacheInvalidate.class);
         if (ci != null) {
             annoList = new ArrayList<>(1);
@@ -100,11 +100,11 @@ public class CacheConfigUtil {
         return annoList;
     }
 
-    private static CacheInvalidateAnnotationConfig createCacheInvalidateAnnoConfig(CacheInvalidate anno, Method m) {
-        CacheInvalidateAnnotationConfig cc = new CacheInvalidateAnnotationConfig();
+    private static <K, V> CacheInvalidateAnnotationConfig<K, V> createCacheInvalidateAnnoConfig(CacheInvalidate anno, Method m) {
+        CacheInvalidateAnnotationConfig<K, V> cc = new CacheInvalidateAnnotationConfig<>();
         cc.setGroup(anno.group());
         cc.setName(anno.name());
-        if (cc.getName() == null || cc.getName().trim().equals("")) {
+        if (cc.getName() == null || cc.getName().trim().isEmpty()) {
             throw new CacheConfigException("name is required for @CacheInvalidate: " + m.getClass().getName() + "." + m.getName());
         }
         cc.setKey(anno.key());
@@ -114,20 +114,20 @@ public class CacheConfigUtil {
         return cc;
     }
 
-    private static CacheUpdateAnnotationConfig parseCacheUpdate(Method m) {
+    private static <K, V> CacheUpdateAnnotationConfig<K, V> parseCacheUpdate(Method m) {
         CacheUpdate anno = m.getAnnotation(CacheUpdate.class);
         if (anno == null) {
             return null;
         }
-        CacheUpdateAnnotationConfig cc = new CacheUpdateAnnotationConfig();
+        CacheUpdateAnnotationConfig<K, V> cc = new CacheUpdateAnnotationConfig<>();
         cc.setGroup(anno.group());
         cc.setName(anno.name());
-        if (cc.getName() == null || cc.getName().trim().equals("")) {
+        if (cc.getName() == null || cc.getName().trim().isEmpty()) {
             throw new CacheConfigException("name is required for @CacheUpdate: " + m.getClass().getName() + "." + m.getName());
         }
         cc.setKey(anno.key());
         cc.setValue(anno.value());
-        if (cc.getValue() == null || cc.getValue().trim().equals("")) {
+        if (cc.getValue() == null || cc.getValue().trim().isEmpty()) {
             throw new CacheConfigException("value is required for @CacheUpdate: " + m.getClass().getName() + "." + m.getName());
         }
         cc.setCondition(anno.condition());
@@ -142,9 +142,9 @@ public class CacheConfigUtil {
         return anno != null;
     }
 
-    public static boolean parse(CacheInvokeConfig cac, Method method) {
+    public static <K, V> boolean parse(CacheInvokeConfig<K, V> cac, Method method) {
         boolean hasAnnotation = false;
-        CacheExtendAnnotationConfig cachedConfig = parseCached(method);
+        CacheExtendAnnotationConfig<K, V> cachedConfig = parseCached(method);
         if (cachedConfig != null) {
             cac.setCacheExtendAnnotationConfig(cachedConfig);
             hasAnnotation = true;
@@ -154,12 +154,12 @@ public class CacheConfigUtil {
             cac.setEnableCacheContext(true);
             hasAnnotation = true;
         }
-        List<CacheInvalidateAnnotationConfig> invalidateAnnoConfigs = parseCacheInvalidates(method);
+        List<CacheInvalidateAnnotationConfig<K, V>> invalidateAnnoConfigs = parseCacheInvalidates(method);
         if (invalidateAnnoConfigs != null) {
             cac.setInvalidateAnnoConfigs(invalidateAnnoConfigs);
             hasAnnotation = true;
         }
-        CacheUpdateAnnotationConfig updateAnnoConfig = parseCacheUpdate(method);
+        CacheUpdateAnnotationConfig<K, V> updateAnnoConfig = parseCacheUpdate(method);
         if (updateAnnoConfig != null) {
             cac.setUpdateAnnoConfig(updateAnnoConfig);
             hasAnnotation = true;

@@ -22,7 +22,7 @@ public class CacheHandleExecutor<K, V> {
     public CacheHandleExecutor(List<CacheHandleStrategy<K, V>> strategies) {
         this.strategies = strategies.stream()
                 .sorted(Comparator.comparingInt(CacheHandleStrategy::getPriority))
-                .collect(Collectors.toList());;
+                .collect(Collectors.toList());
     }
 
     public Object execute(CacheInvokeContext<K, V> context) throws Throwable {

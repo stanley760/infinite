@@ -30,8 +30,9 @@ public class CacheInvokeConfig<K, V> {
         this.invalidateAnnoConfigs = new ArrayList<>();
     }
 
-    public static CacheInvokeConfig<? , ?> getNoCacheInvokeConfigInstance() {
-        return NO_CACHE_INSTANCE;
+    @SuppressWarnings({"unchecked"})
+    public static <K, V> CacheInvokeConfig<K, V>  getNoCacheInvokeConfigInstance() {
+        return (CacheInvokeConfig<K, V>) NO_CACHE_INSTANCE;
     }
 
     /**
