@@ -7,8 +7,8 @@ import java.lang.annotation.*;
 /**
  * @author sakura
  * @description: the annotation of distribute lock which use redission.
- * @datetime 2023-03-13 15:20
- * @version: 1.0
+ * @date 2023-03-13 15:20
+ * @version 1.0
  */
 @Documented
 @Inherited

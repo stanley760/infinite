@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 /**
  * @author ywb
  * @description: 获取bean对象
- * @datetime 2023-06-06 9:57
- * @version: 1.0
+ * @date 2023-06-06 9:57
+ * @version 1.0
  */
 @Component
 public class SpringContextUtil implements ApplicationContextAware {

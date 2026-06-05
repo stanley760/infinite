@@ -6,8 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * @author ywb
  * @description: 数据库初始化配置属性
- * @datetime 2024-03-25 14:00
- * @version: 1.0
+ * @date 2024-03-25 14:00
+ * @version 1.0
  */
 @Data
 @ConfigurationProperties(prefix = "infinite.mybatis.sql")

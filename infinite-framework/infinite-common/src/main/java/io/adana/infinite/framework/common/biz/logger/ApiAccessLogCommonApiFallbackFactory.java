@@ -6,8 +6,8 @@ import org.springframework.cloud.openfeign.FallbackFactory;
 /**
  * @author stanley
  * @description: defined FallbackFactory.
- * @datetime 2026-03-04 9:29
- * @version: 1.0
+ * @date 2026-03-04 9:29
+ * @version 1.0
  */
 public class ApiAccessLogCommonApiFallbackFactory implements FallbackFactory<ApiAccessLogCommonApi> {
     @Override

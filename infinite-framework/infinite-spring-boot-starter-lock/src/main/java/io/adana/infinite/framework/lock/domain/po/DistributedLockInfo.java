@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 /**
  * @author sakura
  * @description: distributed lock entity.
- * @datetime 2023-03-27 17:10
- * @version: 1.0
+ * @date 2023-03-27 17:10
+ * @version 1.0
  */
 @Data
 @Builder

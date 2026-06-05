@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Conditional;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-03-04 15:26
- * @version: 1.0
+ * @date 2026-03-04 15:26
+ * @version 1.0
  */
 @AutoConfiguration
 @Conditional(RedisSpringDataCondition.class)

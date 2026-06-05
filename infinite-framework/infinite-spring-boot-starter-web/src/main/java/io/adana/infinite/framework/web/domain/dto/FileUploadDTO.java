@@ -11,8 +11,8 @@ import java.util.Map;
 /**
  * @author stanley.yang
  * @description: 返回文件上传结果的DTO
- * @datetime 2025-02-26 11:03
- * @version: 1.0
+ * @date 2025-02-26 11:03
+ * @version 1.0
  */
 @Builder
 @Data

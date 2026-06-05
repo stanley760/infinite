@@ -12,8 +12,8 @@ import java.io.*;
 /**
  * @author sakura
  * @description: 将二进制文件解压后还原成json字符串返回response body中.
- * @datetime 2022-12-01 14:50
- * @version: 1.0
+ * @date 2022-12-01 14:50
+ * @version 1.0
  */
 @Slf4j
 public class UnzipRequestWrapper extends HttpServletRequestWrapper {

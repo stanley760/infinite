@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-28 17:16
- * @version: 1.0
+ * @date 2025-02-28 17:16
+ * @version 1.0
  */
 @Slf4j
 @Component

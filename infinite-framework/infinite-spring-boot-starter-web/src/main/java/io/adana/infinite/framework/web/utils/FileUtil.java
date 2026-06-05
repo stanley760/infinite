@@ -17,8 +17,8 @@ import java.security.MessageDigest;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-26 14:10
- * @version: 1.0
+ * @date 2025-02-26 14:10
+ * @version 1.0
  */
 @Component
 public class FileUtil {

@@ -13,8 +13,8 @@ import java.io.Serializable;
 /**
  * @author sakura
  * @description: 角色与部门关系类，获取部门层级的数据权限
- * @datetime 2022-11-30 10:44
- * @version: 1.0
+ * @date 2022-11-30 10:44
+ * @version 1.0
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

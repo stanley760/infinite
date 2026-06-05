@@ -1,11 +1,11 @@
 package io.adana.infinite.framework.cache.springdata;
 
 import io.adana.infinite.framework.cache.common.config.init.ExternalCacheAutoInitialize;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.builder.ExternalCacheBuilder;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.springdata.builder.RedisSpringDataCacheBuilder;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
@@ -18,8 +18,8 @@ import java.util.Map;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-03-04 15:42
- * @version: 1.0
+ * @date 2026-03-04 15:42
+ * @version 1.0
  */
 public class SpringDataRedisAutoInit extends ExternalCacheAutoInitialize<RedisSpringDataCacheBuilder> implements ApplicationContextAware {
 

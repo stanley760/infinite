@@ -10,8 +10,8 @@ import io.adana.infinite.framework.common.function.RightConditionalFunction;
  *
  * @author sakura
  * @description: the class of using functionalInterface.
- * @datetime 2022-11-16 11:06
- * @version: 1.0
+ * @date 2022-11-16 11:06
+ * @version 1.0
  */
 public class FunctionUtils {
 

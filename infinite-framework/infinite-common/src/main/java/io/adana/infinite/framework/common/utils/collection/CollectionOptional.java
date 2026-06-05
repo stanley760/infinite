@@ -14,8 +14,8 @@ import java.util.function.Supplier;
 /**
  * @author sakura
  * @description:
- * @datetime 2023-03-02 17:14
- * @version: 1.0
+ * @date 2023-03-02 17:14
+ * @version 1.0
  */
 @SuppressWarnings("unchecked")
 public class CollectionOptional<E> {

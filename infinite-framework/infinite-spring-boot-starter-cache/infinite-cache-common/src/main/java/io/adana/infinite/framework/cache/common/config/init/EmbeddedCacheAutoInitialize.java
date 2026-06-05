@@ -1,14 +1,14 @@
 package io.adana.infinite.framework.cache.common.config.init;
 
-import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.builder.EmbeddedCacheBuilder;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
 
 /**
  * @author stanley
  * @description:
- * @datetime 2026-02-10 11:30
- * @version: 1.0
+ * @date 2026-02-10 11:30
+ * @version 1.0
  */
 public abstract class EmbeddedCacheAutoInitialize extends AbstractCacheInitialize<EmbeddedCacheBuilder> {
 

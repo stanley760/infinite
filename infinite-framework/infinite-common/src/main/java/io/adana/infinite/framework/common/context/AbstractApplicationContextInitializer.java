@@ -16,8 +16,8 @@ import java.util.Objects;
 /**
  * @author sakura
  * @description: defined a general common configuration applicationContextInitializer for some middlewares
- * @datetime 2022-08-30 15:13
- * @version: 1.0
+ * @date 2022-08-30 15:13
+ * @version 1.0
  */
 public abstract class AbstractApplicationContextInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext>, Ordered {
 

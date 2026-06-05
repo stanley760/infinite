@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * @author ywb
  * @description: idempontent autoConfiguration
- * @datetime 2023-10-18 17:56
- * @version: 1.0
+ * @date 2023-10-18 17:56
+ * @version 1.0
  */
 //todo 考虑改用infinite-spring-boot-starter-cache
 @Import(RedisCache.class)

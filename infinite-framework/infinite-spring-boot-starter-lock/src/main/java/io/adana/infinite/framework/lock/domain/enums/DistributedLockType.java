@@ -14,7 +14,7 @@ import java.util.Map;
  * 分布式锁类型枚举，提供友好的配置名称
  *
  * @author sakura
- * @datetime 2026-02-24
+ * @date 2026-02-24
  */
 @Getter
 public enum DistributedLockType {

@@ -2,7 +2,7 @@ package io.adana.infinite.framework.zookeeper.constant;
 
 /**
  * @author sakura
- * @datetime 2023-04-16 10:41
+ * @date 2023-04-16 10:41
  */
 public class ZookeeperConstant {
 

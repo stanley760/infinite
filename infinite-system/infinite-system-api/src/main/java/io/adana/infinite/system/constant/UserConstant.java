@@ -3,8 +3,8 @@ package io.adana.infinite.system.constant;
 /**
  * @author ywb
  * @description: 用户通用常量类
- * @datetime 2022-11-29 10:11
- * @version: 1.0
+ * @date 2022-11-29 10:11
+ * @version 1.0
  */
 public class UserConstant {
 

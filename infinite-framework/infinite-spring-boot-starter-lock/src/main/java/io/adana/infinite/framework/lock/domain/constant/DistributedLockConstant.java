@@ -3,8 +3,8 @@ package io.adana.infinite.framework.lock.domain.constant;
 /**
  * @author sakura
  * @description: constant class of distributed-lock.
- * @datetime 2023-03-14 15:50
- * @version: 1.0
+ * @date 2023-03-14 15:50
+ * @version 1.0
  */
 public class DistributedLockConstant {
 

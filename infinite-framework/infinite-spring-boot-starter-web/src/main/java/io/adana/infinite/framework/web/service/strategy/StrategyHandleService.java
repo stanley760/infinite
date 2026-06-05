@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 /**
  * @author sakura
  * @description:
- * @datetime 2025-02-27 17:16
- * @version: 1.0
+ * @date 2025-02-27 17:16
+ * @version 1.0
  */
 public class StrategyHandleService<T, S> {
 

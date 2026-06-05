@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.common.config.init;
 
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,8 +11,8 @@ import java.util.Map;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-11 8:51
- * @version: 1.0
+ * @date 2025-06-11 8:51
+ * @version 1.0
  */
 @Getter
 @Setter

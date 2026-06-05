@@ -3,8 +3,8 @@ package io.adana.infinite.framework.common.domain.consts;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-05-15 16:20
- * @version: 1.0
+ * @date 2026-05-15 16:20
+ * @version 1.0
  */
 public class TraceConstants {
 

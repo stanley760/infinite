@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 /**
  * @author ywb
  * @description: the aspector of implementing idempotence
- * @datetime 2023-10-18 17:50
- * @version: 1.0
+ * @date 2023-10-18 17:50
+ * @version 1.0
  */
 @Aspect
 @Component

@@ -10,8 +10,8 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 /**
  * @author sakura
  * @description: global condition which belongs etcd.
- * @datetime 2026-02-24 14:36
- * @version: 1.0
+ * @date 2026-02-24 14:36
+ * @version 1.0
  */
 public class InfiniteEtcdCondition implements Condition {
     @Override

@@ -22,8 +22,8 @@ import java.util.List;
 /**
  * @author sakura
  * @description
- * @datetime 2023-03-16 15:58
- * @version: 1.0
+ * @date 2023-03-16 15:58
+ * @version 1.0
  */
 public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuilder {
 

@@ -19,8 +19,8 @@ import java.util.Objects;
  * @description: 分片上传策略实现类
  * 存在一个位置指示器，指向当前读写处的位置，当前读写n个字节后，文件指示器将指向这n个字节后面的下一个字节处。
  * 刚打开文件时，文件指示器指向文件的开头处，可以移动文件指示器到新的位置，随后的读写操作将从新的位置开始
- * @datetime 2025-02-26 10:59
- * @version: 1.0
+ * @date 2025-02-26 10:59
+ * @version 1.0
  */
 @Slf4j
 @StrategyHandleType("RandomFileUploadStrategy")

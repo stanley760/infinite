@@ -1,9 +1,9 @@
 package io.adana.infinite.framework.cache.jedis.builder;
 
-import io.adana.infinite.framework.cache.common.core.annotation.config.CacheConfig;
-import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
-import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.CacheConfig;
+import io.adana.infinite.framework.cache.core.builder.ExternalCacheBuilder;
+import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCache;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCacheConfig;
 import io.adana.infinite.framework.cache.jedis.manager.JedisBroadcastManager;
@@ -14,8 +14,8 @@ import redis.clients.jedis.util.Pool;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-11 9:29
- * @version: 1.0
+ * @date 2025-06-11 9:29
+ * @version 1.0
  */
 public class JedisCacheBuilder extends ExternalCacheBuilder<JedisCacheBuilder> {
 

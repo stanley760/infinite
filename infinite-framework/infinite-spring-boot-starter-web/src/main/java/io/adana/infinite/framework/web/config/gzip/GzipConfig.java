@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Bean;
 /**
  * @author sakura
  * @description: gzip's configuration
- * @datetime 2022-12-01 15:09
- * @version: 1.0
+ * @date 2022-12-01 15:09
+ * @version 1.0
  */
 @AutoConfiguration
 @RequiredArgsConstructor

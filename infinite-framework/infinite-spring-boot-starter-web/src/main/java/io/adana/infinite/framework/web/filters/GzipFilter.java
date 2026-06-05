@@ -13,8 +13,8 @@ import java.io.IOException;
 /**
  * @author ywb
  * @description: gzip filter
- * @datetime 2022-12-01 14:35
- * @version: 1.0
+ * @date 2022-12-01 14:35
+ * @version 1.0
  */
 @Slf4j
 @Component

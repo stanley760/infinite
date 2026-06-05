@@ -3,8 +3,8 @@ package io.adana.infinite.framework.rpc.banner;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-27 11:23
- * @version: 1.0
+ * @date 2025-02-27 11:23
+ * @version 1.0
  */
 public class Description {
     private String name;

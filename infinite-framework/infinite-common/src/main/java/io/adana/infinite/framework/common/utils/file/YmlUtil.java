@@ -9,8 +9,8 @@ import java.util.Map;
 /**
  * @author stanley
  * @description: parase the type of yml file
- * @datetime 2025-02-27 16:50
- * @version: 1.0
+ * @date 2025-02-27 16:50
+ * @version 1.0
  */
 public class YmlUtil {
 

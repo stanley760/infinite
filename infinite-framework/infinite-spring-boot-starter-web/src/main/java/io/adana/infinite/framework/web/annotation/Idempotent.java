@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
  * @author sakura
  * @version v1.0
  * @description implementing idempotence for the interface
- * @datetime 2023-10-18 11:37
+ * @date 2023-10-18 11:37
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

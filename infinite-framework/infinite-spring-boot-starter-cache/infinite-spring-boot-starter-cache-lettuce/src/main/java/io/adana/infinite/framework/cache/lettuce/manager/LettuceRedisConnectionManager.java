@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.lettuce.manager;
 
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
-import io.adana.infinite.framework.cache.common.core.exception.CacheException;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.exception.CacheException;
 import io.adana.infinite.framework.cache.lettuce.codec.LettuceRedisCacheCodec;
 import io.adana.infinite.framework.cache.lettuce.domain.LettuceObjects;
 import io.lettuce.core.AbstractRedisClient;

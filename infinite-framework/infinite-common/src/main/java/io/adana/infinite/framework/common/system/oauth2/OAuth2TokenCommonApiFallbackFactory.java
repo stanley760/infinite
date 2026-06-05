@@ -10,8 +10,8 @@ import org.springframework.cloud.openfeign.FallbackFactory;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-03-04 10:19
- * @version: 1.0
+ * @date 2026-03-04 10:19
+ * @version 1.0
  */
 public class OAuth2TokenCommonApiFallbackFactory implements FallbackFactory<OAuth2TokenCommonApi> {
     @Override

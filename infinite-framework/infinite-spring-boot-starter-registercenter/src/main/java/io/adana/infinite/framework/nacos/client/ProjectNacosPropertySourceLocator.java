@@ -15,8 +15,8 @@ import org.springframework.core.env.PropertySource;
 /**
  * @author sakura
  * @description: project definitional locator
- * @datetime 2022-11-04 15:38
- * @version: 1.0
+ * @date 2022-11-04 15:38
+ * @version 1.0
  */
 @Order(0)
 @Slf4j

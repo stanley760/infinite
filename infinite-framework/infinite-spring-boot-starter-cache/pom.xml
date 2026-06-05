@@ -6,6 +6,8 @@
         <version>${revision}</version>
     </parent>
     <modules>
+        <module>infinite-cache-anno</module>
+        <module>infinite-cache-core</module>
         <module>infinite-cache-common</module>
         <module>infinite-spring-boot-starter-cache-redisson</module>
         <module>infinite-spring-boot-starter-cache-jedis</module>
@@ -24,6 +26,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jackson.version>2.15.3</jackson.version>
+        <caffeine.version>3.1.8</caffeine.version>
         <lombok.version>1.18.30</lombok.version>
         <slf4j.version>2.0.9</slf4j.version>
     </properties>
@@ -32,6 +35,16 @@
             <dependency>
                 <groupId>io.adana</groupId>
                 <artifactId>infinite-cache-common</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-cache-anno</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-cache-core</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>
@@ -57,7 +70,7 @@
             <dependency>
                 <groupId>com.github.ben-manes.caffeine</groupId>
                 <artifactId>caffeine</artifactId>
-                <version>3.1.8</version>
+                <version>${caffeine.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>

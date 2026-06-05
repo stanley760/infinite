@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * @author stanley
  * @description: white-list //todo
- * @datetime 2026-04-10 16:26
- * @version: 1.0
+ * @date 2026-04-10 16:26
+ * @version 1.0
  */
 @Configuration
 @RefreshScope

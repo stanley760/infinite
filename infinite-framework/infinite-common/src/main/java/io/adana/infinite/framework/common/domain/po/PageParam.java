@@ -11,8 +11,8 @@ import java.io.Serializable;
 /**
  * @author sakura
  * @description: 分页传入参数
- * @datetime 2022-11-29 17:15
- * @version: 1.0
+ * @date 2022-11-29 17:15
+ * @version 1.0
  */
 @Data
 @Schema(description = "分页传入参数")

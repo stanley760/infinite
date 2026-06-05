@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-26 16:51
- * @version: 1.0
+ * @date 2025-02-26 16:51
+ * @version 1.0
  */
 @Getter
 @Setter

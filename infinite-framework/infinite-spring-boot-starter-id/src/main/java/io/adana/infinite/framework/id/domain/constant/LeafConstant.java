@@ -3,8 +3,8 @@ package io.adana.infinite.framework.id.domain.constant;
 /**
  * @author sakura
  * @description:
- * @datetime 2022-12-28 9:21
- * @version: 1.0
+ * @date 2022-12-28 9:21
+ * @version 1.0
  */
 public class LeafConstant {
 

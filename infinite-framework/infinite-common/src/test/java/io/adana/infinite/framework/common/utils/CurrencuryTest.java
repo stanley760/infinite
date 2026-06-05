@@ -6,8 +6,8 @@ import java.util.concurrent.Semaphore;
 /**
  * @author ywb
  * @description:
- * @datetime 2026-03-20 14:37
- * @version: 1.0
+ * @date 2026-03-20 14:37
+ * @version 1.0
  */
 public class CurrencuryTest {
     public static void main(String[] args) throws InterruptedException {

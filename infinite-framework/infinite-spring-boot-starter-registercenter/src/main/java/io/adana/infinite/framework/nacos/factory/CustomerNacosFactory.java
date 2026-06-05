@@ -9,8 +9,8 @@ import java.util.Properties;
 /**
  * @author ywb
  * @description: Customized NacosFactory.
- * @datetime 2022-11-03 16:22
- * @version: 1.0
+ * @date 2022-11-03 16:22
+ * @version 1.0
  */
 public class CustomerNacosFactory extends NacosFactory{
 

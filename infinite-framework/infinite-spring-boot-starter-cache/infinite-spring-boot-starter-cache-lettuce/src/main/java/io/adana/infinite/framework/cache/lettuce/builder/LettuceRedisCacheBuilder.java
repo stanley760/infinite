@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.cache.lettuce.builder;
 
-import io.adana.infinite.framework.cache.common.core.builder.ExternalCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
-import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.builder.ExternalCacheBuilder;
+import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.lettuce.cache.LettuceRedisCache;
 import io.adana.infinite.framework.cache.lettuce.cache.LettuceRedisCacheConfig;
 import io.adana.infinite.framework.cache.lettuce.manager.LettuceRedisBroadcastManager;

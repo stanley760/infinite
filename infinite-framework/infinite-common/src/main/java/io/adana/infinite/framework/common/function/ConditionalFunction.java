@@ -3,8 +3,8 @@ package io.adana.infinite.framework.common.function;
 /**
  * @author sakura
  * @description:
- * @datetime 2022-11-16 10:45
- * @version: 1.0
+ * @date 2022-11-16 10:45
+ * @version 1.0
  */
 @FunctionalInterface
 public interface ConditionalFunction {

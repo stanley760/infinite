@@ -11,7 +11,7 @@ import org.springframework.core.convert.converter.Converter;
  * 2. 类路径方式：如 "io.adana.infinite.framework.lock.service.RedisLockServiceImpl"
  *
  * @author sakura
- * @datetime 2026-02-24
+ * @date 2026-02-24
  */
 public class DistributedLockServiceConverter implements Converter<String, Class<? extends DistributedLockService<?>>> {
 

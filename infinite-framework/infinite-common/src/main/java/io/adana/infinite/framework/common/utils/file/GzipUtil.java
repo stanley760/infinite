@@ -13,8 +13,8 @@ import java.util.zip.GZIPOutputStream;
 /**
  * @author ywb
  * @description: Gzip's tool kit.
- * @datetime 2022-12-01 10:17
- * @version: 1.0
+ * @date 2022-12-01 10:17
+ * @version 1.0
  */
 public class GzipUtil {
     private static final Logger log = LoggerFactory.getLogger(GzipUtil.class);

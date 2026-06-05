@@ -10,8 +10,8 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 /**
  * @author sakura
  * @description: global condition which belongs zookeeper.
- * @datetime 2023-03-28 10:59
- * @version: 1.0
+ * @date 2023-03-28 10:59
+ * @version 1.0
  */
 public class InfiniteZkCondition implements Condition {
 

@@ -4,12 +4,12 @@
 package io.adana.infinite.framework.cache.springdata.manage;
 
 
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
-import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
-import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
-import io.adana.infinite.framework.cache.common.core.support.SquashedLogger;
-import io.adana.infinite.framework.cache.common.core.support.message.CacheMessage;
+import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.support.SquashedLogger;
+import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.springdata.config.RedisSpringDataCacheConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,8 +26,8 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-13 14:18
- * @version: 1.0
+ * @date 2025-06-13 14:18
+ * @version 1.0
  */
 public class SpringDataBroadcastManager<K, V> extends BroadcastManager<K, V> {
 

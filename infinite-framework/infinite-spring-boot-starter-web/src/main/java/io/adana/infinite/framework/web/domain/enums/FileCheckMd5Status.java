@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-28 11:14
- * @version: 1.0
+ * @date 2025-02-28 11:14
+ * @version 1.0
  */
 @JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum FileCheckMd5Status {

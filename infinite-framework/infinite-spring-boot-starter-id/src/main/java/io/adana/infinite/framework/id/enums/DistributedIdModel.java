@@ -3,8 +3,8 @@ package io.adana.infinite.framework.id.enums;
 /**
  * @author sakura
  * @description: id生成模式
- * @datetime 2023-01-03 14:57
- * @version: 1.0
+ * @date 2023-01-03 14:57
+ * @version 1.0
  */
 
 public enum DistributedIdModel {

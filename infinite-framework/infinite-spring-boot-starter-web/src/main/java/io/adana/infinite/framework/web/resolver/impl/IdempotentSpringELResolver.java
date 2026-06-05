@@ -15,8 +15,8 @@ import java.lang.reflect.Method;
 /**
  * @author ywb
  * @description: implementing idempotent which it bases on springEL expression
- * @datetime 2023-10-18 17:41
- * @version: 1.0
+ * @date 2023-10-18 17:41
+ * @version 1.0
  */
 public class IdempotentSpringELResolver implements IdempotentResolver {
 

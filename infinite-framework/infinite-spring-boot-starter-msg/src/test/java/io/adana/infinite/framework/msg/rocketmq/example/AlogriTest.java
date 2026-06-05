@@ -5,8 +5,8 @@ import java.util.Arrays;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-06-01 9:10
- * @version: 1.0
+ * @date 2026-06-01 9:10
+ * @version 1.0
  */
 public class AlogriTest {
 

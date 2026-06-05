@@ -4,15 +4,16 @@ import io.adana.infinite.framework.cache.common.config.beans.BeanDependencyManag
 import io.adana.infinite.framework.cache.common.config.beans.CacheBaseBeans;
 import io.adana.infinite.framework.cache.common.config.caffeine.CaffeineAutoConfiguration;
 import io.adana.infinite.framework.cache.common.config.domain.CacheProperties;
-import io.adana.infinite.framework.cache.common.config.domain.GlobalCacheConfig;
 import io.adana.infinite.framework.cache.common.config.init.AutoConfigureBeans;
 import io.adana.infinite.framework.cache.common.config.linkhashmap.LinkedHashMapAutoConfiguration;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.support.parser.KeyConvertorParser;
-import io.adana.infinite.framework.cache.common.core.function.EncoderParser;
-import io.adana.infinite.framework.cache.common.core.manager.SimpleCacheManager;
-import io.adana.infinite.framework.cache.common.core.metric.StatInfo;
-import io.adana.infinite.framework.cache.common.core.template.CacheBuilderTemplate;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.support.parser.KeyConvertorParser;
+import io.adana.infinite.framework.cache.core.function.EncoderParser;
+import io.adana.infinite.framework.cache.core.manager.SimpleCacheManager;
+import io.adana.infinite.framework.cache.core.metric.StatInfo;
+import io.adana.infinite.framework.cache.core.template.CacheBuilderTemplate;
+import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
+import io.adana.infinite.framework.cache.support.SpringConfigProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -27,8 +28,8 @@ import java.util.function.Consumer;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-06-13 16:13
- * @version: 1.0
+ * @date 2025-06-13 16:13
+ * @version 1.0
  */
 @AutoConfiguration
 @ConditionalOnClass(GlobalCacheConfig.class)

@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.jedis.cache;
 
-import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
+import  io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
 import lombok.Getter;
 import lombok.Setter;
 import redis.clients.jedis.Jedis;
@@ -10,8 +10,8 @@ import redis.clients.jedis.util.Pool;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-06-05 10:30
- * @version: 1.0
+ * @date 2025-06-05 10:30
+ * @version 1.0
  */
 @Getter
 @Setter

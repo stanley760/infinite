@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.lettuce.cache;
 
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.support.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
 import io.adana.infinite.framework.cache.lettuce.manager.LettuceRedisConnectionManager;
 import io.lettuce.core.AbstractRedisClient;
 import io.lettuce.core.api.StatefulConnection;

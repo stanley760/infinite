@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.common.config.caffeine;
 
 import io.adana.infinite.framework.cache.common.config.init.EmbeddedCacheAutoInitialize;
-import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.condition.CaffeineCondition;
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.builder.EmbeddedCacheBuilder;
+import io.adana.infinite.framework.cache.core.condition.CaffeineCondition;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 

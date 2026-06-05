@@ -9,8 +9,8 @@ import java.lang.reflect.Method;
 /**
  * @author ywb
  * @description: the util about aspect poincut
- * @datetime 2023-10-20 17:47
- * @version: 1.0
+ * @date 2023-10-20 17:47
+ * @version 1.0
  */
 public class AspectUtil {
 

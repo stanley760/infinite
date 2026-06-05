@@ -9,8 +9,8 @@ import java.nio.charset.StandardCharsets;
 /**
  * @author sakura
  * @description: commonUtil
- * @datetime 2023-02-21 16:00
- * @version: 1.0
+ * @date 2023-02-21 16:00
+ * @version 1.0
  */
 @Slf4j
 class CommonUtilTest {

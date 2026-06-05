@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.jedis.manager;
 
-import io.adana.infinite.framework.cache.common.core.support.message.CacheMessage;
-import io.adana.infinite.framework.cache.common.core.domain.response.CacheResp;
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
-import io.adana.infinite.framework.cache.common.core.manager.BroadcastManager;
-import io.adana.infinite.framework.cache.common.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
+import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCache;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCacheConfig;
 import lombok.extern.slf4j.Slf4j;
@@ -20,8 +20,8 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-13 14:18
- * @version: 1.0
+ * @date 2025-06-13 14:18
+ * @version 1.0
  */
 @Slf4j
 public class JedisBroadcastManager<K, V> extends BroadcastManager<K, V> {

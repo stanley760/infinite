@@ -22,8 +22,8 @@ import java.util.Map;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-26 11:04
- * @version: 1.0
+ * @date 2025-02-26 11:04
+ * @version 1.0
  */
 @Slf4j
 public abstract class SliceUploadTemplate implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {

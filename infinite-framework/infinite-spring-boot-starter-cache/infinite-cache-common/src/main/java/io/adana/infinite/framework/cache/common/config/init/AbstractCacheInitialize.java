@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.cache.common.config.init;
 
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +15,8 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-04-21 16:10
- * @version: 1.0
+ * @date 2025-04-21 16:10
+ * @version 1.0
  */
 @Slf4j
 public abstract class AbstractCacheInitialize<T extends CacheBuilder<T>> implements InitializingBean, CacheInit<T> {

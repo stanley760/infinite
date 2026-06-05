@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 /**
  * @author ywb
  * @description: mybatis-flex configuration
- * @datetime 2023-11-09 16:48
- * @version: 1.0
+ * @date 2023-11-09 16:48
+ * @version 1.0
  */
 @Configuration
 @MapperScan({"io.adana.infinite.*.mapper", "io.adana.infinite.*.dao"})

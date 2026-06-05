@@ -7,8 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * @author ywb
  * @description: 配置swagger
- * @datetime 2025-02-25 15:11
- * @version: 1.0
+ * @date 2025-02-25 15:11
+ * @version 1.0
  */
 @ConfigurationProperties("infinite.swagger")
 @Data

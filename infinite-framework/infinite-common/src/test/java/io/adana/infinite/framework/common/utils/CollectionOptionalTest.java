@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * @author sakura
  * @description: collectionOptional unit testing which the function is similar to the class of Optional.
- * @datetime 2023-03-03 14:30
- * @version: 1.0
+ * @date 2023-03-03 14:30
+ * @version 1.0
  */
 @Slf4j
 @SpringBootTest(classes = CollectionOptionalTest.class)

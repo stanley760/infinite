@@ -1,18 +1,18 @@
 package io.adana.infinite.framework.cache.common.config.init;
 
-import io.adana.infinite.framework.cache.common.core.annotation.KeyConvertor;
-import io.adana.infinite.framework.cache.common.core.builder.AbstractCacheBuilder;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
-import io.adana.infinite.framework.cache.common.core.function.ParserFunction;
+import io.adana.infinite.framework.cache.core.support.KeyConvertor;
+import io.adana.infinite.framework.cache.core.builder.AbstractCacheBuilder;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.function.ParserFunction;
 
 import java.util.List;
 
 /**
  * @author stanley
  * @description: cache initialization interface.
- * @datetime 2025-05-15 10:04
- * @version: 1.0
+ * @date 2025-05-15 10:04
+ * @version 1.0
  */
 public interface CacheInit<T extends CacheBuilder<T>> {
 

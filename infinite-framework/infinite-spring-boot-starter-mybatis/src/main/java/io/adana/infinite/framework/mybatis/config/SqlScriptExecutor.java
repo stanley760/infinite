@@ -19,8 +19,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author ywb
  * @description: SQL 脚本执行器
  * 负责执行 SQL 脚本并记录执行历史，确保脚本只执行一次
- * @datetime 2024-03-25 15:00
- * @version: 1.0
+ * @date 2024-03-25 15:00
+ * @version 1.0
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -265,7 +265,7 @@ public class SqlScriptExecutor {
     private void executeSqlContent(String sqlContent) {
         // 按分隔符分割 SQL 语句
         String[] statements = sqlContent.split(properties.getSeparator());
-        
+
         for (String statement : statements) {
             String trimmed = statement.trim();
             if (!trimmed.isEmpty() && !trimmed.startsWith("--") && !trimmed.startsWith("#")) {
@@ -278,7 +278,7 @@ public class SqlScriptExecutor {
      * 记录脚本执行历史
      */
     private void recordExecution(String scriptName, String scriptPath, String scriptType,
-                                 String checksum, long executionTimeMs, 
+                                 String checksum, long executionTimeMs,
                                  boolean success, String errorMessage) {
         String sql = """
             INSERT INTO %s (script_name, script_path, script_type, checksum, 
@@ -294,10 +294,10 @@ public class SqlScriptExecutor {
             """.formatted(HISTORY_TABLE);
 
         try {
-            jdbcTemplate.update(sql, 
-                scriptName, 
-                scriptPath, 
-                scriptType, 
+            jdbcTemplate.update(sql,
+                scriptName,
+                scriptPath,
+                scriptType,
                 checksum,
                 Timestamp.valueOf(LocalDateTime.now()),
                 executionTimeMs,

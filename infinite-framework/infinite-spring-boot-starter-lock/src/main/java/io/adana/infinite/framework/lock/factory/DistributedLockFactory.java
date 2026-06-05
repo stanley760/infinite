@@ -24,8 +24,8 @@ import java.util.concurrent.atomic.AtomicReference;
 /**
  * @author sakura
  * @description: create an entress to call
- * @datetime 2023-03-27 16:37
- * @version: 1.0
+ * @date 2023-03-27 16:37
+ * @version 1.0
  */
 @Slf4j
 public class DistributedLockFactory implements InitializingBean {

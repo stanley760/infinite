@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
  * @description generic banner
  * @author stanley
  * @date 2023/10/25 14:12:59
- * @version: v1.0
+ * @version v1.0
  */
 public abstract class AbstractBanner {
 
@@ -62,7 +62,7 @@ public abstract class AbstractBanner {
 
     /**
      * 显示成非ansi模式
-     * 
+     *
      * @author stanley
      * @date 2023/11/16 21:23:40
      * @return {@link java.lang.String}
@@ -77,7 +77,7 @@ public abstract class AbstractBanner {
 
     /**
      * generate the banner.
-     * 
+     *
      * @param bannerText the text.
      * @return {@link java.lang.String}
      */

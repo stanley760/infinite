@@ -7,8 +7,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 /**
  * @author stanley
  * @description: Global User center application
- * @datetime 2026-02-11 11:28
- * @version: 1.0
+ * @date 2026-02-11 11:28
+ * @version 1.0
  */
 @SpringBootApplication
 @EnableAsync

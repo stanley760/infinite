@@ -9,8 +9,8 @@ import java.lang.reflect.Method;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-06-02 15:26
- * @version: 1.0
+ * @date 2026-06-02 15:26
+ * @version 1.0
  */
 public record EvaluationData(StandardEvaluationContext context, Object result) {
 

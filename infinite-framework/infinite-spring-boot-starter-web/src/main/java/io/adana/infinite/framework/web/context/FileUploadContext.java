@@ -17,8 +17,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-28 16:58
- * @version: 1.0
+ * @date 2025-02-28 16:58
+ * @version 1.0
  */
 @SuppressWarnings("unchecked")
 public enum FileUploadContext {

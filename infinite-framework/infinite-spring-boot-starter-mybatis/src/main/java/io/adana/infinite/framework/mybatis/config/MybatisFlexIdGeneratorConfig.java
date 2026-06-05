@@ -28,8 +28,8 @@ import org.springframework.context.annotation.Configuration;
  * }
  * </pre>
  *
- * @datetime 2024-03-25 11:33
- * @version: 1.0
+ * @date 2024-03-25 11:33
+ * @version 1.0
  */
 @Slf4j
 @Configuration

@@ -13,8 +13,8 @@ import java.io.Serializable;
 /**
  * @author ywb
  * @description: 角色与菜单关系
- * @datetime 2022-11-28 17:19
- * @version: 1.0
+ * @date 2022-11-28 17:19
+ * @version 1.0
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

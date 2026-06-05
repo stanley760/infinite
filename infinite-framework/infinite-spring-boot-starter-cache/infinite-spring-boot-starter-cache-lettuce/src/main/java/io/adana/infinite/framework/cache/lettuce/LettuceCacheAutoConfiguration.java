@@ -1,9 +1,9 @@
 package io.adana.infinite.framework.cache.lettuce;
 
 import io.adana.infinite.framework.cache.common.config.init.ExternalCacheAutoInitialize;
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.lettuce.builder.LettuceRedisCacheBuilder;
 import io.adana.infinite.framework.cache.lettuce.codec.LettuceRedisCacheCodec;
 import io.adana.infinite.framework.cache.lettuce.condition.LettuceCondition;
@@ -29,8 +29,8 @@ import java.util.stream.Collectors;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-13 16:09
- * @version: 1.0
+ * @date 2025-06-13 16:09
+ * @version 1.0
  */
 @AutoConfiguration
 @Conditional(LettuceCondition.class)

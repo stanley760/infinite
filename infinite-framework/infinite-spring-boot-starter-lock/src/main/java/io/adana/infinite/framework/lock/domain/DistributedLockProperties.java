@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * @author sakura
  * @description: some configuration of the distributed lock.
- * @datetime 2023-03-13 16:00
- * @version: 1.0
+ * @date 2023-03-13 16:00
+ * @version 1.0
  */
 @Getter
 @Setter

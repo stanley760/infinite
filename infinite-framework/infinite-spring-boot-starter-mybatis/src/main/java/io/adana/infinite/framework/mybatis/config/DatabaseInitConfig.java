@@ -30,7 +30,7 @@ import java.util.List;
  * - 通过数据库表记录已执行的脚本，避免重复执行
  * - 支持脚本内容变更检测
  * - 不会清空已有数据
- * @datetime 2024-03-25 14:00
+ * @date 2024-03-25 14:00
  */
 @Slf4j
 @Configuration

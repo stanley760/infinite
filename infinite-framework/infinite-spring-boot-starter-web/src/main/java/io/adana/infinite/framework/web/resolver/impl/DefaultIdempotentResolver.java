@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 /**
  * @author ywb
  * @description: the system default
- * @datetime 2023-10-18 17:22
- * @version: 1.0
+ * @date 2023-10-18 17:22
+ * @version 1.0
  */
 public class DefaultIdempotentResolver implements IdempotentResolver {
 

@@ -8,8 +8,8 @@ import java.util.List;
 /**
  * @author ywb
  * @description:
- * @datetime 2025-02-27 11:25
- * @version: 1.0
+ * @date 2025-02-27 11:25
+ * @version 1.0
  */
 public class DescriptionBanner {
     public String getBanner(List<Description> descriptions) {

@@ -9,8 +9,8 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-04-09 8:37
- * @version: 1.0
+ * @date 2026-04-09 8:37
+ * @version 1.0
  */
 public class MultiThreadTest {
 

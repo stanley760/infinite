@@ -9,8 +9,8 @@ import org.apache.commons.lang3.StringUtils;
 /**
  * @author ywb
  * @description: valid the parameter which is required the mobile or not.
- * @datetime 2022-12-08 14:23
- * @version: 1.0
+ * @date 2022-12-08 14:23
+ * @version 1.0
  */
 public class MobileValidator implements ConstraintValidator<Mobile, String> {
 

@@ -85,13 +85,13 @@ infinite-spring-boot-starter-cache (parent)
 
 ### 2. 启用缓存
 
-在Spring Boot应用启动类上添加 `@EnableMethodCache` 注解：
+在Spring Boot应用启动类上添加 `@annotation.EnableMethodCache` 注解：
 
 ```java
-import io.adana.infinite.framework.cache.common.config.annotation.EnableMethodCache;
+import annotation.annotation.EnableMethodCache;
 
 @SpringBootApplication
-@EnableMethodCache(basePackages = "com.example.service")
+@annotation.EnableMethodCache(basePackages = "com.example.service")
 public class Application {
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
@@ -99,7 +99,7 @@ public class Application {
 }
 ```
 
-`@EnableMethodCache` 支持以下参数：
+`@annotation.EnableMethodCache` 支持以下参数：
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
@@ -321,17 +321,17 @@ infinite:
 @Service
 public class UserService {
 
-    @Cached(name = "user", expire = 30)
+    @annotation.Cached(name = "user", expire = 30)
     public User getUserById(Long userId) {
         return userRepository.findById(userId);
     }
 
-    @CacheUpdate(name = "user", key = "'user:' + #user.id", value = "#user")
+    @annotation.CacheUpdate(name = "user", key = "'user:' + #user.id", value = "#user")
     public User updateUser(User user) {
         return userRepository.save(user);
     }
 
-    @CacheInvalidate(name = "user", key = "'user:' + #userId")
+    @annotation.CacheInvalidate(name = "user", key = "'user:' + #userId")
     public void deleteUser(Long userId) {
         userRepository.deleteById(userId);
     }
@@ -340,9 +340,9 @@ public class UserService {
 
 ## 核心注解
 
-### @Cached - 缓存查询结果
+### @annotation.Cached - 缓存查询结果
 
-在方法上使用 `@Cached` 注解，自动缓存方法的返回值。
+在方法上使用 `@annotation.Cached` 注解，自动缓存方法的返回值。
 
 #### 参数说明
 
@@ -360,7 +360,7 @@ public class UserService {
 | `keyConvertor` | String | `$$undefined$$` | key转换器：`FASTJSON`、`FASTJSON2`、`JACKSON`、`NONE` |
 | `key` | String | `$$undefined$$` | 自定义key表达式，未指定时使用所有方法参数生成 |
 | `cacheNullValue` | boolean | `false` | 是否缓存null值 |
-| `enabled` | boolean | `true` | 是否启用缓存。设为false时可通过 `@EnableCache` 临时启用 |
+| `enabled` | boolean | `true` | 是否启用缓存。设为false时可通过 `@annotation.EnableCache` 临时启用 |
 | `condition` | String | `$$undefined$$` | 缓存条件表达式，评估结果为false时不使用缓存（方法调用前评估） |
 | `postCondition` | String | `$$undefined$$` | 缓存更新条件表达式，评估结果为false时放弃更新缓存（方法调用后评估，可引用 `#result`） |
 
@@ -368,13 +368,13 @@ public class UserService {
 
 ```java
 // 基本用法
-@Cached(name = "user", key = "'user:' + #userId")
+@annotation.Cached(name = "user", key = "'user:' + #userId")
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 
 // 多级缓存 + 本地缓存同步
-@Cached(
+@annotation.Cached(
     name = "product",
     cacheType = CacheType.MIXED,
     expire = 3600,
@@ -386,7 +386,7 @@ public Product getProductById(Long productId) {
 }
 
 // 条件缓存
-@Cached(
+@annotation.Cached(
     name = "user",
     key = "'user:' + #userId",
     expire = 1800,
@@ -398,13 +398,13 @@ public User getUserById(Long userId) {
 }
 
 // 缓存null值防止穿透
-@Cached(name = "user", key = "'user:' + #userId", cacheNullValue = true)
+@annotation.Cached(name = "user", key = "'user:' + #userId", cacheNullValue = true)
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 ```
 
-### @CacheUpdate - 更新缓存
+### @annotation.CacheUpdate - 更新缓存
 
 当方法执行成功后，将返回值更新到缓存中。
 
@@ -422,7 +422,7 @@ public User getUserById(Long userId) {
 #### 使用示例
 
 ```java
-@CacheUpdate(
+@annotation.CacheUpdate(
     name = "user",
     key = "'user:' + #user.id",
     value = "#user"
@@ -432,7 +432,7 @@ public User updateUser(User user) {
 }
 
 // 带条件的更新
-@CacheUpdate(
+@annotation.CacheUpdate(
     name = "user",
     key = "'user:' + #result.id",
     value = "#result",
@@ -443,9 +443,9 @@ public User updateUser(User user) {
 }
 ```
 
-### @CacheInvalidate - 使缓存失效
+### @annotation.CacheInvalidate - 使缓存失效
 
-当方法执行成功后，使指定的缓存失效。支持 `@Repeatable`，可在同一方法上使用多个 `@CacheInvalidate`。
+当方法执行成功后，使指定的缓存失效。支持 `@Repeatable`，可在同一方法上使用多个 `@annotation.CacheInvalidate`。
 
 #### 参数说明
 
@@ -460,28 +460,28 @@ public User updateUser(User user) {
 #### 使用示例
 
 ```java
-@CacheInvalidate(name = "user", key = "'user:' + #userId")
+@annotation.CacheInvalidate(name = "user", key = "'user:' + #userId")
 public void deleteUser(Long userId) {
     userRepository.deleteById(userId);
 }
 
 // 批量失效
-@CacheInvalidate(name = "user", key = "'user:' + #userId", multi = true)
+@annotation.CacheInvalidate(name = "user", key = "'user:' + #userId", multi = true)
 public void deleteUsers(List<Long> userIds) {
     userRepository.deleteAllById(userIds);
 }
 
 // 多个失效注解
-@CacheInvalidate(name = "user", key = "'user:' + #userId")
-@CacheInvalidate(name = "userList", key = "'users:*'")
+@annotation.CacheInvalidate(name = "user", key = "'user:' + #userId")
+@annotation.CacheInvalidate(name = "userList", key = "'users:*'")
 public void deleteUser(Long userId) {
     userRepository.deleteById(userId);
 }
 ```
 
-### @CacheRefresh - 缓存刷新
+### @annotation.CacheRefresh - 缓存刷新
 
-定时刷新缓存，避免缓存过期时的大量请求穿透。需要与 `@Cached` 配合使用，且需要配置 `CacheLoader`。
+定时刷新缓存，避免缓存过期时的大量请求穿透。需要与 `@annotation.Cached` 配合使用，且需要配置 `CacheLoader`。
 
 #### 参数说明
 
@@ -495,15 +495,15 @@ public void deleteUser(Long userId) {
 #### 使用示例
 
 ```java
-@Cached(name = "config", expire = 3600)
-@CacheRefresh(refresh = 1800, timeUnit = TimeUnit.SECONDS)
+@annotation.Cached(name = "config", expire = 3600)
+@annotation.CacheRefresh(refresh = 1800, timeUnit = TimeUnit.SECONDS)
 public SystemConfig getSystemConfig() {
     return configRepository.findLatest();
 }
 
 // 带停止条件的刷新
-@Cached(name = "hotData", expire = 600)
-@CacheRefresh(
+@annotation.Cached(name = "hotData", expire = 600)
+@annotation.CacheRefresh(
     refresh = 300,
     expireRefreshAfterLastAccess = 3600,
     refreshLockTimeout = 5000
@@ -513,7 +513,7 @@ public List<HotItem> getHotItems() {
 }
 ```
 
-### @CachePenetrationProtect - 缓存穿透保护
+### @annotation.CachePenetrationProtect - 缓存穿透保护
 
 防止缓存穿透，当查询不存在的数据时，通过加锁保护后端数据源，同一时刻只有一个线程去加载数据。
 
@@ -528,26 +528,26 @@ public List<HotItem> getHotItems() {
 #### 使用示例
 
 ```java
-@Cached(name = "user", expire = 300)
-@CachePenetrationProtect(value = true, timeout = 5)
+@annotation.Cached(name = "user", expire = 300)
+@annotation.CachePenetrationProtect(value = true, timeout = 5)
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 ```
 
-### @EnableCache - 临时启用缓存
+### @annotation.EnableCache - 临时启用缓存
 
-当 `@Cached` 的 `enabled` 设为 `false` 时，可通过 `@EnableCache` 临时启用缓存。
+当 `@annotation.Cached` 的 `enabled` 设为 `false` 时，可通过 `@annotation.EnableCache` 临时启用缓存。
 
 ```java
 // 全局禁用缓存
-@Cached(name = "user", enabled = false)
+@annotation.Cached(name = "user", enabled = false)
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 
 // 在特定场景下临时启用
-@EnableCache
+@annotation.EnableCache
 public void processWithCache() {
     // 此方法内部调用 enabled=false 的缓存方法时，缓存将生效
 }
@@ -1349,7 +1349,7 @@ public class UserService {
     private UserRepository userRepository;
 
     // 获取用户信息（缓存30分钟）
-    @Cached(
+    @annotation.Cached(
         name = "user",
         key = "'user:' + #userId",
         expire = 1800,
@@ -1360,7 +1360,7 @@ public class UserService {
     }
 
     // 获取用户列表（缓存5分钟）
-    @Cached(
+    @annotation.Cached(
         name = "userList",
         key = "'users:' + #page + ':' + #size",
         expire = 300
@@ -1370,25 +1370,25 @@ public class UserService {
     }
 
     // 创建用户（清除用户列表缓存）
-    @CacheInvalidate(name = "userList", key = "'users:' + '*'")
+    @annotation.CacheInvalidate(name = "userList", key = "'users:' + '*'")
     public User createUser(User user) {
         return userRepository.save(user);
     }
 
     // 更新用户（更新缓存）
-    @CacheUpdate(
+    @annotation.CacheUpdate(
         name = "user",
         key = "'user:' + #user.id",
         value = "#result"
     )
-    @CacheInvalidate(name = "userList", key = "'users:' + '*'")
+    @annotation.CacheInvalidate(name = "userList", key = "'users:' + '*'")
     public User updateUser(User user) {
         return userRepository.save(user);
     }
 
     // 删除用户（清除缓存）
-    @CacheInvalidate(name = "user", key = "'user:' + #userId")
-    @CacheInvalidate(name = "userList", key = "'users:' + '*'")
+    @annotation.CacheInvalidate(name = "user", key = "'user:' + #userId")
+    @annotation.CacheInvalidate(name = "userList", key = "'users:' + '*'")
     public void deleteUser(Long userId) {
         userRepository.deleteById(userId);
     }
@@ -1405,31 +1405,31 @@ public class OrderService {
     private OrderRepository orderRepository;
 
     // 获取订单详情（缓存30分钟，带穿透保护）
-    @Cached(
+    @annotation.Cached(
         name = "order",
         key = "'order:' + #orderId",
         expire = 1800,
         cacheNullValue = true
     )
-    @CachePenetrationProtect(value = true, timeout = 5)
+    @annotation.CachePenetrationProtect(value = true, timeout = 5)
     public Order getOrder(Long orderId) {
         return orderRepository.findById(orderId);
     }
 
     // 创建订单（清除用户订单列表缓存）
-    @CacheInvalidate(name = "userOrders", key = "'orders:' + #order.userId")
+    @annotation.CacheInvalidate(name = "userOrders", key = "'orders:' + #order.userId")
     public Order createOrder(Order order) {
         return orderRepository.save(order);
     }
 
     // 更新订单状态（更新订单缓存，清除用户订单列表）
-    @CacheUpdate(
+    @annotation.CacheUpdate(
         name = "order",
         key = "'order:' + #orderId",
         value = "#result",
         condition = "#result != null"
     )
-    @CacheInvalidate(name = "userOrders", key = "'orders:' + #userId")
+    @annotation.CacheInvalidate(name = "userOrders", key = "'orders:' + #userId")
     public Order updateOrderStatus(Long orderId, Long userId, OrderStatus status) {
         Order order = orderRepository.findById(orderId);
         if (order != null) {
@@ -1440,12 +1440,12 @@ public class OrderService {
     }
 
     // 获取用户订单列表（缓存10分钟，带自动刷新）
-    @Cached(
+    @annotation.Cached(
         name = "userOrders",
         key = "'orders:' + #userId + ':' + #page + ':' + #size",
         expire = 600
     )
-    @CacheRefresh(refresh = 300, expireRefreshAfterLastAccess = 1800)
+    @annotation.CacheRefresh(refresh = 300, expireRefreshAfterLastAccess = 1800)
     public List<Order> getUserOrders(Long userId, int page, int size) {
         return orderRepository.findByUserId(userId, PageRequest.of(page, size));
     }
@@ -1532,13 +1532,13 @@ public class ProductService {
 
 ```java
 // 推荐：使用有意义的前缀
-@Cached(name = "user", key = "'user:' + #userId")
+@annotation.Cached(name = "user", key = "'user:' + #userId")
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 
 // 推荐：使用复合Key
-@Cached(name = "order", key = "'order:' + #userId + ':' + #orderId")
+@annotation.Cached(name = "order", key = "'order:' + #userId + ':' + #orderId")
 public Order getOrder(Long userId, Long orderId) {
     return orderRepository.findByUserIdAndOrderId(userId, orderId);
 }
@@ -1548,12 +1548,12 @@ public Order getOrder(Long userId, Long orderId) {
 
 ```java
 // 推荐：根据数据更新频率设置合理的过期时间
-@Cached(name = "config", expire = 3600)  // 配置信息1小时
+@annotation.Cached(name = "config", expire = 3600)  // 配置信息1小时
 public SystemConfig getConfig() {
     return configRepository.findLatest();
 }
 
-@Cached(name = "hotData", expire = 300)  // 热点数据5分钟
+@annotation.Cached(name = "hotData", expire = 300)  // 热点数据5分钟
 public List<HotItem> getHotItems() {
     return itemRepository.findHotItems();
 }
@@ -1563,8 +1563,8 @@ public List<HotItem> getHotItems() {
 
 ```java
 // 推荐：对可能不存在的数据添加穿透防护
-@Cached(name = "user", expire = 300, cacheNullValue = true)
-@CachePenetrationProtect(value = true, timeout = 5)
+@annotation.Cached(name = "user", expire = 300, cacheNullValue = true)
+@annotation.CachePenetrationProtect(value = true, timeout = 5)
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
@@ -1574,12 +1574,12 @@ public User getUserById(Long userId) {
 
 ```java
 // 推荐：为不同的缓存设置不同的过期时间
-@Cached(name = "user", expire = 1800)
+@annotation.Cached(name = "user", expire = 1800)
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
 }
 
-@Cached(name = "product", expire = 2100)  // 不同的过期时间
+@annotation.Cached(name = "product", expire = 2100)  // 不同的过期时间
 public Product getProductById(Long productId) {
     return productRepository.findById(productId);
 }
@@ -1589,7 +1589,7 @@ public Product getProductById(Long productId) {
 
 ```java
 // 推荐：MIXED模式下启用 syncLocal，确保缓存更新后所有节点的本地缓存失效
-@Cached(
+@annotation.Cached(
     name = "product",
     cacheType = CacheType.MIXED,
     expire = 3600,
@@ -1616,12 +1616,12 @@ public Product getProductById(Long productId) {
 
 ### 1. 缓存不生效
 
-- 检查是否添加了 `@EnableMethodCache` 注解
+- 检查是否添加了 `@annotation.EnableMethodCache` 注解
 - 检查 `basePackages` 是否包含了服务类所在包
 - 检查缓存配置是否正确
 - 检查方法是否为 public（Spring AOP 限制）
 - 检查 condition 条件是否满足
-- 检查 `enabled` 是否为 false（如是，需配合 `@EnableCache`）
+- 检查 `enabled` 是否为 false（如是，需配合 `@annotation.EnableCache`）
 - 检查是否同类内部调用（Spring AOP 不代理内部调用）
 
 ### 2. 缓存更新失败
@@ -1630,7 +1630,7 @@ public Product getProductById(Long productId) {
 - 检查 value 表达式是否正确
 - 检查 condition 条件是否满足
 - 检查序列化配置是否正确（编码/解码器需匹配）
-- 检查 `@CacheUpdate` 的 `name` 是否与 `@Cached` 的 `name` 一致
+- 检查 `@annotation.CacheUpdate` 的 `name` 是否与 `@annotation.Cached` 的 `name` 一致
 
 ### 3. 缓存性能问题
 
@@ -1654,7 +1654,7 @@ public Product getProductById(Long productId) {
 - 支持本地缓存（Caffeine、LinkedHashMap）
 - 支持分布式缓存（Jedis、Lettuce、Spring Data Redis、Redisson）
 - 支持多级缓存
-- 支持缓存注解（@Cached、@CacheUpdate、@CacheInvalidate、@CacheRefresh、@CachePenetrationProtect）
+- 支持缓存注解（@annotation.Cached、@annotation.CacheUpdate、@annotation.CacheInvalidate、@annotation.CacheRefresh、@annotation.CachePenetrationProtect）
 - 支持分布式锁（tryLock / tryLockAndRun）
 - 支持缓存监控（DefaultCacheMonitor）
 - 支持 LoadingCache / RefreshCache 自动加载和刷新

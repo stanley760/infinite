@@ -3,8 +3,8 @@ package io.adana.infinite.framework.common.utils.system;
 /**
  * @author ywb
  * @description: system utils class
- * @datetime 2025-02-26 12:46
- * @version: 1.0
+ * @date 2025-02-26 12:46
+ * @version 1.0
  */
 public class SystemUtil {
 

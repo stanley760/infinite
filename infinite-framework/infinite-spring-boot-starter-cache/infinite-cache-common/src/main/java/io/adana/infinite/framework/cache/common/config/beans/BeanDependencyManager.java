@@ -12,8 +12,8 @@ import java.util.Arrays;
 /**
  * @author stanley
  * @description:
- * @datetime 2025-06-16 15:38
- * @version: 1.0
+ * @date 2025-06-16 15:38
+ * @version 1.0
  */
 public class BeanDependencyManager implements BeanFactoryPostProcessor {
 

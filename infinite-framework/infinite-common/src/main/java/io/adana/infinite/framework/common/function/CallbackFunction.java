@@ -6,8 +6,8 @@ import java.util.function.Function;
  * @author sakura
  * @description: the class is different from the class ConditionalFunction which returns values and
  * uses the functionalInterface Function as the parameter.
- * @datetime 2022-11-16 11:11
- * @version: 1.0
+ * @date 2022-11-16 11:11
+ * @version 1.0
  */
 @FunctionalInterface
 public interface CallbackFunction<T, R> {

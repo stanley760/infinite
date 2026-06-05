@@ -3,8 +3,8 @@ package io.adana.infinite.framework.common.domain.consts;
 /**
  * @author stanley
  * @description: 文件常量类
- * @datetime 2025-02-26 15:26
- * @version: 1.0
+ * @date 2025-02-26 15:26
+ * @version 1.0
  */
 public class FileConstant {
 

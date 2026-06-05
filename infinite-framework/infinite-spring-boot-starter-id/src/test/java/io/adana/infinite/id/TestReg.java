@@ -3,8 +3,8 @@ package io.adana.infinite.id;
 /**
  * @author ywb
  * @description: regrex
- * @datetime 2023-01-09 14:14
- * @version: 1.0
+ * @date 2023-01-09 14:14
+ * @version 1.0
  */
 
 public class TestReg {

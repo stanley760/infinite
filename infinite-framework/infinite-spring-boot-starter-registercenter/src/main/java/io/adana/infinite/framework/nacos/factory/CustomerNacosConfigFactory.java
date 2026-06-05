@@ -11,8 +11,8 @@ import java.util.Properties;
 /**
  * @author sakura
  * @description: get the information of Naming CustomerNacosConfigService
- * @datetime 2022-11-03 16:25
- * @version: 1.0
+ * @date 2022-11-03 16:25
+ * @version 1.0
  */
 public class CustomerNacosConfigFactory extends ConfigFactory{
 

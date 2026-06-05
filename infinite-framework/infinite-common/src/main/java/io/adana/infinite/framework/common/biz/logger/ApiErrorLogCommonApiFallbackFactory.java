@@ -6,8 +6,8 @@ import org.springframework.cloud.openfeign.FallbackFactory;
 /**
  * @author stanley
  * @description:
- * @datetime 2026-03-04 9:06
- * @version: 1.0
+ * @date 2026-03-04 9:06
+ * @version 1.0
  */
 // @Component
 public class ApiErrorLogCommonApiFallbackFactory implements FallbackFactory<ApiErrorLogCommonApi> {

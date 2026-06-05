@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.jedis;
 
 import io.adana.infinite.framework.cache.common.config.init.ExternalCacheAutoInitialize;
-import io.adana.infinite.framework.cache.common.core.builder.CacheBuilder;
-import io.adana.infinite.framework.cache.common.core.constant.CacheConstant;
-import io.adana.infinite.framework.cache.common.core.domain.ConfigProperty;
-import io.adana.infinite.framework.cache.common.core.exception.CacheConfigException;
+import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import io.adana.infinite.framework.cache.core.constant.CacheConstant;
+import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.jedis.builder.JedisCacheBuilder;
 import io.adana.infinite.framework.cache.jedis.condition.JedisCondition;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 /**
  * @author stanley
  * @description: auto Configuration for Jedis Client
- * @datetime 2025-05-26 16:49
- * @version: 1.0
+ * @date 2025-05-26 16:49
+ * @version 1.0
  */
 @AutoConfiguration
 @Component

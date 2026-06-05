@@ -6,8 +6,8 @@ import org.aspectj.lang.JoinPoint;
 /**
  * @author ywb
  * @description: the resolver interface with the function of implementing idempotence
- * @datetime 2023-10-18 17:18
- * @version: 1.0
+ * @date 2023-10-18 17:18
+ * @version 1.0
  */
 public interface IdempotentResolver {
 
