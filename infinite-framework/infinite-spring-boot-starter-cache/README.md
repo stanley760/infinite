@@ -8,7 +8,9 @@
 
 ```
 infinite-spring-boot-starter-cache (parent)
-├── infinite-cache-common                          — 核心：Cache接口、Builder、注解、配置、Caffeine/LinkedHashMap本地缓存
+├── infinite-cache-anno                            — cache 注解、切面配置(proxy,aspect)
+├── infinite-cache-core                            — 核心：CacheBuilder、CacheConfig、CacheManager、CacheProxy、CacheProxyFactory
+├── infinite-cache-common                          — 配置、Caffeine/LinkedHashMap本地缓存
 ├── infinite-spring-boot-starter-cache-jedis       — Jedis 客户端实现
 ├── infinite-spring-boot-starter-cache-lettuce     — Lettuce 客户端实现
 ├── infinite-spring-boot-starter-cache-redisson    — Redisson 客户端实现
@@ -41,45 +43,35 @@ infinite-spring-boot-starter-cache (parent)
 
 ### 1. 添加依赖
 
-#### 核心依赖（必须）
-
-```xml
-<dependency>
-    <groupId>io.adana.infinite</groupId>
-    <artifactId>infinite-spring-boot-starter-cache</artifactId>
-    <version>1.0.0</version>
-</dependency>
-```
-
 #### 客户端依赖（按需选择其一或多个）
 
 ```xml
-<!-- Jedis 客户端 -->
+         <!-- Jedis 客户端 -->
 <dependency>
     <groupId>io.adana.infinite</groupId>
     <artifactId>infinite-spring-boot-starter-cache-jedis</artifactId>
     <version>1.0.0</version>
 </dependency>
 
-<!-- Lettuce 客户端 -->
+        <!-- Lettuce 客户端 -->
 <dependency>
-    <groupId>io.adana.infinite</groupId>
-    <artifactId>infinite-spring-boot-starter-cache-lettuce</artifactId>
-    <version>1.0.0</version>
+<groupId>io.adana.infinite</groupId>
+<artifactId>infinite-spring-boot-starter-cache-lettuce</artifactId>
+<version>1.0.0</version>
 </dependency>
 
-<!-- Redisson 客户端 -->
+        <!-- Redisson 客户端 -->
 <dependency>
-    <groupId>io.adana.infinite</groupId>
-    <artifactId>infinite-spring-boot-starter-cache-redisson</artifactId>
-    <version>1.0.0</version>
+<groupId>io.adana.infinite</groupId>
+<artifactId>infinite-spring-boot-starter-cache-redisson</artifactId>
+<version>1.0.0</version>
 </dependency>
 
-<!-- Spring Data Redis -->
+        <!-- Spring Data Redis -->
 <dependency>
-    <groupId>io.adana.infinite</groupId>
-    <artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
-    <version>1.0.0</version>
+<groupId>io.adana.infinite</groupId>
+<artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
+<version>1.0.0</version>
 </dependency>
 ```
 
@@ -101,12 +93,12 @@ public class Application {
 
 `@annotation.EnableMethodCache` 支持以下参数：
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `basePackages` | String[] | - | 需要扫描缓存注解的基础包路径（必填） |
-| `proxyTargetClass` | boolean | `false` | 是否使用CGLIB代理（基于子类） |
-| `mode` | AdviceMode | `PROXY` | 代理模式：`PROXY` 或 `ASPECTJ` |
-| `order` | int | `LOWEST_PRECEDENCE` | 切面执行顺序 |
+| 参数                 | 类型         | 默认值                 | 说明                       |
+|--------------------|------------|---------------------|--------------------------|
+| `basePackages`     | String[]   | -                   | 需要扫描缓存注解的基础包路径（必填）       |
+| `proxyTargetClass` | boolean    | `false`             | 是否使用CGLIB代理（基于子类）        |
+| `mode`             | AdviceMode | `PROXY`             | 代理模式：`PROXY` 或 `ASPECTJ` |
+| `order`            | int        | `LOWEST_PRECEDENCE` | 切面执行顺序                   |
 
 ### 3. 配置缓存
 
@@ -120,7 +112,7 @@ infinite:
     statIntervalMinutes: 10     # 统计间隔，单位：分钟
     penetrationProtect: false   # 全局缓存穿透保护
     enableMethodCache: true     # 是否启用方法缓存
-    hiddenPackages:             # 隐藏包名（统计信息显示时使用）
+    hiddenPackages: # 隐藏包名（统计信息显示时使用）
       - com.example
 ```
 
@@ -130,7 +122,7 @@ infinite:
 infinite:
   cache:
     local:
-      default:                  # 缓存组名称
+      default: # 缓存组名称
         type: caffeine          # 本地缓存类型：caffeine / linkedHashMap
         limit: 100              # 最大元素数量
         keyConvertor: fastjson  # key转换器：fastjson / fastjson2 / jackson / none
@@ -300,24 +292,26 @@ infinite:
         # connectionFactory: myRedisConnectionFactory   # 可选，当容器中存在多个 RedisConnectionFactory 时指定Bean名称
 ```
 
-> **注意**：Spring Data Redis 模式需要在 Spring 容器中预先配置好 `RedisConnectionFactory` Bean（如通过 `spring-boot-starter-data-redis` 自动配置）。框架会自动从容器中获取。
+> **注意**：Spring Data Redis 模式需要在 Spring 容器中预先配置好 `RedisConnectionFactory` Bean（如通过
+`spring-boot-starter-data-redis` 自动配置）。框架会自动从容器中获取。
 
 ##### YAML配置属性参考
 
-| 属性 | 说明 | 可选值 |
-|------|------|--------|
-| `type` | 缓存实现类型 | `caffeine`、`linkedHashMap`（本地）；`jedis`、`lettuce`、`redisson`、`springdata`（远程） |
-| `keyConvertor` | Key转换器 | `fastjson`、`fastjson2`、`jackson`、`none` |
-| `valueEncode` | 值编码策略 | `java`、`kryo`、`kryo5`、`fastjson`、`fastjson2` |
-| `valueDecode` | 值解码策略 | 同 `valueEncode` |
-| `expireAfterWrite` | 写入后过期时间（毫秒） | 正整数 |
-| `expireAfterAccess` | 访问后过期时间（毫秒） | 正整数 |
-| `limit` | 本地缓存最大元素数量 | 正整数，默认100 |
-| `broadcastChannel` | 缓存广播频道 | 字符串 |
+| 属性                  | 说明          | 可选值                                                                          |
+|---------------------|-------------|------------------------------------------------------------------------------|
+| `type`              | 缓存实现类型      | `caffeine`、`linkedHashMap`（本地）；`jedis`、`lettuce`、`redisson`、`springdata`（远程） |
+| `keyConvertor`      | Key转换器      | `fastjson`、`fastjson2`、`jackson`、`none`                                      |
+| `valueEncode`       | 值编码策略       | `java`、`kryo`、`kryo5`、`fastjson`、`fastjson2`                                 |
+| `valueDecode`       | 值解码策略       | 同 `valueEncode`                                                              |
+| `expireAfterWrite`  | 写入后过期时间（毫秒） | 正整数                                                                          |
+| `expireAfterAccess` | 访问后过期时间（毫秒） | 正整数                                                                          |
+| `limit`             | 本地缓存最大元素数量  | 正整数，默认100                                                                    |
+| `broadcastChannel`  | 缓存广播频道      | 字符串                                                                          |
 
 ### 4. 使用缓存注解
 
 ```java
+
 @Service
 public class UserService {
 
@@ -346,23 +340,23 @@ public class UserService {
 
 #### 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `name` | String | `$$undefined$$` | 缓存实例名称，未指定时自动生成 |
-| `group` | String | `"default"` | 缓存组名称 |
-| `cacheType` | CacheType | `REMOTE` | 缓存类型：`LOCAL`、`REMOTE`、`MIXED` |
-| `expire` | int | `Integer.MIN_VALUE` | 缓存过期时间，未指定时使用全局配置 |
-| `timeUnit` | TimeUnit | `SECONDS` | 过期时间单位 |
-| `localExpire` | int | `Integer.MIN_VALUE` | 本地缓存过期时间（仅 cacheType=MIXED 时有效），未指定时使用 expire |
-| `localLimit` | int | `Integer.MIN_VALUE` | 本地缓存最大元素数量，未指定时使用全局配置 |
-| `syncLocal` | boolean | `false` | 是否同步本地缓存（MIXED模式下，缓存更新后广播使其他节点本地缓存失效） |
-| `serialPolicy` | String | `$$undefined$$` | 序列化策略：`JAVA`、`KRYO`、`KRYO5`、`FASTJSON`、`FASTJSON2` |
-| `keyConvertor` | String | `$$undefined$$` | key转换器：`FASTJSON`、`FASTJSON2`、`JACKSON`、`NONE` |
-| `key` | String | `$$undefined$$` | 自定义key表达式，未指定时使用所有方法参数生成 |
-| `cacheNullValue` | boolean | `false` | 是否缓存null值 |
-| `enabled` | boolean | `true` | 是否启用缓存。设为false时可通过 `@annotation.EnableCache` 临时启用 |
-| `condition` | String | `$$undefined$$` | 缓存条件表达式，评估结果为false时不使用缓存（方法调用前评估） |
-| `postCondition` | String | `$$undefined$$` | 缓存更新条件表达式，评估结果为false时放弃更新缓存（方法调用后评估，可引用 `#result`） |
+| 参数               | 类型        | 默认值                 | 说明                                                 |
+|------------------|-----------|---------------------|----------------------------------------------------|
+| `name`           | String    | `$$undefined$$`     | 缓存实例名称，未指定时自动生成                                    |
+| `group`          | String    | `"default"`         | 缓存组名称                                              |
+| `cacheType`      | CacheType | `REMOTE`            | 缓存类型：`LOCAL`、`REMOTE`、`MIXED`                      |
+| `expire`         | int       | `Integer.MIN_VALUE` | 缓存过期时间，未指定时使用全局配置                                  |
+| `timeUnit`       | TimeUnit  | `SECONDS`           | 过期时间单位                                             |
+| `localExpire`    | int       | `Integer.MIN_VALUE` | 本地缓存过期时间（仅 cacheType=MIXED 时有效），未指定时使用 expire      |
+| `localLimit`     | int       | `Integer.MIN_VALUE` | 本地缓存最大元素数量，未指定时使用全局配置                              |
+| `syncLocal`      | boolean   | `false`             | 是否同步本地缓存（MIXED模式下，缓存更新后广播使其他节点本地缓存失效）              |
+| `serialPolicy`   | String    | `$$undefined$$`     | 序列化策略：`JAVA`、`KRYO`、`KRYO5`、`FASTJSON`、`FASTJSON2` |
+| `keyConvertor`   | String    | `$$undefined$$`     | key转换器：`FASTJSON`、`FASTJSON2`、`JACKSON`、`NONE`     |
+| `key`            | String    | `$$undefined$$`     | 自定义key表达式，未指定时使用所有方法参数生成                           |
+| `cacheNullValue` | boolean   | `false`             | 是否缓存null值                                          |
+| `enabled`        | boolean   | `true`              | 是否启用缓存。设为false时可通过 `@annotation.EnableCache` 临时启用  |
+| `condition`      | String    | `$$undefined$$`     | 缓存条件表达式，评估结果为false时不使用缓存（方法调用前评估）                  |
+| `postCondition`  | String    | `$$undefined$$`     | 缓存更新条件表达式，评估结果为false时放弃更新缓存（方法调用后评估，可引用 `#result`） |
 
 #### 使用示例
 
@@ -375,11 +369,11 @@ public User getUserById(Long userId) {
 
 // 多级缓存 + 本地缓存同步
 @annotation.Cached(
-    name = "product",
-    cacheType = CacheType.MIXED,
-    expire = 3600,
-    localExpire = 600,
-    syncLocal = true
+        name = "product",
+        cacheType = CacheType.MIXED,
+        expire = 3600,
+        localExpire = 600,
+        syncLocal = true
 )
 public Product getProductById(Long productId) {
     return productRepository.findById(productId);
@@ -387,11 +381,11 @@ public Product getProductById(Long productId) {
 
 // 条件缓存
 @annotation.Cached(
-    name = "user",
-    key = "'user:' + #userId",
-    expire = 1800,
-    condition = "#userId != null",
-    postCondition = "#result != null"
+        name = "user",
+        key = "'user:' + #userId",
+        expire = 1800,
+        condition = "#userId != null",
+        postCondition = "#result != null"
 )
 public User getUserById(Long userId) {
     return userRepository.findById(userId);
@@ -410,22 +404,23 @@ public User getUserById(Long userId) {
 
 #### 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `name` | String | - | 要更新的缓存实例名称（必填） |
-| `group` | String | `"default"` | 缓存组名称 |
-| `key` | String | `$$undefined$$` | 缓存key表达式 |
-| `value` | String | - | 缓存值表达式（必填） |
-| `condition` | String | `$$undefined$$` | 更新条件表达式（方法调用后评估，可引用 `#result`） |
-| `multi` | boolean | `false` | 是否批量更新（key和value均为数组/Iterable时生效） |
+| 参数          | 类型      | 默认值             | 说明                                |
+|-------------|---------|-----------------|-----------------------------------|
+| `name`      | String  | -               | 要更新的缓存实例名称（必填）                    |
+| `group`     | String  | `"default"`     | 缓存组名称                             |
+| `key`       | String  | `$$undefined$$` | 缓存key表达式                          |
+| `value`     | String  | -               | 缓存值表达式（必填）                        |
+| `condition` | String  | `$$undefined$$` | 更新条件表达式（方法调用后评估，可引用 `#result`）    |
+| `multi`     | boolean | `false`         | 是否批量更新（key和value均为数组/Iterable时生效） |
 
 #### 使用示例
 
 ```java
+
 @annotation.CacheUpdate(
-    name = "user",
-    key = "'user:' + #user.id",
-    value = "#user"
+        name = "user",
+        key = "'user:' + #user.id",
+        value = "#user"
 )
 public User updateUser(User user) {
     return userRepository.save(user);
@@ -433,10 +428,10 @@ public User updateUser(User user) {
 
 // 带条件的更新
 @annotation.CacheUpdate(
-    name = "user",
-    key = "'user:' + #result.id",
-    value = "#result",
-    condition = "#result != null"
+        name = "user",
+        key = "'user:' + #result.id",
+        value = "#result",
+        condition = "#result != null"
 )
 public User updateUser(User user) {
     return userRepository.save(user);
@@ -449,17 +444,18 @@ public User updateUser(User user) {
 
 #### 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `name` | String | - | 要失效的缓存实例名称（必填） |
-| `group` | String | `"default"` | 缓存组名称 |
-| `key` | String | `$$undefined$$` | 缓存key表达式 |
-| `condition` | String | `$$undefined$$` | 失效条件表达式（方法调用后评估，可引用 `#result`） |
-| `multi` | boolean | `false` | 是否批量失效（key为数组/Iterable时生效） |
+| 参数          | 类型      | 默认值             | 说明                             |
+|-------------|---------|-----------------|--------------------------------|
+| `name`      | String  | -               | 要失效的缓存实例名称（必填）                 |
+| `group`     | String  | `"default"`     | 缓存组名称                          |
+| `key`       | String  | `$$undefined$$` | 缓存key表达式                       |
+| `condition` | String  | `$$undefined$$` | 失效条件表达式（方法调用后评估，可引用 `#result`） |
+| `multi`     | boolean | `false`         | 是否批量失效（key为数组/Iterable时生效）     |
 
 #### 使用示例
 
 ```java
+
 @annotation.CacheInvalidate(name = "user", key = "'user:' + #userId")
 public void deleteUser(Long userId) {
     userRepository.deleteById(userId);
@@ -485,16 +481,17 @@ public void deleteUser(Long userId) {
 
 #### 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `refresh` | int | - | 刷新间隔时间（必填） |
-| `timeUnit` | TimeUnit | `SECONDS` | 时间单位 |
-| `expireRefreshAfterLastAccess` | int | `Integer.MIN_VALUE` | 最后访问后停止刷新的时间，超时后自动停止刷新任务 |
-| `refreshLockTimeout` | int | `Integer.MIN_VALUE` | 刷新锁超时时间（远程缓存刷新时使用分布式锁） |
+| 参数                             | 类型       | 默认值                 | 说明                       |
+|--------------------------------|----------|---------------------|--------------------------|
+| `refresh`                      | int      | -                   | 刷新间隔时间（必填）               |
+| `timeUnit`                     | TimeUnit | `SECONDS`           | 时间单位                     |
+| `expireRefreshAfterLastAccess` | int      | `Integer.MIN_VALUE` | 最后访问后停止刷新的时间，超时后自动停止刷新任务 |
+| `refreshLockTimeout`           | int      | `Integer.MIN_VALUE` | 刷新锁超时时间（远程缓存刷新时使用分布式锁）   |
 
 #### 使用示例
 
 ```java
+
 @annotation.Cached(name = "config", expire = 3600)
 @annotation.CacheRefresh(refresh = 1800, timeUnit = TimeUnit.SECONDS)
 public SystemConfig getSystemConfig() {
@@ -504,9 +501,9 @@ public SystemConfig getSystemConfig() {
 // 带停止条件的刷新
 @annotation.Cached(name = "hotData", expire = 600)
 @annotation.CacheRefresh(
-    refresh = 300,
-    expireRefreshAfterLastAccess = 3600,
-    refreshLockTimeout = 5000
+        refresh = 300,
+        expireRefreshAfterLastAccess = 3600,
+        refreshLockTimeout = 5000
 )
 public List<HotItem> getHotItems() {
     return itemRepository.findHotItems();
@@ -519,15 +516,16 @@ public List<HotItem> getHotItems() {
 
 #### 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `value` | boolean | `true` | 是否启用缓存穿透保护 |
-| `timeout` | int | `Integer.MIN_VALUE` | 保护超时时间 |
-| `timeUnit` | TimeUnit | `SECONDS` | 超时时间单位 |
+| 参数         | 类型       | 默认值                 | 说明         |
+|------------|----------|---------------------|------------|
+| `value`    | boolean  | `true`              | 是否启用缓存穿透保护 |
+| `timeout`  | int      | `Integer.MIN_VALUE` | 保护超时时间     |
+| `timeUnit` | TimeUnit | `SECONDS`           | 超时时间单位     |
 
 #### 使用示例
 
 ```java
+
 @annotation.Cached(name = "user", expire = 300)
 @annotation.CachePenetrationProtect(value = true, timeout = 5)
 public User getUserById(Long userId) {
@@ -561,44 +559,44 @@ public void processWithCache() {
 
 #### 基本操作
 
-| 方法 | 返回值 | 说明 |
-|------|--------|------|
-| `get(K key)` | `V` | 获取缓存值，不存在返回 null |
-| `getAll(Set<? extends K> keys)` | `Map<K, V>` | 批量获取 |
-| `put(K key, V value)` | `void` | 写入缓存（使用默认过期时间） |
-| `put(K key, V value, long expireAfterWrite, TimeUnit)` | `void` | 写入缓存（指定过期时间） |
-| `putAll(Map<? extends K, ? extends V> map)` | `void` | 批量写入（使用默认过期时间） |
-| `putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit)` | `void` | 批量写入（指定过期时间） |
-| `putIfAbsent(K key, V value)` | `boolean` | 不存在时写入，成功返回 true |
-| `putIfAbsent(K key, V value, long expireAfterWrite, TimeUnit)` | `boolean` | 不存在时写入（指定过期时间） |
-| `evict(K key)` | `boolean` | 删除缓存，成功返回 true |
-| `evictAll(Set<? extends K> keys)` | `void` | 批量删除 |
+| 方法                                                                           | 返回值         | 说明               |
+|------------------------------------------------------------------------------|-------------|------------------|
+| `get(K key)`                                                                 | `V`         | 获取缓存值，不存在返回 null |
+| `getAll(Set<? extends K> keys)`                                              | `Map<K, V>` | 批量获取             |
+| `put(K key, V value)`                                                        | `void`      | 写入缓存（使用默认过期时间）   |
+| `put(K key, V value, long expireAfterWrite, TimeUnit)`                       | `void`      | 写入缓存（指定过期时间）     |
+| `putAll(Map<? extends K, ? extends V> map)`                                  | `void`      | 批量写入（使用默认过期时间）   |
+| `putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit)` | `void`      | 批量写入（指定过期时间）     |
+| `putIfAbsent(K key, V value)`                                                | `boolean`   | 不存在时写入，成功返回 true |
+| `putIfAbsent(K key, V value, long expireAfterWrite, TimeUnit)`               | `boolean`   | 不存在时写入（指定过期时间）   |
+| `evict(K key)`                                                               | `boolean`   | 删除缓存，成功返回 true   |
+| `evictAll(Set<? extends K> keys)`                                            | `void`      | 批量删除             |
 
 #### 高级操作
 
-| 方法 | 返回值 | 说明 |
-|------|--------|------|
-| `computeIfAbsent(K key, Function<K, V> loader)` | `V` | 不存在时加载并缓存（使用默认cacheNullValue） |
-| `computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue)` | `V` | 不存在时加载并缓存（指定是否缓存null） |
-| `computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue, long expireAfterWrite, TimeUnit)` | `V` | 不存在时加载并缓存（指定过期时间） |
-| `tryLock(K key, long expire, TimeUnit)` | `AutoReleaseLock` | 获取分布式锁，失败返回 null。支持 try-with-resources |
-| `tryLockAndRun(K key, long expire, TimeUnit, Runnable action)` | `boolean` | 获取锁并执行操作，执行成功返回 true |
-| `evalLuaScript(String script, K key, Object... args)` | `Object` | 执行 Lua 脚本（仅远程缓存支持） |
-| `unwrap(Class<T> clazz)` | `T` | 获取底层缓存实现实例 |
-| `close()` | `void` | 关闭缓存并释放资源 |
-| `config()` | `CacheConfig<K, V>` | 获取缓存配置 |
+| 方法                                                                                                       | 返回值                 | 说明                                     |
+|----------------------------------------------------------------------------------------------------------|---------------------|----------------------------------------|
+| `computeIfAbsent(K key, Function<K, V> loader)`                                                          | `V`                 | 不存在时加载并缓存（使用默认cacheNullValue）          |
+| `computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue)`                                  | `V`                 | 不存在时加载并缓存（指定是否缓存null）                  |
+| `computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue, long expireAfterWrite, TimeUnit)` | `V`                 | 不存在时加载并缓存（指定过期时间）                      |
+| `tryLock(K key, long expire, TimeUnit)`                                                                  | `AutoReleaseLock`   | 获取分布式锁，失败返回 null。支持 try-with-resources |
+| `tryLockAndRun(K key, long expire, TimeUnit, Runnable action)`                                           | `boolean`           | 获取锁并执行操作，执行成功返回 true                   |
+| `evalLuaScript(String script, K key, Object... args)`                                                    | `Object`            | 执行 Lua 脚本（仅远程缓存支持）                     |
+| `unwrap(Class<T> clazz)`                                                                                 | `T`                 | 获取底层缓存实现实例                             |
+| `close()`                                                                                                | `void`              | 关闭缓存并释放资源                              |
+| `config()`                                                                                               | `CacheConfig<K, V>` | 获取缓存配置                                 |
 
 #### Wrapper 方法（带详细返回信息）
 
-| 方法 | 返回值 | 说明 |
-|------|--------|------|
-| `getWrapper(K key)` | `CacheGetResp<V>` | 获取缓存值，包含结果码（SUCCESS / NOT_EXISTS / EXPIRED / FAIL） |
-| `getAllWrapper(Set<? extends K> keys)` | `MultiGetResp<K, V>` | 批量获取，包含每key的详细结果 |
-| `putWrapper(K key, V value, long expireAfterWrite, TimeUnit)` | `CacheResp` | 写入缓存，包含结果码 |
-| `putAllWrapper(Map, long, TimeUnit)` | `CacheResp` | 批量写入，包含结果码 |
-| `evictWrapper(K key)` | `CacheResp` | 删除缓存，包含结果码 |
-| `evictAllWrapper(Set<? extends K> keys)` | `CacheResp` | 批量删除，包含结果码 |
-| `putIfAbsentWrapper(K key, V value, long, TimeUnit)` | `CacheResp` | 不存在时写入，包含结果码 |
+| 方法                                                            | 返回值                  | 说明                                                 |
+|---------------------------------------------------------------|----------------------|----------------------------------------------------|
+| `getWrapper(K key)`                                           | `CacheGetResp<V>`    | 获取缓存值，包含结果码（SUCCESS / NOT_EXISTS / EXPIRED / FAIL） |
+| `getAllWrapper(Set<? extends K> keys)`                        | `MultiGetResp<K, V>` | 批量获取，包含每key的详细结果                                   |
+| `putWrapper(K key, V value, long expireAfterWrite, TimeUnit)` | `CacheResp`          | 写入缓存，包含结果码                                         |
+| `putAllWrapper(Map, long, TimeUnit)`                          | `CacheResp`          | 批量写入，包含结果码                                         |
+| `evictWrapper(K key)`                                         | `CacheResp`          | 删除缓存，包含结果码                                         |
+| `evictAllWrapper(Set<? extends K> keys)`                      | `CacheResp`          | 批量删除，包含结果码                                         |
+| `putIfAbsentWrapper(K key, V value, long, TimeUnit)`          | `CacheResp`          | 不存在时写入，包含结果码                                       |
 
 ### 1. 使用 CacheManager
 
@@ -606,39 +604,40 @@ public void processWithCache() {
 
 #### CacheManager 接口方法
 
-| 方法 | 说明 |
-|------|------|
-| `getCache(String cacheName)` | 从默认组获取缓存实例 |
-| `getCache(String group, String cacheName)` | 从指定组获取缓存实例 |
-| `putCache(String cacheName, Cache cache)` | 向默认组放入缓存实例 |
-| `putCache(String group, String cacheName, Cache cache)` | 向指定组放入缓存实例 |
-| `getOrCreateCache(QuickJavaConfig config)` | 创建或获取缓存实例（推荐） |
-| `getBroadcastManager(String groupName)` | 获取广播管理器 |
-| `putBroadcastManager(BroadcastManager)` | 放入广播管理器 |
+| 方法                                                      | 说明            |
+|---------------------------------------------------------|---------------|
+| `getCache(String cacheName)`                            | 从默认组获取缓存实例    |
+| `getCache(String group, String cacheName)`              | 从指定组获取缓存实例    |
+| `putCache(String cacheName, Cache cache)`               | 向默认组放入缓存实例    |
+| `putCache(String group, String cacheName, Cache cache)` | 向指定组放入缓存实例    |
+| `getOrCreateCache(QuickJavaConfig config)`              | 创建或获取缓存实例（推荐） |
+| `getBroadcastManager(String groupName)`                 | 获取广播管理器       |
+| `putBroadcastManager(BroadcastManager)`                 | 放入广播管理器       |
 
 #### QuickJavaConfig 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `groupName` | String | `"default"` | 缓存组名称 |
-| `name` | String | - | 缓存实例名称 |
-| `expire` | Duration | - | 过期时间 |
-| `localExpire` | Duration | - | 本地缓存过期时间 |
-| `localLimit` | Integer | - | 本地缓存最大元素数量 |
-| `cacheType` | CacheType | - | 缓存类型：LOCAL / REMOTE / MIXED |
-| `syncLocal` | Boolean | - | 是否同步本地缓存 |
-| `keyConvertor` | Function | - | Key转换器 |
-| `valueEncoder` | Function | - | 值编码器 |
-| `valueDecoder` | Function | - | 值解码器 |
-| `cacheNullValue` | Boolean | - | 是否缓存null值 |
-| `penetrationProtect` | Boolean | - | 是否启用穿透保护 |
-| `penetrationProtectTimeout` | Duration | - | 穿透保护超时 |
-| `refreshPolicy` | RefreshPolicy | - | 刷新策略 |
-| `loader` | CacheLoader | - | 缓存加载器 |
+| 参数                          | 类型            | 默认值         | 说明                          |
+|-----------------------------|---------------|-------------|-----------------------------|
+| `groupName`                 | String        | `"default"` | 缓存组名称                       |
+| `name`                      | String        | -           | 缓存实例名称                      |
+| `expire`                    | Duration      | -           | 过期时间                        |
+| `localExpire`               | Duration      | -           | 本地缓存过期时间                    |
+| `localLimit`                | Integer       | -           | 本地缓存最大元素数量                  |
+| `cacheType`                 | CacheType     | -           | 缓存类型：LOCAL / REMOTE / MIXED |
+| `syncLocal`                 | Boolean       | -           | 是否同步本地缓存                    |
+| `keyConvertor`              | Function      | -           | Key转换器                      |
+| `valueEncoder`              | Function      | -           | 值编码器                        |
+| `valueDecoder`              | Function      | -           | 值解码器                        |
+| `cacheNullValue`            | Boolean       | -           | 是否缓存null值                   |
+| `penetrationProtect`        | Boolean       | -           | 是否启用穿透保护                    |
+| `penetrationProtectTimeout` | Duration      | -           | 穿透保护超时                      |
+| `refreshPolicy`             | RefreshPolicy | -           | 刷新策略                        |
+| `loader`                    | CacheLoader   | -           | 缓存加载器                       |
 
 #### 使用示例
 
 ```java
+
 @Service
 public class ProductService {
 
@@ -647,24 +646,24 @@ public class ProductService {
 
     public Product getProduct(Long productId) {
         Cache<String, Object> cache = cacheManager.getOrCreateCache(
-            QuickJavaConfig.newBuilder("product")
-                .groupName("default")
-                .cacheType(CacheType.REMOTE)
-                .expire(Duration.ofHours(1))
-                .build()
+                QuickJavaConfig.newBuilder("product")
+                        .groupName("default")
+                        .cacheType(CacheType.REMOTE)
+                        .expire(Duration.ofHours(1))
+                        .build()
         );
-        
+
         return (Product) cache.get("product:" + productId);
     }
 
     // 带 CacheLoader 的使用
     public Product getProductWithLoader(Long productId) {
         Cache<String, Object> cache = cacheManager.getOrCreateCache(
-            QuickJavaConfig.newBuilder("productLoader")
-                .cacheType(CacheType.REMOTE)
-                .expire(Duration.ofMinutes(30))
-                .cacheNullValue(true)
-                .build()
+                QuickJavaConfig.newBuilder("productLoader")
+                        .cacheType(CacheType.REMOTE)
+                        .expire(Duration.ofMinutes(30))
+                        .cacheNullValue(true)
+                        .build()
         );
 
         return (Product) cache.computeIfAbsent("product:" + productId, key -> {
@@ -694,29 +693,29 @@ CacheBuilder (接口)
 
 #### AbstractCacheBuilder 通用配置方法（所有 Builder 共享）
 
-| 方法 | 说明 |
-|------|------|
-| `expireAfterWrite(long, TimeUnit)` | 写入后过期时间 |
-| `expireAfterAccess(long, TimeUnit)` | 访问后过期时间 |
-| `keyConvertor(Function<Object, Object>)` | Key转换器 |
-| `addMonitor(CacheMonitor)` | 添加监控器 |
-| `cacheNullValue(boolean)` | 是否缓存null值 |
-| `loader(CacheLoader)` | 设置缓存加载器，启用 LoadingCache |
-| `refreshPolicy(RefreshPolicy)` | 设置刷新策略，启用 RefreshCache |
-| `cachePenetrateProtect(boolean)` | 是否启用穿透保护 |
-| `buildCache()` | 构建缓存实例 |
+| 方法                                       | 说明                      |
+|------------------------------------------|-------------------------|
+| `expireAfterWrite(long, TimeUnit)`       | 写入后过期时间                 |
+| `expireAfterAccess(long, TimeUnit)`      | 访问后过期时间                 |
+| `keyConvertor(Function<Object, Object>)` | Key转换器                  |
+| `addMonitor(CacheMonitor)`               | 添加监控器                   |
+| `cacheNullValue(boolean)`                | 是否缓存null值               |
+| `loader(CacheLoader)`                    | 设置缓存加载器，启用 LoadingCache |
+| `refreshPolicy(RefreshPolicy)`           | 设置刷新策略，启用 RefreshCache  |
+| `cachePenetrateProtect(boolean)`         | 是否启用穿透保护                |
+| `buildCache()`                           | 构建缓存实例                  |
 
 #### ExternalCacheBuilder 远程缓存通用配置方法
 
 所有远程缓存 Builder（Jedis / Lettuce / Redisson / SpringData）继承自 `ExternalCacheBuilder`，共享以下方法：
 
-| 方法 | 说明 |
-|------|------|
-| `keyPrefix(String)` | key 前缀 |
-| `keyPrefixSupplier(Supplier<String>)` | 动态 key 前缀（适用于多租户等场景） |
-| `valueEncoder(Function<Object, byte[]>)` | 值编码器 |
-| `valueDecoder(Function<byte[], Object>)` | 值解码器 |
-| `broadcastChannel(String)` | 广播频道（用于多级缓存同步） |
+| 方法                                       | 说明                   |
+|------------------------------------------|----------------------|
+| `keyPrefix(String)`                      | key 前缀               |
+| `keyPrefixSupplier(Supplier<String>)`    | 动态 key 前缀（适用于多租户等场景） |
+| `valueEncoder(Function<Object, byte[]>)` | 值编码器                 |
+| `valueDecoder(Function<byte[], Object>)` | 值解码器                 |
+| `broadcastChannel(String)`               | 广播频道（用于多级缓存同步）       |
 
 ---
 
@@ -726,13 +725,14 @@ CacheBuilder (接口)
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
-| `withCaffeine()` | 使用 Caffeine 作为本地缓存实现（推荐，高性能） |
+| 方法                    | 说明                             |
+|-----------------------|--------------------------------|
+| `withCaffeine()`      | 使用 Caffeine 作为本地缓存实现（推荐，高性能）   |
 | `withLinkedHashMap()` | 使用 LinkedHashMap 作为本地缓存实现（轻量级） |
-| `limit(int)` | 本地缓存最大元素数量，默认 100 |
+| `limit(int)`          | 本地缓存最大元素数量，默认 100              |
 
-**注意：** `EmbeddedCacheBuilder` 使用 `new` 构造（不是 `newBuilder()`），且没有 `name()` / `keyPrefix()` 方法（这些在 `ExternalCacheBuilder` 上）。
+**注意：** `EmbeddedCacheBuilder` 使用 `new` 构造（不是 `newBuilder()`），且没有 `name()` / `keyPrefix()` 方法（这些在
+`ExternalCacheBuilder` 上）。
 
 ```java
 import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
@@ -785,14 +785,14 @@ public class LocalCacheConfig {
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
-| `jedisPool(Pool<Jedis>)` | 设置 Jedis 连接池（单机/Sentinel） |
-| `jedis(UnifiedJedis)` | 设置 UnifiedJedis 客户端（适用于 JedisCluster） |
-| `readFromSlave(boolean)` | 是否从 Slave 读取，默认 false |
-| `jedisSlavePools(Pool<Jedis>...)` | 设置 Slave 连接池 |
-| `slaves(UnifiedJedis...)` | 设置 Slave 客户端 |
-| `slaveReadWeights(int...)` | Slave 读取权重 |
+| 方法                                | 说明                                    |
+|-----------------------------------|---------------------------------------|
+| `jedisPool(Pool<Jedis>)`          | 设置 Jedis 连接池（单机/Sentinel）             |
+| `jedis(UnifiedJedis)`             | 设置 UnifiedJedis 客户端（适用于 JedisCluster） |
+| `readFromSlave(boolean)`          | 是否从 Slave 读取，默认 false                 |
+| `jedisSlavePools(Pool<Jedis>...)` | 设置 Slave 连接池                          |
+| `slaves(UnifiedJedis...)`         | 设置 Slave 客户端                          |
+| `slaveReadWeights(int...)`        | Slave 读取权重                            |
 
 ```java
 import io.adana.infinite.framework.cache.jedis.builder.JedisCacheBuilder;
@@ -858,13 +858,13 @@ public class JedisCacheConfig {
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
-| `redisClient(AbstractRedisClient)` | 设置 Redis 客户端（RedisClient 或 RedisClusterClient） |
-| `connection(StatefulConnection<K, V>)` | 设置 StatefulConnection 连接 |
-| `pubSubConnection(StatefulRedisPubSubConnection<K, V>)` | 设置 Pub/Sub 连接（广播功能需要） |
-| `connectionManager(LettuceRedisConnectionManager)` | 设置连接管理器，默认使用 defaultManager() |
-| `asyncResultTimeoutInMillis(long)` | 异步操作超时时间，默认 1000ms |
+| 方法                                                      | 说明                                             |
+|---------------------------------------------------------|------------------------------------------------|
+| `redisClient(AbstractRedisClient)`                      | 设置 Redis 客户端（RedisClient 或 RedisClusterClient） |
+| `connection(StatefulConnection<K, V>)`                  | 设置 StatefulConnection 连接                       |
+| `pubSubConnection(StatefulRedisPubSubConnection<K, V>)` | 设置 Pub/Sub 连接（广播功能需要）                          |
+| `connectionManager(LettuceRedisConnectionManager)`      | 设置连接管理器，默认使用 defaultManager()                  |
+| `asyncResultTimeoutInMillis(long)`                      | 异步操作超时时间，默认 1000ms                             |
 
 ```java
 import io.adana.infinite.framework.cache.lettuce.builder.LettuceRedisCacheBuilder;
@@ -939,8 +939,8 @@ public class LettuceCacheConfig {
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
+| 方法                               | 说明                  |
+|----------------------------------|---------------------|
 | `redissonClient(RedissonClient)` | 设置 Redisson 客户端（必填） |
 
 ```java
@@ -995,13 +995,14 @@ public class RedissonCacheConfig {
 
 #### 2.5 Spring Data Redis 分布式缓存配置 — RedisSpringDataCacheBuilder
 
-`RedisSpringDataCacheBuilder` 继承自 `ExternalCacheBuilder`，基于 Spring Data Redis 的 `RedisConnectionFactory`，适合已使用 `spring-boot-starter-data-redis` 的项目。
+`RedisSpringDataCacheBuilder` 继承自 `ExternalCacheBuilder`，基于 Spring Data Redis 的 `RedisConnectionFactory`，适合已使用
+`spring-boot-starter-data-redis` 的项目。
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
-| `connectionFactory(RedisConnectionFactory)` | 设置 Redis 连接工厂（必填） |
+| 方法                                                 | 说明                  |
+|----------------------------------------------------|---------------------|
+| `connectionFactory(RedisConnectionFactory)`        | 设置 Redis 连接工厂（必填）   |
 | `listenerContainer(RedisMessageListenerContainer)` | 设置消息监听容器（广播功能需要，可选） |
 
 ```java
@@ -1044,7 +1045,8 @@ public class SpringDataCacheConfig {
 }
 ```
 
-> **注意**：Spring Data Redis 模式使用 Spring Boot 自动配置的 `RedisConnectionFactory`，无需手动创建。广播功能需要配置 `RedisMessageListenerContainer` Bean：
+> **注意**：Spring Data Redis 模式使用 Spring Boot 自动配置的 `RedisConnectionFactory`，无需手动创建。广播功能需要配置
+`RedisMessageListenerContainer` Bean：
 > ```java
 > @Bean
 > public RedisMessageListenerContainer redisMessageListenerContainer(RedisConnectionFactory connectionFactory) {
@@ -1062,18 +1064,18 @@ public class SpringDataCacheConfig {
 
 **特有方法：**
 
-| 方法 | 说明 |
-|------|------|
-| `addCache(Cache... caches)` | 添加子缓存，参数顺序决定查找优先级（先local后remote） |
-| `useExpireOfSubCache(boolean)` | 是否使用子缓存的过期时间，默认 false |
+| 方法                             | 说明                               |
+|--------------------------------|----------------------------------|
+| `addCache(Cache... caches)`    | 添加子缓存，参数顺序决定查找优先级（先local后remote） |
+| `useExpireOfSubCache(boolean)` | 是否使用子缓存的过期时间，默认 false            |
 
 **限制：**
 
-| 不支持的方法 | 原因 |
-|-------------|------|
-| `keyConvertor()` | MultiLevelCache 不需要独立的 key 转换器，抛出 UnsupportedOperationException |
-| `expireAfterAccess()` | MultiLevelCache 不支持访问后过期，抛出 UnsupportedOperationException |
-| `putIfAbsent()` | MultiLevelCache 不支持条件写入，抛出 UnsupportedOperationException |
+| 不支持的方法                | 原因                                                              |
+|-----------------------|-----------------------------------------------------------------|
+| `keyConvertor()`      | MultiLevelCache 不需要独立的 key 转换器，抛出 UnsupportedOperationException |
+| `expireAfterAccess()` | MultiLevelCache 不支持访问后过期，抛出 UnsupportedOperationException       |
+| `putIfAbsent()`       | MultiLevelCache 不支持条件写入，抛出 UnsupportedOperationException        |
 
 ```java
 import io.adana.infinite.framework.cache.common.core.builder.EmbeddedCacheBuilder;
@@ -1117,6 +1119,7 @@ public class MultiLevelCacheConfig {
 ```
 
 **`useExpireOfSubCache` 详解：**
+
 - `true`：写入时使用每个子缓存自己的过期时间配置（local 用 local 的，remote 用 remote 的）
 - `false`：写入时使用 MultiLevelCache 自身的过期时间配置覆盖所有子缓存
 
@@ -1186,18 +1189,21 @@ public class LoadingCacheConfig {
 >     .refreshLockTimeout(long time, TimeUnit)                  // 刷新锁超时时间（默认60秒）
 > ```
 
-> **重要：** `CacheLoader` 不允许直接设置在 MultiLevelCache 的子缓存上，必须设置在 MultiLevelCacheBuilder 或最终的外层 Cache 上。
+> **重要：** `CacheLoader` 不允许直接设置在 MultiLevelCache 的子缓存上，必须设置在 MultiLevelCacheBuilder 或最终的外层
+> Cache 上。
 
 ## 高级特性
 
 ### 1. 分布式锁
 
 Cache 接口内置分布式锁支持，基于 `putIfAbsent` + Lua 脚本实现，具备以下特性：
+
 - 自动续期调查机制（加锁失败时调查确认实际状态）
 - 释放锁时通过 Lua 脚本保证只有锁持有者才能释放
 - 支持 try-with-resources 自动释放
 
 ```java
+
 @Service
 public class InventoryService {
 
@@ -1227,12 +1233,12 @@ public class InventoryService {
 
 **锁配置（在 CacheConfig 中）：**
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `tryLockLockCount` | 2 | 加锁重试次数 |
-| `tryLockUnlockCount` | 2 | 释放锁重试次数 |
-| `tryLockInquiryCount` | 1 | 调查次数（加锁失败时确认实际状态） |
-| `tryLockBackoffTime` | 3000ms | 重试退避时间 |
+| 参数                    | 默认值    | 说明                |
+|-----------------------|--------|-------------------|
+| `tryLockLockCount`    | 2      | 加锁重试次数            |
+| `tryLockUnlockCount`  | 2      | 释放锁重试次数           |
+| `tryLockInquiryCount` | 1      | 调查次数（加锁失败时确认实际状态） |
+| `tryLockBackoffTime`  | 3000ms | 重试退避时间            |
 
 ### 2. 缓存监控
 
@@ -1246,58 +1252,59 @@ import io.adana.infinite.framework.cache.common.core.monitor.DefaultCacheMonitor
 // 创建监控器
 DefaultCacheMonitor<String, Object> monitor = new DefaultCacheMonitor<>("userCache");
 
-// 通过 Builder 添加监控器
-@Bean
-public Cache<String, Object> monitoredCache() {
-    return new EmbeddedCacheBuilder()
-            .withCaffeine()
-            .expireAfterWrite(30, TimeUnit.MINUTES)
-            .limit(1000)
-            .addMonitor(monitor)                        // 添加监控器
-            .buildCache();
-}
+        // 通过 Builder 添加监控器
+        @Bean
+        public Cache<String, Object> monitoredCache() {
+            return new EmbeddedCacheBuilder()
+                    .withCaffeine()
+                    .expireAfterWrite(30, TimeUnit.MINUTES)
+                    .limit(1000)
+                    .addMonitor(monitor)                        // 添加监控器
+                    .buildCache();
+        }
 ```
 
 #### CacheStat 统计指标
 
 通过 `monitor.getCacheStat()` 获取统计数据：
 
-| 指标 | 方法 | 说明 |
-|------|------|------|
-| **基本信息** | | |
-| 缓存名称 | `getCacheName()` | 缓存实例名称 |
-| 统计开始时间 | `getStatStartTime()` | 统计起始时间戳 |
-| 统计结束时间 | `getStatEndTime()` | 统计截止时间戳 |
-| **Get 操作** | | |
-| 命中次数 | `getGetHitCount()` | 缓存命中次数 |
-| 未命中次数 | `getGetMissCount()` | 缓存未命中次数 |
-| 过期次数 | `getGetExpireCount()` | 缓存已过期次数 |
-| 失败次数 | `getGetFailCount()` | Get 操作失败次数 |
-| **Put 操作** | | |
-| 成功次数 | `getPutSuccessCount()` | Put 成功次数 |
-| 失败次数 | `getPutFailCount()` | Put 失败次数 |
-| **Remove 操作** | | |
-| 成功次数 | `getRemoveSuccessCount()` | Remove 成功次数 |
-| 失败次数 | `getRemoveFailCount()` | Remove 失败次数 |
-| **Load 操作** | | |
-| 成功次数 | `getLoadSuccessCount()` | 加载成功次数 |
-| 失败次数 | `getLoadFailCount()` | 加载失败次数 |
-| **计算指标** | | |
-| 命中率 | `hitRate()` | Get 命中率（0.0~1.0） |
-| Get QPS | `qps()` | Get 每秒查询数 |
-| Put TPS | `putTps()` | Put 每秒事务数 |
-| Remove TPS | `removeTps()` | Remove 每秒事务数 |
-| Load QPS | `loadQps()` | Load 每秒查询数 |
-| 平均Get时间 | `avgGetTime()` | Get 操作平均耗时(ms) |
-| 平均Put时间 | `avgPutTime()` | Put 操作平均耗时(ms) |
-| 平均Remove时间 | `avgRemoveTime()` | Remove 操作平均耗时(ms) |
-| 平均Load时间 | `avgLoadTime()` | Load 操作平均耗时(ms) |
+| 指标            | 方法                        | 说明                |
+|---------------|---------------------------|-------------------|
+| **基本信息**      |                           |                   |
+| 缓存名称          | `getCacheName()`          | 缓存实例名称            |
+| 统计开始时间        | `getStatStartTime()`      | 统计起始时间戳           |
+| 统计结束时间        | `getStatEndTime()`        | 统计截止时间戳           |
+| **Get 操作**    |                           |                   |
+| 命中次数          | `getGetHitCount()`        | 缓存命中次数            |
+| 未命中次数         | `getGetMissCount()`       | 缓存未命中次数           |
+| 过期次数          | `getGetExpireCount()`     | 缓存已过期次数           |
+| 失败次数          | `getGetFailCount()`       | Get 操作失败次数        |
+| **Put 操作**    |                           |                   |
+| 成功次数          | `getPutSuccessCount()`    | Put 成功次数          |
+| 失败次数          | `getPutFailCount()`       | Put 失败次数          |
+| **Remove 操作** |                           |                   |
+| 成功次数          | `getRemoveSuccessCount()` | Remove 成功次数       |
+| 失败次数          | `getRemoveFailCount()`    | Remove 失败次数       |
+| **Load 操作**   |                           |                   |
+| 成功次数          | `getLoadSuccessCount()`   | 加载成功次数            |
+| 失败次数          | `getLoadFailCount()`      | 加载失败次数            |
+| **计算指标**      |                           |                   |
+| 命中率           | `hitRate()`               | Get 命中率（0.0~1.0）  |
+| Get QPS       | `qps()`                   | Get 每秒查询数         |
+| Put TPS       | `putTps()`                | Put 每秒事务数         |
+| Remove TPS    | `removeTps()`             | Remove 每秒事务数      |
+| Load QPS      | `loadQps()`               | Load 每秒查询数        |
+| 平均Get时间       | `avgGetTime()`            | Get 操作平均耗时(ms)    |
+| 平均Put时间       | `avgPutTime()`            | Put 操作平均耗时(ms)    |
+| 平均Remove时间    | `avgRemoveTime()`         | Remove 操作平均耗时(ms) |
+| 平均Load时间      | `avgLoadTime()`           | Load 操作平均耗时(ms)   |
 
 #### 自定义监控
 
 实现 `CacheMonitor` 接口可以自定义监控逻辑：
 
 ```java
+
 @FunctionalInterface
 public interface CacheMonitor<K, V> {
     void afterOperation(CacheEvent<K, V> event);
@@ -1322,19 +1329,33 @@ public CacheMonitor<String, Object> customMonitor() {
 ```java
 // Java 原生序列化（默认，兼容性最好）
 .valueEncoder(new JavaValueEncoder())
-.valueDecoder(DecoderMap.defaultJavaValueDecoder())
+        .
+
+valueDecoder(DecoderMap.defaultJavaValueDecoder())
 
 // Fastjson2 序列化（推荐，性能好，可读性强）
-.valueEncoder(new Fastjson2ValueEncoder())
-.valueDecoder(new Fastjson2ValueDecoder())
+        .
+
+valueEncoder(new Fastjson2ValueEncoder())
+        .
+
+valueDecoder(new Fastjson2ValueDecoder())
 
 // Kryo5 序列化（高性能）
-.valueEncoder(new Kryo5ValueEncoder())
-.valueDecoder(new Kryo5ValueDecoder())
+        .
+
+valueEncoder(new Kryo5ValueEncoder())
+        .
+
+valueDecoder(new Kryo5ValueDecoder())
 
 // Kryo4 序列化
-.valueEncoder(new KryoValueEncoder())
-.valueDecoder(new KryoValueDecoder())
+        .
+
+valueEncoder(new KryoValueEncoder())
+        .
+
+valueDecoder(new KryoValueDecoder())
 ```
 
 ## 完整使用示例
@@ -1342,6 +1363,7 @@ public CacheMonitor<String, Object> customMonitor() {
 ### 用户服务示例
 
 ```java
+
 @Service
 public class UserService {
 
@@ -1350,10 +1372,10 @@ public class UserService {
 
     // 获取用户信息（缓存30分钟）
     @annotation.Cached(
-        name = "user",
-        key = "'user:' + #userId",
-        expire = 1800,
-        condition = "#userId != null"
+            name = "user",
+            key = "'user:' + #userId",
+            expire = 1800,
+            condition = "#userId != null"
     )
     public User getUserById(Long userId) {
         return userRepository.findById(userId);
@@ -1361,9 +1383,9 @@ public class UserService {
 
     // 获取用户列表（缓存5分钟）
     @annotation.Cached(
-        name = "userList",
-        key = "'users:' + #page + ':' + #size",
-        expire = 300
+            name = "userList",
+            key = "'users:' + #page + ':' + #size",
+            expire = 300
     )
     public Page<User> getUserList(int page, int size) {
         return userRepository.findAll(PageRequest.of(page, size));
@@ -1377,9 +1399,9 @@ public class UserService {
 
     // 更新用户（更新缓存）
     @annotation.CacheUpdate(
-        name = "user",
-        key = "'user:' + #user.id",
-        value = "#result"
+            name = "user",
+            key = "'user:' + #user.id",
+            value = "#result"
     )
     @annotation.CacheInvalidate(name = "userList", key = "'users:' + '*'")
     public User updateUser(User user) {
@@ -1398,6 +1420,7 @@ public class UserService {
 ### 订单服务示例
 
 ```java
+
 @Service
 public class OrderService {
 
@@ -1406,10 +1429,10 @@ public class OrderService {
 
     // 获取订单详情（缓存30分钟，带穿透保护）
     @annotation.Cached(
-        name = "order",
-        key = "'order:' + #orderId",
-        expire = 1800,
-        cacheNullValue = true
+            name = "order",
+            key = "'order:' + #orderId",
+            expire = 1800,
+            cacheNullValue = true
     )
     @annotation.CachePenetrationProtect(value = true, timeout = 5)
     public Order getOrder(Long orderId) {
@@ -1424,10 +1447,10 @@ public class OrderService {
 
     // 更新订单状态（更新订单缓存，清除用户订单列表）
     @annotation.CacheUpdate(
-        name = "order",
-        key = "'order:' + #orderId",
-        value = "#result",
-        condition = "#result != null"
+            name = "order",
+            key = "'order:' + #orderId",
+            value = "#result",
+            condition = "#result != null"
     )
     @annotation.CacheInvalidate(name = "userOrders", key = "'orders:' + #userId")
     public Order updateOrderStatus(Long orderId, Long userId, OrderStatus status) {
@@ -1441,9 +1464,9 @@ public class OrderService {
 
     // 获取用户订单列表（缓存10分钟，带自动刷新）
     @annotation.Cached(
-        name = "userOrders",
-        key = "'orders:' + #userId + ':' + #page + ':' + #size",
-        expire = 600
+            name = "userOrders",
+            key = "'orders:' + #userId + ':' + #page + ':' + #size",
+            expire = 600
     )
     @annotation.CacheRefresh(refresh = 300, expireRefreshAfterLastAccess = 1800)
     public List<Order> getUserOrders(Long userId, int page, int size) {
@@ -1455,6 +1478,7 @@ public class OrderService {
 ### 编程式多级缓存示例
 
 ```java
+
 @Service
 public class ProductService {
 
@@ -1462,14 +1486,14 @@ public class ProductService {
 
     public ProductService(CacheManager<String, Object> cacheManager) {
         this.productCache = cacheManager.getOrCreateCache(
-            QuickJavaConfig.newBuilder("product")
-                .cacheType(CacheType.MIXED)
-                .expire(Duration.ofHours(1))
-                .localExpire(Duration.ofMinutes(10))
-                .localLimit(500)
-                .syncLocal(true)
-                .cacheNullValue(true)
-                .build()
+                QuickJavaConfig.newBuilder("product")
+                        .cacheType(CacheType.MIXED)
+                        .expire(Duration.ofHours(1))
+                        .localExpire(Duration.ofMinutes(10))
+                        .localLimit(500)
+                        .syncLocal(true)
+                        .cacheNullValue(true)
+                        .build()
         );
     }
 
@@ -1501,30 +1525,30 @@ public class ProductService {
 
 ### 缓存类型
 
-| 类型 | 枚举值 | 说明 | 适用场景 |
-|------|--------|------|----------|
-| 本地缓存 | `CacheType.LOCAL` | 进程内缓存 | 高频访问、数据量小、一致性要求不高 |
-| 远程缓存 | `CacheType.REMOTE` | Redis等远程缓存 | 分布式环境、数据一致性要求高 |
-| 多级缓存 | `CacheType.MIXED` | 本地+远程两级缓存 | 性能和一致性要求都较高 |
+| 类型   | 枚举值                | 说明         | 适用场景              |
+|------|--------------------|------------|-------------------|
+| 本地缓存 | `CacheType.LOCAL`  | 进程内缓存      | 高频访问、数据量小、一致性要求不高 |
+| 远程缓存 | `CacheType.REMOTE` | Redis等远程缓存 | 分布式环境、数据一致性要求高    |
+| 多级缓存 | `CacheType.MIXED`  | 本地+远程两级缓存  | 性能和一致性要求都较高       |
 
 ### 序列化策略
 
-| 策略 | 常量值 | 说明 | 性能 | 兼容性 |
-|------|--------|------|------|--------|
-| `JAVA` | `SerialPolicy.JAVA` | Java原生序列化 | 一般 | 最好 |
-| `KRYO` | `SerialPolicy.KRYO` | Kryo4序列化 | 好 | 一般 |
-| `KRYO5` | `SerialPolicy.KRYO5` | Kryo5序列化 | 最好 | 一般 |
-| `FASTJSON` | `SerialPolicy.FASTJSON` | FastJson序列化 | 好 | 好 |
-| `FASTJSON2` | `SerialPolicy.FASTJSON2` | FastJson2序列化 | 好 | 好 |
+| 策略          | 常量值                      | 说明           | 性能 | 兼容性 |
+|-------------|--------------------------|--------------|----|-----|
+| `JAVA`      | `SerialPolicy.JAVA`      | Java原生序列化    | 一般 | 最好  |
+| `KRYO`      | `SerialPolicy.KRYO`      | Kryo4序列化     | 好  | 一般  |
+| `KRYO5`     | `SerialPolicy.KRYO5`     | Kryo5序列化     | 最好 | 一般  |
+| `FASTJSON`  | `SerialPolicy.FASTJSON`  | FastJson序列化  | 好  | 好   |
+| `FASTJSON2` | `SerialPolicy.FASTJSON2` | FastJson2序列化 | 好  | 好   |
 
 ### Key转换器
 
-| 转换器 | 常量值 | 说明 | 性能 |
-|--------|--------|------|------|
-| `FASTJSON` | `KeyConvertor.FASTJSON` | FastJson转换 | 好 |
-| `FASTJSON2` | `KeyConvertor.FASTJSON2` | FastJson2转换 | 好 |
-| `JACKSON` | `KeyConvertor.JACKSON` | Jackson转换 | 一般 |
-| `NONE` | `KeyConvertor.NONE` | 不转换，直接使用原对象 | 最好 |
+| 转换器         | 常量值                      | 说明          | 性能 |
+|-------------|--------------------------|-------------|----|
+| `FASTJSON`  | `KeyConvertor.FASTJSON`  | FastJson转换  | 好  |
+| `FASTJSON2` | `KeyConvertor.FASTJSON2` | FastJson2转换 | 好  |
+| `JACKSON`   | `KeyConvertor.JACKSON`   | Jackson转换   | 一般 |
+| `NONE`      | `KeyConvertor.NONE`      | 不转换，直接使用原对象 | 最好 |
 
 ## 最佳实践
 
@@ -1590,11 +1614,11 @@ public Product getProductById(Long productId) {
 ```java
 // 推荐：MIXED模式下启用 syncLocal，确保缓存更新后所有节点的本地缓存失效
 @annotation.Cached(
-    name = "product",
-    cacheType = CacheType.MIXED,
-    expire = 3600,
-    localExpire = 600,
-    syncLocal = true          // 广播通知其他节点使本地缓存失效
+        name = "product",
+        cacheType = CacheType.MIXED,
+        expire = 3600,
+        localExpire = 600,
+        syncLocal = true          // 广播通知其他节点使本地缓存失效
 )
 public Product getProductById(Long productId) {
     return productRepository.findById(productId);
@@ -1603,14 +1627,14 @@ public Product getProductById(Long productId) {
 
 ### 6. Builder 选择指南
 
-| 场景 | 推荐Builder | 原因 |
-|------|------------|------|
-| 纯本地缓存 | `EmbeddedCacheBuilder.withCaffeine()` | 高性能，无网络开销 |
-| 纯远程缓存（简单场景） | `JedisCacheBuilder` | 简单易用 |
-| 纯远程缓存（异步需求） | `LettuceRedisCacheBuilder` | 支持异步操作 |
-| 纯远程缓存（分布式锁强需求） | `RedissonCacheBuilder` | 原生支持分布式锁 |
-| 纯远程缓存（已有Spring Data Redis） | `RedisSpringDataCacheBuilder` | 复用已有连接 |
-| 多级缓存 | `MultiLevelCacheBuilder` | 兼顾性能与一致性 |
+| 场景                         | 推荐Builder                             | 原因        |
+|----------------------------|---------------------------------------|-----------|
+| 纯本地缓存                      | `EmbeddedCacheBuilder.withCaffeine()` | 高性能，无网络开销 |
+| 纯远程缓存（简单场景）                | `JedisCacheBuilder`                   | 简单易用      |
+| 纯远程缓存（异步需求）                | `LettuceRedisCacheBuilder`            | 支持异步操作    |
+| 纯远程缓存（分布式锁强需求）             | `RedissonCacheBuilder`                | 原生支持分布式锁  |
+| 纯远程缓存（已有Spring Data Redis） | `RedisSpringDataCacheBuilder`         | 复用已有连接    |
+| 多级缓存                       | `MultiLevelCacheBuilder`              | 兼顾性能与一致性  |
 
 ## 故障排查
 
@@ -1654,7 +1678,10 @@ public Product getProductById(Long productId) {
 - 支持本地缓存（Caffeine、LinkedHashMap）
 - 支持分布式缓存（Jedis、Lettuce、Spring Data Redis、Redisson）
 - 支持多级缓存
-- 支持缓存注解（@annotation.Cached、@annotation.CacheUpdate、@annotation.CacheInvalidate、@annotation.CacheRefresh、@annotation.CachePenetrationProtect）
+-
+
+支持缓存注解（@annotation.Cached、@annotation.CacheUpdate、@annotation.CacheInvalidate、@annotation.CacheRefresh、@annotation.CachePenetrationProtect）
+
 - 支持分布式锁（tryLock / tryLockAndRun）
 - 支持缓存监控（DefaultCacheMonitor）
 - 支持 LoadingCache / RefreshCache 自动加载和刷新
@@ -1675,8 +1702,12 @@ public Product getProductById(Long productId) {
 
 ## 联系方式
 
-- 项目主页：[https://github.com/stanley760/infinite-spring-boot-starter-cache](https://github.com/stanley760/infinite-spring-boot-starter-cache)
-- 问题反馈：[https://github.com/stanley760/infinite-spring-boot-starter-cache/issues](https://github.com/stanley760/infinite-spring-boot-starter-cache/issues)
+-
+
+项目主页：[https://github.com/stanley760/infinite-spring-boot-starter-cache](https://github.com/stanley760/infinite-spring-boot-starter-cache)
+-
+问题反馈：[https://github.com/stanley760/infinite-spring-boot-starter-cache/issues](https://github.com/stanley760/infinite-spring-boot-starter-cache/issues)
+
 - 邮箱：merin@outlook.com
 
 ## 致谢
