@@ -2,8 +2,6 @@ package io.adana.infinite.framework.id.domain.segment;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
@@ -21,7 +19,12 @@ public class SegmentBuffer {
      * 线程是否在运行中
      */
     private final AtomicBoolean threadRunning;
-    private final ReadWriteLock lock;
+    /**
+     * Dedicated lock object for segment buffer synchronization.
+     * Using a private final object avoids the "synchronization on method parameter" warning
+     * and prevents external code from interfering with the lock.
+     */
+    private final Object lock = new Object();
     private String key;
     /**
      * 当前的使用的segment的index
@@ -49,7 +52,6 @@ public class SegmentBuffer {
         nextReady = false;
         initOk = false;
         threadRunning = new AtomicBoolean(false);
-        lock = new ReentrantReadWriteLock();
     }
 
     public String getKey() {
@@ -100,12 +102,14 @@ public class SegmentBuffer {
         return threadRunning;
     }
 
-    public Lock rLock() {
-        return lock.readLock();
-    }
-
-    public Lock wLock() {
-        return lock.writeLock();
+    /**
+     * Get the dedicated lock object for synchronizing segment buffer operations.
+     * Use this instead of synchronizing on the SegmentBuffer instance itself.
+     *
+     * @return lock object
+     */
+    public Object getLock() {
+        return lock;
     }
 
     public int getStep() {

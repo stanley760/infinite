@@ -71,7 +71,7 @@ public class SnowflakeIdGenerator implements IdGenerator {
     private WorkerConfig getWorkerConfig(String key) {
         return workerConfigCache.computeIfAbsent(key, k -> {
             // 判断是否开启 snowflake 模式
-            Asserts.isTrue(leafProperties.getSegmentEnable())
+            Asserts.isTrue(leafProperties.getSnowflakeEnable())
                     .throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
 
             long current = System.currentTimeMillis();

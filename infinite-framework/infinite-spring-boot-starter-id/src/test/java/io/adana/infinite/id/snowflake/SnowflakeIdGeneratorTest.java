@@ -11,7 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
 import java.util.*;
@@ -24,13 +23,14 @@ import static org.mockito.Mockito.when;
 
 /**
  * SnowflakeIdGenerator 单元测试
- *
+ * <p>
  * 测试内容包括：
  * 1. ID 生成的唯一性
  * 2. ID 生成的递增性
  * 3. 高并发场景下的正确性
  * 4. 批量生成 ID 的正确性
  * 5. 时钟回拨处理
+ * </p>
  */
 @DisplayName("SnowflakeIdGenerator Test")
 class SnowflakeIdGeneratorTest {
@@ -46,23 +46,18 @@ class SnowflakeIdGeneratorTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        when(leafProperties.getSegmentEnable()).thenReturn(true);
+        when(leafProperties.getSnowflakeEnable()).thenReturn(true);
 
         // Mock SnowflakeInitialize - 根据不同的 key 返回不同的 workerId
-        when(initialize.process(anyString())).thenAnswer(new Answer<CurrentWorkerVO>() {
-            private final AtomicInteger workerIdCounter = new AtomicInteger(0);
-
-            @Override
-            public CurrentWorkerVO answer(InvocationOnMock invocation) {
-                String key = (String) invocation.getArgument(0);
-                // 使用 key 的 hash code 作为 workerId，保证相同 key 返回相同 workerId
-                int workerId = Math.abs(key.hashCode()) % 1024;
-                return CurrentWorkerVO.builder()
-                        .workerId(workerId)
-                        .ip("127.0.0.1")
-                        .port("8080")
-                        .build();
-            }
+        when(initialize.process(anyString())).thenAnswer((Answer<CurrentWorkerVO>) invocation -> {
+            String key = invocation.getArgument(0);
+            // 使用 key 的 hash code 作为 workerId，保证相同 key 返回相同 workerId
+            int workerId = Math.abs(key.hashCode()) % 1024;
+            return CurrentWorkerVO.builder()
+                    .workerId(workerId)
+                    .ip("127.0.0.1")
+                    .port("8080")
+                    .build();
         });
 
         generator = new SnowflakeIdGenerator(leafProperties, initialize);
@@ -106,7 +101,6 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            final int threadIndex = i;
             executor.submit(() -> {
                 try {
                     for (int j = 0; j < idsPerThread; j++) {
@@ -149,7 +143,6 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            final int threadIndex = i;
             executor.submit(() -> {
                 try {
                     for (int j = 0; j < idsPerThread; j++) {
@@ -175,7 +168,7 @@ class SnowflakeIdGeneratorTest {
 
         // 验证 ID 单调递增（在同一毫秒内，序列号递增；跨毫秒，时间戳递增）
         // 注意：由于多线程并发，同一毫秒内的 ID 可能乱序，但整体趋势应该是递增的
-        assertTrue(ids.size() > 0);
+        assertFalse(ids.isEmpty());
 
         // 验证相邻 ID 的时间戳不会回拨太多
         for (int i = 1; i < Math.min(100, ids.size()); i++) {
@@ -204,7 +197,6 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            final int threadIndex = i;
             executor.submit(() -> {
                 try {
                     BaseResponse<List<String>> response = generator.getNextId(null, "key4.batch", batchSize);
@@ -282,7 +274,7 @@ class SnowflakeIdGeneratorTest {
     @DisplayName("验证 ID 结构符合规范")
     void testIdStructure() {
         BaseResponse<String> response = generator.getNextId(null, "key5.structure");
-        assertTrue(response.getCode() == ResultCodeEnum.RESULT_OK.getCode());
+        assertEquals(response.getCode(), ResultCodeEnum.RESULT_OK.getCode());
 
         String idStr = response.getData();
         assertNotNull(idStr);
@@ -325,7 +317,6 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            final int threadIndex = i;
             executor.submit(() -> {
                 try {
                     for (int j = 0; j < idsPerThread; j++) {
@@ -353,7 +344,7 @@ class SnowflakeIdGeneratorTest {
         assertEquals(totalIds, idMap.size());
 
         // 输出性能指标
-        long throughput = (totalIds * 1000) / duration;
+        long throughput = (totalIds * 1000L) / duration;
         System.out.println("High pressure test result:");
         System.out.println("  Total IDs: " + totalIds);
         System.out.println("  Duration: " + duration + " ms");

@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.locks.Lock;
 
 /**
  * Segment ID Generator - manages multiple segment buffers
@@ -23,7 +22,7 @@ import java.util.concurrent.locks.Lock;
  * <ul>
  * <li>Caches segment buffers per key for performance</li>
  * <li>Pre-fetches next segment when current reaches 90% threshold</li>
- * <li>Thread-safe ID generation with ReadWriteLock</li>
+ * <li>Thread-safe ID generation with synchronized per-key locking</li>
  * <li>Background async segment updates</li>
  * </ul>
  *
@@ -58,16 +57,12 @@ public class SegmentIDGen {
      * @param key business key (e.g., "user", "order")
      * @return generated ID
      * @throws SegmentOverflowException if segment buffer is exhausted
-     * @throws DistributedIdException   if database allocation fails
      */
     public long getNextId(String key) {
         SegmentBuffer buffer = getSegmentBuffer(key);
 
         while (true) {
-            Lock rLock = buffer.rLock();
-            try {
-                rLock.lock();
-
+            synchronized (buffer.getLock()) {
                 Segment current = buffer.getCurrent();
 
                 // Check if we need to prepare next segment (before incrementing)
@@ -80,44 +75,46 @@ public class SegmentIDGen {
 
                 // Check if current segment is exhausted
                 if (id > current.getMax()) {
-                    // Need to switch to next segment
-                    rLock.unlock();
-
-                    Lock wLock = buffer.wLock();
-                    try {
-                        wLock.lock();
-
-                        // Double check after acquiring write lock
-                        if (buffer.getCurrent().getValue().get() > buffer.getCurrent().getMax()) {
-                            if (buffer.isNextReady()) {
-                                buffer.switchToNextSegment();
-                                log.info("Switched to next segment for key: {}", key);
-                                continue; // Retry with next segment
-                            } else {
-                                throw new SegmentOverflowException(
-                                        "Segment buffer exhausted for key: " + key + ", next segment not ready"
-                                );
-                            }
+                    if (buffer.isNextReady()) {
+                        // Next segment is ready, switch immediately
+                        buffer.switchToNextSegment();
+                        log.info("Switched to next segment for key: {}", key);
+                    } else {
+                        // Next segment not ready - load synchronously (blocking)
+                        // This is the fallback when async pre-fetch didn't complete in time
+                        log.info("Segment exhausted for key: {}, loading next segment synchronously", key);
+                        boolean success = loadNextSegmentSync(buffer);
+                        if (!success) {
+                            throw new SegmentOverflowException(
+                                    "Segment buffer exhausted for key: " + key + ", failed to load next segment"
+                            );
                         }
-                        // Another thread already switched, retry
-                        continue;
-
-                    } finally {
-                        wLock.unlock();
+                        buffer.switchToNextSegment();
+                        log.info("Switched to next segment (sync loaded) for key: {}", key);
                     }
+                    continue; // Retry with next segment
                 }
 
                 return id;
-
-            } finally {
-                if (rLock != null) {
-                    try {
-                        rLock.unlock();
-                    } catch (IllegalMonitorStateException ignored) {
-                        // Lock already released
-                    }
-                }
             }
+        }
+    }
+
+    /**
+     * Synchronously load the next segment (fallback when async pre-fetch is too slow)
+     *
+     * @param buffer segment buffer
+     * @return true if loaded successfully
+     */
+    private boolean loadNextSegmentSync(SegmentBuffer buffer) {
+        String key = buffer.getKey();
+        int step = buffer.getStep();
+        try {
+            allocateSegmentByDb(buffer, key, step);
+            return true;
+        } catch (Exception e) {
+            log.error("Failed to load next segment synchronously for key: {}", key, e);
+            return false;
         }
     }
 
@@ -144,39 +141,36 @@ public class SegmentIDGen {
      * @param buffer segment buffer to initialize
      */
     private void initializeSegment(SegmentBuffer buffer) {
-        Lock wLock = buffer.wLock();
-        try {
-            wLock.lock();
-
+        synchronized (buffer.getLock()) {
             String key = buffer.getKey();
             int step = buffer.getStep();
 
-            // Allocate from database
-            SegmentAlloc alloc = segmentRepository.allocateSegment(key, step);
+            try {
+                // Allocate from database
+                SegmentAlloc alloc = segmentRepository.allocateSegment(key, step);
 
-            Segment current = buffer.getCurrent();
-            long maxId = alloc.getMaxId();
-            long currentVal = maxId - step;
+                Segment current = buffer.getCurrent();
+                long maxId = alloc.getMaxId();
+                long currentVal = maxId - step;
 
-            current.setValue(new java.util.concurrent.atomic.AtomicLong(currentVal));
-            current.setMax(maxId);
-            current.setStep(step);
+                current.setValue(new java.util.concurrent.atomic.AtomicLong(currentVal));
+                current.setMax(maxId);
+                current.setStep(step);
 
-            buffer.setInitOk(true);
+                buffer.setInitOk(true);
 
-            // Start async update for next segment
-            executor.submit(() -> updateNextSegment(buffer));
+                // Start async update for next segment
+                executor.submit(() -> updateNextSegment(buffer));
 
-            log.info("Initialized segment buffer for key: {}, maxId: {}", key, maxId);
+                log.info("Initialized segment buffer for key: {}, maxId: {}", key, maxId);
 
-        } catch (Exception e) {
-            log.error("Failed to initialize segment buffer for key: {}", buffer.getKey(), e);
-            throw new ServerException(
-                    "Failed to initialize segment: " + e.getMessage(),
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
-        } finally {
-            wLock.unlock();
+            } catch (Exception e) {
+                log.error("Failed to initialize segment buffer for key: {}", key, e);
+                throw new ServerException(
+                        "Failed to initialize segment: " + e.getMessage(),
+                        DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
+                );
+            }
         }
     }
 
@@ -190,44 +184,42 @@ public class SegmentIDGen {
         if (!buffer.getThreadRunning().compareAndSet(false, true)) {
             return; // Another thread is already updating
         }
-
-        try {
-            // Double check if next is already ready
-            if (buffer.isNextReady()) {
-                return;
-            }
-
-            String key = buffer.getKey();
-            int step = buffer.getStep();
-
-            // Allocate next segment from database
-            SegmentAlloc alloc = segmentRepository.allocateSegment(key, step);
-
-            Lock wLock = buffer.wLock();
+        String key = buffer.getKey();
+        int step = buffer.getStep();
+        synchronized (buffer.getLock()) {
             try {
-                wLock.lock();
+                // Double check if next is already ready
+                if (buffer.isNextReady()) {
+                    buffer.getThreadRunning().set(false);
+                    return;
+                }
+                // Allocate next segment from database
+                allocateSegmentByDb(buffer, key, step);
 
-                Segment next = buffer.getSegments()[buffer.nextPos()];
-                long maxId = alloc.getMaxId();
-                long currentVal = maxId - step;
+                // Reset threadRunning inside synchronized block so waiting threads
+                // can immediately trigger a new update if needed
+                buffer.getThreadRunning().set(false);
 
-                next.setValue(new java.util.concurrent.atomic.AtomicLong(currentVal));
-                next.setMax(maxId);
-                next.setStep(step);
-
-                buffer.setNextReady(true);
-
-                log.info("Updated next segment for key: {}, maxId: {}", key, maxId);
-
-            } finally {
-                wLock.unlock();
+            } catch (Exception e) {
+                log.error("Failed to update next segment for key: {}",key, e);
+                buffer.getThreadRunning().set(false);
             }
-
-        } catch (Exception e) {
-            log.error("Failed to update next segment for key: {}", buffer.getKey(), e);
-        } finally {
-            buffer.getThreadRunning().set(false);
         }
+    }
+
+    private void allocateSegmentByDb(SegmentBuffer buffer, String key, int step) throws Exception {
+        SegmentAlloc alloc = segmentRepository.allocateSegment(key, step);
+        Segment next = buffer.getSegments()[buffer.nextPos()];
+        long maxId = alloc.getMaxId();
+        long currentVal = maxId - step;
+
+        next.setValue(new java.util.concurrent.atomic.AtomicLong(currentVal));
+        next.setMax(maxId);
+        next.setStep(step);
+
+        buffer.setNextReady(true);
+
+        log.info("Updated next segment for key: {}, maxId: {}", key, maxId);
     }
 
     /**
