@@ -5,13 +5,14 @@ import java.util.List;
 /**
  * @author sakura
  * @description Abstract coordinator interface for distributed coordination
- *              This avoids compile-time dependencies on specific implementations
+ * This avoids compile-time dependencies on specific implementations
  * @date 2024-02-11
  */
 public interface CoordinatorApi {
 
     /**
      * Check if a node exists
+     *
      * @param path the node path
      * @return stat object or null if not exists
      */
@@ -19,6 +20,7 @@ public interface CoordinatorApi {
 
     /**
      * Get children nodes under a path
+     *
      * @param path the parent path
      * @return list of child node names
      */
@@ -26,6 +28,7 @@ public interface CoordinatorApi {
 
     /**
      * Create a persistent sequential node
+     *
      * @param path the node path
      * @param data the node data
      * @return the actual created node path
@@ -33,7 +36,20 @@ public interface CoordinatorApi {
     String createPersistentSequential(String path, String data) throws Exception;
 
     /**
+     * create an ephemeral sequential node
+     * (there is not an ephemeral node actually in zookeeper,
+     * it stills is a persistent node with a ttl)
+     *
+     * @param path the node path
+     * @param data the data of etcd
+     * @param ttl  the milliseconds
+     * @return the final path.
+     */
+    String createEphemeralSequential(String path, String data, Long ttl) throws Exception;
+
+    /**
      * Get data from a node
+     *
      * @param path the node path
      * @return the node data
      */
@@ -41,6 +57,7 @@ public interface CoordinatorApi {
 
     /**
      * Set data for a node
+     *
      * @param path the node path
      * @param data the data to set
      */

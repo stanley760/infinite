@@ -18,7 +18,7 @@ public interface ZookeeperCuratorApi {
     String createSpecialNode(CreateMode nodeType, String path, String data) throws Exception;
 
 
-    String createSepcialSequenceNode(CreateMode nodeType, String path, String data) throws Exception;
+    String createSpecialSequenceNode(CreateMode nodeType, String path, String data, Long ttl) throws Exception;
 
 
     Stat setData(String path, String data) throws Exception;

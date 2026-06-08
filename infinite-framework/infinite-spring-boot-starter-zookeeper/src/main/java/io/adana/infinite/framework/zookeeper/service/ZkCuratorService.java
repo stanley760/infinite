@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.curator.framework.CuratorFramework;
+import org.apache.curator.framework.api.CreateBuilder;
 import org.apache.curator.framework.api.CuratorListener;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.Watcher;
@@ -86,16 +87,19 @@ public class ZkCuratorService implements ZookeeperCuratorApi {
     /**
      * create an ordered node with the special type
      *
-     * @param nodeType znode's type
+     * @param nodeType the type
      * @param path     the path
      * @param data     the data
      * @return {@link java.lang.String}
      */
     @Override
-    public String createSepcialSequenceNode(CreateMode nodeType, String path, String data) throws Exception {
+    public String createSpecialSequenceNode(CreateMode nodeType, String path, String data, Long ttl) throws Exception {
         checkParam(path, data);
-        return curatorFramework.create()
-                .creatingParentsIfNeeded()
+        CreateBuilder builder = curatorFramework.create();
+        if (ttl != null && ttl > 0 && !nodeType.isEphemeral()) {
+            builder.withTtl(ttl);
+        }
+        return builder.creatingParentsIfNeeded()
                 .withProtection()
                 .withMode(nodeType)
                 .forPath(path, data.getBytes(StandardCharsets.UTF_8));

@@ -21,8 +21,8 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
     public CoordinatorStat checkExists(String path) throws Exception {
         // Call new async API and block for result
         KeyValue kv = etcdClient.exists(path)
-            .thenApply(exists -> exists ? etcdClient.get(path).join() : null)
-            .get();
+                .thenApply(exists -> exists ? etcdClient.get(path).join() : null)
+                .get();
         return new EtcdStat(kv);
     }
 
@@ -41,6 +41,11 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
     }
 
     @Override
+    public String createEphemeralSequential(String path, String data, Long ttl) throws Exception {
+        return etcdClient.createEphemeralSequentialNode(path, data, ttl).get();
+    }
+
+    @Override
     public byte[] getData(String path) throws Exception {
         // Call new async API and block for result
         KeyValue kv = etcdClient.get(path).get();
@@ -56,8 +61,8 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
     private record EtcdStat(KeyValue kv) implements CoordinatorStat {
 
         @Override
-            public boolean exists() {
-                return kv != null;
-            }
+        public boolean exists() {
+            return kv != null;
         }
+    }
 }

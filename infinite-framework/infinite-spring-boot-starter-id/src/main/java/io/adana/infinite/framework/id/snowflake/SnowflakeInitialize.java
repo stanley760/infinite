@@ -58,28 +58,28 @@ public class SnowflakeInitialize {
         final String nodePath = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, LeafConstant.LEAF_FOREVER_PATH_PREFIX, leafName, key, LeafConstant.FOREVER_PATH);
         // the file's path.
         final String filePath = LeafConstant.LEAF_SYSTEM_TMP_DIR + leafName + LeafConstant.LEAF_WORKER_ID_DIR;
-        // the ip adress of the current application
+        // the ip address of the current application
         String ip = IpUtil.getIp();
         // the application's port
         String port = environment.getProperty("server.port");
         // check the node is existed or not.if it isn't existed, the stat would be null.
         // otherwise, the node existed in coordinator.
         try {
-                CoordinatorApi.CoordinatorStat stat = coordinator.checkExists(nodePath);
-                CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
-                        .ip(ip)
-                        .port(port)
-                        .nodePath(nodePath)
-                        .filePath(filePath)
-                        .build();
-                if (stat == null || !stat.exists()) {
-                    // coordinator startup in first time.
-                    rootNode = createRootNode(ip, port, nodePath, filePath);
-                } else {
-                    // update workerId with the existed node.
-                    updateByRootNode(rootNode);
-                }
-                return rootNode;
+            CoordinatorApi.CoordinatorStat stat = coordinator.checkExists(nodePath);
+            CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
+                    .ip(ip)
+                    .port(port)
+                    .nodePath(nodePath)
+                    .filePath(filePath)
+                    .build();
+            if (stat == null || !stat.exists()) {
+                // coordinator startup in first time.
+                rootNode = createRootNode(ip, port, nodePath, filePath);
+            } else {
+                // update workerId with the existed node.
+                updateByRootNode(rootNode);
+            }
+            return rootNode;
         } catch (Exception e) {
             log.error("it errors in starting coordinator's node is ", e);
             return loadWorkerIdByFile(ip, port, nodePath, filePath);
@@ -217,7 +217,7 @@ public class SnowflakeInitialize {
     private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath) throws Exception {
         // the data of endpoint
         String data = buildData(ip, port);
-        String coordinatorNodeAddress = coordinator.createPersistentSequential(nodePath, data);
+        String coordinatorNodeAddress = coordinator.createEphemeralSequential(nodePath, data, 5000L);
 
         return CurrentWorkerVO.builder()
                 .zkNodeAddress(coordinatorNodeAddress)
