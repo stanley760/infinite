@@ -53,12 +53,12 @@ public class ZookeeperCoordinatorAdapter implements CoordinatorApi {
         zookeeperCuratorApi.setData(path, data);
     }
 
-    private static class ZookeeperStat implements CoordinatorStat {
-        private final Stat stat;
+    @Override
+    public void deleteNode(String path) throws Exception {
+        zookeeperCuratorApi.deleteNode(path);
+    }
 
-        ZookeeperStat(Stat stat) {
-            this.stat = stat;
-        }
+    private record ZookeeperStat(Stat stat) implements CoordinatorStat {
 
         @Override
         public boolean exists() {

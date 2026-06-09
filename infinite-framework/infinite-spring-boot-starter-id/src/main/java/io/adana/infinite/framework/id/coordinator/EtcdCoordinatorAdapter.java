@@ -58,6 +58,11 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
         etcdClient.put(path, data).get();
     }
 
+    @Override
+    public void deleteNode(String path) throws Exception {
+        etcdClient.delete(path).get();
+    }
+
     private record EtcdStat(KeyValue kv) implements CoordinatorStat {
 
         @Override

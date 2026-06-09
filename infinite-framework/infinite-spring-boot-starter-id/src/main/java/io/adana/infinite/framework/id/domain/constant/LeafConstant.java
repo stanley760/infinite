@@ -17,6 +17,24 @@ public class LeafConstant {
     public static final String FOREVER_PATH = "forever";
     public static final String LEAF_SYSTEM_TMP_DIR = System.getProperty("java.io.tmpdir");
     public static final String LEAF_WORKER_ID_DIR = "/leafconf/{ip}/{port}/workerId.properties";
+
+    /**
+     * Default threshold in milliseconds for determining a node is expired.
+     * If the node's currentTime has not been updated beyond this threshold,
+     * the instance is considered offline and the node can be reclaimed.
+     * Default: 30 seconds (30000ms).
+     * This should be significantly larger than the heartbeat interval (3s)
+     * to avoid false positives during temporary network hiccups.
+     */
+    public static final long DEFAULT_NODE_EXPIRED_THRESHOLD_MS = 30_000L;
+    /**
+     * Segment mode constants
+     */
+    public static final String SEGMENT_MODE_PATH_PREFIX = "/segment";
+    public static final String DEFAULT_SEGMENT_STEP = "1000";
+    public static final double SEGMENT_THRESHOLD = 0.9; // 90% threshold
+    public static final int MAX_BATCH_SIZE = 10000;
+    public static final String LEAF_ALLOC_TABLE = "leaf_alloc";
     private static final long WORKER_ID_BITS = 10L;
     /**
      * 最大能够分配的workerId =1023

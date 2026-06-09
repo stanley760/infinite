@@ -105,7 +105,12 @@ public enum DistributedIdException implements ResultCode {
     /**
      * Segment overflow
      */
-    SEGMENT_OVERFLOW(ResultCodeEnum.SYSTEM_ERROR.getCode(), "Segment overflow exception");
+    SEGMENT_OVERFLOW(ResultCodeEnum.SYSTEM_ERROR.getCode(), "Segment overflow exception"),
+
+    /**
+     * Failed to reclaim expired worker nodes
+     */
+    RECLAIM_EXPIRED_NODE_FAILED(ResultCodeEnum.SYSTEM_ERROR.getCode(), "Failed to reclaim expired worker node");
 
 
     private final int code;

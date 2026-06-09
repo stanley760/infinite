@@ -64,6 +64,14 @@ public interface CoordinatorApi {
     void setData(String path, String data) throws Exception;
 
     /**
+     * Delete a node
+     *
+     * @param path the node path to delete
+     * @throws Exception if deletion fails
+     */
+    void deleteNode(String path) throws Exception;
+
+    /**
      * Stat information for a node
      */
     interface CoordinatorStat {

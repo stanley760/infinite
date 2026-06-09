@@ -74,4 +74,15 @@ public class LeafProperties {
      */
     @Value("${leaf.coordinator.lease.ttl:30}")
     private Long leaseTtl;
+
+    /**
+     * Threshold in milliseconds for determining an inactive worker node.
+     * If a node's last reported currentTime is older than this threshold,
+     * the corresponding instance is considered offline and the node can be reclaimed.
+     * Should be significantly larger than the heartbeat interval (3s) to avoid
+     * false positives during temporary network hiccups.
+     * Default: 30000ms (30 seconds)
+     */
+    @Value("${leaf.snowflake.node-expired-threshold-ms:30000}")
+    private Long nodeExpiredThresholdMs;
 }

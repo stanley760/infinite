@@ -133,6 +133,25 @@ public class SnowflakeInitialize {
         // get all children nodes from the node of given path.
         List<String> childrenNode = coordinator.getChildren(nodePath);
         Asserts.isFalse(CollectionUtils.isEmpty(childrenNode)).throwException(DistributedIdException.LOAD_CHILDREN_NODES_FAILED);
+
+        // reclaim expired worker nodes before assigning workerId.
+        // this ensures that workerIds from offline instances are recycled.
+        reclaimExpiredNodes(nodePath, childrenNode);
+
+        // after reclaiming, re-fetch children nodes as some may have been deleted.
+        childrenNode = coordinator.getChildren(nodePath);
+        if (CollectionUtils.isEmpty(childrenNode)) {
+            // all nodes were reclaimed, treat as first-time startup
+            CurrentWorkerVO workerVo = createSpecialNode(workerVO.getIp(), workerVO.getPort(), nodePath);
+            String coordinatorNodeAddress = workerVo.getZkNodeAddress();
+            int newWorkerId = parseWorkerIdFromNodePath(coordinatorNodeAddress);
+            workerVO.setWorkerId(newWorkerId);
+            workerVO.setZkNodeAddress(coordinatorNodeAddress);
+            scheduledUploadData(workerVO);
+            storeLocalWorkerId(workerVO);
+            return;
+        }
+
         // set the value into the map.
         childrenNode.forEach(node -> {
             String[] key = node.split(SymbolConstant.SYMBOL_DASH);
@@ -158,14 +177,66 @@ public class SnowflakeInitialize {
             String ip = workerVO.getIp();
             String port = workerVO.getPort();
 
-            // the workerId isn't existed in deed.
+            // the workerid isn't existed in deed.
             CurrentWorkerVO workerVo = createSpecialNode(ip, port, nodePath);
             String coordinatorNodeAddress = workerVo.getZkNodeAddress();
-            String[] nodePaths = coordinatorNodeAddress.split(SymbolConstant.SYMBOL_DASH);
-            int newWorkerId = Integer.parseInt(nodePaths[1]);
+            int newWorkerId = parseWorkerIdFromNodePath(coordinatorNodeAddress);
             workerVO.setWorkerId(newWorkerId);
             workerVO.setZkNodeAddress(coordinatorNodeAddress);
         }
+    }
+
+    /**
+     * Reclaim expired worker nodes whose heartbeat has timed out.
+     * A node is considered expired if its last reported currentTime
+     * is older than the configured threshold.
+     *
+     * @param nodePath     the parent node path
+     * @param childrenNode the list of child node names
+     */
+    private void reclaimExpiredNodes(String nodePath, List<String> childrenNode) {
+        long expiredThresholdMs = getExpiredThresholdMs();
+        long now = System.currentTimeMillis();
+
+        for (String child : childrenNode) {
+            String fullPath = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, child);
+            try {
+                byte[] data = coordinator.getData(fullPath);
+                if (data == null || data.length == 0) {
+                    log.warn("node {} has no data, skipping reclaim check", fullPath);
+                    continue;
+                }
+                EndPoint endPoint = parseData(new String(data));
+                if (endPoint == null || endPoint.getCurrentTime() == null) {
+                    log.warn("node {} has invalid data, skipping reclaim check", fullPath);
+                    continue;
+                }
+                long elapsed = now - endPoint.getCurrentTime();
+                if (elapsed > expiredThresholdMs) {
+                    // the instance is considered offline, reclaim the node.
+                    log.info("reclaiming expired node: {}, ip: {}, port: {}, lastHeartbeat: {}ms ago (threshold: {}ms)",
+                            fullPath, endPoint.getIp(), endPoint.getPort(), elapsed, expiredThresholdMs);
+                    coordinator.deleteNode(fullPath);
+                    log.info("successfully reclaimed expired node: {}, workerId will be available for reuse", fullPath);
+                }
+            } catch (Exception e) {
+                log.error("failed to reclaim expired node: {}, error: {}", fullPath, e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Get the expired threshold in milliseconds.
+     * Falls back to the default constant if not configured.
+     *
+     * @return the threshold in milliseconds
+     */
+    private long getExpiredThresholdMs() {
+        Long configured = leafProperties.getNodeExpiredThresholdMs();
+        if (configured != null && configured > 0) {
+            return configured;
+        }
+        return LeafConstant.DEFAULT_NODE_EXPIRED_THRESHOLD_MS;
     }
 
     private Boolean checkInitTimeStamp(String coordinatorAddress) throws Exception {
@@ -190,7 +261,7 @@ public class SnowflakeInitialize {
         int workerId = 0;
         long lastTime = 0;
         // get the address of coordinatorNode.
-        // the path: /snowflake/xxx/key/forver/ip:port-
+        // the path: /snowflake/xxx/key/forever/ip:port-
         CurrentWorkerVO workerVo = createSpecialNode(ip, port, nodePath);
         // assemble the object CurrentWorkerVO
         workerVo.setWorkerId(workerId);
@@ -249,6 +320,19 @@ public class SnowflakeInitialize {
     }
 
     /**
+     * Parse workerId from the coordinator node address.
+     * The node address format is: {nodePath}/{ip}:{port}-{workerId}-{timestamp}-{uuid}
+     * or for ZooKeeper sequential nodes: {nodePath}/{ip}:{port}-{sequence}
+     *
+     * @param nodeAddress the full coordinator node address
+     * @return the workerId
+     */
+    private int parseWorkerIdFromNodePath(String nodeAddress) {
+        String[] nodePaths = nodeAddress.split(SymbolConstant.SYMBOL_DASH);
+        return Integer.parseInt(nodePaths[1]);
+    }
+
+    /**
      * update the data and set the new value to the CurrentWorkerVO
      *
      * @param workerVo CurrentWorkerVO
@@ -293,7 +377,7 @@ public class SnowflakeInitialize {
                     writeDataToFile(workerId, file);
                 }
             } catch (IOException e) {
-                log.error("craete workerId conf file error", e);
+                log.error("create workerId conf file error", e);
                 throw new ServerException(e.getMessage());
             }
         } else {
