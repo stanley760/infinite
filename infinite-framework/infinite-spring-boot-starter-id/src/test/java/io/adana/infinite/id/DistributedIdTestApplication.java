@@ -57,7 +57,7 @@ public class DistributedIdTestApplication {
 
     @Test
     public void generateIdWithPrefix() {
-        BaseResponse<String> user = distributedIdApi.getNextId("U", "user");
+        BaseResponse<String> user = distributedIdApi.getNextId("P", "product");
         log.info(JacksonUtil.toJsonString(user));
     }
 

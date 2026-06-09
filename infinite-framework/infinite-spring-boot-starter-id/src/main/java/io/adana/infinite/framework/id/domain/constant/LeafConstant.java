@@ -2,9 +2,9 @@ package io.adana.infinite.framework.id.domain.constant;
 
 /**
  * @author sakura
+ * @version 1.0
  * @description:
  * @date 2022-12-28 9:21
- * @version 1.0
  */
 public class LeafConstant {
 
@@ -26,15 +26,6 @@ public class LeafConstant {
     public static final long WORKER_ID_SHIFT = SEQUENCE_BITS;
     public static final long TIMESTAMP_LEFT_SHIFT = SEQUENCE_BITS + WORKER_ID_BITS;
     public static final long SEQUENCE_MASK = ~(-1L << SEQUENCE_BITS);
-
-    /**
-     * Segment mode constants
-     */
-    public static final String SEGMENT_MODE_PATH_PREFIX = "/segment";
-    public static final String DEFAULT_SEGMENT_STEP = "1000";
-    public static final double SEGMENT_THRESHOLD = 0.9; // 90% threshold
-    public static final int MAX_BATCH_SIZE = 10000;
-    public static final String LEAF_ALLOC_TABLE = "leaf_alloc";
 
     private LeafConstant() {
         // do nothing.

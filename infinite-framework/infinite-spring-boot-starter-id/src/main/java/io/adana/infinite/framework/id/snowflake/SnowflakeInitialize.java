@@ -141,11 +141,11 @@ public class SnowflakeInitialize {
         });
         // get the address of the special node.
         String url = String.join(SymbolConstant.SYMBOL_COLON, workerVO.getIp(), workerVO.getPort());
-        // get the workerid matching by the struct of map.
+        // get the workerId matching by the struct of map.
         Integer workerId = nodeMap.get(url);
 
         if (workerId != null) {
-            // the workerid existed from the map.
+            // the workerId existed from the map.
             String nodeStr = realMap.get(url);
             String coordinatorAddress = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, nodeStr);
             Asserts.isTrue(checkInitTimeStamp(coordinatorAddress)).throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
@@ -158,7 +158,7 @@ public class SnowflakeInitialize {
             String ip = workerVO.getIp();
             String port = workerVO.getPort();
 
-            // the workerid isn't existed in deed.
+            // the workerId isn't existed in deed.
             CurrentWorkerVO workerVo = createSpecialNode(ip, port, nodePath);
             String coordinatorNodeAddress = workerVo.getZkNodeAddress();
             String[] nodePaths = coordinatorNodeAddress.split(SymbolConstant.SYMBOL_DASH);
@@ -217,7 +217,7 @@ public class SnowflakeInitialize {
     private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath) throws Exception {
         // the data of endpoint
         String data = buildData(ip, port);
-        String coordinatorNodeAddress = coordinator.createEphemeralSequential(nodePath, data, 5000L);
+        String coordinatorNodeAddress = coordinator.createPersistentSequential(nodePath, data);
 
         return CurrentWorkerVO.builder()
                 .zkNodeAddress(coordinatorNodeAddress)
