@@ -122,10 +122,10 @@ public class User {
 
         // 发布用户创建事件
         user.addDomainEvent(new UserCreatedEvent(
-            userId.getValue(),
-            username.getValue(),
-            userNo,
-            LocalDateTime.now()
+                userId.getValue(),
+                username.getValue(),
+                userNo,
+                LocalDateTime.now()
         ));
 
         return user;
@@ -136,8 +136,8 @@ public class User {
     /**
      * 修改密码
      *
-     * @param oldPassword         旧密码
-     * @param newPassword         新密码
+     * @param oldPassword       旧密码
+     * @param newPassword       新密码
      * @param encryptionService 密码加密服务
      */
     public void changePassword(String oldPassword, String newPassword,
@@ -151,16 +151,16 @@ public class User {
 
         // 发布密码变更事件
         addDomainEvent(new PasswordChangedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                LocalDateTime.now()
         ));
     }
 
     /**
      * 重置密码（管理员操作）
      *
-     * @param newPassword         新密码
+     * @param newPassword       新密码
      * @param encryptionService 密码加密服务
      */
     public void resetPassword(String newPassword, PasswordEncryptionService encryptionService) {
@@ -169,9 +169,9 @@ public class User {
 
         // 发布密码重置事件
         addDomainEvent(new PasswordChangedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                LocalDateTime.now()
         ));
     }
 
@@ -191,11 +191,11 @@ public class User {
 
         // 发布状态变更事件
         addDomainEvent(new UserStatusChangedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            oldStatus,
-            newStatus,
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                oldStatus,
+                newStatus,
+                LocalDateTime.now()
         ));
     }
 
@@ -272,9 +272,9 @@ public class User {
 
         // 发布用户更新事件
         addDomainEvent(new UserUpdatedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                LocalDateTime.now()
         ));
     }
 
@@ -289,9 +289,9 @@ public class User {
 
         // 发布用户更新事件
         addDomainEvent(new UserUpdatedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                LocalDateTime.now()
         ));
     }
 
@@ -307,10 +307,10 @@ public class User {
 
         // 发布用户登录事件
         addDomainEvent(new UserLoggedInEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            loginIp,
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                loginIp,
+                LocalDateTime.now()
         ));
     }
 
@@ -320,6 +320,16 @@ public class User {
      * @param roleId 角色ID
      */
     public void assignRole(Long roleId) {
+        assignRole(roleId, null);
+    }
+
+    /**
+     * 分配角色（含操作者信息）
+     *
+     * @param roleId     角色ID
+     * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
+     */
+    public void assignRole(Long roleId, Long operatorId) {
         if (roleId == null) {
             throw new IllegalArgumentException("RoleId cannot be null");
         }
@@ -328,12 +338,12 @@ public class User {
         if (this.roles.add(userRole)) {
             this.updateTime = LocalDateTime.now();
 
-            // 发布角色分配事件
+            // 发布角色分配事件（含操作者信息，用于审计日志）
             addDomainEvent(new UserRoleAssignedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                roleId,
-                LocalDateTime.now()
+                    this.userId.getValue(),
+                    this.username.getValue(),
+                    roleId,
+                    LocalDateTime.now()
             ));
         }
     }
@@ -348,8 +358,22 @@ public class User {
             return;
         }
 
+        assignRoles(roleIds, null);
+    }
+
+    /**
+     * 批量分配角色（含操作者信息）
+     *
+     * @param roleIds    角色ID列表
+     * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
+     */
+    public void assignRoles(List<Long> roleIds, Long operatorId) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return;
+        }
+
         for (Long roleId : roleIds) {
-            assignRole(roleId);
+            assignRole(roleId, operatorId);
         }
     }
 
@@ -390,9 +414,9 @@ public class User {
         this.departments.clear();
 
         UserDepartment userDepartment = new UserDepartment(
-            this.userId.getValue(),
-            deptId,
-            isPrimary
+                this.userId.getValue(),
+                deptId,
+                isPrimary
         );
         this.departments.add(userDepartment);
         this.updateTime = LocalDateTime.now();
@@ -412,10 +436,10 @@ public class User {
 
         // 发布用户删除事件
         addDomainEvent(new UserDeletedEvent(
-            this.userId.getValue(),
-            this.username.getValue(),
-            deletorId,
-            LocalDateTime.now()
+                this.userId.getValue(),
+                this.username.getValue(),
+                deletorId,
+                LocalDateTime.now()
         ));
     }
 
@@ -457,8 +481,8 @@ public class User {
      */
     public List<Long> getRoleIds() {
         return this.roles.stream()
-            .map(UserRole::getRoleId)
-            .collect(Collectors.toList());
+                .map(UserRole::getRoleId)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -468,10 +492,10 @@ public class User {
      */
     public Long getPrimaryDeptId() {
         return this.departments.stream()
-            .filter(UserDepartment::getIsPrimary)
-            .findFirst()
-            .map(UserDepartment::getDeptId)
-            .orElse(null);
+                .filter(UserDepartment::getIsPrimary)
+                .findFirst()
+                .map(UserDepartment::getDeptId)
+                .orElse(null);
     }
 
     // ===== 领域事件管理 =====
@@ -485,7 +509,7 @@ public class User {
 
     public List<Object> getDomainEvents() {
         return this.domainEvents != null ?
-            new ArrayList<>(this.domainEvents) : Collections.emptyList();
+                new ArrayList<>(this.domainEvents) : Collections.emptyList();
     }
 
     public void clearDomainEvents() {

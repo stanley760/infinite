@@ -1,5 +1,6 @@
 package io.adana.infinite.system.rpc.impl;
 
+import io.adana.infinite.system.api.user.UserRpcApi;
 import io.adana.infinite.system.application.converter.UserResponseConverter;
 import io.adana.infinite.system.application.service.UserCommandService;
 import io.adana.infinite.system.application.service.UserQueryService;
@@ -14,7 +15,6 @@ import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
-import io.adana.infinite.system.service.UserRpcService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
         loadbalance = LoadbalanceRules.ROUND_ROBIN
 )
 @RequiredArgsConstructor
-public class UserRpcServiceImpl implements UserRpcService {
+public class UserRpcServiceImpl implements UserRpcApi {
 
     private final UserCommandService userCommandService;
     private final UserQueryService userQueryService;

@@ -9,11 +9,25 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * 用户领域事件发布器
+ * 用户领域事件日志记录与扩展桥接
  * <p>
- * 负责在事务提交后将领域事件发布到 Spring 事件总线
- * 实际的事件消费由 domain/event/handler 中的处理器完成
- * </p>
+ * 事件流：
+ * <pre>
+ * 聚合根.addDomainEvent(event)
+ *   → UserRepositoryImpl.save() 提取事件并调用 applicationEventPublisher.publishEvent()
+ *   → Spring 事件总线分发
+ *     → @EventListener (同步处理，如 UserRoleAssignedEventHandler)
+ *     → @TransactionalEventListener(AFTER_COMMIT) (事务提交后处理，如本类)
+ * </pre>
+ * <p>
+ * 本类的职责：
+ * <ul>
+ *   <li>事务提交后记录事件日志（审计追踪）</li>
+ *   <li>未来可扩展：将事件转发到消息队列（Kafka/RocketMQ）供跨微服务消费</li>
+ * </ul>
+ * <p>
+ * 注意：本类 NOT 负责事件的"发布"——发布由 UserRepositoryImpl 中的
+ * publishDomainEvents() 完成。本类只是 Spring 事件总线的一个消费者。
  */
 @Slf4j
 @Component
@@ -22,68 +36,45 @@ public class UserEventPublisher {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    // ==================== 事件发布（事务提交后） ====================
+    // ==================== 事件日志记录（事务提交后） ====================
 
-    /**
-     * 发布用户创建事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserCreatedEvent(UserCreatedEvent event) {
+    public void onUserCreated(UserCreatedEvent event) {
         log.info("[Event] UserCreated: userId={}, username={}, userNo={}",
             event.getUserId(), event.getUsername(), event.getUserNo());
-        // 事件会自动路由到 @EventListener 注解的处理器
-        // 如需发送到消息队列，可在此处添加
-        // messageQueueService.send("user.created", event);
+        // 扩展点：messageQueueService.send("user.created", event);
     }
 
-    /**
-     * 发布用户更新事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserUpdatedEvent(UserUpdatedEvent event) {
+    public void onUserUpdated(UserUpdatedEvent event) {
         log.info("[Event] UserUpdated: userId={}", event.getUserId());
     }
 
-    /**
-     * 发布用户删除事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserDeletedEvent(UserDeletedEvent event) {
+    public void onUserDeleted(UserDeletedEvent event) {
         log.info("[Event] UserDeleted: userId={}, deletorId={}",
             event.getUserId(), event.getDeletorId());
     }
 
-    /**
-     * 发布用户状态变更事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserStatusChangedEvent(UserStatusChangedEvent event) {
+    public void onUserStatusChanged(UserStatusChangedEvent event) {
         log.info("[Event] UserStatusChanged: userId={}, {} -> {}",
             event.getUserId(), event.getOldStatus(), event.getNewStatus());
     }
 
-    /**
-     * 发布用户登录事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserLoggedInEvent(UserLoggedInEvent event) {
+    public void onUserLoggedIn(UserLoggedInEvent event) {
         log.info("[Event] UserLoggedIn: userId={}, loginIp={}",
             event.getUserId(), event.getLoginIp());
     }
 
-    /**
-     * 发布密码变更事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishPasswordChangedEvent(PasswordChangedEvent event) {
+    public void onPasswordChanged(PasswordChangedEvent event) {
         log.info("[Event] PasswordChanged: userId={}", event.getUserId());
     }
 
-    /**
-     * 发布用户角色分配事件
-     */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void publishUserRoleAssignedEvent(UserRoleAssignedEvent event) {
+    public void onUserRoleAssigned(UserRoleAssignedEvent event) {
         log.info("[Event] UserRoleAssigned: userId={}, roleId={}",
             event.getUserId(), event.getRoleId());
     }

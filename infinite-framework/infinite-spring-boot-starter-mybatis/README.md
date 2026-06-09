@@ -17,13 +17,10 @@ MyBatis-Flex 增强模块，集成了 infinite-spring-boot-starter-id 的分布�
 在 `pom.xml` 中添加依赖：
 
 ```xml
+
 <dependency>
     <groupId>io.adana</groupId>
     <artifactId>infinite-spring-boot-starter-mybatis</artifactId>
-</dependency>
-<dependency>
-    <groupId>io.adana</groupId>
-    <artifactId>infinite-spring-boot-starter-id</artifactId>
 </dependency>
 ```
 
@@ -36,14 +33,14 @@ import com.mybatisflex.core.keygen.KeyType;
 
 @Table("user")
 public class User {
-    
+
     // 使用自定义的分布式 ID 生成器
     @Id(keyType = KeyType.Generator, value = "definedId")
     private Long id;
-    
+
     private String username;
     private String email;
-    
+
     // getters and setters...
 }
 ```
@@ -58,10 +55,10 @@ import com.mybatisflex.annotation.Table;
 
 @Table("user")
 public class User extends BaseEntity<User> {
-    
+
     private String username;
     private String email;
-    
+
     // id 字段已在 BaseEntity 中定义
     // getters and setters...
 }
@@ -70,6 +67,7 @@ public class User extends BaseEntity<User> {
 ### 4. 使用 Mapper 进行插入
 
 ```java
+
 @Autowired
 private UserMapper userMapper;
 
@@ -77,11 +75,11 @@ public void createUser() {
     User user = new User();
     user.setUsername("test");
     user.setEmail("test@example.com");
-    
+
     // 插入时会自动生成分布式 ID
     // ID 生成器会根据 @Table 注解中的表名（如 "user"）作为 key 生成 ID
     userMapper.insert(user);
-    
+
     // 插入后可以获取生成的 ID
     Long generatedId = user.getId();
     System.out.println("Generated ID: " + generatedId);
@@ -95,6 +93,7 @@ public void createUser() {
 ID 生成器会自动从实体类的 `@Table` 注解中提取表名作为 ID 生成的 key：
 
 ```java
+
 @Table("t_user")  // 使用 "t_user" 作为 ID 生成的 key
 public class User extends BaseEntity<User> {
     private String username;
@@ -119,6 +118,7 @@ public class Order extends BaseEntity<Order> {
 默认注册的 ID 生成器名称为 `definedId`，在 `@Id` 注解中通过 `value` 属性引用：
 
 ```java
+
 @Id(keyType = KeyType.Generator, value = "definedId")
 private Long id;
 ```
@@ -128,9 +128,10 @@ private Long id;
 如果需要自定义 MyBatis-Flex 的其他配置，可以实现 `MyBatisFlexCustomizer` 接口：
 
 ```java
+
 @Configuration
 public class CustomMybatisFlexConfig implements MyBatisFlexCustomizer {
-    
+
     @Override
     public void customize(FlexGlobalConfig globalConfig) {
         // 自定义配置
@@ -145,7 +146,8 @@ public class CustomMybatisFlexConfig implements MyBatisFlexCustomizer {
 
 1. `MybatisFlexIdGeneratorConfig` - 实现 `MyBatisFlexCustomizer` 接口，在 Spring 容器启动后注册 ID 生成器
 2. `DefinedIdGenerator` - 实现 `IKeyGenerator` 接口，调用 `DistributedIdApi` 生成分布式 ID
-3. Spring Boot 自动配置 - 通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 自动加载配置类
+3. Spring Boot 自动配置 - 通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
+   自动加载配置类
 
 ## 注意事项
 
@@ -211,6 +213,7 @@ your-module/
 3. 同一目录下的脚本按文件名字母顺序执行
 
 建议使用数字前缀命名文件以控制执行顺序，例如：
+
 - `01_create_user_table.sql`
 - `02_create_role_table.sql`
 - `03_create_menu_table.sql`
@@ -223,26 +226,26 @@ infinite:
     sql:
       # 是否启用（默认 false）
       enabled: true
-      
+
       # 遇到错误是否继续（默认 false）
       continue-on-error: false
-      
+
       # 是否允许重新执行已修改的脚本（默认 false）
       # true: 如果脚本内容变化，会重新执行
       # false: 如果脚本内容变化，会报错并跳过
       allow-modified: false
-      
+
       # SQL 文件编码（默认 UTF-8）
       encoding: UTF-8
-      
+
       # SQL 语句分隔符（默认 ;）
       separator: ;
-      
+
       # Schema 脚本位置（可配置多个）
       schema-locations:
         - classpath*:db/schema/**/*.sql
         - classpath*:sql/ddl/**/*.sql
-      
+
       # Data 脚本位置（可配置多个）
       data-locations:
         - classpath*:db/data/**/*.sql
@@ -254,16 +257,17 @@ infinite:
 系统会自动创建 `infinite_sql_script_history` 表来记录脚本执行历史：
 
 ```sql
-CREATE TABLE `infinite_sql_script_history` (
-    `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
-    `script_name` VARCHAR(255) NOT NULL COMMENT '脚本文件名',
-    `script_path` VARCHAR(500) NOT NULL COMMENT '脚本路径',
-    `script_type` VARCHAR(20) NOT NULL COMMENT '脚本类型：SCHEMA/DATA',
-    `checksum` VARCHAR(64) NOT NULL COMMENT '脚本内容校验和(MD5)',
-    `executed_time` DATETIME NOT NULL COMMENT '执行时间',
-    `execution_time_ms` BIGINT NOT NULL COMMENT '执行耗时(毫秒)',
-    `success` TINYINT(1) NOT NULL COMMENT '是否成功：0-失败，1-成功',
-    `error_message` TEXT COMMENT '错误信息',
+CREATE TABLE `infinite_sql_script_history`
+(
+    `id`                BIGINT AUTO_INCREMENT PRIMARY KEY,
+    `script_name`       VARCHAR(255) NOT NULL COMMENT '脚本文件名',
+    `script_path`       VARCHAR(500) NOT NULL COMMENT '脚本路径',
+    `script_type`       VARCHAR(20)  NOT NULL COMMENT '脚本类型：SCHEMA/DATA',
+    `checksum`          VARCHAR(64)  NOT NULL COMMENT '脚本内容校验和(MD5)',
+    `executed_time`     DATETIME     NOT NULL COMMENT '执行时间',
+    `execution_time_ms` BIGINT       NOT NULL COMMENT '执行耗时(毫秒)',
+    `success`           TINYINT(1) NOT NULL COMMENT '是否成功：0-失败，1-成功',
+    `error_message`     TEXT COMMENT '错误信息',
     UNIQUE KEY `uk_script_name` (`script_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
@@ -286,11 +290,12 @@ ORDER BY executed_time DESC;
 
 #### Q1: 脚本会重复执行吗？
 
-A: 不会。每个脚本只会执行一次，系统会记录已执行的脚本。后续启动时会自动跳过已执行的脚本。
+A: 不会。每x个脚本只会执行一次，系统会记录已执行的脚本。后续启动时会自动跳过已执行的脚本。
 
 #### Q2: 会清空已有数据吗？
 
-A: 不会。系统只执行未执行过的脚本，不会清空或删除已有数据。建议在脚本中使用 `CREATE TABLE IF NOT EXISTS` 和 `INSERT IGNORE` 等幂等语句。
+A: 不会。系统只执行未执行过的脚本，不会清空或删除已有数据。建议在脚本中使用 `CREATE TABLE IF NOT EXISTS` 和 `INSERT IGNORE`
+等幂等语句。
 
 #### Q3: 如果修改了已执行的脚本怎么办？
 
@@ -301,7 +306,9 @@ A: 默认情况下，系统会检测到脚本内容变化并报错。如果需�
 A: 查询 `infinite_sql_script_history` 表：
 
 ```sql
-SELECT * FROM infinite_sql_script_history WHERE success = 1;
+SELECT *
+FROM infinite_sql_script_history
+WHERE success = 1;
 ```
 
 #### Q5: 如何强制重新执行某个脚本？
@@ -309,7 +316,9 @@ SELECT * FROM infinite_sql_script_history WHERE success = 1;
 A: 从历史表中删除该脚本的记录：
 
 ```sql
-DELETE FROM infinite_sql_script_history WHERE script_name = '01_user_table.sql';
+DELETE
+FROM infinite_sql_script_history
+WHERE script_name = '01_user_table.sql';
 ```
 
 然后重启应用，该脚本会重新执行。

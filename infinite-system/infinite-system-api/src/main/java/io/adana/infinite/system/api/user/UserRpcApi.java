@@ -1,13 +1,6 @@
-package io.adana.infinite.system.service;
+package io.adana.infinite.system.api.user;
 
-import io.adana.infinite.system.dto.command.UserBatchDeleteCommand;
-import io.adana.infinite.system.dto.command.UserCreateCommand;
-import io.adana.infinite.system.dto.command.UserDeleteCommand;
-import io.adana.infinite.system.dto.command.UserPasswordChangeCommand;
-import io.adana.infinite.system.dto.command.UserRoleAssignCommand;
-import io.adana.infinite.system.dto.command.UserStatusChangeCommand;
-import io.adana.infinite.system.dto.command.UserUpdateCommand;
-import io.adana.infinite.system.dto.query.UserDetailQuery;
+import io.adana.infinite.system.dto.command.*;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
@@ -30,7 +23,7 @@ import java.util.List;
  * @author infinite
  * @since 1.0.0
  */
-public interface UserRpcService {
+public interface UserRpcApi {
 
     // ==================== 查询操作 ====================
 
@@ -173,7 +166,7 @@ public interface UserRpcService {
     /**
      * 重置用户密码
      *
-     * @param userId  用户ID
+     * @param userId      用户ID
      * @param newPassword 新密码
      */
     void resetPassword(Long userId, String newPassword);

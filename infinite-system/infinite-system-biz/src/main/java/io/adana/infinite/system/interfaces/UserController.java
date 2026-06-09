@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,7 +27,6 @@ import java.util.List;
  * 用户控制器
  * <p>
  * 提供用户管理的RESTful API接口
- * 基于 yudao-cloud 的用户功能实现
  * </p>
  */
 @Slf4j
@@ -46,6 +46,7 @@ public class UserController {
      */
     @PostMapping
     @Operation(summary = "创建用户")
+    @PreAuthorize("@ss.hasPermission('system::user:create')")
     public UserResponse createUser(@Valid @RequestBody UserCreateCommand command) {
         log.info("REST request to create user: {}", command.getUsername());
         return userCommandService.createUser(command);
@@ -56,6 +57,7 @@ public class UserController {
      */
     @PutMapping("/{userId}")
     @Operation(summary = "更新用户")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
     public UserResponse updateUser(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Valid @RequestBody UserUpdateCommand command) {
@@ -69,6 +71,7 @@ public class UserController {
      */
     @DeleteMapping("/{userId}")
     @Operation(summary = "删除用户")
+    @PreAuthorize("@ss.hasPermission('system::user:delete')")
     public void deleteUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to delete user: {}", userId);
@@ -80,6 +83,7 @@ public class UserController {
      */
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除用户")
+    @PreAuthorize("@ss.hasPermission('system::user:delete')")
     public void deleteUsers(@RequestBody List<Long> userIds) {
         log.info("REST request to batch delete users: {}", userIds.size());
         userCommandService.deleteUsers(userIds, null, null);
@@ -92,6 +96,7 @@ public class UserController {
      */
     @PostMapping("/page")
     @Operation(summary = "分页查询用户")
+    @PreAuthorize("@ss.hasPermission('system::user:query')")
     public UserPageResponse queryUserPage(@RequestBody UserPageQuery query) {
         log.info("REST request to query user page");
         return userQueryService.queryUserPage(query);
@@ -102,6 +107,7 @@ public class UserController {
      */
     @GetMapping("/{userId}")
     @Operation(summary = "查询用户详情")
+    @PreAuthorize("@ss.hasPermission('system::user:query')")
     public UserDetailResponse queryUserDetail(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to query user detail: {}", userId);
@@ -148,6 +154,7 @@ public class UserController {
      */
     @PutMapping("/{userId}/password/reset")
     @Operation(summary = "重置密码")
+    @PreAuthorize("@ss.hasPermission('system::user:update-pwd')")
     public void resetPassword(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Parameter(description = "新密码") @RequestParam String newPassword) {
@@ -162,6 +169,7 @@ public class UserController {
      */
     @PutMapping("/{userId}/status")
     @Operation(summary = "变更用户状态")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void changeStatus(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Valid @RequestBody UserStatusChangeCommand command) {
@@ -175,6 +183,7 @@ public class UserController {
      */
     @PutMapping("/{userId}/enable")
     @Operation(summary = "启用用户")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void enableUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to enable user: {}", userId);
@@ -189,6 +198,7 @@ public class UserController {
      */
     @PutMapping("/{userId}/disable")
     @Operation(summary = "禁用用户")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void disableUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to disable user: {}", userId);
@@ -203,6 +213,7 @@ public class UserController {
      */
     @PutMapping("/{userId}/lock")
     @Operation(summary = "锁定用户")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void lockUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to lock user: {}", userId);
@@ -225,7 +236,6 @@ public class UserController {
         log.info("REST request to assign roles to user: {}", userId);
         userCommandService.assignRole(userId, roleIds, null);
     }
-
 
 
 }

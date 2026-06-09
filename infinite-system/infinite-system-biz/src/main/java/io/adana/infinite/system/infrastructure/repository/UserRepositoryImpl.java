@@ -9,6 +9,7 @@ import io.adana.infinite.system.infrastructure.mapper.UserMapper;
 import io.adana.infinite.system.domain.po.UserEntity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,7 +20,15 @@ import java.util.stream.Collectors;
  * 用户仓储实现
  * <p>
  * 实现用户聚合根的持久化操作
- * </p>
+ * <p>
+ * DDD 仓储的职责：
+ * <ul>
+ *   <li>聚合根的持久化（insert/update）</li>
+ *   <li>聚合根的重建（从 PO 转换为领域模型）</li>
+ *   <li>领域事件的提取与发布（聚合根内部事件 → Spring 事件总线）</li>
+ * </ul>
+ * 领域事件在持久化成功后、事务提交前发布到 Spring 事件总线，
+ * 由 @TransactionalEventListener(AFTER_COMMIT) 保证事件处理器在事务提交后才执行。
  */
 @Slf4j
 @Repository
@@ -28,6 +37,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     private final UserMapper userMapper;
     private final UserPOConverter userPOConverter;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public User save(User user) {
@@ -42,6 +52,11 @@ public class UserRepositoryImpl implements UserRepository {
             // 更新
             userMapper.update(entity);
         }
+
+        // 提取领域事件并发布到 Spring 事件总线
+        // 聚合根内部通过 addDomainEvent() 累积的事件在此处被桥接到 Spring 事件机制，
+        // 使 @EventListener / @TransactionalEventListener 能够感知并处理这些事件。
+        publishDomainEvents(user);
 
         return userPOConverter.toDomain(entity);
     }
@@ -168,5 +183,30 @@ public class UserRepositoryImpl implements UserRepository {
             .where("del_flag = 0");
 
         return userMapper.selectCountByQuery(queryWrapper);
+    }
+
+    /**
+     * 提取聚合根内部的领域事件并发布到 Spring 事件总线
+     * <p>
+     * DDD 中聚合根通过 addDomainEvent() 累积领域事件，
+     * 仓储在持久化成功后负责将这些事件桥接到 Spring 的事件机制，
+     * 使 @EventListener / @TransactionalEventListener 能够处理。
+     * <p>
+     * 事件发布后清空聚合内的事件列表，避免重复发布。
+     *
+     * @param user 用户聚合根
+     */
+    private void publishDomainEvents(User user) {
+        List<Object> events = user.getDomainEvents();
+        if (events.isEmpty()) {
+            return;
+        }
+
+        log.debug("Publishing {} domain event(s) for user ID: {}", events.size(), user.getUserId().getValue());
+        events.forEach(event -> {
+            log.debug("Publishing domain event: {}", event.getClass().getSimpleName());
+            eventPublisher.publishEvent(event);
+        });
+        user.clearDomainEvents();
     }
 }
