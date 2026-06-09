@@ -241,7 +241,15 @@ public class SnowflakeInitialize {
 
     private Boolean checkInitTimeStamp(String coordinatorAddress) throws Exception {
         byte[] data = coordinator.getData(coordinatorAddress);
+        if (data == null || data.length == 0) {
+            log.warn("node {} has no data for timestamp check, skipping", coordinatorAddress);
+            return true;
+        }
         EndPoint endPoint = parseData(new String(data));
+        if (endPoint == null || endPoint.getCurrentTime() == null) {
+            log.warn("node {} has invalid data for timestamp check, skipping", coordinatorAddress);
+            return true;
+        }
         return endPoint.getCurrentTime() <= System.currentTimeMillis();
     }
 
@@ -321,15 +329,24 @@ public class SnowflakeInitialize {
 
     /**
      * Parse workerId from the coordinator node address.
-     * The node address format is: {nodePath}/{ip}:{port}-{workerId}-{timestamp}-{uuid}
-     * or for ZooKeeper sequential nodes: {nodePath}/{ip}:{port}-{sequence}
+     * The full node address format is:
+     *   {nodePath}/{ip}:{port}-{workerId}
+     * e.g. /snowflake/test-app/order/forever/192.168.1.5:8080-3
+     * <p>
+     * Since the path prefix may contain dashes (e.g. "test-app"),
+     * we extract the last path segment (the child node name) first,
+     * then parse the workerId from "ip:port-workerId".
      *
      * @param nodeAddress the full coordinator node address
      * @return the workerId
      */
     private int parseWorkerIdFromNodePath(String nodeAddress) {
-        String[] nodePaths = nodeAddress.split(SymbolConstant.SYMBOL_DASH);
-        return Integer.parseInt(nodePaths[1]);
+        // Extract the last segment after the final '/'
+        int lastSlash = nodeAddress.lastIndexOf(SymbolConstant.SYMBOL_FORWARDSLASH);
+        String childNodeName = (lastSlash >= 0) ? nodeAddress.substring(lastSlash + 1) : nodeAddress;
+        // childNodeName format: ip:port-workerId
+        String[] parts = childNodeName.split(SymbolConstant.SYMBOL_DASH);
+        return Integer.parseInt(parts[1]);
     }
 
     /**
