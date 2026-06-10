@@ -9,6 +9,7 @@ import java.util.Arrays;
  * <p>
  * 定义用户的各种状态及其业务含义
  * </p>
+ * @author stanley
  */
 @Getter
 public enum UserStatusEnum {

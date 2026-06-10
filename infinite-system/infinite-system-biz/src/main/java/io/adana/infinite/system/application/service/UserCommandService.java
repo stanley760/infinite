@@ -2,6 +2,8 @@ package io.adana.infinite.system.application.service;
 
 import io.adana.infinite.system.application.command.*;
 import io.adana.infinite.system.dto.command.*;
+import io.adana.infinite.system.dto.enums.UserStatusEnum;
+import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
 import io.adana.infinite.system.dto.response.UserResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +29,7 @@ public class UserCommandService {
     private final UserDeleteCommandHandler userDeleteCommandHandler;
     private final UserPasswordChangeCommandHandler userPasswordChangeCommandHandler;
     private final UserStatusChangeCommandHandler userStatusChangeCommandHandler;
-    private final UserRoleAssignCommandHandler userRoleAssignCommandHandler;
+
 
     /**
      * 创建用户
@@ -115,21 +117,65 @@ public class UserCommandService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void changeStatus(UserStatusChangeCommand command) {
-        log.info("Changing status for user ID: {}", command.getUserId());
+        log.info("Changing status for user ID: {} with operation: {}", command.getUserId(), command.getOperation());
         userStatusChangeCommandHandler.handle(command);
     }
 
     /**
-     * 分配角色
+     * 启用用户
      *
-     * @param userId     用户ID
-     * @param roleIds    角色ID列表
-     * @param operatorId 操作者ID
+     * @param userId 用户ID
      */
     @Transactional(rollbackFor = Exception.class)
-    public void assignRole(Long userId, List<Long> roleIds, Long operatorId) {
-        log.info("Assigning roles to user ID: {}", userId);
-        UserRoleAssignCommand command = new UserRoleAssignCommand(userId, roleIds, operatorId);
-        userRoleAssignCommandHandler.handle(command);
+    public void enableUser(Long userId) {
+        log.info("Enabling user ID: {}", userId);
+        UserStatusChangeCommand command = new UserStatusChangeCommand();
+        command.setUserId(userId);
+        command.setOperation(UserStatusOperationEnum.ENABLED);
+        userStatusChangeCommandHandler.handle(command);
     }
+
+    /**
+     * 禁用用户
+     *
+     * @param userId 用户ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void disableUser(Long userId) {
+        log.info("Disabling user ID: {}", userId);
+        UserStatusChangeCommand command = new UserStatusChangeCommand();
+        command.setUserId(userId);
+        command.setOperation(UserStatusOperationEnum.DISABLED);
+        userStatusChangeCommandHandler.handle(command);
+    }
+
+    /**
+     * 锁定用户
+     *
+     * @param userId 用户ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void lockUser(Long userId) {
+        log.info("Locking user ID: {}", userId);
+        UserStatusChangeCommand command = new UserStatusChangeCommand();
+        command.setUserId(userId);
+        command.setOperation(UserStatusOperationEnum.LOCKED);
+        userStatusChangeCommandHandler.handle(command);
+    }
+
+    /**
+     * 解锁用户
+     *
+     * @param userId 用户ID
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void unlockUser(Long userId) {
+        log.info("Unlocking user ID: {}", userId);
+        UserStatusChangeCommand command = new UserStatusChangeCommand();
+        command.setUserId(userId);
+        command.setOperation(UserStatusOperationEnum.ENABLED);
+        userStatusChangeCommandHandler.handle(command);
+    }
+
+
 }

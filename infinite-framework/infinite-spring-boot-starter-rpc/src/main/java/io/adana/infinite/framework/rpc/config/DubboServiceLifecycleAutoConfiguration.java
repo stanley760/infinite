@@ -34,7 +34,7 @@ public class DubboServiceLifecycleAutoConfiguration {
                                                  ApplicationEventPublisher eventPublisher) {
         this.applicationContext = applicationContext;
         this.eventPublisher = eventPublisher;
-        log.info("Dubbo Service Lifecycle Management enabled: {}", properties.isEnabled());
+        log.info("Dubbo Service Lifecycle Management enabled: {}", properties.getLifecycle().isEnabled());
     }
 
     /**

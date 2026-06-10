@@ -4,11 +4,11 @@ import io.adana.infinite.system.api.user.UserRpcApi;
 import io.adana.infinite.system.application.converter.UserResponseConverter;
 import io.adana.infinite.system.application.service.UserCommandService;
 import io.adana.infinite.system.application.service.UserQueryService;
+import io.adana.infinite.system.application.service.UserRoleService;
 import io.adana.infinite.system.constant.UserConstant;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.dto.command.*;
-import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
@@ -49,6 +49,7 @@ public class UserRpcServiceImpl implements UserRpcApi {
 
     private final UserCommandService userCommandService;
     private final UserQueryService userQueryService;
+    private final UserRoleService userRoleService;
     private final UserRepository userRepository;
     private final UserResponseConverter userResponseConverter;
 
@@ -182,44 +183,32 @@ public class UserRpcServiceImpl implements UserRpcApi {
 
     @Override
     public void changeStatus(UserStatusChangeCommand command) {
-        log.info("RPC call: changeStatus, userId={}, status={}", command.getUserId(), command.getStatus());
+        log.info("RPC call: changeStatus, userId={}, operation={}", command.getUserId(), command.getOperation());
         userCommandService.changeStatus(command);
     }
 
     @Override
     public void enableUser(Long userId) {
         log.info("RPC call: enableUser, userId={}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(UserStatusEnum.ENABLED.getCode());
-        userCommandService.changeStatus(command);
+        userCommandService.enableUser(userId);
     }
 
     @Override
     public void disableUser(Long userId) {
         log.info("RPC call: disableUser, userId={}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(UserStatusEnum.DISABLED.getCode());
-        userCommandService.changeStatus(command);
+        userCommandService.disableUser(userId);
     }
 
     @Override
     public void lockUser(Long userId) {
         log.info("RPC call: lockUser, userId={}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(UserStatusEnum.LOCKED.getCode());
-        userCommandService.changeStatus(command);
+        userCommandService.lockUser(userId);
     }
 
     @Override
     public void unlockUser(Long userId) {
         log.info("RPC call: unlockUser, userId={}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(UserStatusEnum.ENABLED.getCode());
-        userCommandService.changeStatus(command);
+        userCommandService.unlockUser(userId);
     }
 
     // ==================== 角色管理 ====================
@@ -227,19 +216,19 @@ public class UserRpcServiceImpl implements UserRpcApi {
     @Override
     public void assignRole(UserRoleAssignCommand command) {
         log.info("RPC call: assignRole, userId={}, roleIds={}", command.getUserId(), command.getRoleIds());
-        userCommandService.assignRole(command.getUserId(), command.getRoleIds(), command.getOperatorId());
+        userRoleService.assignRole(command.getUserId(), command.getRoleIds(), command.getOperatorId());
     }
 
     @Override
     public void assignRoles(Long userId, List<Long> roleIds) {
         log.info("RPC call: assignRoles, userId={}, roleIds={}", userId, roleIds);
-        userCommandService.assignRole(userId, roleIds, null);
+        userRoleService.assignRole(userId, roleIds, null);
     }
 
     @Override
     public void removeAllRoles(Long userId) {
         log.info("RPC call: removeAllRoles, userId={}", userId);
-        userCommandService.assignRole(userId, new ArrayList<>(), null);
+        userRoleService.assignRole(userId, new ArrayList<>(), null);
     }
 
     // ==================== 统计操作 ====================

@@ -54,36 +54,4 @@ public class DubboServiceLifecycleProperties {
          */
         private boolean prometheusEnabled = true;
     }
-
-    /**
-     * @deprecated 使用 {@link #getLifecycle()}.isEnabled() 代替
-     */
-    @Deprecated
-    public boolean isEnabled() {
-        return lifecycle.enabled;
-    }
-
-    /**
-     * @deprecated 使用 {@link #getLifecycle()}.setEnabled() 代替
-     */
-    @Deprecated
-    public void setEnabled(boolean enabled) {
-        lifecycle.enabled = enabled;
-    }
-
-    /**
-     * @deprecated 使用 {@link #getLifecycle()}.isAutoOnline() 代替
-     */
-    @Deprecated
-    public boolean isAutoOnline() {
-        return lifecycle.autoOnline;
-    }
-
-    /**
-     * @deprecated 使用 {@link #getLifecycle()}.setAutoOnline() 代替
-     */
-    @Deprecated
-    public void setAutoOnline(boolean autoOnline) {
-        lifecycle.autoOnline = autoOnline;
-    }
 }

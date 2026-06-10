@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Slf4j
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/system/users")
 @RequiredArgsConstructor
 @Tag(name = "用户管理", description = "用户相关接口")
 public class UserController {
@@ -165,7 +165,7 @@ public class UserController {
     // ==================== 用户状态管理 ====================
 
     /**
-     * 变更用户状态
+     * 变更用户状态（通用接口）
      */
     @PutMapping("/{userId}/status")
     @Operation(summary = "变更用户状态")
@@ -187,10 +187,7 @@ public class UserController {
     public void enableUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to enable user: {}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(1);
-        userCommandService.changeStatus(command);
+        userCommandService.enableUser(userId);
     }
 
     /**
@@ -202,10 +199,7 @@ public class UserController {
     public void disableUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to disable user: {}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(0);
-        userCommandService.changeStatus(command);
+        userCommandService.disableUser(userId);
     }
 
     /**
@@ -217,24 +211,19 @@ public class UserController {
     public void lockUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to lock user: {}", userId);
-        UserStatusChangeCommand command = new UserStatusChangeCommand();
-        command.setUserId(userId);
-        command.setStatus(2);
-        userCommandService.changeStatus(command);
+        userCommandService.lockUser(userId);
     }
 
-    // ==================== 角色管理 ====================
-
     /**
-     * 分配角色
+     * 解锁用户
      */
-    @PutMapping("/{userId}/roles")
-    @Operation(summary = "分配角色")
-    public void assignRole(
-            @Parameter(description = "用户ID") @PathVariable Long userId,
-            @RequestBody List<Long> roleIds) {
-        log.info("REST request to assign roles to user: {}", userId);
-        userCommandService.assignRole(userId, roleIds, null);
+    @PutMapping("/{userId}/unlock")
+    @Operation(summary = "解锁用户")
+    @PreAuthorize("@ss.hasPermission('system::user:update')")
+    public void unlockUser(
+            @Parameter(description = "用户ID") @PathVariable Long userId) {
+        log.info("REST request to unlock user: {}", userId);
+        userCommandService.unlockUser(userId);
     }
 
 
