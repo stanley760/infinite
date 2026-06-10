@@ -6,6 +6,11 @@ import io.adana.infinite.framework.rpc.event.ServiceOfflineEvent;
 import io.adana.infinite.framework.rpc.event.ServiceOnlineEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.ServiceBean;
+import org.apache.dubbo.metrics.collector.MetricsCollector;
+import org.apache.dubbo.metrics.model.sample.CounterMetricSample;
+import org.apache.dubbo.metrics.model.sample.GaugeMetricSample;
+import org.apache.dubbo.metrics.model.sample.MetricSample;
+import org.apache.dubbo.rpc.model.ApplicationModel;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationContext;
 
@@ -15,7 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Dubbo 服务生命周期管理器
- * 负责管理 Dubbo ServiceBean 的上线、下线、状态查询等操作
+ * <p>
+ * 负责管理 Dubbo ServiceBean 的上线、下线、状态查询等操作，
+ * 并从 Dubbo MetricsCollector 获取运行时指标（QPS/RT/错误率等）。
  *
  * @author infinite
  */
@@ -37,6 +44,11 @@ public class DubboServiceLifecycleManager {
      */
     private final Map<String, ServiceBean<?>> serviceBeanCache = new ConcurrentHashMap<>();
 
+    /**
+     * Dubbo ApplicationModel，用于获取 MetricsCollector
+     */
+    private volatile ApplicationModel applicationModel;
+
     public DubboServiceLifecycleManager(ApplicationContext applicationContext,
                                         ApplicationEventPublisher eventPublisher) {
         this.applicationContext = applicationContext;
@@ -57,6 +69,15 @@ public class DubboServiceLifecycleManager {
             // 初始化状态，如果已导出则为在线，否则为离线
             ServiceStatus status = serviceBean.isExported() ? ServiceStatus.ONLINE : ServiceStatus.OFFLINE;
             serviceStatusCache.put(serviceKey, status);
+
+            // 尝试获取 ApplicationModel
+            if (applicationModel == null) {
+                try {
+                    applicationModel = serviceBean.getApplicationModel();
+                } catch (Exception e) {
+                    log.debug("Failed to get ApplicationModel from ServiceBean", e);
+                }
+            }
         }
         log.info("DubboServiceLifecycleManager initialized with {} services", serviceBeanCache.size());
     }
@@ -172,9 +193,6 @@ public class DubboServiceLifecycleManager {
 
     /**
      * 构建服务唯一标识
-     *
-     * @param serviceBean 服务 Bean
-     * @return 服务唯一标识
      */
     private String buildServiceKey(ServiceBean<?> serviceBean) {
         String interfaceName = serviceBean.getInterface();
@@ -184,11 +202,7 @@ public class DubboServiceLifecycleManager {
     }
 
     /**
-     * 构建服务信息
-     *
-     * @param serviceKey  服务唯一标识
-     * @param serviceBean 服务 Bean
-     * @return 服务信息
+     * 构建服务信息（含运行时指标）
      */
     private ServiceBeanInfo buildServiceInfo(String serviceKey, ServiceBean<?> serviceBean) {
         Map<String, String> parameters = new HashMap<>();
@@ -196,7 +210,7 @@ public class DubboServiceLifecycleManager {
             parameters.putAll(serviceBean.getParameters());
         }
 
-        return ServiceBeanInfo.builder()
+        ServiceBeanInfo.ServiceBeanInfoBuilder builder = ServiceBeanInfo.builder()
                 .serviceKey(serviceKey)
                 .interfaceName(serviceBean.getInterface())
                 .version(serviceBean.getVersion())
@@ -205,7 +219,92 @@ public class DubboServiceLifecycleManager {
                 .exported(serviceBean.isExported())
                 .protocol(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getName() : null)
                 .port(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getPort() : null)
-                .parameters(parameters)
-                .build();
+                .parameters(parameters);
+
+        // 尝试从 Dubbo MetricsCollector 获取运行时指标
+        enrichMetrics(builder, serviceBean.getInterface());
+
+        return builder.build();
+    }
+
+    /**
+     * 从 Dubbo MetricsCollector 获取运行时指标并填充到 ServiceBeanInfo
+     * <p>
+     * Dubbo 3.3.x 的 dubbo-metrics-default 模块通过 SPI 自动注册 DefaultMetricsCollector，
+     * 收集每个服务的请求数、QPS、RT、错误数等指标。
+     * <p>
+     * MetricsCollector.collect() 返回 List&lt;MetricSample&gt;，每个 MetricSample 包含：
+     * <ul>
+     *   <li>name — 指标名称（如 dubbo.provider.requests.total）</li>
+     *   <li>tags — 标签 Map（含 interface=接口名, version, group 等）</li>
+     *   <li>子类 CounterMetricSample / GaugeMetricSample 提供 getValue() 取数值</li>
+     * </ul>
+     * <p>
+     * 如果 dubbo-metrics-default 未引入或 MetricsCollector 不可用，指标字段保持 null（优雅降级）。
+     *
+     * @param builder       ServiceBeanInfo 构建器
+     * @param interfaceName 服务接口全限定名
+     */
+    private void enrichMetrics(ServiceBeanInfo.ServiceBeanInfoBuilder builder, String interfaceName) {
+        if (applicationModel == null) {
+            return;
+        }
+
+        try {
+            // 通过 ApplicationModel 获取 MetricsCollector
+            MetricsCollector<?> collector = applicationModel.getBeanFactory().getBean(MetricsCollector.class);
+            if (collector == null) {
+                return;
+            }
+
+            List<MetricSample> metrics = collector.collect();
+            if (metrics == null || metrics.isEmpty()) {
+                return;
+            }
+
+            for (MetricSample sample : metrics) {
+                // 通过 tags 中的 interface 标签匹配当前服务
+                Map<String, String> tags = sample.getTags();
+                if (tags == null || !interfaceName.equals(tags.get("interface"))) {
+                    continue;
+                }
+
+                String name = sample.getName();
+                if (name == null) {
+                    continue;
+                }
+
+                // 根据指标子类提取数值
+                double value;
+                if (sample instanceof CounterMetricSample<?> counter) {
+                    Number num = counter.getValue();
+                    if (num == null) {
+                        continue;
+                    }
+                    value = num.doubleValue();
+                } else if (sample instanceof GaugeMetricSample<?> gauge) {
+                    value = gauge.applyAsDouble();
+                } else {
+                    continue;
+                }
+
+                // 根据指标名称填充对应字段
+                String lowerName = name.toLowerCase();
+                if (lowerName.contains("total") || lowerName.contains("requests.total")) {
+                    builder.totalRequests((long) value);
+                } else if (lowerName.contains("succeed") || lowerName.contains("success")) {
+                    builder.successiveRequests((long) value);
+                } else if (lowerName.contains("failed") || lowerName.contains("error")) {
+                    builder.failedRequests((long) value);
+                } else if (lowerName.contains("qps")) {
+                    builder.qps(value);
+                } else if (lowerName.contains("rt")) {
+                    builder.avgRt(value);
+                }
+            }
+        } catch (Exception e) {
+            // MetricsCollector 不可用时优雅降级，不影响主功能
+            log.debug("Failed to enrich metrics for service: {}", interfaceName, e);
+        }
     }
 }

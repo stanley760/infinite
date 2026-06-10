@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
  * 使用Spring Security的BCryptPasswordEncoder进行密码加密
  * BCrypt是一种安全的密码哈希算法，自动包含salt
  * </p>
+ * @author stanley
  */
 @Service
 public class BCryptPasswordEncryptionServiceImpl implements PasswordEncryptionService {

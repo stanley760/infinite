@@ -45,7 +45,7 @@ class EtcdLockServiceImplTest {
 
         // 当 checkExists 被调用时返回 null 表示锁不存在
         when(etcdClientApi.exists(expectedPath)).thenReturn(CompletableFuture.completedFuture(false));
-        when(etcdClientApi.grantLease(anyLong()).get()).thenReturn(leaseId);
+        when(etcdClientApi.grantLease(anyLong())).thenReturn(CompletableFuture.completedFuture(leaseId));
         when(etcdClientApi.putWithLease(anyString(), anyString(), anyLong())).thenReturn(CompletableFuture.completedFuture(null));
 
         // 测试获取锁
@@ -54,7 +54,7 @@ class EtcdLockServiceImplTest {
         assertNotNull(result);
         assertEquals(leaseId, result);
         verify(etcdClientApi, times(1)).grantLease(anyLong());
-        verify(etcdClientApi, times(1)).createSequentialNode(anyString(), anyString());
+        verify(etcdClientApi, times(1)).putWithLease(anyString(), anyString(), anyLong());
     }
 
     @Test

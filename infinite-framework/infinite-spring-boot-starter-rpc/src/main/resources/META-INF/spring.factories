@@ -1,3 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-io.adana.infinite.framework.rpc.config.dubbo.DubboFeignConfiguration,\
-io.adana.infinite.framework.rpc.config.DubboServiceLifecycleAutoConfiguration

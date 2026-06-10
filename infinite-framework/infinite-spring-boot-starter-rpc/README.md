@@ -394,6 +394,15 @@ infinite:
     lifecycle:
       enabled: true        # 启用服务生命周期管理
       auto-online: true    # 启动时自动上线所有服务
+    metrics:
+      enabled: true            # 启用 Micrometer 指标收集
+      prometheus-enabled: true  # 启用 Prometheus 端点
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,dubbo  # 暴露端点
 ```
 
 ---

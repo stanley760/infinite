@@ -24,9 +24,6 @@ public class UserCreateCommand implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "用户编号", example = "U001")
-    private String userNo;
-
     @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "zhangsan")
     @NotBlank(message = "用户名不能为空")
     @Size(min = 3, max = 20, message = "用户名长度为3-20个字符")

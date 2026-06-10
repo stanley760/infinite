@@ -33,9 +33,6 @@ import org.springframework.util.*;
 import java.lang.annotation.Annotation;
 import java.util.*;
 
-import static com.alibaba.spring.util.AnnotationUtils.getAttribute;
-import static com.alibaba.spring.util.BeanRegistrar.registerInfrastructureBean;
-import static com.alibaba.spring.util.ObjectUtils.of;
 import static org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBeanNameBuilder.create;
 import static org.springframework.beans.factory.support.BeanDefinitionBuilder.rootBeanDefinition;
 import static org.springframework.context.annotation.AnnotationConfigUtils.CONFIGURATION_BEAN_NAME_GENERATOR;
@@ -94,8 +91,11 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
     @Override
     public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
 
-        // @since 2.7.5
-        registerInfrastructureBean(registry, DubboBootstrapApplicationListener.BEAN_NAME, DubboBootstrapApplicationListener.class);
+        // @since 2.7.5 — registerInfrastructureBean removed in Dubbo 3.3.0,
+        // replaced with direct BeanDefinition registration
+        BeanDefinitionBuilder infrastructureBuilder = rootBeanDefinition(DubboBootstrapApplicationListener.class);
+        infrastructureBuilder.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);
+        registry.registerBeanDefinition(DubboBootstrapApplicationListener.BEAN_NAME, infrastructureBuilder.getBeanDefinition());
 
         Set<String> resolvedPackagesToScan = resolvePackagesToScan(packagesToScan);
 
@@ -255,13 +255,13 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
         ClassLoader classLoader = defaultInterfaceClass != null ? defaultInterfaceClass.getClassLoader() :
                 Thread.currentThread().getContextClassLoader();
-        Class<?> interfaceClass = getAttribute(attributes, "interfaceClass");
+        Class<?> interfaceClass = (Class<?>) attributes.get("interfaceClass");
 
         if (void.class.equals(interfaceClass)) {
 
             interfaceClass = null;
 
-            String interfaceClassName = getAttribute(attributes, "interfaceName");
+            String interfaceClassName = (String) attributes.get("interfaceName");
 
             if (hasText(interfaceClassName)) {
                 if (ClassUtils.isPresent(interfaceClassName, classLoader)) {
@@ -353,8 +353,8 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
         MutablePropertyValues propertyValues = beanDefinition.getPropertyValues();
 
-        String[] ignoreAttributeNames = of("provider", "monitor", "application", "module", "registry", "protocol",
-                "interface", "interfaceName", "parameters");
+        String[] ignoreAttributeNames = new String[]{"provider", "monitor", "application", "module", "registry", "protocol",
+                "interface", "interfaceName", "parameters"};
 
         propertyValues.addPropertyValues(new AnnotationPropertyValuesAdapter(serviceAnnotation, environment, ignoreAttributeNames));
 

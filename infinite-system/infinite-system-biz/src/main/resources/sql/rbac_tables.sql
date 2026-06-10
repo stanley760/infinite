@@ -9,6 +9,39 @@
 USE infinite;
 
 -- ========================================================================
+-- 用户表 (t_user)
+-- ========================================================================
+DROP TABLE IF EXISTS `t_user`;
+CREATE TABLE `t_user` (
+  `id` bigint NOT NULL COMMENT '用户ID',
+  `user_no` varchar(50) NOT NULL COMMENT '用户编号',
+  `user_name` varchar(50) NOT NULL COMMENT '用户名',
+  `nick_name` varchar(100) DEFAULT NULL COMMENT '昵称',
+  `password` varchar(200) NOT NULL COMMENT '密码（加密后）',
+  `gender` tinyint NOT NULL DEFAULT 2 COMMENT '性别：0-男，1-女，2-未知',
+  `avatar` varchar(500) DEFAULT NULL COMMENT '头像URL',
+  `email` varchar(100) DEFAULT NULL COMMENT '电子邮箱',
+  `telephone` varchar(20) DEFAULT NULL COMMENT '手机号码',
+  `detail_address` varchar(500) DEFAULT NULL COMMENT '详细地址',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用，2-锁定',
+  `last_login_time` datetime DEFAULT NULL COMMENT '最近登录时间',
+  `ip_address` varchar(50) DEFAULT NULL COMMENT '最近登录IP',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `creator_id` bigint DEFAULT NULL COMMENT '创建者ID',
+  `creator_name` varchar(100) DEFAULT NULL COMMENT '创建者名称',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `updater_id` bigint DEFAULT NULL COMMENT '更新者ID',
+  `updater_name` varchar(100) DEFAULT NULL COMMENT '更新者名称',
+  `del_flag` tinyint NOT NULL DEFAULT 0 COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_no` (`user_no`),
+  UNIQUE KEY `uk_user_name` (`user_name`),
+  KEY `idx_email` (`email`),
+  KEY `idx_telephone` (`telephone`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+-- ========================================================================
 -- 角色表 (t_role)
 -- ========================================================================
 DROP TABLE IF EXISTS `t_role`;

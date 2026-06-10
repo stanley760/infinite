@@ -65,7 +65,7 @@
         <!--    spring dependencies    -->
         <spring.cloud.version>2025.0.0</spring.cloud.version>
         <spring.cloud.alibaba.version>2023.0.3.3</spring.cloud.alibaba.version>
-        <dubbo.version>3.2.14</dubbo.version>
+        <dubbo.version>3.3.0</dubbo.version>
         <spring.context.support.version>1.0.11</spring.context.support.version>
         <spring.boot.version>3.5.9</spring.boot.version>
         <spring.security.version>6.3.8</spring.security.version>
@@ -462,7 +462,11 @@
                 <artifactId>dubbo-spring-boot-actuator</artifactId>
                 <version>${dubbo.version}</version>
             </dependency>
-
+            <dependency>
+                <groupId>org.apache.dubbo</groupId>
+                <artifactId>dubbo-metrics-default</artifactId>
+                <version>${dubbo.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.apache.dubbo</groupId>
                 <artifactId>dubbo</artifactId>

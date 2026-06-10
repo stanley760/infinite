@@ -9,6 +9,8 @@ import java.util.Map;
 
 /**
  * Dubbo 服务信息 DTO
+ * <p>
+ * 包含服务静态配置信息和运行时指标数据
  *
  * @author infinite
  */
@@ -62,6 +64,38 @@ public class ServiceBeanInfo {
      * 服务附加参数
      */
     private Map<String, String> parameters;
+
+    // ==================== 运行时指标（由 dubbo-metrics-default 收集） ====================
+
+    /**
+     * 总请求数
+     */
+    private Long totalRequests;
+
+    /**
+     * 成功请求数
+     */
+    private Long successiveRequests;
+
+    /**
+     * 失败请求数
+     */
+    private Long failedRequests;
+
+    /**
+     * 每秒查询率 (QPS)
+     */
+    private Double qps;
+
+    /**
+     * 平均响应时间 (ms)
+     */
+    private Double avgRt;
+
+    /**
+     * 活跃连接数
+     */
+    private Integer activeConnections;
 
     /**
      * 服务状态枚举

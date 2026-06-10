@@ -19,6 +19,7 @@ import java.util.UUID;
  *   <li>记录审计日志（谁给谁分配了什么角色）</li>
  *   <li>通知下游服务（网关权限重载等）</li>
  * </ul>
+ * @author stanley
  */
 @Data
 @NoArgsConstructor

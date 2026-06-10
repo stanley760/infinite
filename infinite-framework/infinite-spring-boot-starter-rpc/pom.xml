@@ -50,6 +50,16 @@
             <groupId>org.apache.dubbo</groupId>
             <artifactId>dubbo-spring-boot-actuator</artifactId>
         </dependency>
+        <!-- Dubbo 3.2.x 核心指标收集模块：QPS、RT、错误率、请求量等，是 DubboMetricsAutoConfiguration 的前置依赖 -->
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-metrics-default</artifactId>
+        </dependency>
+        <!-- Micrometer Prometheus 注册中心：将 Dubbo 指标暴露为 /actuator/prometheus 端点 -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
         <dependency>
             <groupId>redis.clients</groupId>
             <artifactId>jedis</artifactId>

@@ -36,8 +36,6 @@ public class Role {
     private Long parentId;
     private Integer level;
 
-    ;
-
     // ===== 其他属性 =====
     @Getter
     private Integer sort;
@@ -66,9 +64,6 @@ public class Role {
     private Set<RoleMenu> menus;
     private Set<RolePermission> permissions;
 
-    // ===== 领域事件（临时存储，发布后清空） =====
-    private transient List<Object> domainEvents;
-
     // ===== 私有构造函数 =====
     private Role(Long roleId, String roleCode, String roleName, RoleStatusEnum status, DataScopeEnum dataScope) {
         this.roleId = roleId;
@@ -84,7 +79,6 @@ public class Role {
         this.permissions = new HashSet<>();
         this.createTime = LocalDateTime.now();
         this.delFlag = 0;
-        this.domainEvents = new ArrayList<>();
     }
 
     // ===== 工厂方法 =====
@@ -162,8 +156,8 @@ public class Role {
      * @param parentId 父角色ID
      * @param level    层级
      */
-    public void setParent(Long parentIdParentId, Integer level) {
-        this.parentId = parentIdParentId;
+    public void setParent(Long parentId, Integer level) {
+        this.parentId = parentId;
         this.level = level;
         this.updateTime = LocalDateTime.now();
     }
@@ -352,26 +346,6 @@ public class Role {
         return this.permissions.stream()
                 .map(RolePermission::getPermissionId)
                 .collect(Collectors.toList());
-    }
-
-    // ===== 领域事件管理 =====
-
-    private void addDomainEvent(Object event) {
-        if (this.domainEvents == null) {
-            this.domainEvents = new ArrayList<>();
-        }
-        this.domainEvents.add(event);
-    }
-
-    public List<Object> getDomainEvents() {
-        return this.domainEvents != null ?
-                new ArrayList<>(this.domainEvents) : Collections.emptyList();
-    }
-
-    public void clearDomainEvents() {
-        if (this.domainEvents != null) {
-            this.domainEvents.clear();
-        }
     }
 
     // ===== 用于从数据库恢复对象的设置方法 =====

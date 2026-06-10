@@ -110,15 +110,16 @@ public class UserEntity extends BaseEntity<UserEntity> {
     private String detailAddress;
 
     /**
-     * 角色列表
+     * 角色列表（非数据库字段，通过 t_user_role 关联表管理）
      */
-    @Column("role_ids")
+    @Column(ignore = true)
     private List<Long> roleIds;
 
     /**
      * the user located the department.
      * the relationship is the one with the one.
+     * （非数据库字段，通过 t_user_dept 关联表管理）
      */
-    @Column("dept_id")
+    @Column(ignore = true)
     private Long deptId;
 }

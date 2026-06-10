@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
  * 使用 MapStruct 将领域模型（User聚合根）转换为响应对象（Response）
  * 位于应用层，符合 DDD 分层架构
  * </p>
+ * @author stanley
  */
 @Mapper(componentModel = "spring")
 public interface UserResponseConverter {

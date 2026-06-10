@@ -1,5 +1,7 @@
 package io.adana.infinite.system.application.command;
 
+import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.system.application.converter.UserResponseConverter;
 import io.adana.infinite.system.domain.model.aggregate.User;
@@ -12,6 +14,7 @@ import io.adana.infinite.system.domain.service.UserDomainService;
 import io.adana.infinite.system.dto.command.UserCreateCommand;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.response.UserResponse;
+import io.vavr.control.Try;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -46,12 +49,12 @@ public class UserCreateCommandHandler {
         // 1. 生成用户ID
         Long userId = generateUserId();
         UserId userIdObj = new UserId(userId);
-
+        String userNo = generateUserNo();
         // 2. 创建用户聚合根
         Username username = new Username(command.getUsername());
         User user = userDomainService.createUser(
             userIdObj,
-            command.getUserNo(),
+             userNo,
             username,
             command.getPassword(),
             command.getNickName(),
@@ -100,15 +103,19 @@ public class UserCreateCommandHandler {
      * 生成用户ID
      */
     private Long generateUserId() {
-        try {
-            var response = distributedIdApi.getNextId("system_user");
-            if (response != null && response.getData() != null) {
-                return Long.valueOf(response.getData());
-            }
-        } catch (Exception e) {
-            log.warn("Failed to generate distributed ID, using local ID", e);
-        }
-        // 降级方案：使用时间戳
-        return System.currentTimeMillis();
+        return Try.of(() -> distributedIdApi.getNextId("system_user_id"))
+                .map(response -> Long.valueOf(response.getData()))
+                .onFailure(e -> log.error("Failed to generate distributed ID for user", e))
+                .getOrElseThrow(e -> new ServerException("生成分布式id服务发生异常错误", e));
+    }
+
+    /**
+     * 生成用户编号
+     */
+    private String generateUserNo() {
+        return Try.of(() -> distributedIdApi.getNextId("N", "system_user_no"))
+                .map(BaseResponse::getData)
+                .onFailure(e -> log.error("Failed to generate distributed ID for userNo", e))
+                .getOrElseThrow(e -> new ServerException("生成分布式用户编号服务发生异常错误", e));
     }
 }

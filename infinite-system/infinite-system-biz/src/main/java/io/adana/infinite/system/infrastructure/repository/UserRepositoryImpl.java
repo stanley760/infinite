@@ -2,8 +2,12 @@ package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.domain.model.aggregate.User;
+import io.adana.infinite.system.domain.model.entity.UserDepartment;
+import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
+import io.adana.infinite.system.domain.repository.UserDepartmentRepository;
 import io.adana.infinite.system.domain.repository.UserRepository;
+import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.converter.UserPOConverter;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
 import io.adana.infinite.system.domain.po.UserEntity;
@@ -12,8 +16,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -37,6 +43,8 @@ public class UserRepositoryImpl implements UserRepository {
 
     private final UserMapper userMapper;
     private final UserPOConverter userPOConverter;
+    private final UserRoleRepository userRoleRepository;
+    private final UserDepartmentRepository userDepartmentRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -52,6 +60,11 @@ public class UserRepositoryImpl implements UserRepository {
             // 更新
             userMapper.update(entity);
         }
+
+        // 同步角色关联（先删后插策略）
+        syncUserRoles(user);
+        // 同步部门关联（先删后插策略）
+        syncUserDepartments(user);
 
         // 提取领域事件并发布到 Spring 事件总线
         // 聚合根内部通过 addDomainEvent() 累积的事件在此处被桥接到 Spring 事件机制，
@@ -72,7 +85,7 @@ public class UserRepositoryImpl implements UserRepository {
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
 
         return Optional.ofNullable(entity)
-            .map(userPOConverter::toDomain);
+            .map(e -> enrichWithAssociations(e, userId.getValue()));
     }
 
     @Override
@@ -86,7 +99,7 @@ public class UserRepositoryImpl implements UserRepository {
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
 
         return Optional.ofNullable(entity)
-            .map(userPOConverter::toDomain);
+            .map(e -> enrichWithAssociations(e, e.getId()));
     }
 
     @Override
@@ -100,7 +113,7 @@ public class UserRepositoryImpl implements UserRepository {
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
 
         return Optional.ofNullable(entity)
-            .map(userPOConverter::toDomain);
+            .map(e -> enrichWithAssociations(e, e.getId()));
     }
 
     @Override
@@ -114,7 +127,7 @@ public class UserRepositoryImpl implements UserRepository {
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
 
         return Optional.ofNullable(entity)
-            .map(userPOConverter::toDomain);
+            .map(e -> enrichWithAssociations(e, e.getId()));
     }
 
     @Override
@@ -173,7 +186,7 @@ public class UserRepositoryImpl implements UserRepository {
         List<UserEntity> entities = userMapper.selectListByQuery(queryWrapper);
 
         return entities.stream()
-            .map(userPOConverter::toDomain)
+            .map(e -> enrichWithAssociations(e, e.getId()))
             .collect(Collectors.toList());
     }
 
@@ -208,5 +221,76 @@ public class UserRepositoryImpl implements UserRepository {
             eventPublisher.publishEvent(event);
         });
         user.clearDomainEvents();
+    }
+
+    /**
+     * 同步用户角色关联
+     * <p>
+     * 采用先删后插策略：先删除该用户的所有角色关联，再重新插入当前聚合根中的角色。
+     * 这种方式简单可靠，避免了复杂的差异比对逻辑。
+     * </p>
+     *
+     * @param user 用户聚合根
+     */
+    private void syncUserRoles(User user) {
+        Long userId = user.getUserId().getValue();
+        Set<UserRole> roles = user.getRoles();
+
+        // 先删除该用户的所有角色关联
+        userRoleRepository.deleteByUserId(userId);
+
+        // 重新插入当前角色
+        if (roles != null && !roles.isEmpty()) {
+            List<UserRole> roleList = new ArrayList<>(roles);
+            userRoleRepository.saveBatch(roleList);
+            log.debug("Synced {} role(s) for user ID: {}", roleList.size(), userId);
+        }
+    }
+
+    /**
+     * 同步用户部门关联
+     * <p>
+     * 采用先删后插策略：先删除该用户的所有部门关联，再重新插入当前聚合根中的部门。
+     * </p>
+     *
+     * @param user 用户聚合根
+     */
+    private void syncUserDepartments(User user) {
+        Long userId = user.getUserId().getValue();
+        Set<UserDepartment> departments = user.getDepartments();
+
+        // 先删除该用户的所有部门关联
+        userDepartmentRepository.deleteByUserId(userId);
+
+        // 重新插入当前部门
+        if (departments != null && !departments.isEmpty()) {
+            for (UserDepartment dept : departments) {
+                userDepartmentRepository.save(dept);
+            }
+            log.debug("Synced {} department(s) for user ID: {}", departments.size(), userId);
+        }
+    }
+
+    /**
+     * 用关联表数据填充 Entity 的非持久化字段（roleIds、deptId），再转换为领域模型
+     * <p>
+     * 由于 roleIds 和 deptId 标记为 @Column(ignore = true)，
+     * MyBatis-Flex 查询时不会填充这两个字段，需要手动从关联表加载。
+     * </p>
+     *
+     * @param entity 用户实体（主表数据已填充）
+     * @param userId 用户ID
+     * @return 完整的用户聚合根
+     */
+    private User enrichWithAssociations(UserEntity entity, Long userId) {
+        // 从关联表加载角色ID列表
+        List<Long> roleIds = userRoleRepository.findRoleIdsByUserId(userId);
+        entity.setRoleIds(roleIds);
+
+        // 从关联表加载部门关联
+        userDepartmentRepository.findByUserId(userId)
+            .ifPresent(dept -> entity.setDeptId(dept.getDeptId()));
+
+        return userPOConverter.toDomain(entity);
     }
 }
