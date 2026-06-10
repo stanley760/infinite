@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
  * <p>
  * 关键场景：角色变更后网关需要感知以刷新权限配置，
  * 审计系统需要记录"谁给谁分配了什么角色"。
+ *
+ * @author stanley
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

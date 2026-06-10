@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
  * <p>
  * 领域事件（domain 层）不应依赖 BaseMessage（infrastructure 层），
  * 因此通过此 Message 类做桥接转换。
+ *
+ * @author stanley
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

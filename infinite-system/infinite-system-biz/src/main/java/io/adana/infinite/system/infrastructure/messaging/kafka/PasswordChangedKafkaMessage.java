@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
  * <p>
  * 关键场景：密码变更后需要通知所有在线终端强制重新登录，
  * 安全审计系统需要记录密码变更事件。
+ *
+ * @author stanley
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

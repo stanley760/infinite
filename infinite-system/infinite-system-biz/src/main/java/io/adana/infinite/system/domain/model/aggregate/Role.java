@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
  * 3. 支持角色层级和权限继承
  * 4. 保证聚合内数据一致性
  * </p>
+ * @author stanley
  */
 @Getter
 public class Role {

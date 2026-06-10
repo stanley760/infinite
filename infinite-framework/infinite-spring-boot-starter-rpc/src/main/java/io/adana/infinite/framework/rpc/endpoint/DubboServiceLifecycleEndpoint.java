@@ -2,7 +2,6 @@ package io.adana.infinite.framework.rpc.endpoint;
 
 import io.adana.infinite.framework.rpc.manager.DubboServiceLifecycleManager;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.actuate.endpoint.annotation.DeleteOperation;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
 import org.springframework.boot.actuate.endpoint.annotation.Selector;
 import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;
