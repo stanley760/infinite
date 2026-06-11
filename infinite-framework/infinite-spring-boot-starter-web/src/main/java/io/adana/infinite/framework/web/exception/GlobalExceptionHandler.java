@@ -1,11 +1,5 @@
 package io.adana.infinite.framework.web.exception;
 
-
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.exceptions.ExceptionUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ObjUtil;
-import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
@@ -23,7 +17,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ValidationException;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.SetUtils;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -44,6 +42,7 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -156,14 +155,14 @@ public class GlobalExceptionHandler {
         if (fieldError == null) {
             // 组合校验，参考自 https://t.zsxq.com/3HVTx
             List<ObjectError> allErrors = ex.getBindingResult().getAllErrors();
-            if (CollUtil.isNotEmpty(allErrors)) {
+            if (CollectionUtils.isNotEmpty(allErrors)) {
                 errorMessage = allErrors.get(0).getDefaultMessage();
             }
         } else {
             errorMessage = fieldError.getDefaultMessage();
         }
         // 转换 BaseResponse
-        if (StrUtil.isEmpty(errorMessage)) {
+        if (StringUtils.isEmpty(errorMessage)) {
             return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE);
         }
         return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", errorMessage));
@@ -195,7 +194,7 @@ public class GlobalExceptionHandler {
             InvalidFormatException invalidFormatException = (InvalidFormatException) ex.getCause();
             return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数类型错误:%s", invalidFormatException.getValue()));
         }
-        if (StrUtil.startWith(ex.getMessage(), "Required request body is missing")) {
+        if (StringUtils.startsWith(ex.getMessage(), "Required request body is missing")) {
             return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, "请求参数类型错误: request body 缺失");
         }
         return defaultExceptionHandler(ServletUtil.getRequest(), ex);
@@ -312,7 +311,7 @@ public class GlobalExceptionHandler {
             try {
                 StackTraceElement[] stackTraces = ex.getStackTrace();
                 for (StackTraceElement stackTrace : stackTraces) {
-                    if (ObjUtil.notEqual(stackTrace.getClassName(), ServerException.class.getName())) {
+                    if (ObjectUtils.notEqual(stackTrace.getClassName(), ServerException.class.getName())) {
                         log.warn("[serverExceptionHandler]\n\t{}", stackTrace);
                         break;
                     }
@@ -372,9 +371,9 @@ public class GlobalExceptionHandler {
         errorLog.setUserType(WebFrameworkUtil.getLoginUserType(request));
         // 设置异常字段
         errorLog.setExceptionName(e.getClass().getName());
-        errorLog.setExceptionMessage(ExceptionUtil.getMessage(e));
-        errorLog.setExceptionRootCauseMessage(ExceptionUtil.getRootCauseMessage(e));
-        errorLog.setExceptionStackTrace(ExceptionUtil.stacktraceToString(e));
+        errorLog.setExceptionMessage(ExceptionUtils.getMessage(e));
+        errorLog.setExceptionRootCauseMessage(ExceptionUtils.getRootCauseMessage(e));
+        errorLog.setExceptionStackTrace(Arrays.toString(ExceptionUtils.getRootCauseStackTrace(e)));
         StackTraceElement[] stackTraceElements = e.getStackTrace();
         Assert.notEmpty(stackTraceElements, "异常 stackTraceElements 不能为空");
         StackTraceElement stackTraceElement = stackTraceElements[0];
@@ -386,9 +385,8 @@ public class GlobalExceptionHandler {
         errorLog.setTraceId(TraceUtils.getTraceId());
         errorLog.setApplicationName(applicationName);
         errorLog.setRequestUrl(request.getRequestURI());
-        Map<String, Object> requestParams = MapUtil.<String, Object>builder()
-                .put("query", ServletUtil.getParamMap(request))
-                .put("body", ServletUtil.getBody(request)).build();
+        Map<String, Object> requestParams = Map.of("query", ServletUtil.getParamMap(request),
+                "body", StringUtils.defaultString(ServletUtil.getBody(request)));
         errorLog.setRequestParams(JacksonUtil.toJsonString(requestParams));
         errorLog.setRequestMethod(request.getMethod());
         errorLog.setUserAgent(ServletUtil.getUserAgent(request));

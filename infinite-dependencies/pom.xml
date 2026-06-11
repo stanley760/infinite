@@ -338,17 +338,11 @@
                 <version>${spring.security.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>com.xingyuv</groupId>
-                <artifactId>spring-boot-starter-justauth</artifactId> <!-- 社交登陆（例如说，个人微信、企业微信等等） -->
-                <version>${justauth.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>cn.hutool</groupId>
-                        <artifactId>hutool-core</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
+<!--            <dependency>-->
+<!--                <groupId>com.xingyuv</groupId>-->
+<!--                <artifactId>spring-boot-starter-justauth</artifactId> &lt;!&ndash; 社交登陆（例如说，个人微信、企业微信等等） &ndash;&gt;-->
+<!--                <version>${justauth.version}</version>-->
+<!--            </dependency>-->
             <!-- Spring 核心 -->
             <dependency>
                 <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->
@@ -554,9 +548,9 @@
                 <version>${revision}</version>
             </dependency>
             <dependency>
-                <groupId>cn.hutool</groupId>
-                <artifactId>hutool-all</artifactId>
-                <version>5.8.42</version>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-biz-data-permission</artifactId>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.ulisesbocchio</groupId>

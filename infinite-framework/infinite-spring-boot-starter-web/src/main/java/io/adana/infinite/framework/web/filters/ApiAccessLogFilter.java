@@ -1,12 +1,6 @@
 package io.adana.infinite.framework.web.filters;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.date.LocalDateTimeUtil;
-import cn.hutool.core.exceptions.ExceptionUtil;
-import cn.hutool.core.map.MapUtil;
-import cn.hutool.core.util.ArrayUtil;
-import cn.hutool.core.util.BooleanUtil;
-import cn.hutool.core.util.StrUtil;
+import org.apache.commons.lang3.ArrayUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.dto.ApiAccessLogCreateReqDTO;
@@ -26,14 +20,20 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 
 import static io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD;
 
@@ -98,7 +98,7 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         ApiAccessLog accessLogAnnotation = null;
         if (handlerMethod != null) {
             accessLogAnnotation = handlerMethod.getMethodAnnotation(ApiAccessLog.class);
-            if (accessLogAnnotation != null && BooleanUtil.isFalse(accessLogAnnotation.enable())) {
+            if (accessLogAnnotation != null && BooleanUtils.isFalse(accessLogAnnotation.enable())) {
                 return false;
             }
         }
@@ -110,7 +110,7 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         if (result != null) {
             accessLog.setResultCode(result.getCode()).setResultMsg(result.getMsg());
         } else if (ex != null) {
-            accessLog.setResultCode(CommonBizConstant.SERVER_ERROR_CODE).setResultMsg(ExceptionUtil.getRootCauseMessage(ex));
+            accessLog.setResultCode(CommonBizConstant.SERVER_ERROR_CODE).setResultMsg(ExceptionUtils.getRootCauseMessage(ex));
         } else {
             accessLog.setResultCode(CommonBizConstant.SERVER_SUCCESS_CODE).setResultMsg("");
         }
@@ -119,24 +119,31 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
         Boolean requestEnable = accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
         // 默认记录，所以判断 !false
-        if (!BooleanUtil.isFalse(requestEnable)) {
-            Map<String, Object> requestParams = MapUtil.<String, Object>builder().put("query", sanitizeMap(queryString, sanitizeKeys)).put("body", sanitizeJson(requestBody, sanitizeKeys)).build();
+        if (!BooleanUtils.isFalse(requestEnable)) {
+            String query = sanitizeMap(queryString, sanitizeKeys);
+            String reqBody = sanitizeJson(requestBody, sanitizeKeys);
+
+            Map<String, Object> requestParams = Map.of("query", StringUtils.defaultString(query),
+                    "body", StringUtils.defaultString(reqBody));
             accessLog.setRequestParams(JacksonUtil.toJsonString(requestParams));
         }
         Boolean responseEnable = accessLogAnnotation != null ? accessLogAnnotation.responseEnable() : Boolean.FALSE;
         // 默认不记录，默认强制要求 true
-        if (BooleanUtil.isTrue(responseEnable)) {
+        if (BooleanUtils.isTrue(responseEnable)) {
             accessLog.setResponseBody(sanitizeJson(result, sanitizeKeys));
         }
         // 持续时间
-        accessLog.setBeginTime(beginTime).setEndTime(LocalDateTime.now()).setDuration((int) LocalDateTimeUtil.between(accessLog.getBeginTime(), accessLog.getEndTime(), ChronoUnit.MILLIS));
+        int duration = (int) ChronoUnit.MILLIS.between(accessLog.getBeginTime(), accessLog.getEndTime());
+        accessLog.setBeginTime(beginTime)
+                .setEndTime(LocalDateTime.now())
+                .setDuration(duration);
 
         // 操作模块
         if (handlerMethod != null) {
             Tag tagAnnotation = handlerMethod.getBeanType().getAnnotation(Tag.class);
             Operation operationAnnotation = handlerMethod.getMethodAnnotation(Operation.class);
-            String operateModule = accessLogAnnotation != null && StrUtil.isNotBlank(accessLogAnnotation.operateModule()) ? accessLogAnnotation.operateModule() : tagAnnotation != null ? StrUtil.nullToDefault(tagAnnotation.name(), tagAnnotation.description()) : null;
-            String operateName = accessLogAnnotation != null && StrUtil.isNotBlank(accessLogAnnotation.operateName()) ? accessLogAnnotation.operateName() : operationAnnotation != null ? operationAnnotation.summary() : null;
+            String operateModule = accessLogAnnotation != null && StringUtils.isNotBlank(accessLogAnnotation.operateModule()) ? accessLogAnnotation.operateModule() : tagAnnotation != null ? Objects.requireNonNullElse(tagAnnotation.name(), tagAnnotation.description()) : null;
+            String operateName = accessLogAnnotation != null && StringUtils.isNotBlank(accessLogAnnotation.operateName()) ? accessLogAnnotation.operateName() : operationAnnotation != null ? operationAnnotation.summary() : null;
             OperateTypeEnum operateType = accessLogAnnotation != null && accessLogAnnotation.operateType().length > 0 ? accessLogAnnotation.operateType()[0] : parseOperateLogType(request);
             accessLog.setOperateModule(operateModule).setOperateName(operateName).setOperateType(operateType.getType());
         }
@@ -162,18 +169,19 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     // ========== 请求和响应的脱敏逻辑，移除类似 password、token 等敏感字段 ==========
 
     private static String sanitizeMap(Map<String, ?> map, String[] sanitizeKeys) {
-        if (CollUtil.isEmpty(map)) {
+        if (CollectionUtils.isEmpty(map)) {
             return null;
         }
         if (sanitizeKeys != null) {
-            MapUtil.removeAny(map, sanitizeKeys);
+            Arrays.stream(sanitizeKeys).forEach(map::remove);
         }
-        MapUtil.removeAny(map, SANITIZE_KEYS);
+
+        Arrays.stream(SANITIZE_KEYS).forEach(map::remove);
         return JacksonUtil.toJsonString(map);
     }
 
     private static String sanitizeJson(String jsonString, String[] sanitizeKeys) {
-        if (StrUtil.isEmpty(jsonString)) {
+        if (StringUtils.isEmpty(jsonString)) {
             return null;
         }
         try {
@@ -219,7 +227,7 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         Iterator<Map.Entry<String, JsonNode>> iterator = node.properties().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, JsonNode> entry = iterator.next();
-            if (ArrayUtil.contains(sanitizeKeys, entry.getKey()) || ArrayUtil.contains(SANITIZE_KEYS, entry.getKey())) {
+            if (ArrayUtils.contains(sanitizeKeys, entry.getKey()) || ArrayUtils.contains(SANITIZE_KEYS, entry.getKey())) {
                 iterator.remove();
                 continue;
             }

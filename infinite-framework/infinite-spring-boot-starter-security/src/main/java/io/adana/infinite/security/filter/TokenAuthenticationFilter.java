@@ -1,7 +1,5 @@
 package io.adana.infinite.security.filter;
 
-import cn.hutool.core.util.ObjectUtil;
-import cn.hutool.core.util.StrUtil;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.system.oauth2.OAuth2TokenCommonApi;
@@ -19,6 +17,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -54,7 +54,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         if (loginUser == null) {
             String token = SecurityFrameworkUtil.obtainAuthorization(request,
                     securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
-            if (StrUtil.isNotEmpty(token)) {
+            if (StringUtils.isNotEmpty(token)) {
                 Integer userType = WebFrameworkUtil.getLoginUserType(request);
                 try {
                     // 1.1 基于 token 构建登录用户
@@ -90,7 +90,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             // 注意：只有 /admin-api/* 和 /app-api/* 有 userType，才需要比对用户类型
             // 类似 WebSocket 的 /ws/* 连接地址，是不需要比对用户类型的
             if (userType != null
-                    && ObjectUtil.notEqual(accessToken.getUserType(), userType)) {
+                    && ObjectUtils.notEqual(accessToken.getUserType(), userType)) {
                 throw new AccessDeniedException("错误的用户类型");
             }
             // 构建登录用户
@@ -129,7 +129,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private LoginUser buildLoginUserByHeader(HttpServletRequest request) {
         String loginUserStr = request.getHeader(SecurityFrameworkUtil.LOGIN_USER_HEADER);
-        if (StrUtil.isEmpty(loginUserStr)) {
+        if (StringUtils.isEmpty(loginUserStr)) {
             return null;
         }
         try {
@@ -141,7 +141,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             Integer userType = WebFrameworkUtil.getLoginUserType(request);
             if (userType != null
                     && loginUser != null
-                    && ObjectUtil.notEqual(loginUser.getUserType(), userType)) {
+                    && ObjectUtils.notEqual(loginUser.getUserType(), userType)) {
                 throw new AccessDeniedException("错误的用户类型");
             }
             return loginUser;

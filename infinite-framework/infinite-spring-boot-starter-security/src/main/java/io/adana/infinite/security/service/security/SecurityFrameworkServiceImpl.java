@@ -1,6 +1,5 @@
 package io.adana.infinite.security.service.security;
 
-import cn.hutool.core.collection.CollUtil;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import io.adana.infinite.framework.common.interfaces.KeyValue;
@@ -9,6 +8,7 @@ import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
+import org.apache.commons.collections4.CollectionUtils;
 
 import java.time.Duration;
 import java.util.Arrays;
@@ -109,7 +109,7 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
         if (user == null) {
             return false;
         }
-        return CollUtil.containsAny(user.getScopes(), Arrays.asList(scope));
+        return CollectionUtils.containsAny(user.getScopes(), Arrays.asList(scope));
     }
 
 }

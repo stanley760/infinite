@@ -3,9 +3,15 @@ package io.adana.infinite.framework.common.utils;
 import io.adana.infinite.framework.common.exception.ServerException;
 import org.apache.commons.lang3.StringUtils;
 
+import java.lang.reflect.Array;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static org.springframework.util.ObjectUtils.isArray;
 
 /**
  * @author sakura
@@ -50,6 +56,16 @@ public class CommonUtil {
      */
     public static boolean validMobile(String mobile) {
         return StringUtils.isNotBlank(mobile) && PATTERN_MOBILE.matcher(mobile).matches();
+    }
+
+    public static boolean isEmpty(Object array) {
+        if (array != null) {
+            if (isArray(array)) {
+                return 0 == Array.getLength(array);
+            }
+            return false;
+        }
+        return true;
     }
 
 }

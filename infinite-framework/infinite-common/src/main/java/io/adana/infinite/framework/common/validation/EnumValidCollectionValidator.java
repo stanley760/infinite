@@ -1,15 +1,15 @@
 package io.adana.infinite.framework.common.validation;
 
-import cn.hutool.core.collection.CollUtil;
 import io.adana.infinite.framework.common.interfaces.ArrayValues;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
+/**
+ * @author stanley
+ */
 public class EnumValidCollectionValidator implements ConstraintValidator<EnumValid, Collection<?>> {
 
     private List<?> values;
@@ -30,13 +30,13 @@ public class EnumValidCollectionValidator implements ConstraintValidator<EnumVal
             return true;
         }
         // 校验通过
-        if (CollUtil.containsAll(values, list)) {
+        if (new HashSet<>(values).containsAll(list)) {
             return true;
         }
         // 校验不通过，自定义提示语句
         context.disableDefaultConstraintViolation(); // 禁用默认的 message 的值
         context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()
-                .replaceAll("\\{value}", CollUtil.join(list, ","))).addConstraintViolation();
+                .replaceAll("\\{value}", StringUtils.join(list, ","))).addConstraintViolation();
         return false;
     }
 

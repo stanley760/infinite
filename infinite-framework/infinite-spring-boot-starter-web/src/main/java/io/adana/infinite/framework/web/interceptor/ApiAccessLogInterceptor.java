@@ -1,19 +1,22 @@
 package io.adana.infinite.framework.web.interceptor;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.resource.ResourceUtil;
-import cn.hutool.extra.spring.SpringUtil;
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.ServletUtil;
+import io.adana.infinite.framework.web.utils.SpringEnvUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StopWatch;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -43,10 +46,10 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
         }
 
         // 打印 request 日志
-        if (! StringUtils.equals(SpringUtil.getActiveProfile(), "prod")) {
+        if (!StringUtils.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
             Map<String, String> queryString = ServletUtil.getParamMap(request);
             String requestBody = ServletUtil.isJsonRequest(request) ? ServletUtil.getBody(request) : null;
-            if (CollUtil.isEmpty(queryString) && StringUtils.isEmpty(requestBody)) {
+            if (CollectionUtils.isEmpty(queryString) && StringUtils.isEmpty(requestBody)) {
                 log.info("[preHandle][开始请求 URL({}) 无参数]", request.getRequestURI());
             } else {
                 log.info("[preHandle][开始请求 URL({}) 参数({})]", request.getRequestURI(),
@@ -65,7 +68,7 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         // 打印 response 日志
-        if (!StringUtils.equals(SpringUtil.getActiveProfile(), "prod")) {
+        if (!StringUtils.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
             StopWatch stopWatch = (StopWatch) request.getAttribute(ATTRIBUTE_STOP_WATCH);
             stopWatch.stop();
             log.info("[afterCompletion][完成请求 URL({}) 耗时({} ms)]",
@@ -83,10 +86,26 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
         Method method = handlerMethod.getMethod();
         Class<?> clazz = method.getDeclaringClass();
         try {
-            // 获取 method 的 lineNumber
-            List<String> clazzContents = FileUtil.readUtf8Lines(
-                    ResourceUtil.getResource(null, clazz).getPath().replace("/target/classes/", "/src/main/java/")
-                            + clazz.getSimpleName() + ".java");
+            // 1. 获取该类编译后所在的目录路径 (例如: /your-project/target/classes)
+            Path classPath = Paths.get(clazz.getProtectionDomain().getCodeSource().getLocation().toURI());
+
+            // 2. 智能推导源码目录：将最后一部分 (target/classes) 替换为 src/main/java
+            // resolveSibling 是跨平台的，会自动处理 / 和 \ 的差异
+            Path srcMainJavaPath = classPath.resolveSibling("src")
+                    .resolve("main")
+                    .resolve("java");
+
+            // 3. 构建类的相对路径 (例如: com/example/MyClass.java)
+            String relativePath = clazz.getName().replace('.', java.io.File.separatorChar) + ".java";
+            Path javaFilePath = srcMainJavaPath.resolve(relativePath);
+
+            // 4. (防御性编程) 校验文件是否存在，避免静默失败
+            if (!Files.exists(javaFilePath)) {
+                throw new ServerException("未找到源码文件，请确认是否在本地开发环境运行。预期路径: " + javaFilePath.toAbsolutePath());
+            }
+
+            // 5. 使用 JDK 原生 API 读取 UTF-8 编码的所有行 (完美替代 FileUtil.readUtf8Lines)
+            List<String> clazzContents = Files.readAllLines(javaFilePath, StandardCharsets.UTF_8);
             Optional<Integer> lineNumber = IntStream.range(0, clazzContents.size())
                     .filter(i -> clazzContents.get(i).contains(" " + method.getName() + "("))
                     .mapToObj(i -> i + 1)
