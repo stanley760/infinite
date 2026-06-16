@@ -538,7 +538,44 @@ project/
     └── src/main/resources/
         └── application.yml
 ```
+1. 上下文传播解耦设计
+```java
+// ContextPropagationConsumerFilter 通过 ContextHolder 函数式接口解耦对 Security 模块的依赖，避免循环引用：
 
+// RPC 模块只定义接口，不依赖 Security
+@FunctionalInterface
+public interface ContextHolder {
+ContextInfo extract();
+}
+
+// 使用方（如 infinite-system-biz）在启动时注入
+ContextPropagationConsumerFilter.setContextHolder(() -> {
+    LoginUser user = SecurityFrameworkUtil.getLoginUser();
+    return user != null ? new ContextInfo(
+    String.valueOf(user.getId()), ...) : null;
+});
+```
+
+
+2. Dubbo SPI 自动激活
+
+Filter 通过 @Activate 注解自动激活，无需手动配置：
+
+Consumer 侧：contextPropagationConsumerFilter（order=-9000）+ rpcAccessLogFilter
+Provider 侧：contextPropagationProviderFilter + inFlightRequestFilter + providerExceptionFilter + rpcAccessLogFilter
+3. YAML 开关控制
+```yaml
+infinite:
+  rpc:
+    sentinel:
+      enabled: true        # Sentinel 限流降级
+    access-log:
+      enabled: true        # RPC 访问日志
+    graceful-shutdown:
+      enabled: true         # 优雅停机
+      timeout-ms: 30000    # 等待在途请求超时
+
+```
 ---
 
 ## 六、注意事项

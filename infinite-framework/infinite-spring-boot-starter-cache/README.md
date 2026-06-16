@@ -29,11 +29,10 @@ infinite-spring-boot-starter-cache (parent)
 - [x] 支持异步Cache API
 - [x] 缓存指标监控
 - [x] 增加了对不同类型缓存对应的锁实现，保证缓存的每个操作都是线程安全的
-- [x] 集成Hazelcast 缓存实例页面管理, 提供缓存实例的增删改查，业务缓存管理权限控制
 
 ### 开发计划
 
-- [ ] 需要剥离jedis和lettuce的依赖(lettuce直接使用spring-data-redis)
+- [x] 需要剥离jedis和lettuce的依赖(lettuce直接使用spring-data-redis)
 - [x] 抽象Cache基本的操作,公共配置代码，差异化在单独实现(避免jetcache的多层继承结构，导致代码耦合过高)
 - [ ] 公用caffeine、jedis、lettuce、redisson等config,尽可能抽象出相同的配置代码逻辑
 - [ ] 添加对@Cacheable、@CachePut、@CacheEvict等注解的支持

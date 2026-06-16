@@ -1,3 +1,4 @@
 io.adana.infinite.framework.rpc.config.dubbo.DubboFeignConfiguration
 io.adana.infinite.framework.rpc.config.DubboServiceLifecycleAutoConfiguration
 io.adana.infinite.framework.rpc.config.DubboMetricsConfiguration
+io.adana.infinite.framework.rpc.config.DubboSentinelAutoConfiguration

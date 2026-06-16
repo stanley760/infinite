@@ -4,7 +4,27 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Dubbo 服务生命周期管理与监控配置属性
+ * Dubbo RPC 增强配置属性
+ * <p>
+ * 对应 YAML 配置前缀: infinite.rpc
+ * </p>
+ * <p>
+ * 配置示例：
+ * <pre>
+ * infinite:
+ *   rpc:
+ *     lifecycle:
+ *       enabled: true
+ *     metrics:
+ *       enabled: true
+ *     sentinel:
+ *       enabled: true
+ *     access-log:
+ *       enabled: true
+ *     graceful-shutdown:
+ *       enabled: true
+ *       timeout: 30s
+ * </pre>
  *
  * @author infinite
  */
@@ -21,6 +41,21 @@ public class DubboServiceLifecycleProperties {
      * Metrics 指标监控配置
      */
     private Metrics metrics = new Metrics();
+
+    /**
+     * Sentinel 限流降级配置
+     */
+    private Sentinel sentinel = new Sentinel();
+
+    /**
+     * RPC 访问日志配置
+     */
+    private AccessLog accessLog = new AccessLog();
+
+    /**
+     * 优雅停机配置
+     */
+    private GracefulShutdown gracefulShutdown = new GracefulShutdown();
 
     @Data
     public static class Lifecycle {
@@ -39,19 +74,55 @@ public class DubboServiceLifecycleProperties {
     public static class Metrics {
         /**
          * 是否启用 Micrometer 指标收集
-         * <p>
-         * 开启后 Dubbo 3.2.x 的 dubbo-metrics-default 模块会自动注册 Filter，
-         * 收集每个服务的请求数、QPS、RT、错误数等指标，
-         * 并通过 DubboMetricsBinder 注册到 Spring Boot Micrometer。
          */
         private boolean enabled = true;
 
         /**
          * 是否启用 Prometheus 端点 (/actuator/prometheus)
-         * <p>
-         * 需要引入 micrometer-registry-prometheus 依赖。
-         * 开启后可通过 Prometheus 采集 Dubbo 指标。
          */
         private boolean prometheusEnabled = true;
+    }
+
+    @Data
+    public static class Sentinel {
+        /**
+         * 是否启用 Sentinel Dubbo3 适配器
+         * <p>
+         * 开启后 Provider/Consumer 侧自动接入 Sentinel 限流降级。
+         * 规则通过 Sentinel Dashboard 或 Nacos 数据源配置。
+         * </p>
+         */
+        private boolean enabled = true;
+    }
+
+    @Data
+    public static class AccessLog {
+        /**
+         * 是否启用 RPC 访问日志
+         * <p>
+         * 开启后每次 RPC 调用记录接口、方法、耗时、结果状态。
+         * </p>
+         */
+        private boolean enabled = true;
+    }
+
+    @Data
+    public static class GracefulShutdown {
+        /**
+         * 是否启用优雅停机
+         * <p>
+         * 开启后在 Spring 容器关闭时先下线 Dubbo 服务，
+         * 再等待在途请求完成后才退出。
+         * </p>
+         */
+        private boolean enabled = true;
+
+        /**
+         * 等待在途请求完成的超时时间（毫秒）
+         * <p>
+         * 默认 30 秒。超时后强制退出。
+         * </p>
+         */
+        private long timeoutMs = 30000;
     }
 }

@@ -1,5 +1,8 @@
 package io.adana.infinite.framework.rpc.config;
 
+import io.adana.infinite.framework.rpc.filter.ContextPropagationConsumerFilter;
+import io.adana.infinite.framework.rpc.filter.InFlightRequestFilter;
+import io.adana.infinite.framework.rpc.manager.DubboGracefulShutdownManager;
 import io.adana.infinite.framework.rpc.manager.DubboServiceLifecycleManager;
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +17,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Dubbo 服务生命周期管理自动配置
+ * Dubbo 服务生命周期管理与增强自动配置
+ * <p>
+ * 装配内容：
+ * <ul>
+ *   <li>DubboServiceLifecycleManager — 服务上线/下线管理</li>
+ *   <li>DubboGracefulShutdownManager — 优雅停机（@PreDestroy 下线 + 等待在途）</li>
+ *   <li>InFlightRequestFilter — 在途请求计数（注入 ShutdownManager）</li>
+ * </ul>
+ * </p>
  *
  * @author infinite
  */
@@ -28,22 +39,33 @@ public class DubboServiceLifecycleAutoConfiguration {
 
     private final ApplicationContext applicationContext;
     private final ApplicationEventPublisher eventPublisher;
+    private final DubboServiceLifecycleProperties properties;
 
     public DubboServiceLifecycleAutoConfiguration(DubboServiceLifecycleProperties properties,
                                                  ApplicationContext applicationContext,
                                                  ApplicationEventPublisher eventPublisher) {
+        this.properties = properties;
         this.applicationContext = applicationContext;
         this.eventPublisher = eventPublisher;
+        // 注入 ApplicationContext 到 Consumer Filter（Filter 通过 Dubbo SPI 加载，非 Spring Bean）
+        ContextPropagationConsumerFilter.setApplicationContext(applicationContext);
         log.info("Dubbo Service Lifecycle Management enabled: {}", properties.getLifecycle().isEnabled());
     }
 
-    /**
-     * 配置 Dubbo 服务生命周期管理器
-     *
-     * @return DubboServiceLifecycleManager
-     */
     @Bean
     public DubboServiceLifecycleManager dubboServiceLifecycleManager() {
         return new DubboServiceLifecycleManager(applicationContext, eventPublisher);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.rpc.graceful-shutdown", name = "enabled",
+            havingValue = "true", matchIfMissing = true)
+    public DubboGracefulShutdownManager dubboGracefulShutdownManager(DubboServiceLifecycleManager lifecycleManager) {
+        long timeoutMs = properties.getGracefulShutdown().getTimeoutMs();
+        DubboGracefulShutdownManager shutdownManager = new DubboGracefulShutdownManager(lifecycleManager, timeoutMs);
+        // 注入到 InFlightRequestFilter（Filter 通过 SPI 加载，无法直接 Spring 注入）
+        InFlightRequestFilter.setShutdownManager(shutdownManager);
+        log.info("[GracefulShutdown] Enabled with timeout={}ms", timeoutMs);
+        return shutdownManager;
     }
 }
