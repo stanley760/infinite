@@ -57,6 +57,11 @@ public class DubboServiceLifecycleProperties {
      */
     private GracefulShutdown gracefulShutdown = new GracefulShutdown();
 
+    /**
+     * 序列化配置
+     */
+    private Serialization serialization = new Serialization();
+
     @Data
     public static class Lifecycle {
         /**
@@ -124,5 +129,50 @@ public class DubboServiceLifecycleProperties {
          * </p>
          */
         private long timeoutMs = 30000;
+    }
+
+    @Data
+    public static class Serialization {
+        /**
+         * 首选序列化方式
+         * <p>
+         * 可选值：hessian2（默认）、fastjson2
+         * <ul>
+         *   <li>hessian2 — Dubbo 协议默认，二进制序列化，性能高</li>
+         *   <li>fastjson2 — Dubbo 3.x 推荐，JSON 二进制格式，安全性更好，跨语言兼容</li>
+         * </ul>
+         * </p>
+         * <p>
+         * 对应 Dubbo 配置：dubbo.protocol.prefer-serialization
+         * </p>
+         */
+        private String prefer = "hessian2";
+
+        /**
+         * 是否启用序列化安全检查
+         * <p>
+         * 开启后自动注册业务包前缀到 Dubbo 的序列化白名单，
+         * 防止反序列化攻击。默认关闭，建议生产环境开启。
+         * </p>
+         */
+        private boolean securityCheckEnabled = false;
+
+        /**
+         * 序列化白名单包前缀
+         * <p>
+         * 仅在 securityCheckEnabled=true 时生效。
+         * 默认包含 io.adana 包前缀，可追加自定义包。
+         * </p>
+         */
+        private String[] allowList = {"io.adana"};
+
+        /**
+         * 序列化黑名单类名
+         * <p>
+         * 仅在 securityCheckEnabled=true 时生效。
+         * 优先级高于白名单，匹配的类无论是否在白名单中都不允许反序列化。
+         * </p>
+         */
+        private String[] blockList = {};
     }
 }

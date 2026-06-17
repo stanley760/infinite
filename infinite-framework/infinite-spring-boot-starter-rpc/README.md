@@ -1,144 +1,38 @@
 # infinite-spring-boot-starter-rpc
 
-## 功能概述
-
-`infinite-spring-boot-starter-rpc` 模块提供了 **Feign** 和 **Dubbo** 两种 RPC 调用方式的统一集成支持：
-
-- **Feign 风格调用 Dubbo**：使用 Feign 的声明式语法调用 Dubbo 服务
-- **Dubbo 服务管理**：提供服务上线、下线、状态查询等运维能力
+Dubbo + Feign RPC 集成 starter，提供服务调用、上下文传播、服务治理等能力。
 
 ---
 
-## 一、Feign + Dubbo 整合使用
+## 1. 快速开始
 
-### 1.1 核心特性
+### 1.1 引入依赖
 
-通过 `DubboFeignBuilder`，你可以使用 Feign 的 `@FeignClient` 注解风格来调用 Dubbo 服务，同时保持 Dubbo 的高性能 RPC 通信能力。
-
-```java
-// Feign 风格的接口定义
-@FeignClient(name = "userService")  // 实际使用 Dubbo 协议调用
-public interface UserServiceApi {
-    @GetMapping("/user/{id}")
-    UserDTO getUserById(@PathVariable("id") Long id);
-
-    @PostMapping("/user")
-    UserDTO createUser(@RequestBody UserDTO user);
-}
+```xml
+<dependency>
+    <groupId>io.adana</groupId>
+    <artifactId>infinite-spring-boot-starter-rpc</artifactId>
+</dependency>
 ```
 
-### 1.2 服务提供者（Provider）
+### 1.2 启动类
 
-#### 1.2.1 定义服务接口
-
-```java
-package com.example.api;
-
-import java.util.List;
-
-/**
- * 用户服务接口
- * 需要被 Provider 实现和 Consumer 调用
- */
-public interface UserService {
-
-    /**
-     * 根据ID查询用户
-     */
-    UserDTO getById(Long id);
-
-    /**
-     * 查询所有用户
-     */
-    List<UserDTO> listAll();
-
-    /**
-     * 创建用户
-     */
-    UserDTO create(UserDTO user);
-
-    /**
-     * 更新用户
-     */
-    UserDTO update(UserDTO user);
-
-    /**
-     * 删除用户
-     */
-    boolean delete(Long id);
-}
-```
-
-#### 1.2.2 实现服务（使用 @DubboService）
+使用 `@SpringDubboApplication` 一键开启 Dubbo + 服务发现：
 
 ```java
-package com.example.provider.service.impl;
-
-import com.example.api.UserService;
-import com.example.api.dto.UserDTO;
-import org.apache.dubbo.config.annotation.DubboService;
-
-/**
- * 用户服务实现
- *
- * @DubboService 注解将服务暴露为 Dubbo 服务
- */
-@DubboService(
-    version = "1.0.0",
-    group = "default",
-    timeout = 5000,
-    retries = 2
-)
-public class UserServiceImpl implements UserService {
-
-    @Override
-    public UserDTO getById(Long id) {
-        // 实际业务逻辑
-        UserDTO user = new UserDTO();
-        user.setId(id);
-        user.setName("User-" + id);
-        user.setEmail("user" + id + "@example.com");
-        return user;
-    }
-
-    @Override
-    public List<UserDTO> listAll() {
-        // 实际业务逻辑
-        return List.of(
-            new UserDTO(1L, "Alice", "alice@example.com"),
-            new UserDTO(2L, "Bob", "bob@example.com")
-        );
-    }
-
-    @Override
-    public UserDTO create(UserDTO user) {
-        // 实际业务逻辑：保存到数据库
-        user.setId(System.currentTimeMillis());
-        return user;
-    }
-
-    @Override
-    public UserDTO update(UserDTO user) {
-        // 实际业务逻辑：更新数据库
-        return user;
-    }
-
-    @Override
-    public boolean delete(Long id) {
-        // 实际业务逻辑：从数据库删除
-        return true;
+@SpringDubboApplication
+public class ProviderApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(ProviderApplication.class, args);
     }
 }
 ```
 
-#### 1.2.3 Provider 配置
+该注解等价于 `@SpringBootApplication` + `@EnableDubbo` + `@EnableDiscoveryClient`。
+
+### 1.3 最小配置
 
 ```yaml
-# application.yml
-spring:
-  application:
-    name: user-service-provider
-
 dubbo:
   application:
     name: ${spring.application.name}
@@ -146,39 +40,56 @@ dubbo:
     name: dubbo
     port: 20880
   registry:
-    address: nacos://127.0.0.1:8848  # 或 zookeeper://127.0.0.1:2181
-  scan:
-    base-packages: com.example.provider.service  # 扫描 @DubboService 注解的包
-
-# Dubbo 服务生命周期管理配置
-infinite:
-  rpc:
-    lifecycle:
-      enabled: true
-      auto-online: true
+    address: nacos://127.0.0.1:8848
 ```
 
-### 1.3 服务消费者（Consumer）
+---
 
-#### 1.3.1 使用 Feign 风格调用
+## 2. Dubbo 服务开发
+
+### 2.1 定义接口（独立 API 模块）
 
 ```java
-package com.example.consumer.client;
+public interface UserService {
+    UserDTO getById(Long id);
+    List<UserDTO> listAll();
+}
+```
 
-import com.example.api.dto.UserDTO;
-import org.springframework.cloud.openfeign.FeignClient;
+### 2.2 Provider：暴露服务
 
-import java.util.List;
+```java
+@DubboService(version = "1.0.0", timeout = 5000)
+public class UserServiceImpl implements UserService {
+    @Override
+    public UserDTO getById(Long id) { /* ... */ }
 
-/**
- * 用户服务 Feign 客户端
- *
- * 使用 @FeignClient 注解，底层通过 Dubbo 协议调用
- */
-@FeignClient(
-    name = "userService",           // 服务名称（仅用于标识）
-    url = "dubbo://localhost:20880" // Dubbo 服务地址（可选，注册中心自动发现）
-)
+    @Override
+    public List<UserDTO> listAll() { /* ... */ }
+}
+```
+
+### 2.3 Consumer：引用服务
+
+**方式一：@DubboReference（原生）**
+
+```java
+@Service
+public class UserConsumerService {
+
+    @DubboReference(version = "1.0.0", check = false, timeout = 5000)
+    private UserService userService;
+
+    public UserDTO getUser(Long id) {
+        return userService.getById(id);
+    }
+}
+```
+
+**方式二：@FeignClient（声明式，底层 Dubbo 协议）**
+
+```java
+@FeignClient(name = "userService")
 public interface UserServiceClient {
 
     @GetMapping("/user/{id}")
@@ -186,371 +97,42 @@ public interface UserServiceClient {
 
     @GetMapping("/users")
     List<UserDTO> listAll();
-
-    @PostMapping("/user")
-    UserDTO create(@RequestBody UserDTO user);
-
-    @PutMapping("/user")
-    UserDTO update(@RequestBody UserDTO user);
-
-    @DeleteMapping("/user/{id}")
-    Boolean delete(@PathVariable("id") Long id);
 }
 ```
 
-#### 1.3.2 使用 Feign 客户端
+启动类需添加 `@EnableFeignClients`：
 
 ```java
-package com.example.consumer.controller;
-
-import com.example.api.dto.UserDTO;
-import com.example.consumer.client.UserServiceClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
-/**
- * 用户控制器
- */
-@RestController
-@RequestMapping("/api/user")
-public class UserController {
-
-    @Autowired
-    private UserServiceClient userServiceClient;
-
-    @GetMapping("/{id}")
-    public UserDTO getUser(@PathVariable Long id) {
-        return userServiceClient.getById(id);
-    }
-
-    @GetMapping("/list")
-    public List<UserDTO> listUsers() {
-        return userServiceClient.listAll();
-    }
-
-    @PostMapping
-    public UserDTO createUser(@RequestBody UserDTO user) {
-        return userServiceClient.create(user);
-    }
-
-    @PutMapping
-    public UserDTO updateUser(@RequestBody UserDTO user) {
-        return userServiceClient.update(user);
-    }
-
-    @DeleteMapping("/{id}")
-    public Boolean deleteUser(@PathVariable Long id) {
-        return userServiceClient.delete(id);
-    }
-}
+@SpringDubboApplication
+@EnableFeignClients(basePackages = "com.example.client")
+public class ConsumerApplication { /* ... */ }
 ```
 
-#### 1.3.3 Consumer 配置
-
-```yaml
-# application.yml
-spring:
-  application:
-    name: user-service-consumer
-
-# 启用 Feign 客户端
-feign:
-  client:
-    config:
-      default:
-        connectTimeout: 5000
-        readTimeout: 5000
-
-dubbo:
-  application:
-    name: ${spring.application.name}
-  registry:
-    address: nacos://127.0.0.1:8848  # 与 Provider 相同的注册中心
-  consumer:
-    timeout: 5000
-    retries: 2
-    check: false  # 启动时不检查服务可用性
-```
-
-#### 1.3.4 启动类配置
-
-```java
-package com.example.consumer;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.openfeign.EnableFeignClients;
-
-/**
- * 消费者启动类
- */
-@SpringBootApplication
-@EnableFeignClients(basePackages = "com.example.consumer.client")
-public class ConsumerApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(ConsumerApplication.class, args);
-    }
-}
-```
+> Feign 调用 Dubbo 由 `DubboFeignBuilder` 自动桥接，无需额外配置。
 
 ---
 
-## 二、纯 Dubbo 方式使用
+## 3. 上下文自动传播
 
-如果不使用 Feign 风格，也可以直接使用 Dubbo 的原生方式。
+Consumer → Provider 调用时，自动传播以下上下文信息：
 
-### 2.1 服务提供者
+| Attachment Key | 说明 | 来源 |
+|---|---|---|
+| `x-trace-id` | 链路追踪 ID | `TraceUtils.getTraceId()` |
+| `x-user-id` | 用户 ID | `SecurityFrameworkUtil.getLoginUser()` |
+| `x-tenant-id` | 租户 ID | `LoginUser.getTenantId()` |
+| `x-dept-id` | 部门 ID | `SecurityFrameworkUtil.getLoginUserDeptId()` |
+| `x-user-type` | 用户类型 | `LoginUser.getUserType()` |
 
-```java
-package com.example.provider.service.impl;
+### 3.1 零配置（推荐）
 
-import com.example.api.UserService;
-import com.example.api.dto.UserDTO;
-import org.apache.dubbo.config.annotation.DubboService;
+当 `infinite-spring-boot-starter-security` 与 `infinite-spring-boot-starter-rpc` 同时在 classpath 时，`SecurityRpcContextAutoConfiguration` 自动注册 `ContextHolder` Bean，无需任何配置。
 
-@DubboService(
-    version = "1.0.0",
-    group = "default"
-)
-public class UserServiceImpl implements UserService {
-    // 实现代码同上
-}
-```
+### 3.2 自定义上下文提取
 
-### 2.2 服务消费者
+定义自己的 `ContextHolder` Bean 覆盖默认实现（`@ConditionalOnMissingBean` 自动让路）：
 
 ```java
-package com.example.consumer.service;
-
-import com.example.api.UserService;
-import com.example.api.dto.UserDTO;
-import org.apache.dubbo.config.annotation.DubboReference;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-
-/**
- * 使用 Dubbo 原生方式引用服务
- */
-@Service
-public class UserConsumerService {
-
-    @DubboReference(
-        version = "1.0.0",
-        group = "default",
-        check = false,
-        timeout = 5000
-    )
-    private UserService userService;
-
-    public UserDTO getUser(Long id) {
-        return userService.getById(id);
-    }
-
-    public List<UserDTO> listUsers() {
-        return userService.listAll();
-    }
-
-    public UserDTO createUser(UserDTO user) {
-        return userService.create(user);
-    }
-}
-```
-
----
-
-## 三、配置说明
-
-### 3.1 Maven 依赖
-
-```xml
-<dependency>
-    <groupId>io.adana</groupId>
-    <artifactId>infinite-spring-boot-starter-rpc</artifactId>
-    <version>${infinite.version}</version>
-</dependency>
-```
-
-### 3.2 配置参数
-
-| 参数 | 说明 | 默认值 |
-|------|------|--------|
-| `dubbo.application.name` | 应用名称 | `${spring.application.name}` |
-| `dubbo.protocol.name` | 协议名称 | `dubbo` |
-| `dubbo.protocol.port` | 协议端口 | `20880` |
-| `dubbo.registry.address` | 注册中心地址 | - |
-| `dubbo.scan.base-packages` | 服务扫描包路径 | - |
-| `dubbo.consumer.timeout` | 消费者超时时间 | `1000` |
-| `dubbo.consumer.retries` | 消费者重试次数 | `2` |
-| `dubbo.consumer.check` | 启动时检查服务 | `true` |
-
-### 3.3 服务生命周期管理配置
-
-```yaml
-infinite:
-  rpc:
-    lifecycle:
-      enabled: true        # 启用服务生命周期管理
-      auto-online: true    # 启动时自动上线所有服务
-    metrics:
-      enabled: true            # 启用 Micrometer 指标收集
-      prometheus-enabled: true  # 启用 Prometheus 端点
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,prometheus,dubbo  # 暴露端点
-```
-
----
-
-## 四、Dubbo 服务生命周期管理
-
-### 4.1 架构设计
-
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Service Lifecycle Management                     │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  ┌───────────────────────────────────────────────────────────────┐ │
-│  │            DubboServiceLifecycleEndpoint                       │ │
-│  │            (Actuator REST API)                                │ │
-│  │  GET  /actuator/dubbo/services        - 查询服务列表           │ │
-│  │  GET  /actuator/dubbo/services/{id}   - 查询服务状态           │ │
-│  │  POST /actuator/dubbo/services/{id}/online   - 上线服务        │ │
-│  │  POST /actuator/dubbo/services/{id}/offline  - 下线服务        │ │
-│  └───────────────────────────────────────────────────────────────┘ │
-│                              │                                      │
-│                              ▼                                      │
-│  ┌───────────────────────────────────────────────────────────────┐ │
-│  │              DubboServiceLifecycleManager                      │ │
-│  │              (核心管理逻辑)                                     │ │
-│  └───────────────────────────────────────────────────────────────┘ │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
-### 4.2 REST API
-
-| 方法 | 端点 | 说明 |
-|------|------|------|
-| GET | `/actuator/dubbo/services` | 查询所有服务 |
-| GET | `/actuator/dubbo/services/{serviceKey}` | 查询服务状态 |
-| POST | `/actuator/dubbo/services/{serviceKey}/online` | 上线服务 |
-| POST | `/actuator/dubbo/services/{serviceKey}/offline` | 下线服务 |
-
-### 4.3 使用示例
-
-```bash
-# 查询所有服务
-curl http://localhost:8080/actuator/dubbo/services
-
-# 查询指定服务状态（需要对 serviceKey 进行 URL 编码）
-curl http://localhost:8080/actuator/dubbo/services/com.example.UserService%3A1.0.0%3Adefault
-
-# 上线服务
-curl -X POST http://localhost:8080/actuator/dubbo/services/com.example.UserService%3A1.0.0%3Adefault/online
-
-# 下线服务
-curl -X POST http://localhost:8080/actuator/dubbo/services/com.example.UserService%3A1.0.0%3Adefault/offline
-```
-
-### 4.4 事件监听
-
-```java
-@Component
-@Slf4j
-public class ServiceLifecycleListener {
-
-    @EventListener
-    public void onServiceOnline(ServiceOnlineEvent event) {
-        ServiceBeanInfo serviceInfo = event.getServiceInfo();
-        log.info("Service online: {}", serviceInfo.getServiceKey());
-    }
-
-    @EventListener
-    public void onServiceOffline(ServiceOfflineEvent event) {
-        ServiceBeanInfo serviceInfo = event.getServiceInfo();
-        log.info("Service offline: {}", serviceInfo.getServiceKey());
-    }
-}
-```
-
-### 4.5 编程式使用
-
-```java
-@Service
-public class ServiceManagementService {
-
-    @Autowired
-    private DubboServiceLifecycleManager lifecycleManager;
-
-    public void manageService() {
-        // 获取所有服务
-        Map<String, ServiceBeanInfo> services = lifecycleManager.getAllServices();
-
-        // 检查服务状态
-        ServiceStatus status = lifecycleManager.getServiceStatus("com.example.UserService:1.0.0:default");
-
-        // 上线服务
-        lifecycleManager.onlineService("com.example.UserService:1.0.0:default");
-
-        // 下线服务
-        lifecycleManager.offlineService("com.example.UserService:1.0.0:default");
-    }
-}
-```
-
----
-
-## 五、完整示例项目结构
-
-```
-project/
-├── user-api/                          # API 模块（接口定义）
-│   └── src/main/java/
-│       └── com/example/api/
-│           ├── UserService.java       # 服务接口
-│           └── dto/
-│               └── UserDTO.java       # 数据传输对象
-│
-├── user-provider/                     # 服务提供者
-│   └── src/main/java/
-│       └── com/example/provider/
-│           ├── ProviderApplication.java
-│           └── service/impl/
-│               └── UserServiceImpl.java
-│   └── src/main/resources/
-│       └── application.yml
-│
-└── user-consumer/                     # 服务消费者
-    └── src/main/java/
-        └── com/example/consumer/
-            ├── ConsumerApplication.java
-            ├── client/
-            │   └── UserServiceClient.java  # Feign 客户端
-            └── controller/
-                └── UserController.java
-    └── src/main/resources/
-        └── application.yml
-```
-1. 上下文传播解耦设计
-```java
-// ContextHolder 和 ContextInfo 定义在 infinite-common 模块中（io.adana.infinite.framework.common.context），
-// RPC 模块只消费接口，不依赖 Security。
-
-// ✅ 零配置自动传播（推荐）
-// 当 infinite-spring-boot-starter-security 与 infinite-spring-boot-starter-rpc 同时在 classpath 时，
-// SecurityRpcContextAutoConfiguration 会自动注册基于 SecurityFrameworkUtil 的 ContextHolder Bean，
-// 业务模块无需任何配置即可获得完整的用户上下文传播能力。
-
-// ✅ 自定义上下文提取（覆盖默认实现）
-// 如需自定义上下文提取逻辑，只需定义自己的 ContextHolder Bean，
-// @ConditionalOnMissingBean 会自动让路：
 @Bean
 public ContextHolder contextHolder() {
     return () -> {
@@ -559,39 +141,178 @@ public ContextHolder contextHolder() {
         return new ContextInfo(
             String.valueOf(user.getId()),
             user.getTenantId() != null ? String.valueOf(user.getTenantId()) : null,
-            SecurityFrameworkUtil.getLoginUserDeptId() != null ? String.valueOf(SecurityFrameworkUtil.getLoginUserDeptId()) : null,
+            SecurityFrameworkUtil.getLoginUserDeptId() != null
+                ? String.valueOf(SecurityFrameworkUtil.getLoginUserDeptId()) : null,
             user.getUserType() != null ? String.valueOf(user.getUserType()) : null
         );
     };
 }
 ```
 
+> `ContextHolder` 和 `ContextInfo` 定义在 `io.adana.infinite.framework.common.context` 包。
 
-2. Dubbo SPI 自动激活
+### 3.3 Provider 端读取
 
-Filter 通过 @Activate 注解自动激活，无需手动配置：
+Provider 端通过 `RpcContext.getServerContext()` 获取传播的上下文：
 
-Consumer 侧：contextPropagationConsumerFilter（order=-9000）+ rpcAccessLogFilter
-Provider 侧：contextPropagationProviderFilter + inFlightRequestFilter + providerExceptionFilter + rpcAccessLogFilter
-3. YAML 开关控制
+```java
+String userId = RpcContext.getServerContext()
+    .getAttachment(ContextPropagationConsumerFilter.ATTACHMENT_USER_ID);
+```
+
+---
+
+## 4. 服务生命周期管理
+
+基于 Actuator 端点提供 Dubbo 服务的上下线控制。
+
+### 4.1 REST API
+
+| 方法 | 端点 | 说明 |
+|---|---|---|
+| GET | `/actuator/dubbo/services` | 查询所有服务 |
+| GET | `/actuator/dubbo/services/{serviceKey}` | 查询服务状态 |
+| POST | `/actuator/dubbo/services/{serviceKey}/online` | 上线服务 |
+| POST | `/actuator/dubbo/services/{serviceKey}/offline` | 下线服务 |
+| POST | `/actuator/dubbo/services/online/all` | 上线所有服务 |
+| POST | `/actuator/dubbo/services/offline/all` | 下线所有服务 |
+
+```bash
+# 查询所有服务
+curl http://localhost:8080/actuator/dubbo/services
+
+# 下线指定服务（serviceKey 格式：interface:version:group）
+curl -X POST http://localhost:8080/actuator/dubbo/services/com.example.UserService%3A1.0.0%3Adefault/offline
+```
+
+### 4.2 事件监听
+
+```java
+@Component
+@Slf4j
+public class ServiceLifecycleListener {
+
+    @EventListener
+    public void onServiceOnline(ServiceOnlineEvent event) {
+        log.info("Service online: {}", event.getServiceInfo().getServiceKey());
+    }
+
+    @EventListener
+    public void onServiceOffline(ServiceOfflineEvent event) {
+        log.info("Service offline: {}", event.getServiceInfo().getServiceKey());
+    }
+}
+```
+
+### 4.3 编程式调用
+
+```java
+@Autowired
+private DubboServiceLifecycleManager lifecycleManager;
+
+// 查询所有服务
+Map<String, ServiceBeanInfo> services = lifecycleManager.getAllServices();
+
+// 检查服务状态
+ServiceStatus status = lifecycleManager.getServiceStatus("com.example.UserService:1.0.0:default");
+
+// 上线 / 下线
+lifecycleManager.onlineService("com.example.UserService:1.0.0:default");
+lifecycleManager.offlineService("com.example.UserService:1.0.0:default");
+```
+
+---
+
+## 6. 序列化方式
+
+Dubbo 3.3.0 内置两种序列化，**无需额外依赖即可使用**：
+
+| 序列化 | 协议默认 | 格式 | 特点 |
+|---|---|---|---|
+| **hessian2** | dubbo 协议 | 二进制 | 性能高，Java 生态成熟 |
+| **fastjson2** | triple 协议 | JSON 二进制 | 安全性更好，跨语言兼容，Dubbo 3.x 推荐 |
+
+### 6.1 当前默认
+
+- 使用 `dubbo` 协议 → 默认 **Hessian2** 序列化
+- 使用 `tri`（Triple）协议 → 默认 **FastJson2** 序列化
+
+### 6.2 切换首选序列化
+
+通过 Dubbo 原生配置项切换（如将 dubbo 协议切换为 fastjson2）：
+
+```yaml
+dubbo:
+  protocol:
+    name: dubbo
+    prefer-serialization: fastjson2  # 首选序列化（可选 hessian2 / fastjson2）
+```
+
+或通过 infinite 配置（仅记录提醒，不自动设置）：
+
 ```yaml
 infinite:
   rpc:
-    sentinel:
-      enabled: true        # Sentinel 限流降级
-    access-log:
-      enabled: true        # RPC 访问日志
-    graceful-shutdown:
-      enabled: true         # 优雅停机
-      timeout-ms: 30000    # 等待在途请求超时
-
+    serialization:
+      prefer: fastjson2  # 提醒日志，实际生效仍需配置 dubbo.protocol.prefer-serialization
 ```
+
+### 6.3 序列化安全加固
+
+Hessian2 存在历史反序列化漏洞风险。生产环境建议开启安全检查：
+
+```yaml
+infinite:
+  rpc:
+    serialization:
+      security-check-enabled: true    # 开启序列化安全检查
+      allow-list:                     # 白名单包前缀（默认 io.adana）
+        - io.adana
+        - com.example                 # 追加自定义业务包
+      block-list:                     # 黑名单类名（优先级高于白名单）
+        - org.apache.commons.collections.functors
+```
+
+开启后，Dubbo 仅允许反序列化白名单包前缀下的类，黑名单中的类无论是否在白名单中都不允许。
+
 ---
 
-## 六、注意事项
+## 7. 内置 Filter
 
-1. **注册中心**: 确保 Nacos/ZooKeeper 等注册中心已启动
-2. **Actuator 端点**: 服务生命周期管理需要启用 Actuator
-3. **服务唯一标识**: `serviceKey` 格式为 `interface:version:group`
-4. **Feign 注解**: 使用 `@FeignClient` 时，URL 中的 Dubbo 地址可选，注册中心会自动发现服务
-5. **接口一致性**: Provider 实现和 Consumer 调用必须使用相同的接口定义
+以下 Filter 通过 Dubbo SPI `@Activate` 自动激活，无需手动注册。
+
+| Filter | 侧 | order | 说明 |
+|---|---|---|---|
+| `contextPropagationConsumerFilter` | Consumer | -9000 | 上下文传播：注入 traceId、userId 等 Attachment |
+| `contextPropagationProviderFilter` | Provider | -9000 | 上下文接收：从 Attachment 还原到 RpcContext |
+| `rpcAccessLogFilter` | Both | -8000 | 访问日志：记录接口、方法、耗时，慢调用（>3s）WARN 级别 |
+| `providerExceptionFilter` | Provider | -7000 | 异常处理：捕获非 RpcException，包装为 `RpcException(BIZ_EXCEPTION)` |
+| `inFlightRequestFilter` | Provider | -6000 | 在途请求计数：配合优雅停机等待请求完成 |
+
+---
+
+## 8. 配置参考
+
+```yaml
+infinite:
+  rpc:
+    lifecycle:
+      enabled: true          # 服务生命周期管理（默认 true）
+      auto-online: true      # 启动时自动上线（默认 true）
+    metrics:
+      enabled: true          # Dubbo Micrometer 指标（默认 true）
+      prometheus-enabled: true  # Prometheus 端点（默认 true）
+    sentinel:
+      enabled: true          # Sentinel 限流降级（默认 true）
+    access-log:
+      enabled: true          # RPC 访问日志（默认 true）
+    graceful-shutdown:
+      enabled: true          # 优雅停机（默认 true）
+      timeout-ms: 30000      # 等待在途请求超时（默认 30s）
+    serialization:
+      prefer: hessian2       # 首选序列化（默认 hessian2，可选 fastjson2）
+      security-check-enabled: false  # 序列化安全检查（默认关闭，生产建议开启）
+      allow-list:             # 白名单包前缀
+        - io.adana
+      block-list: []          # 黑名单类名
+```
