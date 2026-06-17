@@ -6,7 +6,6 @@ import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.enums.UploadMode;
 import io.adana.infinite.framework.web.service.strategy.StrategyBizHandleService;
 import io.adana.infinite.framework.web.utils.SpringContextUtil;
-import org.apache.dubbo.common.utils.CollectionUtils;
 import org.reflections.Reflections;
 import org.springframework.util.Assert;
 
@@ -33,7 +32,7 @@ public enum FileUploadContext {
     public void init() {
         Reflections reflections = new Reflections(PACKAGE_NAME);
         Set<Class<?>> clzSet = reflections.getTypesAnnotatedWith(StrategyHandleType.class);
-        if (CollectionUtils.isNotEmpty(clzSet)) {
+        if (!clzSet.isEmpty()) {
             for (Class<?> clz : clzSet) {
                 StrategyHandleType annotation = clz.getAnnotation(StrategyHandleType.class);
                 uploadStrategyMap.put(annotation.value(), (Class<StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO>>) clz);

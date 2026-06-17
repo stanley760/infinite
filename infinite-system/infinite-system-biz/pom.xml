@@ -22,10 +22,6 @@
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
-            <artifactId>infinite-spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>

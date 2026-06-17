@@ -22,6 +22,15 @@
             <artifactId>infinite-spring-boot-starter-web</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!--
+            Feign 依赖：Security 模块的 LoginUserRequestInterceptor、OperateLogRpcAutoConfiguration
+            等类需要 feign。之前通过 web → rpc → feign 传递获取，现 web 已移除 rpc 依赖，
+            Security 需显式声明。
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

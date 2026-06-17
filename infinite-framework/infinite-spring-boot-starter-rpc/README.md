@@ -540,20 +540,30 @@ project/
 ```
 1. 上下文传播解耦设计
 ```java
-// ContextPropagationConsumerFilter 通过 ContextHolder 函数式接口解耦对 Security 模块的依赖，避免循环引用：
+// ContextHolder 和 ContextInfo 定义在 infinite-common 模块中（io.adana.infinite.framework.common.context），
+// RPC 模块只消费接口，不依赖 Security。
 
-// RPC 模块只定义接口，不依赖 Security
-@FunctionalInterface
-public interface ContextHolder {
-ContextInfo extract();
+// ✅ 零配置自动传播（推荐）
+// 当 infinite-spring-boot-starter-security 与 infinite-spring-boot-starter-rpc 同时在 classpath 时，
+// SecurityRpcContextAutoConfiguration 会自动注册基于 SecurityFrameworkUtil 的 ContextHolder Bean，
+// 业务模块无需任何配置即可获得完整的用户上下文传播能力。
+
+// ✅ 自定义上下文提取（覆盖默认实现）
+// 如需自定义上下文提取逻辑，只需定义自己的 ContextHolder Bean，
+// @ConditionalOnMissingBean 会自动让路：
+@Bean
+public ContextHolder contextHolder() {
+    return () -> {
+        LoginUser user = SecurityFrameworkUtil.getLoginUser();
+        if (user == null) return null;
+        return new ContextInfo(
+            String.valueOf(user.getId()),
+            user.getTenantId() != null ? String.valueOf(user.getTenantId()) : null,
+            SecurityFrameworkUtil.getLoginUserDeptId() != null ? String.valueOf(SecurityFrameworkUtil.getLoginUserDeptId()) : null,
+            user.getUserType() != null ? String.valueOf(user.getUserType()) : null
+        );
+    };
 }
-
-// 使用方（如 infinite-system-biz）在启动时注入
-ContextPropagationConsumerFilter.setContextHolder(() -> {
-    LoginUser user = SecurityFrameworkUtil.getLoginUser();
-    return user != null ? new ContextInfo(
-    String.valueOf(user.getId()), ...) : null;
-});
 ```
 
 

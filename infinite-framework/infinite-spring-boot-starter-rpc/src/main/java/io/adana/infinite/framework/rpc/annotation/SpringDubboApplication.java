@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.annotation;
+package io.adana.infinite.framework.rpc.annotation;
 
 
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;

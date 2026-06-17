@@ -21,9 +21,15 @@
             <groupId>io.adana</groupId>
             <artifactId>infinite-common</artifactId>
         </dependency>
+        <!--
+            spring-boot-starter-web 仅在 Web 环境下使用（如 DubboServiceLifecycleAutoConfiguration 的
+            @ConditionalOnWebApplication），RPC 模块本身不依赖 jakarta.servlet。
+            标记为 optional 防止传递给纯 Dubbo Provider（非 Web 应用），避免不必要引入 Tomcat/Undertow。
+        -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.cloud</groupId>

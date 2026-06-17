@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.rpc.filter;
 
+import io.adana.infinite.framework.common.context.ContextHolder;
+import io.adana.infinite.framework.common.context.ContextInfo;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.CommonConstants;
@@ -18,20 +20,26 @@ import java.util.Map;
  * <p>
  * 上下文来源（自动发现，零侵入）：
  * <ol>
- *   <li>Spring 容器中的 {@link ContextHolder} Bean — 使用方只需定义一个 Bean 即可</li>
+ *   <li>Spring 容器中的 {@link ContextHolder} Bean — 自动发现，无需手动注册</li>
  *   <li>RpcContext.ClientAttachment 中已有的 Attachment</li>
  *   <li>默认降级：仅传播 traceId</li>
  * </ol>
  * </p>
  * <p>
- * 使用方只需在 Spring 配置中提供一个 {@link ContextHolder} Bean：
+ * 当 {@code infinite-spring-boot-starter-security} 与 {@code infinite-spring-boot-starter-rpc}
+ * 同时在 classpath 时，框架会自动注册基于 {@code SecurityFrameworkUtil} 的默认 {@link ContextHolder} Bean，
+ * 业务模块无需任何配置即可获得完整的用户上下文传播能力。
+ * </p>
+ * <p>
+ * 如需自定义上下文提取逻辑，定义自己的 {@link ContextHolder} Bean 即可覆盖默认实现：
  * <pre>
  * &#64;Bean
  * public ContextHolder contextHolder() {
  *     return () -&gt; {
+ *         // 自定义提取逻辑
  *         LoginUser user = SecurityFrameworkUtil.getLoginUser();
  *         if (user == null) return null;
- *         return new ContextPropagationConsumerFilter.ContextInfo(
+ *         return new ContextInfo(
  *             String.valueOf(user.getId()),
  *             user.getTenantId() != null ? String.valueOf(user.getTenantId()) : null,
  *             SecurityFrameworkUtil.getLoginUserDeptId() != null ? String.valueOf(SecurityFrameworkUtil.getLoginUserDeptId()) : null,
@@ -43,6 +51,8 @@ import java.util.Map;
  * </p>
  *
  * @author stanley
+ * @see ContextHolder
+ * @see ContextInfo
  */
 @Slf4j
 @Activate(group = CommonConstants.CONSUMER, order = -9000)
@@ -143,46 +153,5 @@ public class ContextPropagationConsumerFilter implements Filter {
 
         contextHolderResolved = true;
         return cachedContextHolder;
-    }
-
-    // ========== 内部类 ==========
-
-    /**
-     * 上下文信息 DTO
-     */
-    public static class ContextInfo {
-        private final String userId;
-        private final String tenantId;
-        private final String deptId;
-        private final String userType;
-
-        public ContextInfo(String userId, String tenantId, String deptId, String userType) {
-            this.userId = userId;
-            this.tenantId = tenantId;
-            this.deptId = deptId;
-            this.userType = userType;
-        }
-
-        public String getUserId() { return userId; }
-        public String getTenantId() { return tenantId; }
-        public String getDeptId() { return deptId; }
-        public String getUserType() { return userType; }
-    }
-
-    /**
-     * 上下文持有者接口
-     * <p>
-     * 使用方只需在 Spring 配置中提供一个此接口的 Bean，
-     * Filter 会自动发现并使用，无需手动注册。
-     * </p>
-     */
-    @FunctionalInterface
-    public interface ContextHolder {
-        /**
-         * 提取当前线程的上下文信息
-         *
-         * @return 上下文信息，如果无用户上下文则返回 null
-         */
-        ContextInfo extract();
     }
 }
