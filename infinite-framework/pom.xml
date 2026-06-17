@@ -36,5 +36,6 @@
         <module>infinite-spring-boot-starter-web</module>
         <module>infinite-spring-boot-starter-zookeeper</module>
         <module>infinite-spring-boot-starter-etcd</module>
+        <module>infinite-spring-boot-starter-data-permission</module>
     </modules>
 </project>
