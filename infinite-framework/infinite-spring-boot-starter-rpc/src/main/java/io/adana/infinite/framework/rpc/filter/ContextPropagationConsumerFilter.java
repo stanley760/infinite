@@ -55,7 +55,8 @@ import java.util.Map;
  * @see ContextInfo
  */
 @Slf4j
-@Activate(group = CommonConstants.CONSUMER, order = -9000)
+@Activate(group = CommonConstants.CONSUMER, order = -9000,
+        value = "infinite.context.propagation.enabled")
 public class ContextPropagationConsumerFilter implements Filter {
 
     /** 上下文传播 Attachment 键 */

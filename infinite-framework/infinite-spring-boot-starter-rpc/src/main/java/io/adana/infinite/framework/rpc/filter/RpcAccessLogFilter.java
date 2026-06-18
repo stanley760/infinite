@@ -18,7 +18,8 @@ import org.apache.dubbo.rpc.*;
  * @author stanley
  */
 @Slf4j
-@Activate(group = {CommonConstants.PROVIDER, CommonConstants.CONSUMER}, order = -8000)
+@Activate(group = {CommonConstants.PROVIDER, CommonConstants.CONSUMER}, order = -8000,
+        value = "infinite.access.log.enabled")
 public class RpcAccessLogFilter implements Filter, BaseFilter.Listener {
 
     /** 耗时阈值（ms），超过此值记录 WARN 级别 */

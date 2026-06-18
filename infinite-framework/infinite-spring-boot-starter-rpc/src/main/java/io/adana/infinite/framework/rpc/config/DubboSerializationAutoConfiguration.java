@@ -3,6 +3,7 @@ package io.adana.infinite.framework.rpc.config;
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.utils.SerializeSecurityManager;
+import org.apache.dubbo.config.ProtocolConfig;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,7 +17,7 @@ import org.springframework.context.event.ContextRefreshedEvent;
  * <p>
  * 装配内容：
  * <ul>
- *   <li>记录首选序列化方式（prefer-serialization）提醒</li>
+ *   <li>自动设置首选序列化方式（prefer-serialization）— 当 prefer=fastjson2 时自动注册 ProtocolConfig</li>
  *   <li>在 Spring 容器刷新后配置序列化安全白名单/黑名单</li>
  * </ul>
  * </p>
@@ -28,8 +29,11 @@ import org.springframework.context.event.ContextRefreshedEvent;
  * </ul>
  * </p>
  * <p>
- * 首选序列化通过 Dubbo 原生配置项 {@code dubbo.protocol.prefer-serialization} 生效，
- * 本配置类仅记录日志提醒，不强制覆盖用户在 YAML 中的显式配置。
+ * 首选序列化通过 {@code infinite.rpc.serialization.prefer} 配置：
+ * <ul>
+ *   <li>{@code prefer=hessian2}（默认）— Dubbo 默认行为，无需额外配置</li>
+ *   <li>{@code prefer=fastjson2} — 自动注册 {@link ProtocolConfig}，设置 {@code preferSerialization="fastjson2"}</li>
+ * </ul>
  * </p>
  * <p>
  * <b>序列化安全白名单</b>：通过 {@link ContextRefreshedEvent} 监听器在容器就绪后
@@ -42,26 +46,41 @@ import org.springframework.context.event.ContextRefreshedEvent;
  */
 @Slf4j
 @AutoConfiguration
-@ConditionalOnClass(name = "org.apache.dubbo.common.serialize.Serialization")
+@ConditionalOnClass(value = org.apache.dubbo.common.serialize.Serialization.class)
 @EnableConfigurationProperties(DubboServiceLifecycleProperties.class)
 public class DubboSerializationAutoConfiguration {
 
     /**
-     * 记录首选序列化配置提醒
+     * 记录序列化配置信息
      */
     @Bean
     public SerializationConfigLogger serializationConfigLogger(DubboServiceLifecycleProperties properties) {
         DubboServiceLifecycleProperties.Serialization serialization = properties.getSerialization();
         log.info("[Serialization] prefer={}, securityCheck={}",
                 serialization.getPrefer(), serialization.isSecurityCheckEnabled());
-
-        if (!"hessian2".equals(serialization.getPrefer())) {
-            log.info("[Serialization] To change prefer-serialization to '{}', "
-                     + "add 'dubbo.protocol.prefer-serialization={}' to your application.yml",
-                    serialization.getPrefer(), serialization.getPrefer());
-        }
-
         return new SerializationConfigLogger(serialization);
+    }
+
+    /**
+     * 当首选序列化为 fastjson2 时，自动设置 Dubbo ProtocolConfig
+     * <p>
+     * 通过注册 {@link ProtocolConfig} Bean 设置 {@code preferSerialization}，
+     * 使 Dubbo 自动使用 fastjson2 序列化，无需用户手动在 YAML 中配置
+     * {@code dubbo.protocol.prefer-serialization}。
+     * </p>
+     * <p>
+     * 当 {@code prefer=hessian2}（默认）时不注册此 Bean，
+     * 因为 Dubbo 默认就是 hessian2。
+     * </p>
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.rpc.serialization", name = "prefer",
+            havingValue = "fastjson2")
+    public ProtocolConfig fastjson2ProtocolConfig() {
+        ProtocolConfig config = new ProtocolConfig();
+        config.setPreferSerialization("fastjson2");
+        log.info("[Serialization] Protocol prefer-serialization auto-configured to fastjson2");
+        return config;
     }
 
     /**

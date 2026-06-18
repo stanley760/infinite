@@ -1,32 +1,36 @@
 package io.adana.infinite.framework.rpc.config;
 
+import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.ConsumerConfig;
+import org.apache.dubbo.config.ProviderConfig;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
  * Sentinel Dubbo3 集成自动配置
  * <p>
- * 当以下条件同时满足时自动生效：
+ * 当以下条件满足时自动生效：
  * <ul>
  *   <li>{@code sentinel-apache-dubbo3-adapter} 在 classpath</li>
- *   <li>{@code infinite.rpc.sentinel.enabled=true}（默认开启）</li>
  * </ul>
  * </p>
  * <p>
- * <b>重要</b>：Sentinel Dubbo3 Adapter 通过 Dubbo SPI 机制自动注册以下 Filter，
+ * <b>重要</b>：Sentinel Dubbo3 Adapter 通过 Dubbo SPI 机制自动注册以下 ClusterFilter，
  * <b>不需要本配置类做任何 Bean 注册</b>：
  * <ul>
  *   <li>{@code SentinelDubboConsumerFilter} — Consumer 侧限流、熔断</li>
  *   <li>{@code SentinelDubboProviderFilter} — Provider 侧限流、熔断</li>
  *   <li>{@code DubboAppContextFilter} — 应用上下文传播</li>
  * </ul>
- * 本配置类仅负责：
+ * 本配置类负责：
  * <ol>
  *   <li>确认 sentinel-apache-dubbo3-adapter 依赖在 classpath 上</li>
- *   <li>提供 {@code infinite.rpc.sentinel.enabled} 开关</li>
- *   <li>启动时打印集成确认日志</li>
+ *   <li>提供 {@code infinite.rpc.sentinel.enabled} 开关（默认开启）</li>
+ *   <li>当 enabled=false 时，通过 Dubbo ConsumerConfig/ProviderConfig 排除 Sentinel Filter</li>
  * </ol>
  * </p>
  * <p>
@@ -44,19 +48,66 @@ import org.springframework.context.annotation.Configuration;
  * // 示例：io.adana.infinite.system.api.user.UserRpcApi:getUserDetail
  * </pre>
  * </p>
+ * <p>
+ * 关闭方式：
+ * <pre>
+ * infinite:
+ *   rpc:
+ *     sentinel:
+ *       enabled: false
+ * </pre>
+ * </p>
  *
  * @author stanley
  */
 @Slf4j
 @Configuration
 @ConditionalOnClass(name = "com.alibaba.csp.sentinel.adapter.dubbo3.SentinelDubboConsumerFilter")
-@ConditionalOnProperty(prefix = "infinite.rpc.sentinel", name = "enabled", havingValue = "true", matchIfMissing = true)
+@EnableConfigurationProperties(DubboServiceLifecycleProperties.class)
 public class DubboSentinelAutoConfiguration {
 
-    public DubboSentinelAutoConfiguration() {
-        log.info("[Sentinel-Dubbo3] Sentinel Dubbo3 adapter detected on classpath. " +
-                "Filters auto-registered via Dubbo SPI: SentinelDubboConsumerFilter, " +
-                "SentinelDubboProviderFilter, DubboAppContextFilter. " +
-                "Rules can be configured via Sentinel Dashboard or Nacos data-source.");
+    public DubboSentinelAutoConfiguration(DubboServiceLifecycleProperties properties) {
+        if (properties.getSentinel().isEnabled()) {
+            log.info("[Sentinel-Dubbo3] Sentinel Dubbo3 adapter detected and enabled. " +
+                    "Filters auto-registered via Dubbo SPI: SentinelDubboConsumerFilter, " +
+                    "SentinelDubboProviderFilter, DubboAppContextFilter. " +
+                    "Rules can be configured via Sentinel Dashboard or Nacos data-source.");
+        } else {
+            log.info("[Sentinel-Dubbo3] Sentinel Dubbo3 adapter detected but DISABLED by config " +
+                    "(infinite.rpc.sentinel.enabled=false). Sentinel filters will be excluded.");
+        }
+    }
+
+    /**
+     * 当 Sentinel 开关关闭时，通过 Dubbo ConsumerConfig 排除 Sentinel Consumer ClusterFilter
+     * <p>
+     * Dubbo 支持在 filter 配置中使用 {@code -filterName} 前缀来排除指定 Filter。
+     * Sentinel Dubbo3 Consumer ClusterFilter 名称为 {@code sentinel.dubbo.consumer.filter}。
+     * </p>
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.rpc.sentinel", name = "enabled",
+            havingValue = "false")
+    public ConsumerConfig sentinelExcludeConsumerConfig() {
+        ConsumerConfig config = new ConsumerConfig();
+        config.setFilter("-sentinel.dubbo.consumer.filter");
+        log.debug("[Sentinel-Dubbo3] Excluded Sentinel consumer filter via ConsumerConfig");
+        return config;
+    }
+
+    /**
+     * 当 Sentinel 开关关闭时，通过 Dubbo ProviderConfig 排除 Sentinel Provider ClusterFilter
+     * <p>
+     * Sentinel Dubbo3 Provider ClusterFilter 名称为 {@code sentinel.dubbo.provider.filter}。
+     * </p>
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.rpc.sentinel", name = "enabled",
+            havingValue = "false")
+    public ProviderConfig sentinelExcludeProviderConfig() {
+        ProviderConfig config = new ProviderConfig();
+        config.setFilter("-sentinel.dubbo.provider.filter");
+        log.debug("[Sentinel-Dubbo3] Excluded Sentinel provider filter via ProviderConfig");
+        return config;
     }
 }

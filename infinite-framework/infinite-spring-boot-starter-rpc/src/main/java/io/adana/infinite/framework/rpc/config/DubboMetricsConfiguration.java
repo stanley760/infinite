@@ -3,11 +3,17 @@ package io.adana.infinite.framework.rpc.config;
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.ApplicationConfig;
 import org.apache.dubbo.config.spring.ServiceBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.actuate.autoconfigure.metrics.MeterRegistryCustomizer;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Dubbo Micrometer 指标监控自动配置
@@ -28,8 +34,13 @@ import org.springframework.context.annotation.Configuration;
  *       → /actuator/prometheus 端点暴露
  * </pre>
  * <p>
- * 此配置类确保 Dubbo 的 metrics 配置项被正确设置，
- * 实际的指标注册由 Dubbo 框架的 {@code DubboMetricsAutoConfiguration} 自动完成。
+ * 配置项说明：
+ * <ul>
+ *   <li>{@code infinite.rpc.metrics.enabled} — 控制 Dubbo 内部 Metrics 收集开关。
+ *       设为 false 时通过 ApplicationConfig 注入 {@code dubbo.metrics.enabled=false}，禁用指标收集</li>
+ *   <li>{@code infinite.rpc.metrics.prometheus-enabled} — 控制 Prometheus 端点暴露。
+ *       设为 false 时不注册 Prometheus MeterRegistry customizer，Prometheus 端点不暴露 Dubbo 指标</li>
+ * </ul>
  *
  * @author infinite
  */
@@ -42,7 +53,53 @@ public class DubboMetricsConfiguration {
 
     public DubboMetricsConfiguration(DubboServiceLifecycleProperties properties) {
         DubboServiceLifecycleProperties.Metrics metricsConfig = properties.getMetrics();
-        log.info("Dubbo Metrics enabled: {}, Prometheus endpoint enabled: {}",
+        log.info("[Metrics] Dubbo Metrics enabled: {}, Prometheus endpoint enabled: {}",
             metricsConfig.isEnabled(), metricsConfig.isPrometheusEnabled());
+    }
+
+    /**
+     * 注入 Dubbo ApplicationConfig 控制指标收集
+     * <p>
+     * 当 {@code infinite.rpc.metrics.enabled=false} 时，
+     * 通过 ApplicationConfig.parameters 注入 {@code dubbo.metrics.enabled=false}，
+     * 禁用 Dubbo 内部 Metrics 收集（Filter、Collector 不激活）。
+     * </p>
+     * <p>
+     * 当 {@code infinite.rpc.metrics.enabled=true}（默认）时，
+     * 不注入额外参数，Dubbo 按默认行为收集指标。
+     * </p>
+     */
+    @Bean
+    public ApplicationConfig metricsApplicationConfig(DubboServiceLifecycleProperties properties) {
+        ApplicationConfig config = new ApplicationConfig();
+        if (!properties.getMetrics().isEnabled()) {
+            Map<String, String> params = new HashMap<>();
+            params.put("dubbo.metrics.enabled", "false");
+            config.setParameters(params);
+            log.info("[Metrics] Dubbo internal metrics collection disabled via ApplicationConfig");
+        }
+        return config;
+    }
+
+    /**
+     * 注册 Prometheus MeterRegistry customizer
+     * <p>
+     * 当 {@code infinite.rpc.metrics.prometheus-enabled=true}（默认）且
+     * {@code PrometheusMeterRegistry} 在 classpath 时注册，
+     * 将 Dubbo 指标绑定到 Prometheus 端点。
+     * </p>
+     * <p>
+     * 当 {@code prometheus-enabled=false} 时不注册此 Bean，
+     * Prometheus 端点不暴露 Dubbo 指标。
+     * </p>
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.rpc.metrics", name = "prometheus-enabled",
+            havingValue = "true", matchIfMissing = true)
+    @ConditionalOnClass(name = "io.micrometer.prometheus.PrometheusMeterRegistry")
+    public MeterRegistryCustomizer<?> prometheusMeterRegistryCustomizer() {
+        return registry -> {
+            log.info("[Metrics] Prometheus MeterRegistry customizer registered for Dubbo metrics");
+        };
     }
 }

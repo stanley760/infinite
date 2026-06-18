@@ -21,7 +21,8 @@ import org.apache.dubbo.rpc.*;
  * @author stanley
  */
 @Slf4j
-@Activate(group = CommonConstants.PROVIDER, order = -10000)
+@Activate(group = CommonConstants.PROVIDER, order = -10000,
+        value = "infinite.graceful.shutdown.enabled")
 public class InFlightRequestFilter implements Filter, BaseFilter.Listener {
 
     /**
