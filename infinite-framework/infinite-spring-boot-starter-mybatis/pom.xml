@@ -8,7 +8,7 @@
         <artifactId>infinite-framework</artifactId>
         <version>${revision}</version>
     </parent>
-
+    <packaging>jar</packaging>
     <artifactId>infinite-spring-boot-starter-mybatis</artifactId>
 
     <properties>

@@ -74,10 +74,6 @@
             <artifactId>infinite-spring-boot-starter-rpc</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.adana</groupId>
-            <artifactId>infinite-spring-boot-starter-mybatis</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>

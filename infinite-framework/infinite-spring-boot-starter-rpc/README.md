@@ -166,6 +166,17 @@ String userId = RpcContext.getServerContext()
 
 基于 Actuator 端点提供 Dubbo 服务的上下线控制。
 
+### 4.0 自动上线
+
+默认 `auto-online=true`，应用启动后自动上线所有 Dubbo 服务。如需手动控制上线时机（如灰度发布场景），可关闭自动上线：
+
+```yaml
+infinite:
+  rpc:
+    lifecycle:
+      auto-online: false  # 禁止自动上线，需通过 REST API 或编程式调用手动上线
+```
+
 ### 4.1 REST API
 
 | 方法 | 端点 | 说明 |
@@ -248,13 +259,13 @@ dubbo:
     prefer-serialization: fastjson2  # 首选序列化（可选 hessian2 / fastjson2）
 ```
 
-或通过 infinite 配置（仅记录提醒，不自动设置）：
+或通过 infinite 配置（自动设置，无需手动配置 Dubbo 原生项）：
 
 ```yaml
 infinite:
   rpc:
     serialization:
-      prefer: fastjson2  # 提醒日志，实际生效仍需配置 dubbo.protocol.prefer-serialization
+      prefer: fastjson2  # 自动注册 ProtocolConfig，设置 preferSerialization
 ```
 
 ### 6.3 序列化安全加固
@@ -298,10 +309,10 @@ infinite:
   rpc:
     lifecycle:
       enabled: true          # 服务生命周期管理（默认 true）
-      auto-online: true      # 启动时自动上线（默认 true）
+      auto-online: true      # 启动时自动上线所有服务（默认 true，设为 false 需手动上线）
     metrics:
-      enabled: true          # Dubbo Micrometer 指标（默认 true）
-      prometheus-enabled: true  # Prometheus 端点（默认 true）
+      enabled: true          # Dubbo Metrics 收集开关（默认 true，false 禁用内部指标收集）
+      prometheus-enabled: true  # Prometheus 端点暴露（默认 true，false 不暴露 Dubbo 指标到 Prometheus）
     sentinel:
       enabled: true          # Sentinel 限流降级（默认 true）
     access-log:
@@ -310,7 +321,7 @@ infinite:
       enabled: true          # 优雅停机（默认 true）
       timeout-ms: 30000      # 等待在途请求超时（默认 30s）
     serialization:
-      prefer: hessian2       # 首选序列化（默认 hessian2，可选 fastjson2）
+      prefer: hessian2       # 首选序列化（默认 hessian2；设为 fastjson2 自动注册 ProtocolConfig）
       security-check-enabled: false  # 序列化安全检查（默认关闭，生产建议开启）
       allow-list:             # 白名单包前缀
         - io.adana
