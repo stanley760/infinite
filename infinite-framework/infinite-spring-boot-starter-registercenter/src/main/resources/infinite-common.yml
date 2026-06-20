@@ -1,0 +1,15 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      access: unrestricted
+  
+  prometheus:
+    metrics:
+      export:
+        enabled: true

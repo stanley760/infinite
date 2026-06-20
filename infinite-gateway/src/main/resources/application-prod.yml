@@ -3,8 +3,11 @@ spring:
   config:
     import:
       - optional:nacos:infinite-common.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
+      - optional:nacos:infinite-microservice.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
+      - optional:file:./infinite-gateway.yml
       - optional:nacos:infinite-gateway.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
       - optional:nacos:infinite-gateway-prod.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
+  
   cloud:
     nacos:
       server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
@@ -13,27 +16,7 @@ spring:
       discovery:
         namespace: prod
         group: DEFAULT_GROUP
-    sentinel:
-      transport:
-        dashboard: ${SENTINEL_DASHBOARD:localhost:8080}
-        port: 8719
-      datasource:
-        gw-flow:
-          nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: prod
-            dataId: ${spring.application.name}-gw-flow-rules
-            groupId: SENTINEL_GROUP
-            data-type: json
-            rule-type: gw-flow
-        gw-api:
-          nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: prod
-            dataId: ${spring.application.name}-gw-api-rules
-            groupId: SENTINEL_GROUP
-            data-type: json
-            rule-type: gw-api-group
+
 logging:
   level:
     io.adana: WARN

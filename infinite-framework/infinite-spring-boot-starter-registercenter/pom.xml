@@ -15,10 +15,6 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
-        <dependency>
-            <groupId>io.adana</groupId>
-            <artifactId>infinite-common</artifactId>
-        </dependency>
         <!-- Nacos Config (Spring Boot 3.x 使用 spring.config.import 方式) -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -36,6 +32,10 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
         </dependency>
     </dependencies>
 </project>

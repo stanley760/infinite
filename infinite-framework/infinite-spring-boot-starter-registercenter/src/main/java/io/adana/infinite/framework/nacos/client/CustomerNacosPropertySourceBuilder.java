@@ -2,10 +2,10 @@ package io.adana.infinite.framework.nacos.client;
 
 import com.alibaba.nacos.api.exception.NacosException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.adana.infinite.framework.common.utils.file.DocumentUtil;
 import io.adana.infinite.framework.nacos.enums.ConfigFilePatternEnum;
 import io.adana.infinite.framework.nacos.repository.CustomerNacosPropertySourceRepository;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
+import io.adana.infinite.framework.nacos.util.DocumentUtil;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

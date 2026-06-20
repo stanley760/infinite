@@ -6,29 +6,8 @@ spring:
     name: infinite-gateway
   profiles:
     active: dev
-  cloud:
-    gateway:
-      server:
-        webflux:
-          discovery:
-            locator:
-              lower-case-service-id: true
-              enabled: true
 
 management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,prometheus,metrics,gateway
-  endpoint:
-    health:
-      show-details: always
-    prometheus:
-      access: unrestricted
   metrics:
     tags:
       application: ${spring.application.name}
-  prometheus:
-    metrics:
-      export:
-        enabled: true

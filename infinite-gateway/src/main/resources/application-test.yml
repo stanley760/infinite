@@ -13,27 +13,7 @@ spring:
       discovery:
         namespace: test
         group: DEFAULT_GROUP
-    sentinel:
-      transport:
-        dashboard: ${SENTINEL_DASHBOARD:localhost:8080}
-        port: 8719
-      datasource:
-        gw-flow:
-          nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: test
-            dataId: ${spring.application.name}-gw-flow-rules
-            groupId: SENTINEL_GROUP
-            data-type: json
-            rule-type: gw-flow
-        gw-api:
-          nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: test
-            dataId: ${spring.application.name}-gw-api-rules
-            groupId: SENTINEL_GROUP
-            data-type: json
-            rule-type: gw-api-group
+    
 logging:
   level:
     io.adana: INFO
