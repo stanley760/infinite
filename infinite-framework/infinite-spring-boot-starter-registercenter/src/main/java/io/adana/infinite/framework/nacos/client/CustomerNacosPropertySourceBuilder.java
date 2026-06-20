@@ -2,10 +2,10 @@ package io.adana.infinite.framework.nacos.client;
 
 import com.alibaba.nacos.api.exception.NacosException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.adana.infinite.framework.common.utils.file.DocumentUtil;
 import io.adana.infinite.framework.nacos.enums.ConfigFilePatternEnum;
 import io.adana.infinite.framework.nacos.repository.CustomerNacosPropertySourceRepository;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
-import io.adana.infinite.framework.common.utils.file.DocumentUtil;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -62,7 +62,7 @@ public class CustomerNacosPropertySourceBuilder {
      * @param dataId Nacos dataId
      * @param group  Nacos group
      */
-    CustomerNacosPropertySource build(String dataId, String group, String namespace, String fileExtension, boolean isRefreshable) {
+    public CustomerNacosPropertySource build(String dataId, String group, String namespace, String fileExtension, boolean isRefreshable) {
         Map<String, Object> p = loadNacosData(dataId, group, namespace, fileExtension);
         CustomerNacosPropertySource nacosPropertySource = new CustomerNacosPropertySource(group, dataId, p, new Date(), isRefreshable);
         CustomerNacosPropertySourceRepository.collectNacosPropertySource(nacosPropertySource);
@@ -71,9 +71,10 @@ public class CustomerNacosPropertySourceBuilder {
 
     /**
      * loading some configurations of the nacos.
-     * @param dataId the property of dataId.
-     * @param group the property of group.
-     * @param namespace the property of namespace.
+     *
+     * @param dataId        the property of dataId.
+     * @param group         the property of group.
+     * @param namespace     the property of namespace.
      * @param fileExtension the property of file extension.
      * @return {@link java.util.Map}
      */
@@ -125,8 +126,8 @@ public class CustomerNacosPropertySourceBuilder {
     /**
      * the parser which change the struct of xml to the struct of map.
      *
-     * @param data  the parameter.
-     * @return  {@link java.util.Map}
+     * @param data the parameter.
+     * @return {@link java.util.Map}
      * @throws IOException the process of parsing xml occur some exceptions.
      */
     private Map<String, Object> parseXmlToMap(String data) throws IOException {

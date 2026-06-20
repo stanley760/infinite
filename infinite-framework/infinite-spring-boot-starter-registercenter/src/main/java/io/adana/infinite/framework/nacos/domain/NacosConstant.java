@@ -11,6 +11,11 @@ public class NacosConstant extends PropertyKeyConst {
     public static final String PROJECT_COMMON_NAME = "infinite";
 
     /**
+     * Default Nacos group.
+     */
+    public static final String DEFAULT_GROUP = "DEFAULT_GROUP";
+
+    /**
      * system's configuration file for microservice.
      */
     public static final String COMMON_EXT_CONFIG_NAME = "infinite-microservice.yml";
