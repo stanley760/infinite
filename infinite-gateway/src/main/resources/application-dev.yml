@@ -1,0 +1,44 @@
+# 开发环境配置
+spring:
+  config:
+    import:
+      # 本地配置文件（优先级最低，作为默认值）
+      - optional:file:./infinite-gateway.yml
+      # 公共共享配置（如公共数据源、Redis 等）
+      - optional:nacos:infinite-common.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
+      # 应用专属配置
+      - optional:nacos:infinite-gateway.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
+      # 应用专属配置（开发环境覆盖）
+      - optional:nacos:infinite-gateway-dev.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
+  cloud:
+    nacos:
+      server-addr: 192.168.117.2:8848
+      username: nacos
+      password: nacos
+      discovery:
+        namespace: dev
+        group: DEFAULT_GROUP
+    sentinel:
+      transport:
+        dashboard: localhost:8080
+        port: 8719
+      datasource:
+        gw-flow:
+          nacos:
+            server-addr: ${spring.cloud.nacos.server-addr}
+            namespace: ${spring.profiles.active:dev}
+            dataId: ${spring.application.name}-gw-flow-rules
+            groupId: SENTINEL_GROUP
+            data-type: json
+            rule-type: gw-flow
+        gw-api:
+          nacos:
+            server-addr: ${spring.cloud.nacos.server-addr}
+            namespace: ${spring.profiles.active:dev}
+            dataId: ${spring.application.name}-gw-api-rules
+            groupId: SENTINEL_GROUP
+            data-type: json
+            rule-type: gw-api-group
+logging:
+  level:
+    io.adana: DEBUG

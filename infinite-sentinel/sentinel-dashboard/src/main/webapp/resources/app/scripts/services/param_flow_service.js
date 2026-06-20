@@ -1,6 +1,6 @@
 /**
  * Parameter flow control service.
- * 
+ *
  * @author Eric Zhao
  */
 angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', function ($http) {
@@ -57,7 +57,7 @@ angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', fun
         return num === undefined || num === '' || isNaN(num);
     }
 
-    function notGoodNumberBetweenExclusive(num, l ,r) {
+    function notGoodNumberBetweenExclusive(num, l, r) {
         return num === undefined || num === '' || isNaN(num) || num < l || num > r;
     }
 
@@ -65,7 +65,8 @@ angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', fun
         if (isNumberClass(curExItem.classType) && notGoodNumber(curExItem.object)) {
             return true;
         }
-        if (isByteClass(curExItem.classType) && notGoodNumberBetweenExclusive(curExItem.object, -128, 127)) {
+        if (isByteClass(curExItem.classType) &&
+            notGoodNumberBetweenExclusive(curExItem.object, -128, 127)) {
             return true;
         }
         return curExItem.object === undefined || curExItem.classType === undefined ||
@@ -77,7 +78,7 @@ angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', fun
           alert('资源名称不能为空');
           return false;
       }
-      if (rule.grade != 1) {
+      if (rule.grade !== 1) {
           alert('未知的限流模式');
           return false;
       }
@@ -85,7 +86,8 @@ angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', fun
           alert('限流阈值必须大于等于 0');
           return false;
       }
-      if (rule.paramIdx === undefined || rule.paramIdx === '' || isNaN(rule.paramIdx) || rule.paramIdx < 0) {
+      if (rule.paramIdx === undefined || rule.paramIdx === '' ||
+          isNaN(rule.paramIdx) || rule.paramIdx < 0) {
           alert('热点参数索引必须大于等于 0');
           return false;
       }
@@ -93,7 +95,8 @@ angular.module('sentinelDashboardApp').service('ParamFlowService', ['$http', fun
           for (var i = 0; i < rule.paramFlowItemList.length; i++) {
               var item = rule.paramFlowItemList[i];
               if (notValidParamItem(item)) {
-                  alert('热点参数例外项不合法，请检查值和类型是否正确：参数为 ' + item.object + ', 类型为 ' +
+                  alert('热点参数例外项不合法，请检查值和类型是否正确：' +
+                      '参数为 ' + item.object + ', 类型为 ' +
                       item.classType + ', 限流阈值为 ' + item.count);
                   return false;
               }

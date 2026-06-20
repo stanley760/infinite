@@ -62,6 +62,7 @@
   "eqnull": true,
   "globals": {
     "$": false,
-    "angular": false
+    "angular": false,
+    "alert": false
   }
 }

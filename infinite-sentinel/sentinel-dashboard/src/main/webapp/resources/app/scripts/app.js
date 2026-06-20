@@ -40,7 +40,12 @@ angular
       'request' : function(config) {
         // Resolved resource loading failure after configuring ContextPath
     	  var baseUrl = $window.document.getElementsByTagName('base')[0].href;
-    	  config.url = baseUrl + config.url;
+    	  // Avoid double slash when baseUrl ends with '/' and config.url starts with '/'
+    	  if (baseUrl.endsWith('/') && config.url.startsWith('/')) {
+    	    config.url = baseUrl + config.url.substring(1);
+    	  } else {
+    	    config.url = baseUrl + config.url;
+    	  }
         return config;
       },
       'requestError' : function(config){
