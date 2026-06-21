@@ -28,24 +28,11 @@
     <!-- 总日志大小上限 -->
     <property name="LOG_TOTAL_SIZE_CAP" value="${LOG_TOTAL_SIZE_CAP:-10GB}"/>
 
-    <!-- ========== 控制台输出（JSON 格式，Promtail/Loki 采集） ========== -->
+    <!-- ========== 控制台输出（人类可读格式，方便开发调试） ========== -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-            <!-- Loki 标签：app, profile, level 自动作为索引字段 -->
-            <customFields>{
-                "app":"${APP_NAME}",
-                "profile":"${ACTIVE_PROFILE}",
-                "hostname":"${HOSTNAME}"
-            }</customFields>
-            <!-- 包含 MDC 字段（traceId 等） -->
-            <includeMdc>true</includeMdc>
-            <includeContext>false</includeContext>
-            <!-- 异常堆栈以单行 JSON 字符串输出 -->
-            <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
-                <maxDepthPerThrowable>20</maxDepthPerThrowable>
-                <maxLength>2048</maxLength>
-                <shortenedClassNameLength>30</shortenedClassNameLength>
-            </throwableConverter>
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <!-- ANSI 彩色输出：时间(灰) 级别(高亮) traceId(青) 线程(蓝) logger(青) 消息 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) %cyan(%X{traceId:-}) %blue([%thread]) %cyan(%logger{36}) - %msg%n</pattern>
         </encoder>
     </appender>
 

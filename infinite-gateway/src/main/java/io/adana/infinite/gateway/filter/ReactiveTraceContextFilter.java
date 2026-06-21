@@ -4,6 +4,7 @@ import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.micrometer.common.util.StringUtils;
 import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
@@ -18,6 +19,7 @@ import reactor.core.publisher.Mono;
  *
  * @author stanley
  */
+@Component
 public class ReactiveTraceContextFilter implements WebFilter {
 
     @Override

@@ -17,12 +17,13 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("/actuator/routes")
+@RequestMapping("/gateway/routes")
 @RequiredArgsConstructor
 public class RouteController {
 
     private final RouteManageService routeManageService;
     private final RouteProperties routeProperties;
+
     @GetMapping
     public Flux<RouteDefinition> listRoutes() {
         log.info("查询所有路由");
@@ -49,7 +50,7 @@ public class RouteController {
 
     @PutMapping("/{id}")
     public Mono<ResponseEntity<Boolean>> updateRoute(@PathVariable String id,
-                                                      @RequestBody RouteDefinition route) {
+                                                     @RequestBody RouteDefinition route) {
         log.info("更新路由: {}", id);
         route.setId(id);
         return routeManageService.updateRoute(route)
