@@ -19,6 +19,9 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
+/**
+ * @author stanley
+ */
 @Slf4j
 @Configuration
 public class DynamicRouteConfig {

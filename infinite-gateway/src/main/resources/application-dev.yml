@@ -6,12 +6,12 @@ spring:
       - optional:nacos:infinite-microservice.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
       - optional:classpath:application-${spring.profiles.active}.yaml # 加载【本地】配置
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
-  
+
   cloud:
     nacos:
-      server-addr: 192.168.117.2:8848
+      server-addr: 172.16.60.150:8848
       username: nacos
-      password: nacos
+      password: 123456
       discovery:
         namespace: dev
         group: DEFAULT_GROUP

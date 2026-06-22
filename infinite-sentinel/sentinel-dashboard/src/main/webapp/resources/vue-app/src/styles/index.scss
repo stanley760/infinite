@@ -1,0 +1,101 @@
+// Global styles for Sentinel Dashboard
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 14px;
+  color: #333;
+  background-color: #f8f8f8;
+}
+
+// Main layout — matches original AngularJS SB Admin 2 layout
+#wrapper {
+  width: 100%;
+}
+
+#page-wrapper {
+  min-height: 568px;
+  background-color: #fff;
+  position: inherit;
+  margin: 70px 0 0 220px;
+  padding: 12px 30px;
+  border-left: 0 solid #e7e7e7;
+}
+
+// Sidebar styles
+.sidebar-container {
+  .el-menu {
+    border-right: none;
+  }
+}
+
+// Card styles (matching original Bootstrap card style)
+.sentinel-card {
+  background: #fff;
+  border: 1px solid #e7e7e7;
+  border-radius: 4px;
+  margin-bottom: 20px;
+
+  .card-header {
+    padding: 10px 15px;
+    border-bottom: 1px solid #e7e7e7;
+    background: #f3f5f7;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .brand {
+      font-size: 13px;
+      font-weight: bold;
+    }
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+}
+
+// Pagination footer
+.pagination-footer {
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #e7e7e7;
+
+  .tools {
+    font-size: 13px;
+    color: #666;
+  }
+}
+
+// Separator
+.separator {
+  border-top: 1px solid #e7e7e7;
+  margin: 0 15px;
+}
+
+// NProgress overrides
+#nprogress .bar {
+  background: #409eff !important;
+}
+
+// Page title
+.page-title {
+  font-size: 30px;
+  font-weight: bold;
+  margin-left: 1px;
+  margin-top: 10px;
+  height: 50px;
+  line-height: 50px;
+}
+
+// Dialog overrides
+.el-dialog__body {
+  padding: 15px 20px;
+}
+
+// Table cell word wrap
+.el-table .cell {
+  word-wrap: break-word;
+  word-break: break-all;
+}

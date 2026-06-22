@@ -29,5 +29,5 @@ sentinel:
     version: @project.version@
 
 nacos:
-  server-addr: 192.168.117.2:8848
+  server-addr: 172.16.60.150:8848
   namespace: ''

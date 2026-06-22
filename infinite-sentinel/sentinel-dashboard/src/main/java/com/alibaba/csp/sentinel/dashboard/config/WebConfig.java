@@ -59,12 +59,14 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/**").addResourceLocations("classpath:/resources/");
+        // Serve Vue app from dist/ directory
+        registry.addResourceHandler("/**").addResourceLocations("classpath:/resources/dist/");
     }
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/").setViewName("forward:/index.htm");
+        // Redirect root to the Vue SPA index.html
+        registry.addViewController("/").setViewName("forward:/index.html");
     }
 
     /**

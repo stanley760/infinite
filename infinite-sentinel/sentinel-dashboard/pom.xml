@@ -204,6 +204,45 @@
                     <release>17</release>
                 </configuration>
             </plugin>
+
+            <!-- Frontend build: Vue 3 + Vite -->
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>1.15.1</version>
+                <configuration>
+                    <workingDirectory>${project.basedir}/src/main/webapp/resources/vue-app</workingDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <nodeVersion>v20.18.0</nodeVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-install</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>install</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-build</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>run build</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
 
         <resources>
@@ -214,9 +253,10 @@
 
             <resource>
                 <directory>src/main/webapp</directory>
-                <excludes>
-                    <exclude>resources/node_modules/**</exclude>
-                </excludes>
+                <includes>
+                    <include>resources/dist/**</include>
+                    <include>resources/assets/**</include>
+                </includes>
             </resource>
         </resources>
     </build>
