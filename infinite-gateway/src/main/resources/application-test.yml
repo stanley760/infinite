@@ -2,7 +2,6 @@
 spring:
   config:
     import:
-      - optional:nacos:infinite-common.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=test
       - optional:nacos:infinite-gateway.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=test
       - optional:nacos:infinite-gateway-test.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=test
   cloud:
@@ -13,7 +12,7 @@ spring:
       discovery:
         namespace: test
         group: DEFAULT_GROUP
-    
+
 logging:
   level:
     io.adana: INFO

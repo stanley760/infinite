@@ -2,12 +2,10 @@
 spring:
   config:
     import:
-      - optional:nacos:infinite-common.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
-      - optional:nacos:infinite-microservice.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
-      - optional:file:./infinite-gateway.yml
+      - optional:classpath:infinite-gateway.yml
       - optional:nacos:infinite-gateway.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
       - optional:nacos:infinite-gateway-prod.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
-  
+
   cloud:
     nacos:
       server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}

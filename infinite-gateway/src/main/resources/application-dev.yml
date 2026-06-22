@@ -2,10 +2,8 @@
 spring:
   config:
     import:
-      - optional:nacos:infinite-common.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
-      - optional:nacos:infinite-microservice.yaml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
-      - optional:classpath:application-${spring.profiles.active}.yaml # 加载【本地】配置
-      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
+      - optional:classpath:application-${spring.profiles.active}.yml # 加载【本地】配置
+      - optional:nacos:${spring.application.name}.yml
 
   cloud:
     nacos:
