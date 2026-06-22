@@ -34,14 +34,10 @@ import java.util.Properties;
 @Slf4j
 public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
-    @Deprecated
-    ServerHttpAgent agent = null;
     private final ClientWorker worker;
-
-    private String namespace;
-
-
     private final ConfigFilterChainManager configFilterChainManager;
+    ServerHttpAgent agent = null;
+    private String namespace;
 
     public CustomerConfigServiceImpl(Properties properties) throws NacosException {
         NacosClientProperties client = NacosClientProperties.PROTOTYPE;

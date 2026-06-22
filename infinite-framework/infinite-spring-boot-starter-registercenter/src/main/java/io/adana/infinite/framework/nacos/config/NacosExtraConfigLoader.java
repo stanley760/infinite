@@ -32,8 +32,6 @@ public class NacosExtraConfigLoader {
                                   NacosConfigProperties nacosConfigProperties) {
         this.customerNacosConfigProperties = customerNacosConfigProperties;
         this.nacosConfigProperties = nacosConfigProperties;
-        // 初始化环境配置
-        this.customerNacosConfigProperties.envConfigInit();
     }
 
     /**

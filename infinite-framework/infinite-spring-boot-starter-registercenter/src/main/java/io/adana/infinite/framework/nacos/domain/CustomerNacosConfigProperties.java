@@ -32,7 +32,9 @@ public class CustomerNacosConfigProperties {
 
     private String serverAddr;
 
-    private String encode;
+    private String username;
+
+    private String password;
 
     private String group = "DEFAULT_GROUP";
 
@@ -143,20 +145,32 @@ public class CustomerNacosConfigProperties {
         } else {
             Properties properties = new Properties();
             properties.put("serverAddr", Objects.toString(this.serverAddr, ""));
-            properties.put("encode", Objects.toString(this.encode, ""));
+            if (StringUtils.isNotBlank(this.username)) {
+                properties.put("username", this.username);
+            }
+            if (StringUtils.isNotBlank(this.password)) {
+                properties.put("password", this.password);
+            }
             properties.put("namespace", Objects.toString(this.namespace, ""));
             properties.put("accessKey", Objects.toString(this.accessKey, ""));
             properties.put("secretKey", Objects.toString(this.secretKey, ""));
-            properties.put("contextPath", Objects.toString(this.contextPath, ""));
+            if (StringUtils.isNotBlank(this.contextPath)) {
+                properties.put("contextPath", this.contextPath);
+            }
             properties.put("clusterName", Objects.toString(this.clusterName, ""));
             String endpointStr = Objects.toString(this.endpoint, "");
-            if (endpointStr.contains(SymbolConstant.SYMBOL_COLON)) {
-                int index = endpointStr.indexOf(SymbolConstant.SYMBOL_COLON);
-                properties.put("endpoint", endpointStr.substring(0, index));
-                properties.put("endpointPort", endpointStr.substring(index + 1));
-            } else {
-                properties.put("endpoint", endpointStr);
+            if (StringUtils.isNotBlank(endpointStr)) {
+                if (endpointStr.contains(SymbolConstant.SYMBOL_COLON)) {
+                    int index = endpointStr.indexOf(SymbolConstant.SYMBOL_COLON);
+                    properties.put("endpoint", endpointStr.substring(0, index));
+                    properties.put("endpointPort", endpointStr.substring(index + 1));
+                } else {
+                    properties.put("endpoint", endpointStr);
+                }
             }
+            // endpoint 为空时不设置，Nacos Client 会使用 serverAddr
+            log.info("[NacosExtraConfig] Creating ConfigService with properties: serverAddr={}, namespace={}, username={}",
+                    this.serverAddr, this.namespace, this.username);
 
             try {
                 this.configService = CustomerNacosFactory.createNacosConfigService(properties);

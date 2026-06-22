@@ -9,12 +9,15 @@ spring:
   cloud:
     nacos:
       server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      context-path: /
       username: ${NACOS_USERNAME:nacos}
       password: ${NACOS_PASSWORD:nacos}
       discovery:
         namespace: prod
         group: DEFAULT_GROUP
-
+      config:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        namespace: ${spring.cloud.nacos.discovery.namespace}
 logging:
   level:
     io.adana: WARN

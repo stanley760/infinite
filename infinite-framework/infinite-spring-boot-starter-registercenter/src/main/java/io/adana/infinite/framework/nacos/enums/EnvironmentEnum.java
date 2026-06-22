@@ -44,16 +44,16 @@ public enum EnvironmentEnum {
         /**
          * the environment of development.
          */
-        dev(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.ENV_DEV)),
+        dev(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_DEV)),
         /**
          * the environment of testing.
          */
-        test(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.ENV_TEST)),
+        test(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_TEST)),
 
         /**
          * the environment of production.
          */
-        prod(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.ENV_PROD)),
+        prod(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_PROD)),
         ;
 
         private final CustomerNacosConfigProperties.Config extendConfig;
@@ -87,16 +87,16 @@ public enum EnvironmentEnum {
         /**
          * the environment of development.
          */
-        dev(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.ENV_DEV)),
+        dev(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_DEV)),
         /**
          * the environment of testing.
          */
-        test(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.ENV_TEST)),
+        test(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_TEST)),
 
         /**
          * the environment of production.
          */
-        prod(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.ENV_PROD)),
+        prod(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_PROD)),
         ;
 
         private final CustomerNacosConfigProperties.Config sharedConfig;
