@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.web.filters;
 
 import org.apache.commons.lang3.ArrayUtils;
-import com.fasterxml.jackson.databind.JsonNode;
 import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.dto.ApiAccessLogCreateReqDTO;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
@@ -26,6 +25,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
+import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
 import java.time.LocalDateTime;

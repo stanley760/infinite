@@ -258,7 +258,7 @@ public class RedissonCache<K, V> extends AbstractExternalCache<K, V> {
                     .eval(
                             org.redisson.api.RScript.Mode.READ_WRITE,
                             script,
-                            org.redisson.api.RScript.ReturnType.INTEGER,
+                            org.redisson.api.RScript.ReturnType.LONG,
                             // 只有一个 key
                             java.util.Collections.singletonList(cacheKey),
                             // 其余作为参数

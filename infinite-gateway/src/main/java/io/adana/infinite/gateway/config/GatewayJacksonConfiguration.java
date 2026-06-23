@@ -1,28 +1,22 @@
 package io.adana.infinite.gateway.config;
 
-import com.fasterxml.jackson.databind.Module;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.common.utils.json.NumberSerializer;
 import io.adana.infinite.framework.common.utils.json.TimestampLocalDateTimeDeserializer;
 import io.adana.infinite.framework.common.utils.json.TimestampLocalDateTimeSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
-import org.springframework.boot.web.codec.CodecCustomizer;
+import org.springframework.boot.http.codec.CodecCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.codec.json.Jackson2JsonDecoder;
-import org.springframework.http.codec.json.Jackson2JsonEncoder;
+import org.springframework.http.codec.json.JacksonJsonDecoder;
+import org.springframework.http.codec.json.JacksonJsonEncoder;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 @Configuration
 public class GatewayJacksonConfiguration {
@@ -30,65 +24,47 @@ public class GatewayJacksonConfiguration {
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
 
     /**
-     * 从 Builder 源头定制（关键：使用 *ByType，避免 handledType 要求）
+     * 从 Builder 源头定制，通过 JsonMapperBuilderCustomizer 注册自定义 Module
      */
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer ldtEpochMillisCustomizer() {
-        return builder -> builder
-                // Long -> Number
-                .serializerByType(Long.class, NumberSerializer.INSTANCE)
-                .serializerByType(Long.TYPE, NumberSerializer.INSTANCE)
-                // LocalDate / LocalTime
-                .serializerByType(LocalDate.class, LocalDateSerializer.INSTANCE)
-                .deserializerByType(LocalDate.class, LocalDateDeserializer.INSTANCE)
-                .serializerByType(LocalTime.class, LocalTimeSerializer.INSTANCE)
-                .deserializerByType(LocalTime.class, LocalTimeDeserializer.INSTANCE)
-                // LocalDateTime < - > EpochMillis
-                .serializerByType(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
-                .deserializerByType(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
+    public JsonMapperBuilderCustomizer ldtEpochMillisCustomizer() {
+        return builder -> builder.addModule(timestampSupportModuleBean());
     }
 
     /**
-     * 以 Bean 形式暴露 Module（Boot 会自动注册到所有 ObjectMapper）
+     * 以 Bean 形式暴露 JacksonModule（Boot 会自动注册到所有 JsonMapper）
+     * <p>
+     * Jackson 3 中 SimpleModule 继承 JacksonModule（替代 Jackson 2 的 Module 接口）
      */
     @Bean
-    public Module timestampSupportModuleBean() {
+    public JacksonModule timestampSupportModuleBean() {
         SimpleModule m = new SimpleModule("TimestampSupportModule");
-        // Long -> Number
         m.addSerializer(Long.class, NumberSerializer.INSTANCE);
         m.addSerializer(Long.TYPE, NumberSerializer.INSTANCE);
-        // LocalDate / LocalTime
-        m.addSerializer(LocalDate.class, LocalDateSerializer.INSTANCE);
-        m.addDeserializer(LocalDate.class, LocalDateDeserializer.INSTANCE);
-        m.addSerializer(LocalTime.class, LocalTimeSerializer.INSTANCE);
-        m.addDeserializer(LocalTime.class, LocalTimeDeserializer.INSTANCE);
-        // LocalDateTime < - > EpochMillis
         m.addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE);
         m.addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
         return m;
     }
 
     /**
-     * 初始化全局 JsonUtils，直接使用主 ObjectMapper
+     * 初始化全局 JsonUtils，直接使用主 JsonMapper
      */
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")
-    public JacksonUtil jsonUtils(ObjectMapper objectMapper) {
-        JacksonUtil.init(objectMapper);
+    public JacksonUtil jsonUtils(JsonMapper jsonMapper) {
+        JacksonUtil.init(jsonMapper);
         logger.info("[init][初始化 JsonUtils 成功]");
         return new JacksonUtil();
     }
 
     /**
-     * WebFlux 场景：强制默认编解码器使用同一个 ObjectMapper
+     * WebFlux 场景：强制默认编解码器使用同一个 JsonMapper
      */
     @Bean
-    public CodecCustomizer unifyJackson(ObjectMapper om) {
+    public CodecCustomizer unifyJackson(JsonMapper mapper) {
         return configurer -> {
-            Jackson2JsonDecoder decoder = new Jackson2JsonDecoder(om);
-            Jackson2JsonEncoder encoder = new Jackson2JsonEncoder(om);
-            configurer.defaultCodecs().jackson2JsonDecoder(decoder);
-            configurer.defaultCodecs().jackson2JsonEncoder(encoder);
+            configurer.defaultCodecs().jacksonJsonDecoder(new JacksonJsonDecoder(mapper));
+            configurer.defaultCodecs().jacksonJsonEncoder(new JacksonJsonEncoder(mapper));
         };
     }
 }

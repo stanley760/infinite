@@ -1,7 +1,5 @@
 package io.adana.infinite.framework.lock.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import io.adana.infinite.framework.lock.builder.DefaultDistributedLockKeyBuilder;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
@@ -9,7 +7,6 @@ import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
 import io.adana.infinite.framework.lock.service.DistributedLockService;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanWrapperImpl;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -82,15 +79,6 @@ public class DistributedLockConfiguration {
     }
 
 
-    private static RedisSerializer<?> buildRedisSerializer() {
-        RedisSerializer<Object> json = RedisSerializer.json();
-        // 解决 LocalDateTime 的序列化
-        BeanWrapperImpl beanWrapper = new BeanWrapperImpl(json);
-        ObjectMapper objectMapper = (ObjectMapper) beanWrapper.getPropertyValue("mapper");
-        objectMapper.registerModules(new JavaTimeModule());
-        return json;
-    }
-
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -101,9 +89,9 @@ public class DistributedLockConfiguration {
         // 使用 String 序列化方式，序列化 KEY 。
         template.setKeySerializer(RedisSerializer.string());
         template.setHashKeySerializer(RedisSerializer.string());
-        // 使用 JSON 序列化方式（库是 Jackson ），序列化 VALUE 。
-        template.setValueSerializer(buildRedisSerializer());
-        template.setHashValueSerializer(buildRedisSerializer());
+        // Jackson 3 的 RedisSerializer.json() 已内置 JavaTimeModule 自动发现
+        template.setValueSerializer(RedisSerializer.json());
+        template.setHashValueSerializer(RedisSerializer.json());
         return template;
     }
 }

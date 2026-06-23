@@ -3,20 +3,20 @@ package io.adana.infinite.framework.nacos.service.impl;
 import com.alibaba.nacos.api.common.Constants;
 import com.alibaba.nacos.api.config.ConfigType;
 import com.alibaba.nacos.api.config.filter.IConfigFilter;
+import com.alibaba.nacos.api.config.listener.FuzzyWatchEventWatcher;
 import com.alibaba.nacos.api.config.listener.Listener;
 import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.client.config.filter.impl.ConfigFilterChainManager;
 import com.alibaba.nacos.client.config.filter.impl.ConfigRequest;
 import com.alibaba.nacos.client.config.filter.impl.ConfigResponse;
 import com.alibaba.nacos.client.config.http.ServerHttpAgent;
-import com.alibaba.nacos.client.config.impl.ClientWorker;
-import com.alibaba.nacos.client.config.impl.LocalConfigInfoProcessor;
-import com.alibaba.nacos.client.config.impl.LocalEncryptedDataKeyProcessor;
-import com.alibaba.nacos.client.config.impl.ServerListManager;
+import com.alibaba.nacos.client.config.impl.*;
 import com.alibaba.nacos.client.config.utils.ContentUtils;
 import com.alibaba.nacos.client.config.utils.ParamUtils;
 import com.alibaba.nacos.client.env.NacosClientProperties;
 import com.alibaba.nacos.client.naming.utils.InitUtils;
+import com.alibaba.nacos.client.utils.ClientBasicParamUtil;
+import com.alibaba.nacos.client.utils.PreInitUtils;
 import com.alibaba.nacos.client.utils.ValidatorUtils;
 import com.alibaba.nacos.common.utils.StringUtils;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
@@ -24,6 +24,10 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
 import java.util.Properties;
+import java.util.Set;
+import java.util.concurrent.Future;
+
+import static com.alibaba.nacos.api.common.Constants.ALL_PATTERN;
 
 /**
  * The function changes to customer service to satisfy the platorm.
@@ -40,16 +44,17 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
     private String namespace;
 
     public CustomerConfigServiceImpl(Properties properties) throws NacosException {
-        NacosClientProperties client = NacosClientProperties.PROTOTYPE;
-        client.derive(properties);
-        ValidatorUtils.checkInitParam(client);
+        PreInitUtils.asyncPreLoadCostComponent();
+        final NacosClientProperties clientProperties = NacosClientProperties.PROTOTYPE.derive(properties);
+        log.info(ClientBasicParamUtil.getInputParameters(clientProperties.asProperties()));
+        ValidatorUtils.checkInitParam(clientProperties);
 
-        this.initNamespace(client);
-        this.configFilterChainManager = new ConfigFilterChainManager(properties);
-        ServerListManager serverListManager = new ServerListManager(client);
+        this.initNamespace(clientProperties);
+        this.configFilterChainManager = new ConfigFilterChainManager(clientProperties.asProperties());
+        ConfigServerListManager serverListManager = new ConfigServerListManager(clientProperties);
         serverListManager.start();
 
-        this.worker = new ClientWorker(this.configFilterChainManager, serverListManager, client);
+        this.worker = new ClientWorker(this.configFilterChainManager, serverListManager, clientProperties);
         agent = new ServerHttpAgent(serverListManager);
     }
 
@@ -144,6 +149,52 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
     @Override
     public void shutDown() throws NacosException {
         worker.shutdown();
+    }
+
+    @Override
+    public void fuzzyWatch(String groupNamePattern, FuzzyWatchEventWatcher watcher) throws NacosException {
+        doAddFuzzyWatch(ALL_PATTERN, groupNamePattern, watcher);
+    }
+
+    @Override
+    public void fuzzyWatch(String dataIdPattern, String groupNamePattern, FuzzyWatchEventWatcher watcher) throws NacosException {
+        doAddFuzzyWatch(dataIdPattern, groupNamePattern, watcher);
+    }
+
+    @Override
+    public Future<Set<String>> fuzzyWatchWithGroupKeys(String groupNamePattern, FuzzyWatchEventWatcher watcher) throws NacosException {
+        return doAddFuzzyWatch(ALL_PATTERN, groupNamePattern, watcher);
+    }
+
+    @Override
+    public Future<Set<String>> fuzzyWatchWithGroupKeys(String dataIdPattern, String groupNamePattern, FuzzyWatchEventWatcher watcher) throws NacosException {
+        return doAddFuzzyWatch(dataIdPattern, groupNamePattern, watcher);
+    }
+
+    private Future<Set<String>> doAddFuzzyWatch(String dataIdPattern, String groupNamePattern,
+                                                FuzzyWatchEventWatcher watcher) throws NacosException {
+        ConfigFuzzyWatchContext configFuzzyWatchContext = worker.addTenantFuzzyWatcher(dataIdPattern, groupNamePattern,
+                watcher);
+        return configFuzzyWatchContext.createNewFuture();
+    }
+
+    @Override
+    public void cancelFuzzyWatch(String groupNamePattern, FuzzyWatchEventWatcher watcher) throws NacosException {
+        cancelFuzzyWatch(ALL_PATTERN, groupNamePattern, watcher);
+    }
+
+    @Override
+    public void cancelFuzzyWatch(String dataIdPattern, String groupNamePattern, FuzzyWatchEventWatcher watcher)
+            throws NacosException {
+        doCancelFuzzyWatch(dataIdPattern, groupNamePattern, watcher);
+    }
+
+    private void doCancelFuzzyWatch(String dataIdPattern, String groupNamePattern, FuzzyWatchEventWatcher watcher)
+            throws NacosException {
+        if (null == watcher) {
+            return;
+        }
+        worker.removeFuzzyListenListener(dataIdPattern, groupNamePattern, watcher);
     }
 
     private String getConfigInner(String tenant, String dataId, String group, long timeoutMs) throws NacosException {

@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * 客户端工具类
  *
- * @author 芋道源码
+ * @author ss
  */
 public class ServletUtil {
 
@@ -45,10 +45,10 @@ public class ServletUtil {
      * @param response 响应
      * @param object   对象，会序列化成 JSON 字符串
      */
-    @SuppressWarnings("deprecation") // 必须使用 APPLICATION_JSON_UTF8_VALUE，否则会乱码
     public static void writeJSON(HttpServletResponse response, Object object) {
         String content = JacksonUtil.toJsonString(object);
-        response.setContentType(MediaType.APPLICATION_JSON_UTF8_VALUE);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         try (PrintWriter writer = response.getWriter()) {
             writer.write(content);
             writer.flush();

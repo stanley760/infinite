@@ -1,17 +1,20 @@
 package io.adana.infinite.framework.common.utils.json;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.vavr.control.Try;
 import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -25,18 +28,14 @@ import java.util.Set;
 public class JacksonUtil {
     private static final Logger logger = LoggerFactory.getLogger(JacksonUtil.class);
     @Getter
-    public static ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-
-    static {
-        OBJECT_MAPPER.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        OBJECT_MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        OBJECT_MAPPER.setSerializationInclusion(JsonInclude.Include.NON_NULL); // 忽略 null 值
-        // 解决 LocalDateTime 的序列化
-        SimpleModule simpleModule = new JavaTimeModule()
-                .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
-                .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
-        OBJECT_MAPPER.registerModules(simpleModule);
-    }
+    public static JsonMapper OBJECT_MAPPER = JsonMapper.builder()
+            .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .changeDefaultPropertyInclusion(v -> v.withValueInclusion(JsonInclude.Include.NON_NULL))
+            .addModule(new SimpleModule()
+                    .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
+                    .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE))
+            .build();
 
     public JacksonUtil() {
 
@@ -45,12 +44,12 @@ public class JacksonUtil {
     /**
      * 初始化 objectMapper 属性
      * <p>
-     * 通过这样的方式，使用 Spring 创建的 ObjectMapper Bean
+     * 通过这样的方式，使用 Spring 创建的 JsonMapper Bean
      *
-     * @param objectMapper ObjectMapper 对象
+     * @param jsonMapper JsonMapper 对象
      */
-    public static void init(ObjectMapper objectMapper) {
-        JacksonUtil.OBJECT_MAPPER = objectMapper;
+    public static void init(JsonMapper jsonMapper) {
+        JacksonUtil.OBJECT_MAPPER = jsonMapper;
     }
 
     /**
@@ -118,7 +117,7 @@ public class JacksonUtil {
     public static <T> List<T> parseToList(String json, Class<T>[] clazz) {
         try {
             return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, List.class, clazz));
-        } catch (JsonProcessingException e) {
+        } catch (DatabindException e) {
             logger.error("the exception happened in parseToList is:", e.getCause());
             throw new RuntimeException();
         }
@@ -136,7 +135,7 @@ public class JacksonUtil {
     public static <T> Set<T> parseToSet(String json, Class<T>[] classes) {
         try {
             return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Set.class, classes));
-        } catch (JsonProcessingException e) {
+        } catch (DatabindException e) {
             logger.error(" the exception happened in parseToSet is:", e.getCause());
             throw new RuntimeException();
         }
@@ -153,7 +152,7 @@ public class JacksonUtil {
     public static <T> Collection<T> parseToCollection(String json, Class<T>[] classes) {
         try {
             return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Collection.class, classes));
-        } catch (JsonProcessingException e) {
+        } catch (DatabindException e) {
             logger.error(" the exception happened in parseToCollection is:", e.getCause());
             throw new RuntimeException();
         }
@@ -162,19 +161,19 @@ public class JacksonUtil {
     /**
      * 获取泛型的Collection类型
      *
-     * @param mapper          objectMapper对象
+     * @param mapper          JsonMapper对象
      * @param collectionClass 集合类型
      * @param elementClasses  元素类型数组
      * @return JavaType
      */
-    public static JavaType getCollectionType(ObjectMapper mapper, Class<?> collectionClass, Class<?>... elementClasses) {
+    public static JavaType getCollectionType(JsonMapper mapper, Class<?> collectionClass, Class<?>... elementClasses) {
         return mapper.getTypeFactory().constructParametricType(collectionClass, elementClasses);
     }
 
     public static JsonNode parseTree(String text) {
         try {
             return OBJECT_MAPPER.readTree(text);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             logger.error("json parse err,json:{}", text, e);
             throw new RuntimeException(e);
         }
@@ -183,7 +182,7 @@ public class JacksonUtil {
     public static JsonNode parseTree(byte[] text) {
         try {
             return OBJECT_MAPPER.readTree(text);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             logger.error("json parse err,json:{}", text, e);
             throw new RuntimeException(e);
         }

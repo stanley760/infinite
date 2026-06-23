@@ -10,6 +10,7 @@ import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQTransactionListenerAdapter;
 import jakarta.annotation.Resource;
 import org.apache.rocketmq.client.producer.TransactionMQProducer;
+import org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.apache.rocketmq.spring.support.RocketMQMessageConverter;
 import org.springframework.beans.factory.ObjectProvider;
@@ -22,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.messaging.converter.CompositeMessageConverter;
+import org.springframework.messaging.converter.JacksonJsonMessageConverter;
 import org.springframework.messaging.converter.MappingJackson2MessageConverter;
 import org.springframework.messaging.converter.MessageConverter;
 import org.springframework.util.StringUtils;
@@ -35,8 +37,8 @@ import java.util.List;
  * that cannot parse in rocketMQ
  * @date 2025/12/05 00:00
  **/
-@AutoConfiguration(afterName = "org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration")
-@ConditionalOnClass(name = "org.apache.rocketmq.spring.core.RocketMQTemplate")
+@AutoConfiguration(after = RocketMQAutoConfiguration.class)
+@ConditionalOnClass(value = RocketMQTemplate.class)
 @ConditionalOnProperty(prefix = "rocketmq", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(RocketMQProperties.class)
 public class RocketMQConfiguration {
@@ -90,12 +92,9 @@ public class RocketMQConfiguration {
         RocketMQMessageConverter converter = new RocketMQMessageConverter();
         CompositeMessageConverter compositeMessageConverter = (CompositeMessageConverter) converter.getMessageConverter();
         List<MessageConverter> messageConverterList = compositeMessageConverter.getConverters();
-        for (MessageConverter messageConverter : messageConverterList) {
-            if (messageConverter instanceof MappingJackson2MessageConverter jackson2MessageConverter) {
-                ObjectMapper objectMapper = jackson2MessageConverter.getObjectMapper();
-                objectMapper.registerModules(new JavaTimeModule());
-            }
-        }
+        JacksonJsonMessageConverter jsonMessageConverter = new JacksonJsonMessageConverter();
+        messageConverterList.add(jsonMessageConverter);
+
         return converter;
     }
 

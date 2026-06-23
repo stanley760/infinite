@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  * @version 1.0
  */
 @Configuration
-@MapperScan({"io.adana.infinite.*.mapper", "io.adana.infinite.*.dao"})
+@MapperScan({"io.adana.infinite.**.mapper", "io.adana.infinite.**.dao"})
 @EnableTransactionManagement
 public class MybatisFlexConfig implements MyBatisFlexCustomizer {
 

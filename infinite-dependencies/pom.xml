@@ -11,48 +11,45 @@
     <name>${project.artifactId}</name>
     <description>all dependencies in project infinite</description>
     <properties>
-        <revision>1.1-SNAPSHOT</revision>
-        <!--   related with web     -->
-        <springdoc.version>2.8.14</springdoc.version>
-        <knife4j.version>4.5.0</knife4j.version>
+        <revision>2026.1-SNAPSHOT</revision>
+        <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
+        <!--    spring dependencies    -->
+        <spring.boot.version>4.0.0</spring.boot.version>
+        <spring.cloud.version>2025.1.0</spring.cloud.version>
+        <spring.cloud.alibaba.version>2025.1.0.0</spring.cloud.alibaba.version>
         <!--    db    -->
-        <druid.version>1.2.24</druid.version>
-        <mybatis.flex.version>1.8.3</mybatis.flex.version>
-        <mybatis.flex.generator.version>1.8.3</mybatis.flex.generator.version>
-        <!-- third party dependencies -->
-        <okio.version>3.5.0</okio.version>
-        <okhttp3.version>4.11.0</okhttp3.version>
-        <commons-io.version>2.15.1</commons-io.version>
-        <aliyun-java-sdk-core.version>4.6.4</aliyun-java-sdk-core.version>
-        <aliyun-java-sdk-dysmsapi.version>2.2.1</aliyun-java-sdk-dysmsapi.version>
-        <tencentcloud-sdk-java.version>3.1.880</tencentcloud-sdk-java.version>
-        <justauth.version>2.0.5</justauth.version>
-        <jimureport.version>1.6.6-beta2</jimureport.version>
-        <xercesImpl.version>2.12.2</xercesImpl.version>
-        <weixin-java.version>4.6.0</weixin-java.version>
-        <tika-core.version>3.2.2</tika-core.version>
+        <druid.version>1.2.27</druid.version>
+        <mybatis.flex.version>1.11.7</mybatis.flex.version>
+        <mybatis.flex.generator.version>1.11.7</mybatis.flex.generator.version>
         <!--    lombok    -->
-        <lombok.version>1.18.30</lombok.version>
-        <redisson.version>3.26.0</redisson.version>
-        <lettuce.version>6.2.6.RELEASE</lettuce.version>
-        <jedis.version>4.3.2</jedis.version>
-        <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
-        <captcha-plus.version>2.0.3</captcha-plus.version>
-        <jsoup.version>1.17.2</jsoup.version>
-        <easyexcel.verion>3.3.3</easyexcel.verion>
-        <velocity.version>2.3</velocity.version>
-        <screw.version>1.0.5</screw.version>
-        <fastjson.version>1.2.83</fastjson.version>
-        <guava.version>33.0.0-jre</guava.version>
-        <ip2region.version>2.7.0</ip2region.version>
-        <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
-        <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <reflections.version>0.10.2</reflections.version>
+        <lombok.version>1.18.46</lombok.version>
+        <!--    middleware    -->
+        <redisson.spring.boot.version>4.0.0</redisson.spring.boot.version>
+        <rocketmq-spring.version>2.3.6</rocketmq-spring.version>
+        <dubbo.version>3.3.0</dubbo.version>
+        <!--    middleware    -->
+        <!--    api-doc       -->
+        <springdoc.version>3.0.3</springdoc.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <!-- third party dependencies -->
         <vavr.version>0.11.0</vavr.version>
         <jetcd.version>0.7.7</jetcd.version>
+        <commons-io.version>2.15.1</commons-io.version>
+        <mapstruct.version>1.5.5.Final</mapstruct.version>
+        <justauth.version>2.0.5</justauth.version>
+        <weixin-java.version>4.6.0</weixin-java.version>
+        <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
+        <guava.version>33.6.0-jre</guava.version>
+        <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
+
+        <easyexcel.verion>3.3.3</easyexcel.verion>
+
+        <fastjson.version>1.2.83</fastjson.version>
+        <ip2region.version>2.7.0</ip2region.version>
+        <reflections.version>0.10.2</reflections.version>
+
         <!-- monitor -->
         <opentelemetry.version>1.32.0</opentelemetry.version>
-        <spring-boot-admin.version>3.5.9</spring-boot-admin.version>
         <!-- Test unit -->
         <podam.version>8.0.1.RELEASE</podam.version>
         <jedis-mock.version>1.0.13</jedis-mock.version>
@@ -61,17 +58,10 @@
         <xxl-job.version>2.4.2</xxl-job.version>
         <!--    job    -->
         <elastic-job.version>3.0.1</elastic-job.version>
-        <rocketmq-spring.version>2.3.5</rocketmq-spring.version>
-        <!--    spring dependencies    -->
-        <spring.cloud.version>2025.0.0</spring.cloud.version>
-        <spring.cloud.alibaba.version>2023.0.3.3</spring.cloud.alibaba.version>
-        <dubbo.version>3.3.0</dubbo.version>
+        <spring-boot-admin.version>3.5.8</spring-boot-admin.version>
         <spring.context.support.version>1.0.11</spring.context.support.version>
-        <spring.boot.version>3.5.9</spring.boot.version>
-        <spring.security.version>6.3.8</spring.security.version>
         <fastexcel.version>1.3.0</fastexcel.version>
-        <logstash-logback-encoder.version>8.0</logstash-logback-encoder.version>
-        <flatten-maven-plugin.version>1.5.0</flatten-maven-plugin.version>
+        <logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -102,8 +92,13 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-3-starter</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.mybatis-flex</groupId>
-                <artifactId>mybatis-flex-spring-boot3-starter</artifactId>
+                <artifactId>mybatis-flex-spring-boot4-starter</artifactId>
                 <version>${mybatis.flex.version}</version>
             </dependency>
             <dependency>
@@ -120,7 +115,7 @@
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
-                <version>${redisson.version}</version>
+                <version>${redisson.spring.boot.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.springdoc</groupId>
@@ -188,11 +183,6 @@
                 <version>${commons-io.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>org.apache.tika</groupId>
-                <artifactId>tika-core</artifactId> <!-- 文件类型的识别 -->
-                <version>${tika-core.version}</version>
-            </dependency>
 
             <dependency>
                 <groupId>org.apache.velocity</groupId>
@@ -207,21 +197,9 @@
             </dependency>
 
             <dependency>
-                <groupId>com.xingyuv</groupId>
-                <artifactId>spring-boot-starter-captcha-plus</artifactId>
-                <version>${captcha-plus.version}</version>
-            </dependency>
-
-            <dependency>
                 <groupId>org.lionsoul</groupId>
                 <artifactId>ip2region</artifactId>
                 <version>${ip2region.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.jsoup</groupId>
-                <artifactId>jsoup</artifactId>
-                <version>${jsoup.version}</version>
             </dependency>
 
             <dependency>
@@ -244,21 +222,7 @@
                 <artifactId>vavr</artifactId>
                 <version>${vavr.version}</version>
             </dependency>
-            <dependency>
-                <groupId>cn.smallbun.screw</groupId>
-                <artifactId>screw-core</artifactId> <!-- 实现数据库文档 -->
-                <version>${screw.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.freemarker</groupId>
-                        <artifactId>freemarker</artifactId> <!-- 移除 Freemarker 依赖，采用 Velocity 作为模板引擎 -->
-                    </exclusion>
-                    <exclusion>
-                        <groupId>com.alibaba</groupId>
-                        <artifactId>fastjson</artifactId> <!-- 最新版screw-core1.0.5依赖fastjson1.2.73存在漏洞，移除。 -->
-                    </exclusion>
-                </exclusions>
-            </dependency>
+
 
             <dependency>
                 <groupId>com.google.guava</groupId>
@@ -277,22 +241,7 @@
                 </exclusions>
             </dependency>
             <!-- 三方云服务相关 -->
-            <dependency>
-                <groupId>com.squareup.okio</groupId>
-                <artifactId>okio</artifactId>
-                <version>${okio.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.squareup.okhttp3</groupId>
-                <artifactId>okhttp</artifactId>
-                <version>${okhttp3.version}</version>
-            </dependency>
 
-            <dependency>
-                <groupId>com.github.binarywang</groupId>
-                <artifactId>weixin-java-pay</artifactId>
-                <version>${weixin-java.version}</version>
-            </dependency>
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-mp-spring-boot-starter</artifactId>
@@ -303,48 +252,6 @@
                 <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-
-            <!-- SMS SDK begin -->
-            <dependency>
-                <groupId>com.aliyun</groupId>
-                <artifactId>aliyun-java-sdk-core</artifactId>
-                <version>${aliyun-java-sdk-core.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <artifactId>opentracing-api</artifactId>
-                        <groupId>io.opentracing</groupId>
-                    </exclusion>
-                    <exclusion>
-                        <artifactId>opentracing-util</artifactId>
-                        <groupId>io.opentracing</groupId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <dependency>
-                <groupId>com.aliyun</groupId>
-                <artifactId>aliyun-java-sdk-dysmsapi</artifactId>
-                <version>${aliyun-java-sdk-dysmsapi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-sms</artifactId>
-                <version>${tencentcloud-sdk-java.version}</version>
-            </dependency>
-            <!-- SMS SDK end -->
-
-            <!-- Spring Security Crypto (BCrypt) -->
-            <dependency>
-                <groupId>org.springframework.security</groupId>
-                <artifactId>spring-security-crypto</artifactId>
-                <version>${spring.security.version}</version>
-            </dependency>
-
-            <!--            <dependency>-->
-            <!--                <groupId>com.xingyuv</groupId>-->
-            <!--                <artifactId>spring-boot-starter-justauth</artifactId> &lt;!&ndash; 社交登陆（例如说，个人微信、企业微信等等） &ndash;&gt;-->
-            <!--                <version>${justauth.version}</version>-->
-            <!--            </dependency>-->
-            <!-- Spring 核心 -->
             <dependency>
                 <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->
                 <groupId>org.springframework.boot</groupId>
@@ -390,6 +297,12 @@
             </dependency>
 
             <dependency>
+                <groupId>net.logstash.logback</groupId>
+                <artifactId>logstash-logback-encoder</artifactId>
+                <version>${logstash-logback-encoder.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>de.codecentric</groupId>
                 <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
                 <version>${spring-boot-admin.version}</version>
@@ -421,25 +334,11 @@
                 </exclusions>
             </dependency>
             <dependency>
-                <groupId>io.lettuce</groupId>
-                <artifactId>lettuce-core</artifactId>
-                <version>${lettuce.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>redis.clients</groupId>
-                <artifactId>jedis</artifactId>
-                <version>${jedis.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>com.github.fppt</groupId> <!-- 单元测试，我们采用内嵌的 Redis 数据库 -->
                 <artifactId>jedis-mock</artifactId>
                 <version>${jedis-mock.version}</version>
             </dependency>
-            <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>druid-spring-boot-3-starter</artifactId>
-                <version>${druid.version}</version>
-            </dependency>
+
             <dependency>
                 <groupId>uk.co.jemos.podam</groupId> <!-- 单元测试，随机生成 POJO 类 -->
                 <artifactId>podam</artifactId>
@@ -553,16 +452,7 @@
                 <artifactId>infinite-spring-boot-biz-data-permission</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <dependency>
-                <groupId>com.github.ulisesbocchio</groupId>
-                <artifactId>jasypt-spring-boot-starter</artifactId>
-                <version>4.0.4</version>
-            </dependency>
-            <dependency>
-                <groupId>net.logstash.logback</groupId>
-                <artifactId>logstash-logback-encoder</artifactId>
-                <version>${logstash-logback-encoder.version}</version>
-            </dependency>
+
         </dependencies>
     </dependencyManagement>
 

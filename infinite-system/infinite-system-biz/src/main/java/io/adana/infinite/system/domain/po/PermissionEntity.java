@@ -4,7 +4,6 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.adana.infinite.system.dto.enums.PermissionTypeEnum;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;

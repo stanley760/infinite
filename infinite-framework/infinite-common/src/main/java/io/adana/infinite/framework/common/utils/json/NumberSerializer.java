@@ -1,20 +1,19 @@
 package io.adana.infinite.framework.common.utils.json;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.annotation.JacksonStdImpl;
-
-import java.io.IOException;
+import tools.jackson.databind.annotation.JacksonStdImpl;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
 
 /**
  * Long 序列化规则
  * <p>
  * 会将超长 long 值转换为 string，解决前端 JavaScript 最大安全整数是 2^53-1 的问题
  *
- * @author 星语
+ * @author ss
  */
 @JacksonStdImpl
-public class NumberSerializer extends com.fasterxml.jackson.databind.ser.std.NumberSerializer {
+public class NumberSerializer extends tools.jackson.databind.ser.jdk.NumberSerializer {
 
     public static final NumberSerializer INSTANCE = new NumberSerializer(Number.class);
     private static final long MAX_SAFE_INTEGER = 9007199254740991L;
@@ -25,8 +24,8 @@ public class NumberSerializer extends com.fasterxml.jackson.databind.ser.std.Num
     }
 
     @Override
-    public void serialize(Number value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
-        // 超出范围 序列化位字符串
+    public void serialize(Number value, JsonGenerator gen, SerializationContext serializers) throws JacksonException {
+        // 超出范围 序列化为字符串
         if (value.longValue() > MIN_SAFE_INTEGER && value.longValue() < MAX_SAFE_INTEGER) {
             super.serialize(value, gen, serializers);
         } else {
