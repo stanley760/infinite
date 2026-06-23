@@ -56,7 +56,7 @@ public class NacosExtraConfigEnvironmentPostProcessor
         String namespace = environment.getProperty("spring.cloud.nacos.config.namespace");
         String group = environment.getProperty("spring.cloud.nacos.config.group", "DEFAULT_GROUP");
 
-        log.info("[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}", serverAddr, namespace, username);
+        log.info("[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}, contextPath={}", serverAddr, namespace, username, contextPath);
 
         // 3. 解析环境枚举
         EnvironmentEnum envEnum;
@@ -81,7 +81,7 @@ public class NacosExtraConfigEnvironmentPostProcessor
         // 5. 加载配置
         NacosExtraConfigLoader loader = new NacosExtraConfigLoader(properties, null);
         try {
-            org.springframework.core.env.CompositePropertySource composite = loader.loadExtraConfigs(environment);
+            org.springframework.core.env.CompositePropertySource composite = loader.loadExtraConfigs();
             if (composite != null && composite.getPropertySources().iterator().hasNext()) {
                 environment.getPropertySources().addAfter("applicationConfig", composite);
                 log.info("[NacosExtraConfig] Extra configs added to environment for profile: {}", activeProfile);

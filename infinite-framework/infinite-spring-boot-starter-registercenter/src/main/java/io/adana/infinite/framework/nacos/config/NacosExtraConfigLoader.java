@@ -7,9 +7,9 @@ import io.adana.infinite.framework.nacos.domain.NacosConstant;
 import io.adana.infinite.framework.nacos.domain.SymbolConstant;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.env.CompositePropertySource;
-import org.springframework.core.env.Environment;
 import org.springframework.core.env.MapPropertySource;
 
 import java.util.List;
@@ -38,7 +38,7 @@ public class NacosExtraConfigLoader {
      * 从 Nacos 加载共享配置和扩展配置，返回 CompositePropertySource。
      * 由 NacosExtraConfigEnvironmentPostProcessor 调用。
      */
-    public CompositePropertySource loadExtraConfigs(Environment env) {
+    public CompositePropertySource loadExtraConfigs() {
         CustomerNacosConfigService configService = this.customerNacosConfigProperties.configServiceInstance();
         if (null == configService) {
             log.error("[NacosExtraConfigLoader] No config service instance found, skip loading extra configs");
@@ -86,7 +86,7 @@ public class NacosExtraConfigLoader {
         }
         String fileExtension = dataId.substring(dataId.lastIndexOf(SymbolConstant.SYMBOL_DOT) + 1);
         String group = StringUtils.defaultIfBlank(config.getGroup(), NacosConstant.DEFAULT_GROUP);
-        String namespace = StringUtils.defaultIfBlank(config.getNamespace(), customerNacosConfigProperties.getNamespace());
+        String namespace = StringUtils.defaultIfBlank(customerNacosConfigProperties.getNamespace(), config.getNamespace());
         boolean refresh = config.isRefresh();
 
         try {

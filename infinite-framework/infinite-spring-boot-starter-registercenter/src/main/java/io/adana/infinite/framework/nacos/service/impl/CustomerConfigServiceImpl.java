@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.nacos.service.impl;
 
+import com.alibaba.nacos.api.PropertyKeyConst;
 import com.alibaba.nacos.api.common.Constants;
 import com.alibaba.nacos.api.config.ConfigType;
 import com.alibaba.nacos.api.config.filter.IConfigFilter;
@@ -9,12 +10,10 @@ import com.alibaba.nacos.api.exception.NacosException;
 import com.alibaba.nacos.client.config.filter.impl.ConfigFilterChainManager;
 import com.alibaba.nacos.client.config.filter.impl.ConfigRequest;
 import com.alibaba.nacos.client.config.filter.impl.ConfigResponse;
-import com.alibaba.nacos.client.config.http.ServerHttpAgent;
 import com.alibaba.nacos.client.config.impl.*;
 import com.alibaba.nacos.client.config.utils.ContentUtils;
 import com.alibaba.nacos.client.config.utils.ParamUtils;
 import com.alibaba.nacos.client.env.NacosClientProperties;
-import com.alibaba.nacos.client.naming.utils.InitUtils;
 import com.alibaba.nacos.client.utils.ClientBasicParamUtil;
 import com.alibaba.nacos.client.utils.PreInitUtils;
 import com.alibaba.nacos.client.utils.ValidatorUtils;
@@ -40,7 +39,6 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
 
     private final ClientWorker worker;
     private final ConfigFilterChainManager configFilterChainManager;
-    ServerHttpAgent agent = null;
     private String namespace;
 
     public CustomerConfigServiceImpl(Properties properties) throws NacosException {
@@ -49,19 +47,17 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         log.info(ClientBasicParamUtil.getInputParameters(clientProperties.asProperties()));
         ValidatorUtils.checkInitParam(clientProperties);
 
-        this.initNamespace(clientProperties);
+        initNamespace(clientProperties);
         this.configFilterChainManager = new ConfigFilterChainManager(clientProperties.asProperties());
         ConfigServerListManager serverListManager = new ConfigServerListManager(clientProperties);
         serverListManager.start();
 
         this.worker = new ClientWorker(this.configFilterChainManager, serverListManager, clientProperties);
-        agent = new ServerHttpAgent(serverListManager);
     }
 
-    private void initNamespace(NacosClientProperties client) {
-        String namespaceStr = InitUtils.initNamespaceForNaming(client);
-        this.namespace = org.apache.commons.lang3.StringUtils.defaultIfBlank(namespaceStr, StringUtils.EMPTY);
-        client.setProperty("namespace", this.namespace);
+    private void initNamespace(NacosClientProperties properties) {
+        namespace = ClientBasicParamUtil.parseNamespace(properties);
+        properties.setProperty(PropertyKeyConst.NAMESPACE, namespace);
     }
 
     @Override
@@ -213,7 +209,7 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
                     dataId, group, tenant, ContentUtils.truncateContent(content));
             cr.setContent(content);
             String encryptedDataKey = LocalEncryptedDataKeyProcessor
-                    .getEncryptDataKeyFailover(agent.getName(), dataId, group, tenant);
+                    .getEncryptDataKeyFailover(worker.getAgentName(), dataId, group, tenant);
             cr.setEncryptedDataKey(encryptedDataKey);
             configFilterChainManager.doFilter(null, cr);
             content = cr.getContent();
@@ -241,7 +237,7 @@ public class CustomerConfigServiceImpl implements CustomerNacosConfigService {
         content = LocalConfigInfoProcessor.getSnapshot(worker.getAgentName(), dataId, group, tenant);
         cr.setContent(content);
         String encryptedDataKey = LocalEncryptedDataKeyProcessor
-                .getEncryptDataKeyFailover(agent.getName(), dataId, group, tenant);
+                .getEncryptDataKeyFailover(worker.getAgentName(), dataId, group, tenant);
         cr.setEncryptedDataKey(encryptedDataKey);
         configFilterChainManager.doFilter(null, cr);
         content = cr.getContent();

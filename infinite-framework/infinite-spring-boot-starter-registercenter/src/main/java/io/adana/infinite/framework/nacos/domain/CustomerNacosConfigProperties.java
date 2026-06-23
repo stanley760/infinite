@@ -154,9 +154,7 @@ public class CustomerNacosConfigProperties {
             properties.put("namespace", Objects.toString(this.namespace, ""));
             properties.put("accessKey", Objects.toString(this.accessKey, ""));
             properties.put("secretKey", Objects.toString(this.secretKey, ""));
-            if (StringUtils.isNotBlank(this.contextPath)) {
-                properties.put("contextPath", this.contextPath);
-            }
+            properties.put("contextPath", Objects.toString(this.contextPath, ""));
             properties.put("clusterName", Objects.toString(this.clusterName, ""));
             String endpointStr = Objects.toString(this.endpoint, "");
             if (StringUtils.isNotBlank(endpointStr)) {

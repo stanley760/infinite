@@ -16,7 +16,7 @@ spring:
         group: DEFAULT_GROUP
       config:
         server-addr: ${spring.cloud.nacos.server-addr}
-        namespace: ${spring.profiles.active}
+        namespace: ${spring.cloud.nacos.discovery.namespace}
 
 logging:
   level:
