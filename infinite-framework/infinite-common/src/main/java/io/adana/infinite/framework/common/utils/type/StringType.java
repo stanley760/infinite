@@ -5,12 +5,12 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import org.apache.commons.lang3.StringUtils;
-
 import java.io.IOException;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * the class used for the type of string.
+ *
  * @author sakura
  */
 public class StringType implements TypeStrategy {
@@ -20,13 +20,17 @@ public class StringType implements TypeStrategy {
         // set the default value is empty.
         JavaType type = beanProperty.getType();
         if (type.isTypeOrSubTypeOf(String.class)) {
-            beanProperty.assignNullSerializer(new JsonSerializer<>() {
-                @Override
-                public void serialize(Object o, JsonGenerator jsonGenerator,
-                                      SerializerProvider serializerProvider) throws IOException {
-                    jsonGenerator.writeString(StringUtils.EMPTY);
-                }
-            });
+            beanProperty.assignNullSerializer(
+                    new JsonSerializer<>() {
+                        @Override
+                        public void serialize(
+                                Object o,
+                                JsonGenerator jsonGenerator,
+                                SerializerProvider serializerProvider)
+                                throws IOException {
+                            jsonGenerator.writeString(StringUtils.EMPTY);
+                        }
+                    });
         }
     }
 }

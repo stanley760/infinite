@@ -1,8 +1,6 @@
 package io.adana.infinite.framework.common.utils.encrypted;
 
 import io.adana.infinite.framework.common.domain.consts.CommonConstant;
-
-import javax.crypto.Cipher;
 import java.security.*;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -11,6 +9,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import javax.crypto.Cipher;
 
 /**
  * @author simon
@@ -22,14 +21,12 @@ public class RsaUtil {
     /**
      * generate a digital signature using the private key.
      *
-     * @param data       encrypted data .
+     * @param data encrypted data .
      * @param privateKey private key
      * @return {@link String}
-     * @throws Exception 1. decode by private key with encoded in base64;
-     *                   2. construct an object that named PKCS8EncodedKeySpec;
-     *                   3. give an algorithm to KEY_Algorithm;
-     *                   4. get an object of private key;
-     *                   5. generate a digital-signature using the private key.
+     * @throws Exception 1. decode by private key with encoded in base64; 2. construct an object
+     *     that named PKCS8EncodedKeySpec; 3. give an algorithm to KEY_Algorithm; 4. get an object
+     *     of private key; 5. generate a digital-signature using the private key.
      */
     public static String getSignature(byte[] data, String privateKey) throws Exception {
         byte[] bytes = Base64.getDecoder().decode(privateKey);
@@ -46,16 +43,16 @@ public class RsaUtil {
     /**
      * check the digital-signature
      *
-     * @param data      data
+     * @param data data
      * @param publicKey public key
-     * @param sign      signature
+     * @param sign signature
      * @return {@link Boolean}
-     * @throws Exception 1.decode by public key that encode in base64;
-     *                   2.construct a object which named X509EncodedKeySpec;
-     *                   3. get the object of public key;
-     *                   4. check the signature which is normal or not.
+     * @throws Exception 1.decode by public key that encode in base64; 2.construct a object which
+     *     named X509EncodedKeySpec; 3. get the object of public key; 4. check the signature which
+     *     is normal or not.
      */
-    public static Boolean checkSignature(byte[] data, String publicKey, String sign) throws Exception {
+    public static Boolean checkSignature(byte[] data, String publicKey, String sign)
+            throws Exception {
         byte[] bytes = Base64.getDecoder().decode(publicKey);
         X509EncodedKeySpec x509EncodedKeySpec = new X509EncodedKeySpec(bytes);
         KeyFactory keyFactory = KeyFactory.getInstance(CommonConstant.KEY_ALGORITHM);
@@ -70,7 +67,7 @@ public class RsaUtil {
      * decode by private key
      *
      * @param data encrypted data
-     * @param key  key
+     * @param key key
      * @return {@link Byte[]}
      * @throws Exception {@link NoSuchAlgorithmException}
      */
@@ -89,7 +86,7 @@ public class RsaUtil {
      * decode by public key
      *
      * @param data encrypted data
-     * @param key  key
+     * @param key key
      * @return {@link Byte[]}
      * @throws Exception {@link NoSuchAlgorithmException}
      */
@@ -108,7 +105,7 @@ public class RsaUtil {
      * encode by private key
      *
      * @param data primary data
-     * @param key  private key
+     * @param key private key
      * @return {@link Byte[]}
      * @throws Exception{@link NoSuchAlgorithmException}
      */
@@ -128,7 +125,7 @@ public class RsaUtil {
      * encode by public key
      *
      * @param data primary data
-     * @param key  public key
+     * @param key public key
      * @return byte[]
      * @throws Exception {@link NoSuchAlgorithmException}
      */
@@ -172,7 +169,8 @@ public class RsaUtil {
      * @throws Exception {@link NoSuchAlgorithmException}
      */
     public static Map<String, Object> initKey() throws Exception {
-        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(CommonConstant.KEY_ALGORITHM);
+        KeyPairGenerator keyPairGenerator =
+                KeyPairGenerator.getInstance(CommonConstant.KEY_ALGORITHM);
         keyPairGenerator.initialize(2048);
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
 

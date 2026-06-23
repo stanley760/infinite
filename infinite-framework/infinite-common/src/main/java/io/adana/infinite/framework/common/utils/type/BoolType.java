@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-
 import java.io.IOException;
 
 /**
@@ -19,13 +18,17 @@ public class BoolType implements TypeStrategy {
         JavaType type = beanProperty.getType();
 
         if (type.isTypeOrSubTypeOf(Boolean.class)) {
-            beanProperty.assignNullSerializer(new JsonSerializer<>() {
-                @Override
-                public void serialize(Object o, JsonGenerator jsonGenerator,
-                                      SerializerProvider serializerProvider) throws IOException {
-                    jsonGenerator.writeBoolean(false);
-                }
-            });
+            beanProperty.assignNullSerializer(
+                    new JsonSerializer<>() {
+                        @Override
+                        public void serialize(
+                                Object o,
+                                JsonGenerator jsonGenerator,
+                                SerializerProvider serializerProvider)
+                                throws IOException {
+                            jsonGenerator.writeBoolean(false);
+                        }
+                    });
         }
     }
 }

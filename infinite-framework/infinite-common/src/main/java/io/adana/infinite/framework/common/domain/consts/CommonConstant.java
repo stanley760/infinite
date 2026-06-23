@@ -8,39 +8,28 @@ package io.adana.infinite.framework.common.domain.consts;
  */
 public class CommonConstant {
 
-
-    /**
-     * algorithm's name
-     */
+    /** algorithm's name */
     public static final String KEY_ALGORITHM = "RSA";
-    /**
-     * algorithm's signature
-     */
+
+    /** algorithm's signature */
     public static final String SIGNATURE_ALGORITHM = "MD5withRSA";
 
-    /**
-     * public key
-     */
+    /** public key */
     public static final String PUBLIC_KEY = "RSA_PUBLIC_KEY";
 
-    /**
-     * private key
-     */
+    /** private key */
     public static final String PRIVATE_KEY = "RSA_PRIVATE_KEY";
 
-    /**
-     * token type --- jwt
-     */
+    /** token type --- jwt */
     public static final String TOKEN_TYPE = "JWT_";
 
     /**
-     * token type --- session(need to set value that is suited for distributed and microservice project)
+     * token type --- session(need to set value that is suited for distributed and microservice
+     * project)
      */
     public static final String TOKEN_TYPE_SESSION = "SESSION_";
 
-
     public static final String COMMON_ACCESS_FORBIDDEN = "COMMON_ACCESS_FORBIDDEN";
-
 
     public static final String PROJECT_COMMON_NAME = "infinite";
 
@@ -52,29 +41,18 @@ public class CommonConstant {
 
     public static final String DUBBO_SERVICE_VERSION = "1.0.0";
 
-    /**
-     * development environment.
-     */
+    /** development environment. */
     public static final String ENV_DEV = "dev";
 
-    /**
-     * testing environment.
-     */
+    /** testing environment. */
     public static final String ENV_TEST = "test";
 
-    /**
-     * production environment.
-     */
+    /** production environment. */
     public static final String ENV_PROD = "prod";
 
-    /**
-     * the value represent it valid.
-     */
+    /** the value represent it valid. */
     public static final int VALID_VALUE = 1;
 
-    /**
-     * diametrically with the previous constant.
-     */
+    /** diametrically with the previous constant. */
     public static final int INVALID_VALUE = 0;
-
 }

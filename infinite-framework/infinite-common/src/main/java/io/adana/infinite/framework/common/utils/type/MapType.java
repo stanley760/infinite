@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-
 import java.io.IOException;
 
 /**
@@ -18,14 +17,18 @@ public class MapType implements TypeStrategy {
     public void dealTypeIfNull(BeanPropertyWriter beanProperty) {
         JavaType type = beanProperty.getType();
         if (type.isMapLikeType()) {
-            beanProperty.assignNullSerializer(new JsonSerializer<>() {
-                @Override
-                public void serialize(Object o, JsonGenerator jsonGenerator,
-                                      SerializerProvider serializerProvider) throws IOException {
-                    jsonGenerator.writeStartObject();
-                    jsonGenerator.writeEndObject();
-                }
-            });
+            beanProperty.assignNullSerializer(
+                    new JsonSerializer<>() {
+                        @Override
+                        public void serialize(
+                                Object o,
+                                JsonGenerator jsonGenerator,
+                                SerializerProvider serializerProvider)
+                                throws IOException {
+                            jsonGenerator.writeStartObject();
+                            jsonGenerator.writeEndObject();
+                        }
+                    });
         }
     }
 }

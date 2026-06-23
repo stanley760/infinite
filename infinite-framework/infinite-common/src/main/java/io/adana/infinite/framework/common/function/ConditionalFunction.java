@@ -12,7 +12,7 @@ public interface ConditionalFunction {
     /**
      * handle by the expression's result which is true or false.
      *
-     * @param trueCondition  the expression by the result is true.
+     * @param trueCondition the expression by the result is true.
      * @param falseCondition the expression by the result is false.
      */
     void handle(Runnable trueCondition, Runnable falseCondition);

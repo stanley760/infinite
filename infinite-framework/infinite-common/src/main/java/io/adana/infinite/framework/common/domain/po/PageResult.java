@@ -1,17 +1,16 @@
 package io.adana.infinite.framework.common.domain.po;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.io.Serializable;
 import java.util.List;
+import lombok.Data;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2024/03/24 21:47
- **/
+ */
 @Data
 @Schema(description = "分页返回结果")
 public class PageResult<T> implements Serializable {
@@ -22,8 +21,7 @@ public class PageResult<T> implements Serializable {
     @Schema(description = "总页数", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long total;
 
-    public PageResult() {
-    }
+    public PageResult() {}
 
     public PageResult(Long total) {
         this.total = total;

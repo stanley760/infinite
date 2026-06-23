@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.common.utils;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.google.common.collect.Lists;
 import io.adana.infinite.framework.common.utils.collection.DoubleListToListUtil;
+import java.util.Collections;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.junit.jupiter.api.Test;
-
-import java.util.Collections;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class DoubleListToListUtilTest {
 
@@ -22,7 +21,6 @@ class DoubleListToListUtilTest {
         Node childNode = new Node();
         childNode.setId(11L);
         childNode.setName("1-1node");
-
 
         Node node1 = new Node();
         node1.setId(111L);
@@ -47,9 +45,10 @@ class DoubleListToListUtilTest {
         childNode2.setChildNode(Lists.newArrayList(childNode22));
         node.setChildNode(Lists.newArrayList(childNode, childNode2));
 
-
         // Run the test
-        List<Node> allLists = DoubleListToListUtil.getAllLists(Collections.singletonList(node), Node::getChildNode);
+        List<Node> allLists =
+                DoubleListToListUtil.getAllLists(
+                        Collections.singletonList(node), Node::getChildNode);
 
         // Verify the results
         assertThat(allLists).isNotNull();

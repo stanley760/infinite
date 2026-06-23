@@ -8,88 +8,53 @@ package io.adana.infinite.framework.common.domain.consts;
  */
 public class SymbolConstant {
 
-    /**
-     * Colon
-     */
+    /** Colon */
     public static final String SYMBOL_COLON = ":";
 
-    /**
-     * dot
-     */
+    /** dot */
     public static final String SYMBOL_DOT = ".";
 
-
-    /**
-     * commas
-     */
+    /** commas */
     public static final String SYMBOL_COMMAS = ",";
 
-
-    /**
-     * underline
-     */
+    /** underline */
     public static final String SYMBOL_UNDERLINE = "_";
 
-    /**
-     * forward slash
-     */
+    /** forward slash */
     public static final String SYMBOL_FORWARDSLASH = "/";
 
-    /**
-     * backslash
-     */
+    /** backslash */
     public static final String SYMBOL_BACKSLASH = "\\";
 
-    /**
-     * dash
-     */
+    /** dash */
     public static final String SYMBOL_DASH = "-";
 
-    /**
-     * dollar
-     */
+    /** dollar */
     public static final String SYMBOL_DOLLAR = "$";
 
-    /**
-     * left bracket
-     */
+    /** left bracket */
     public static final String SYMBOL_LEFT_BRACKET = "(";
 
-    /**
-     * right bracket
-     */
+    /** right bracket */
     public static final String SYMBOL_RIGHT_BRACKET = ")";
 
-    /**
-     * left brace
-     */
+    /** left brace */
     public static final String SYMBOL_LEFT_BRACE = "{";
 
-    /**
-     * right brace
-     */
+    /** right brace */
     public static final String SYMBOL_RIGHT_BRACE = "}";
 
-    /**
-     * left square bracket
-     */
+    /** left square bracket */
     public static final String SYMBOL_LEFT_SQUARE_BRACKET = "[";
 
-    /**
-     * right square bracket
-     */
+    /** right square bracket */
     public static final String SYMBOL_RIGHT_SQUARE_SQ_BRACKET = "]";
 
-    /**
-     * hash
-     */
+    /** hash */
     public static final String SYMBOL_HASH = "#";
 
-    /**
-     * asterisk
-     */
+    /** asterisk */
     public static final String SYMBOL_ASTERISK = "*";
-
 
     private SymbolConstant() {
         // nothing to do.

@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.common.utils.file;
 
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
+import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-
-import java.util.*;
 
 /**
  * @author sakura
@@ -15,19 +14,16 @@ import java.util.*;
 @SuppressWarnings("unchecked")
 public class DocumentUtil {
 
-    private DocumentUtil() {
-    }
-
+    private DocumentUtil() {}
 
     /**
      * return the struct of Map through the node list looping.
      *
-     * @param nodeList  all childNodes of the Document.
-     * @param map       return the data with the struct of map.
+     * @param nodeList all childNodes of the Document.
+     * @param map return the data with the struct of map.
      * @param parentKey the parent key of the Document.
      */
-    public static void parseNodeList(NodeList nodeList, Map<String, Object> map,
-                                     String parentKey) {
+    public static void parseNodeList(NodeList nodeList, Map<String, Object> map, String parentKey) {
         if (nodeList == null || nodeList.getLength() < 1) {
             return;
         }
@@ -43,7 +39,10 @@ public class DocumentUtil {
                 continue;
             }
 
-            String key = org.springframework.util.StringUtils.hasLength(parentKey) ? name : parentKey + SymbolConstant.SYMBOL_DOT + name;
+            String key =
+                    org.springframework.util.StringUtils.hasLength(parentKey)
+                            ? name
+                            : parentKey + SymbolConstant.SYMBOL_DOT + name;
             NamedNodeMap nodeMap = node.getAttributes();
             parseNodeAttr(nodeMap, map, key);
             if (node.getNodeType() == Node.ELEMENT_NODE && node.hasChildNodes()) {
@@ -61,11 +60,11 @@ public class DocumentUtil {
      * get all attrubtions to map
      *
      * @param nodeMap{@link org.w3c.dom.NamedNodeMap}
-     * @param map           return the data with the struct Map.
-     * @param parentKey     the parent key of the document.
+     * @param map return the data with the struct Map.
+     * @param parentKey the parent key of the document.
      */
-    public static void parseNodeAttr(NamedNodeMap nodeMap, Map<String, Object> map,
-                                     String parentKey) {
+    public static void parseNodeAttr(
+            NamedNodeMap nodeMap, Map<String, Object> map, String parentKey) {
         if (null == nodeMap || nodeMap.getLength() < 1) {
             return;
         }
@@ -81,7 +80,8 @@ public class DocumentUtil {
                 if (org.springframework.util.StringUtils.hasLength(node.getNodeValue())) {
                     continue;
                 }
-                map.put(String.join(SymbolConstant.SYMBOL_DOT, parentKey, node.getNodeName()),
+                map.put(
+                        String.join(SymbolConstant.SYMBOL_DOT, parentKey, node.getNodeName()),
                         node.getNodeValue());
             }
         }
@@ -90,12 +90,12 @@ public class DocumentUtil {
     /**
      * the parser of the struct of map with map or list.
      *
-     * @param result    the result with the struct of map
-     * @param dataMap   the parameter
+     * @param result the result with the struct of map
+     * @param dataMap the parameter
      * @param parentKey the parent key of the data.
      */
-    public static void flattenedMap(Map<String, Object> result, Map<String, Object> dataMap,
-                                    String parentKey) {
+    public static void flattenedMap(
+            Map<String, Object> result, Map<String, Object> dataMap, String parentKey) {
         Set<Map.Entry<String, Object>> entries = dataMap.entrySet();
         for (Map.Entry<String, Object> entry : entries) {
             String key = entry.getKey();
@@ -120,7 +120,8 @@ public class DocumentUtil {
                 int count = 0;
                 Collection<Object> collection = (Collection<Object>) value;
                 for (Object object : collection) {
-                    flattenedMap(result,
+                    flattenedMap(
+                            result,
                             Collections.singletonMap("[" + (count++) + "]", object),
                             fullKey);
                 }
@@ -139,14 +140,15 @@ public class DocumentUtil {
      */
     public static Map<String, Object> propertiesToMap(Properties properties) {
         Map<String, Object> map = new HashMap<>(16);
-        properties.forEach((key, value) -> {
-            Object valueObj = properties.get(key);
-            if (valueObj != null) {
-                map.put((String) key, ((String) valueObj).trim());
-            } else {
-                map.put((String) key, null);
-            }
-        });
+        properties.forEach(
+                (key, value) -> {
+                    Object valueObj = properties.get(key);
+                    if (valueObj != null) {
+                        map.put((String) key, ((String) valueObj).trim());
+                    } else {
+                        map.put((String) key, null);
+                    }
+                });
         return map;
     }
 }

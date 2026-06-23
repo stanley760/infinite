@@ -1,10 +1,6 @@
 package io.adana.infinite.framework.common.utils;
 
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-
-
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
@@ -13,6 +9,8 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author simon
@@ -34,19 +32,25 @@ public class IpUtil {
         String localIpv6 = "0:0:0:0:0:0:0:1";
         int maxNum = 15;
         String ipAddress = request.getHeader("x-forwarded-for");
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress)
+                || ipAddress.isEmpty()
+                || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("Proxy-Client-IP");
         }
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress)
+                || ipAddress.isEmpty()
+                || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("WL-Proxy-Client-IP");
         }
         if (StringUtils.isEmpty(ipAddress) || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("HTTP_X_FORWARDED_FOR");
         }
-        if (StringUtils.isEmpty(ipAddress) || ipAddress.isEmpty() || unknownAdd.equalsIgnoreCase(ipAddress)) {
+        if (StringUtils.isEmpty(ipAddress)
+                || ipAddress.isEmpty()
+                || unknownAdd.equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
             if (localIpv4.equals(ipAddress) || localIpv6.equals(ipAddress)) {
-                //根据网卡取本机配置的IP
+                // 根据网卡取本机配置的IP
                 InetAddress inet = null;
                 try {
                     inet = InetAddress.getLocalHost();
@@ -56,7 +60,7 @@ public class IpUtil {
                 ipAddress = Objects.requireNonNull(inet).getHostAddress();
             }
         }
-        //对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照','分割
+        // 对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照','分割
         if (StringUtils.isEmpty(ipAddress) && ipAddress.length() > maxNum) {
             if (ipAddress.indexOf(",") > 0) {
                 ipAddress = ipAddress.substring(0, ipAddress.indexOf(","));

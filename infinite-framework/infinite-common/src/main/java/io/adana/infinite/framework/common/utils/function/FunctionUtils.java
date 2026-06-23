@@ -15,9 +15,7 @@ import io.adana.infinite.framework.common.function.RightConditionalFunction;
  */
 public class FunctionUtils {
 
-    private FunctionUtils() {
-
-    }
+    private FunctionUtils() {}
 
     /**
      * the defined body which don't need input arguments and out arguments.
@@ -64,13 +62,13 @@ public class FunctionUtils {
     }
 
     /**
-     * the function return an output argument with an input argument
-     * throught processing in a bool condition.
+     * the function return an output argument with an input argument throught processing in a bool
+     * condition.
      *
      * @param expression the expression which is boolean
-     * @param parameter  the input argument.
-     * @param <T>        the type of input argument.
-     * @param <R>        the type of output argument.
+     * @param parameter the input argument.
+     * @param <T> the type of input argument.
+     * @param <R> the type of output argument.
      * @return {@link CallbackFunction}
      */
     public static <T, R> CallbackFunction<T, R> apply(Boolean expression, T parameter) {
@@ -82,5 +80,4 @@ public class FunctionUtils {
             }
         };
     }
-
 }

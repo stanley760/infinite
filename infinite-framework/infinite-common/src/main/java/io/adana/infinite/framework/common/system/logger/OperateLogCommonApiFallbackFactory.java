@@ -13,7 +13,8 @@ public class OperateLogCommonApiFallbackFactory implements FallbackFactory<Opera
     @Override
     public OperateLogCommonApi create(Throwable cause) {
         return dto -> {
-            throw new ServerException("system服务 ---- 创建操作日志接口 ----服务降级: " + cause.getCause(), cause);
+            throw new ServerException(
+                    "system服务 ---- 创建操作日志接口 ----服务降级: " + cause.getCause(), cause);
         };
     }
 }

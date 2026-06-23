@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 /**
  * @author sakura
  */
-@FeignClient(name = RpcConstant.BIZ_NAME, fallbackFactory = ApiErrorLogCommonApiFallbackFactory.class)
+@FeignClient(
+        name = RpcConstant.BIZ_NAME,
+        fallbackFactory = ApiErrorLogCommonApiFallbackFactory.class)
 @Tag(name = "RPC 服务 - API 异常日志")
 public interface ApiErrorLogCommonApi {
 
@@ -33,5 +35,4 @@ public interface ApiErrorLogCommonApi {
     default void createApiErrorLogAsync(ApiErrorLogCreateReqDTO createDTO) {
         createApiErrorLog(createDTO).checkError();
     }
-
 }

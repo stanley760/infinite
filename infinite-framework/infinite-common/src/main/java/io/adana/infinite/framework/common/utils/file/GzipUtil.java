@@ -1,14 +1,13 @@
 package io.adana.infinite.framework.common.utils.file;
 
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * @author ywb
@@ -114,7 +113,6 @@ public class GzipUtil {
     }
 
     /**
-     *
      * @param fileName
      * @param dataArr
      * @throws IOException errors

@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.common.utils.bean;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import java.util.Collections;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
+import org.junit.jupiter.api.Test;
 
 class BeanCopyConverUtilTest {
 
@@ -17,7 +16,9 @@ class BeanCopyConverUtilTest {
 
     @Test
     void testConvertListTo() {
-        assertThat(BeanCopyConverUtil.convertListTo(Collections.singletonList("value"), () -> "value"))
+        assertThat(
+                        BeanCopyConverUtil.convertListTo(
+                                Collections.singletonList("value"), () -> "value"))
                 .isEqualTo(Collections.singletonList("value"));
         assertThat(BeanCopyConverUtil.convertListTo(Collections.singletonList("value"), () -> ""))
                 .isNotEqualTo(Collections.emptyList());
@@ -39,10 +40,10 @@ class BeanCopyConverUtilTest {
     @Test
     void testCovertListObj() {
 
-
         // Run the test
-        final List<String> result = BeanCopyConverUtil.covertListObj(Collections.singletonList("value"), () -> "value",
-                null);
+        final List<String> result =
+                BeanCopyConverUtil.covertListObj(
+                        Collections.singletonList("value"), () -> "value", null);
 
         // Verify the results
         assertThat(result).isEqualTo(Collections.singletonList("value"));

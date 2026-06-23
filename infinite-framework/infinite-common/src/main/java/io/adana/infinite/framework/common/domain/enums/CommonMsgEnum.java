@@ -1,8 +1,6 @@
 package io.adana.infinite.framework.common.domain.enums;
 
-
 import io.adana.infinite.framework.common.domain.consts.CommonConstant;
-
 import java.util.Objects;
 
 /**
@@ -12,15 +10,14 @@ import java.util.Objects;
  */
 public enum CommonMsgEnum {
     // show forbidden, code: 403
-    ACCESS_FORBIDDEN(CommonConstant.COMMON_ACCESS_FORBIDDEN, "FORBIDDEN,you don't have not enough permission to access");
+    ACCESS_FORBIDDEN(
+            CommonConstant.COMMON_ACCESS_FORBIDDEN,
+            "FORBIDDEN,you don't have not enough permission to access");
 
-    /**
-     * code
-     */
+    /** code */
     private final String code;
-    /**
-     * code to it's name
-     */
+
+    /** code to it's name */
     private final String value;
 
     CommonMsgEnum(String code, String value) {

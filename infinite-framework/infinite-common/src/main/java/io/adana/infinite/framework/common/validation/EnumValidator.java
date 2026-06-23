@@ -3,7 +3,6 @@ package io.adana.infinite.framework.common.validation;
 import io.adana.infinite.framework.common.interfaces.ArrayValues;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -34,10 +33,10 @@ public class EnumValidator implements ConstraintValidator<EnumValid, Object> {
         }
         // 校验不通过，自定义提示语句
         context.disableDefaultConstraintViolation(); // 禁用默认的 message 的值
-        context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()
-                .replaceAll("\\{value}", values.toString())).addConstraintViolation();
+        context.buildConstraintViolationWithTemplate(
+                        context.getDefaultConstraintMessageTemplate()
+                                .replaceAll("\\{value}", values.toString()))
+                .addConstraintViolation();
         return false;
     }
-
 }
-

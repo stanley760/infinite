@@ -15,20 +15,26 @@ public class CurrencuryTest {
         Semaphore semaphore = new Semaphore(5);
         for (int i = 1; i <= 10; i++) {
             String name = "Thread-" + i;
-            new Thread(() -> {
-                try {
-                    semaphore.acquire();
-                    String current = name + " acquired the semaphore";
-                    String next = exchanger.exchange(current);
-                    System.out.println(Thread.currentThread().getName() + " exchanged: " + next);
-                    Thread.sleep(200);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                } finally {
-                    semaphore.release();
-                    System.out.println(name + " released the semaphore");
-                }
-            }, name).start();
+            new Thread(
+                            () -> {
+                                try {
+                                    semaphore.acquire();
+                                    String current = name + " acquired the semaphore";
+                                    String next = exchanger.exchange(current);
+                                    System.out.println(
+                                            Thread.currentThread().getName()
+                                                    + " exchanged: "
+                                                    + next);
+                                    Thread.sleep(200);
+                                } catch (InterruptedException e) {
+                                    e.printStackTrace();
+                                } finally {
+                                    semaphore.release();
+                                    System.out.println(name + " released the semaphore");
+                                }
+                            },
+                            name)
+                    .start();
         }
         Thread.sleep(5000);
         System.out.println("thread main end...");

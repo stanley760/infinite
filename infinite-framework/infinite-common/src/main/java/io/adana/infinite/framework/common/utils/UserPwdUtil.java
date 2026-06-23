@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.common.utils;
 
-
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.encrypted.Md5Util;
 

@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.common.utils;
 
-import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
+import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.json.Json2ObjectUtil;
+import java.util.Collections;
+import java.util.List;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import java.util.Collections;
-import java.util.List;
 
 /**
  * @author sakura
@@ -31,12 +30,12 @@ class Json2RespObjectUtilTest {
         List<UserBO> userList = Json2ObjectUtil.covert2List(response, UserBO.class);
         CommonUtil.requireCollectionNonEmpty(userList, "返回列表为空");
         userList.forEach(ls -> System.out.println(ls.toString()));
-
     }
 
     @Test
     void covert2ObjTest() {
-        BaseResponse<String> response = new BaseResponse<String>().data("11231313123131312").msg("success");
+        BaseResponse<String> response =
+                new BaseResponse<String>().data("11231313123131312").msg("success");
         String data = Json2ObjectUtil.covert2Object(response, String.class);
         log.info("data: {}", data);
     }

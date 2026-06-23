@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 /**
  * @author ss
  */
-@FeignClient(name = RpcConstant.BIZ_NAME, fallbackFactory = ApiAccessLogCommonApiFallbackFactory.class)
+@FeignClient(
+        name = RpcConstant.BIZ_NAME,
+        fallbackFactory = ApiAccessLogCommonApiFallbackFactory.class)
 @Tag(name = "RPC 服务 - API 访问日志")
 public interface ApiAccessLogCommonApi {
 
@@ -22,7 +24,8 @@ public interface ApiAccessLogCommonApi {
 
     @PostMapping(PREFIX + "/create")
     @Operation(summary = "创建 API 访问日志")
-    BaseResponse<Boolean> createApiAccessLog(@Valid @RequestBody ApiAccessLogCreateReqDTO createDTO);
+    BaseResponse<Boolean> createApiAccessLog(
+            @Valid @RequestBody ApiAccessLogCreateReqDTO createDTO);
 
     /**
      * 【异步】创建 API 访问日志
@@ -33,5 +36,4 @@ public interface ApiAccessLogCommonApi {
     default void createApiAccessLogAsync(ApiAccessLogCreateReqDTO createDTO) {
         createApiAccessLog(createDTO).checkError();
     }
-
 }

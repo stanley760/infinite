@@ -5,9 +5,9 @@ import com.alibaba.fastjson.JSONValidator;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
-import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author sakura
@@ -23,13 +23,13 @@ public class Json2ObjectUtil {
      * 响应内容转指定对象
      *
      * @param response 响应实体参数
-     * @param clazz    对应类型类
-     * @param <T>      对应类型
+     * @param clazz 对应类型类
+     * @param <T> 对应类型
      * @return {@link T}
      */
     public static <T> T covert2Object(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
-        boolean jsonFlag =  checkIsValidJson(data);
+        boolean jsonFlag = checkIsValidJson(data);
 
         if (jsonFlag) {
             return JSON.parseObject(data, clazz);
@@ -42,14 +42,14 @@ public class Json2ObjectUtil {
      * 响应内容转List
      *
      * @param response 响应返回参数
-     * @param clazz    返回对应类型
-     * @param <T>      对应类型
+     * @param clazz 返回对应类型
+     * @param <T> 对应类型
      * @return {@link List}
      */
     public static <T> List<T> covert2List(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
         boolean jsonArrayFlag;
-        try (JSONValidator validator =  JSONValidator.from(data)){
+        try (JSONValidator validator = JSONValidator.from(data)) {
             JSONValidator.Type type = validator.getType();
             jsonArrayFlag = type == JSONValidator.Type.Array;
         } catch (Exception e) {
@@ -62,7 +62,6 @@ public class Json2ObjectUtil {
         } else {
             throw new ServerException("json格式错误");
         }
-
     }
 
     /**
@@ -75,7 +74,7 @@ public class Json2ObjectUtil {
         String body = getResponseBody(response);
 
         Object data = response.getData();
-        boolean jsonFlag =  checkIsValidJson(body);
+        boolean jsonFlag = checkIsValidJson(body);
 
         boolean dataTypeFlag = data instanceof Map || data instanceof Map.Entry;
         if (jsonFlag && dataTypeFlag) {
@@ -87,7 +86,7 @@ public class Json2ObjectUtil {
 
     private static boolean checkIsValidJson(String body) {
         boolean jsonFlag;
-        try (JSONValidator validator =  JSONValidator.from(body)){
+        try (JSONValidator validator = JSONValidator.from(body)) {
             JSONValidator.Type type = validator.getType();
             jsonFlag = type == JSONValidator.Type.Object;
         } catch (Exception e) {

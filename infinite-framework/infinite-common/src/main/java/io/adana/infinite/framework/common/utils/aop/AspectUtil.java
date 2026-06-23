@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.common.utils.aop;
 
 import io.adana.infinite.framework.common.exception.ServerException;
+import java.lang.reflect.Method;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
-
-import java.lang.reflect.Method;
 
 /**
  * @author ywb
@@ -14,9 +13,7 @@ import java.lang.reflect.Method;
  */
 public class AspectUtil {
 
-    private AspectUtil() {
-    }
-
+    private AspectUtil() {}
 
     /**
      * get the info of method.
@@ -33,8 +30,11 @@ public class AspectUtil {
         }
         // an interface type
         try {
-            return joinPoint.getTarget().getClass().getDeclaredMethod(
-                    joinPoint.getSignature().getName(), method.getParameterTypes());
+            return joinPoint
+                    .getTarget()
+                    .getClass()
+                    .getDeclaredMethod(
+                            joinPoint.getSignature().getName(), method.getParameterTypes());
         } catch (NoSuchMethodException e) {
             throw new ServerException("invoke the method occured error: ", e);
         }

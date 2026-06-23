@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.common.utils.file;
 
-import org.yaml.snakeyaml.Yaml;
-
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.yaml.snakeyaml.Yaml;
 
 /**
  * @author stanley
@@ -16,15 +15,10 @@ public class YmlUtil {
 
     private YmlUtil() {}
 
-    /**
-     * key:文件名索引
-     * value:配置文件内容
-     */
+    /** key:文件名索引 value:配置文件内容 */
     private static final Map<String, LinkedHashMap<String, Object>> YMLS = new HashMap<>();
 
-    /**
-     * string:当前线程需要查询的文件名
-     */
+    /** string:当前线程需要查询的文件名 */
     private static final ThreadLocal<String> NOW_FILE_NAME = new ThreadLocal<>();
 
     static {
@@ -33,12 +27,18 @@ public class YmlUtil {
 
     /**
      * 加载配置文件
+     *
      * @param fileName 文件名称
      */
     public static void loadYml(String fileName) {
         NOW_FILE_NAME.set(fileName);
         if (!YMLS.containsKey(fileName)) {
-            YMLS.put(fileName, new Yaml().loadAs(YmlUtil.class.getResourceAsStream("/" + fileName), LinkedHashMap.class));
+            YMLS.put(
+                    fileName,
+                    new Yaml()
+                            .loadAs(
+                                    YmlUtil.class.getResourceAsStream("/" + fileName),
+                                    LinkedHashMap.class));
         }
     }
 

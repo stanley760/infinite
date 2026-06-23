@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.common.utils.encrypted;
 
-import lombok.extern.slf4j.Slf4j;
-
-import javax.crypto.Cipher;
-import javax.crypto.KeyGenerator;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Objects;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author simon
@@ -72,5 +71,4 @@ public class DesUtil {
         }
         return null;
     }
-
 }

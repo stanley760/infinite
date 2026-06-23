@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.common.utils.collection;
 
 import io.adana.infinite.framework.common.utils.CommonUtil;
-
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
@@ -30,14 +29,13 @@ public class CollectionOptional<E> {
     private CollectionOptional(Collection<E> value) {
         CommonUtil.requireCollectionNonEmpty(value, "the collecion contains no elements.");
         this.value = value;
-
     }
 
     /**
      * Validate the params be or not be null which type is collection.
      *
      * @param iter the value to be present, which must be non-null
-     * @param <E>  the class of the value
+     * @param <E> the class of the value
      * @return {@link Collection}
      */
     public static <E> CollectionOptional<E> of(Collection<E> iter) {
@@ -45,11 +43,11 @@ public class CollectionOptional<E> {
     }
 
     /**
-     * Returns an {@code CollectionOptional} describing the specified value, if non-null,
-     * otherwise returns an empty collection{@code CollectionOptional}.
+     * Returns an {@code CollectionOptional} describing the specified value, if non-null, otherwise
+     * returns an empty collection{@code CollectionOptional}.
      *
      * @param iter the possibly-null value to describe
-     * @param <E>  the class of the value
+     * @param <E> the class of the value
      * @return an {@code CollectionOptional} with a present value if the specified value
      */
     public static <E> CollectionOptional<E> ofNullable(Collection<E> iter) {
@@ -88,12 +86,12 @@ public class CollectionOptional<E> {
         return isPresent() ? value : other;
     }
 
-
     public Collection<E> orElseGet(Supplier<? extends Collection<E>> other) {
         return isPresent() ? value : other.get();
     }
 
-    public <X extends Throwable> Collection<E> orElseThrow(Supplier<? extends X> exceptionSupplier) throws X {
+    public <X extends Throwable> Collection<E> orElseThrow(Supplier<? extends X> exceptionSupplier)
+            throws X {
         if (isPresent()) {
             return value;
         } else {
@@ -109,7 +107,8 @@ public class CollectionOptional<E> {
         return this;
     }
 
-    public <S> CollectionOptional<S> map(Function<? super Collection<E>, ? extends Collection<S>> mapper) {
+    public <S> CollectionOptional<S> map(
+            Function<? super Collection<E>, ? extends Collection<S>> mapper) {
         Objects.requireNonNull(mapper);
         return isPresent() ? CollectionOptional.ofNullable(mapper.apply(value)) : empty();
     }
@@ -133,8 +132,8 @@ public class CollectionOptional<E> {
 
     @Override
     public String toString() {
-        return value != null ? "CollectionOptional{" +
-                "value=" + value +
-                '}' : "CollectionOptional.EMPTY";
+        return value != null
+                ? "CollectionOptional{" + "value=" + value + '}'
+                : "CollectionOptional.EMPTY";
     }
 }

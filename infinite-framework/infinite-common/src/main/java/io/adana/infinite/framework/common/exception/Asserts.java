@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.common.exception;
 
 import io.adana.infinite.framework.common.function.ThrowExceptionFunction;
-
 import java.text.MessageFormat;
 
 /**
@@ -28,8 +27,8 @@ public final class Asserts {
     }
 
     /**
-     * the funtion is same with success{@link public static void success(Boolean expression, ResultCode resultCode)}
-     * For example: Asserts.isTrue(expression).throwException(resultCode);
+     * the funtion is same with success{@link public static void success(Boolean expression,
+     * ResultCode resultCode)} For example: Asserts.isTrue(expression).throwException(resultCode);
      *
      * @param expression boolean expression
      * @return {@link ThrowExceptionFunction}
@@ -39,8 +38,8 @@ public final class Asserts {
     }
 
     /**
-     * throw exception thought values of combining the expression
-     * and resultCode that result is true.
+     * throw exception thought values of combining the expression and resultCode that result is
+     * true.
      *
      * @param expression the parameter
      * @param resultCode the code
@@ -55,8 +54,8 @@ public final class Asserts {
      * throw exception thought some parameters that result is true.
      *
      * @param expression the Boolean expression.
-     * @param code       the code of response.
-     * @param msg        the message of response.
+     * @param code the code of response.
+     * @param msg the message of response.
      */
     public static void success(Boolean expression, Integer code, String msg) {
         if (Boolean.FALSE.equals(expression)) {
@@ -77,8 +76,8 @@ public final class Asserts {
     }
 
     /**
-     * the funtion is same with error{@link public static void success(Boolean expression, ResultCode resultCode)}
-     * For example: Asserts.isFalse(expression).throwException(resultCode);
+     * the funtion is same with error{@link public static void success(Boolean expression,
+     * ResultCode resultCode)} For example: Asserts.isFalse(expression).throwException(resultCode);
      *
      * @param expression boolean expression
      * @return {@link ThrowExceptionFunction}
@@ -101,12 +100,12 @@ public final class Asserts {
         if (Boolean.TRUE.equals(expression)) {
             throw new ServerException(resultCode.getMsg(), resultCode.getCode());
         }
-
     }
 
     public static void error(Boolean expression, ResultCode resultCode, Object... args) {
         if (Boolean.TRUE.equals(expression)) {
-            throw new ServerException(MessageFormat.format(resultCode.getMsg(), args), resultCode.getCode());
+            throw new ServerException(
+                    MessageFormat.format(resultCode.getMsg(), args), resultCode.getCode());
         }
     }
 
@@ -114,8 +113,8 @@ public final class Asserts {
      * throw exception if the result of expression is false
      *
      * @param expression the expression of the result is bool.
-     * @param code       the code.
-     * @param msg        the msg must not be null.
+     * @param code the code.
+     * @param msg the msg must not be null.
      */
     public static void error(Boolean expression, Integer code, String msg) {
         if (Boolean.TRUE.equals(expression)) {

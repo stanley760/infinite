@@ -4,18 +4,16 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author sakura
- * @description <p>
- * 统一返回前端数据格式类
- * </p>
+ * @description
+ *     <p>统一返回前端数据格式类
  */
 @Setter
 @Getter
@@ -23,8 +21,7 @@ import java.util.Objects;
 @JsonPropertyOrder({"code", "msg", "data"})
 public class BaseResponse<T> implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 7366241457219331690L;
+    @Serial private static final long serialVersionUID = 7366241457219331690L;
 
     @Schema(description = "返回代码")
     private int code;
@@ -35,8 +32,7 @@ public class BaseResponse<T> implements Serializable {
     @Schema(description = "返回数据内容")
     private T data;
 
-    public BaseResponse() {
-    }
+    public BaseResponse() {}
 
     public BaseResponse(ResultCodeEnum rc, T data) {
         this.msg = rc.getMsg();
@@ -65,7 +61,7 @@ public class BaseResponse<T> implements Serializable {
     }
 
     /**
-     * @param msg  message
+     * @param msg message
      * @param data the data
      * @return any Type
      */
@@ -84,9 +80,9 @@ public class BaseResponse<T> implements Serializable {
     }
 
     /**
-     * @param rc   the enum class of result.
+     * @param rc the enum class of result.
      * @param data back the data
-     * @param <T>  all types
+     * @param <T> all types
      * @return any type which function back the result.
      */
     public static <T> BaseResponse<T> success(ResultCodeEnum rc, T data) {
@@ -132,7 +128,7 @@ public class BaseResponse<T> implements Serializable {
     /**
      * callback the fail which transmitting the enum Object named resultCode and data.
      *
-     * @param rc   the enum Object
+     * @param rc the enum Object
      * @param data data
      * @return Base_Response
      */
@@ -146,9 +142,9 @@ public class BaseResponse<T> implements Serializable {
 
     /**
      * @param code the code must be not null.
-     * @param msg  the msg must be not null.
+     * @param msg the msg must be not null.
      * @param data the data must be not null.
-     * @param <T>  the generic type.
+     * @param <T> the generic type.
      * @return {@link BaseResponse}
      */
     public static <T> BaseResponse<T> error(int code, String msg, T data) {
@@ -186,7 +182,6 @@ public class BaseResponse<T> implements Serializable {
         this.setData(data);
         return this;
     }
-
 
     /**
      * set the value of message.

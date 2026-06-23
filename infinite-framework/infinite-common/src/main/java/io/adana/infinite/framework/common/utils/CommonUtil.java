@@ -1,17 +1,13 @@
 package io.adana.infinite.framework.common.utils;
 
-import io.adana.infinite.framework.common.exception.ServerException;
-import org.apache.commons.lang3.StringUtils;
+import static org.springframework.util.ObjectUtils.isArray;
 
+import io.adana.infinite.framework.common.exception.ServerException;
 import java.lang.reflect.Array;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
-import static org.springframework.util.ObjectUtils.isArray;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author sakura
@@ -21,27 +17,26 @@ import static org.springframework.util.ObjectUtils.isArray;
  */
 public class CommonUtil {
 
-    private static final Pattern PATTERN_MOBILE = Pattern.compile("^(?:(?:\\+|00)86)?1(?:(?:3[\\d])|(?:4[5-79])|(?:5[0-35-9])|(?:6[5-7])|(?:7[0-8])|(?:8[\\d])|(?:9[189]))\\d{8}$");
+    private static final Pattern PATTERN_MOBILE =
+            Pattern.compile(
+                    "^(?:(?:\\+|00)86)?1(?:(?:3[\\d])|(?:4[5-79])|(?:5[0-35-9])|(?:6[5-7])|(?:7[0-8])|(?:8[\\d])|(?:9[189]))\\d{8}$");
 
-
-    private CommonUtil() {
-
-    }
+    private CommonUtil() {}
 
     public static String getUuid() {
         return UUID.randomUUID().toString().replace("-", StringUtils.EMPTY);
     }
 
-
     /**
      * Validate the params be or not be null which type is collection.
      *
      * @param collection the root interface
-     * @param message    the exception message
-     * @param <T>        the generic type.
+     * @param message the exception message
+     * @param <T> the generic type.
      * @return {@link Collection}
      */
-    public static <T> Collection<T> requireCollectionNonEmpty(Collection<T> collection, String message) {
+    public static <T> Collection<T> requireCollectionNonEmpty(
+            Collection<T> collection, String message) {
         if (collection == null || collection.isEmpty()) {
             throw new ServerException(message);
         }
@@ -67,5 +62,4 @@ public class CommonUtil {
         }
         return true;
     }
-
 }

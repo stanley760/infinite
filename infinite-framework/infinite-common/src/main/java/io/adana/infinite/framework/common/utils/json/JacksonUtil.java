@@ -1,6 +1,15 @@
 package io.adana.infinite.framework.common.utils.json;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.adana.infinite.framework.common.exception.ServerException;
+import io.vavr.control.Try;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import lombok.Getter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationFeature;
@@ -9,16 +18,6 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
-import io.adana.infinite.framework.common.exception.ServerException;
-import io.vavr.control.Try;
-import lombok.Getter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
 
 /**
  * @author sakura
@@ -27,24 +26,30 @@ import java.util.Set;
  */
 public class JacksonUtil {
     private static final Logger logger = LoggerFactory.getLogger(JacksonUtil.class);
+
     @Getter
-    public static JsonMapper OBJECT_MAPPER = JsonMapper.builder()
-            .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .changeDefaultPropertyInclusion(v -> v.withValueInclusion(JsonInclude.Include.NON_NULL))
-            .addModule(new SimpleModule()
-                    .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
-                    .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE))
-            .build();
+    public static JsonMapper OBJECT_MAPPER =
+            JsonMapper.builder()
+                    .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+                    .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .changeDefaultPropertyInclusion(
+                            v -> v.withValueInclusion(JsonInclude.Include.NON_NULL))
+                    .addModule(
+                            new SimpleModule()
+                                    .addSerializer(
+                                            LocalDateTime.class,
+                                            TimestampLocalDateTimeSerializer.INSTANCE)
+                                    .addDeserializer(
+                                            LocalDateTime.class,
+                                            TimestampLocalDateTimeDeserializer.INSTANCE))
+                    .build();
 
-    public JacksonUtil() {
-
-    }
+    public JacksonUtil() {}
 
     /**
      * 初始化 objectMapper 属性
-     * <p>
-     * 通过这样的方式，使用 Spring 创建的 JsonMapper Bean
+     *
+     * <p>通过这样的方式，使用 Spring 创建的 JsonMapper Bean
      *
      * @param jsonMapper JsonMapper 对象
      */
@@ -60,9 +65,15 @@ public class JacksonUtil {
      */
     public static String toJsonString(Object object) {
         return Try.of(() -> OBJECT_MAPPER.writeValueAsString(object))
-                .onFailure(throwable -> logger.error("Failed to convert object to JSON string", throwable))
-                .getOrElseThrow(throwable -> new ServerException(
-                        "Failed to convert object to JSON string: " + throwable.getMessage(), throwable));
+                .onFailure(
+                        throwable ->
+                                logger.error("Failed to convert object to JSON string", throwable))
+                .getOrElseThrow(
+                        throwable ->
+                                new ServerException(
+                                        "Failed to convert object to JSON string: "
+                                                + throwable.getMessage(),
+                                        throwable));
     }
 
     /**
@@ -73,9 +84,17 @@ public class JacksonUtil {
      */
     public static String toPrettyJsonString(Object obj) {
         return Try.of(() -> OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(obj))
-                .onFailure(throwable -> logger.error("Failed to convert object to JSON string with PrettyPrinter", throwable))
-                .getOrElseThrow(throwable -> new ServerException(
-                        "Failed to convert object to JSON string with PrettyPrinter: " + throwable.getMessage(), throwable));
+                .onFailure(
+                        throwable ->
+                                logger.error(
+                                        "Failed to convert object to JSON string with PrettyPrinter",
+                                        throwable))
+                .getOrElseThrow(
+                        throwable ->
+                                new ServerException(
+                                        "Failed to convert object to JSON string with PrettyPrinter: "
+                                                + throwable.getMessage(),
+                                        throwable));
     }
 
     /**
@@ -86,55 +105,66 @@ public class JacksonUtil {
      */
     public static byte[] toJsonByteArray(Object object) {
         return Try.of(() -> OBJECT_MAPPER.writeValueAsBytes(object))
-                .onFailure(throwable -> logger.error("Failed to convert object to JSON byte array", throwable))
-                .getOrElseThrow(throwable -> new ServerException(
-                        "Failed to convert object to JSON byte array: " + throwable.getMessage(), throwable));
+                .onFailure(
+                        throwable ->
+                                logger.error(
+                                        "Failed to convert object to JSON byte array", throwable))
+                .getOrElseThrow(
+                        throwable ->
+                                new ServerException(
+                                        "Failed to convert object to JSON byte array: "
+                                                + throwable.getMessage(),
+                                        throwable));
     }
 
     /**
      * Json 转化为 Java 对象
      *
-     * @param json  Json
+     * @param json Json
      * @param clazz Java 对象
-     * @param <T>   类型
+     * @param <T> 类型
      * @return 该对象的类型
      */
     public static <T> T parseToObject(String json, Class<T> clazz) {
         return Try.of(() -> OBJECT_MAPPER.readValue(json, clazz))
                 .onFailure(throwable -> logger.error("Failed to parse JSON to object", throwable))
-                .getOrElseThrow(throwable -> new ServerException(
-                        "Failed to parse JSON to object: " + throwable.getMessage(), throwable));
+                .getOrElseThrow(
+                        throwable ->
+                                new ServerException(
+                                        "Failed to parse JSON to object: " + throwable.getMessage(),
+                                        throwable));
     }
 
     /**
      * Json 转化为 List 集合
      *
-     * @param json  json字符串
+     * @param json json字符串
      * @param clazz List集合数组
-     * @param <T>   List内所在的类型
+     * @param <T> List内所在的类型
      * @return List集合
      */
     public static <T> List<T> parseToList(String json, Class<T>[] clazz) {
         try {
-            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, List.class, clazz));
+            return OBJECT_MAPPER.readValue(
+                    json, getCollectionType(OBJECT_MAPPER, List.class, clazz));
         } catch (DatabindException e) {
             logger.error("the exception happened in parseToList is:", e.getCause());
             throw new RuntimeException();
         }
-
     }
 
     /**
      * Json 转化为 Set 集合
      *
-     * @param json    Json字符串
+     * @param json Json字符串
      * @param classes Set 集合
-     * @param <T>     引用类型
+     * @param <T> 引用类型
      * @return Set 集合
      */
     public static <T> Set<T> parseToSet(String json, Class<T>[] classes) {
         try {
-            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Set.class, classes));
+            return OBJECT_MAPPER.readValue(
+                    json, getCollectionType(OBJECT_MAPPER, Set.class, classes));
         } catch (DatabindException e) {
             logger.error(" the exception happened in parseToSet is:", e.getCause());
             throw new RuntimeException();
@@ -144,14 +174,15 @@ public class JacksonUtil {
     /**
      * JSON字符串转Collection集合
      *
-     * @param json    Json字符串
+     * @param json Json字符串
      * @param classes Collection数组
-     * @param <T>     引用类型
+     * @param <T> 引用类型
      * @return Collection集合
      */
     public static <T> Collection<T> parseToCollection(String json, Class<T>[] classes) {
         try {
-            return OBJECT_MAPPER.readValue(json, getCollectionType(OBJECT_MAPPER, Collection.class, classes));
+            return OBJECT_MAPPER.readValue(
+                    json, getCollectionType(OBJECT_MAPPER, Collection.class, classes));
         } catch (DatabindException e) {
             logger.error(" the exception happened in parseToCollection is:", e.getCause());
             throw new RuntimeException();
@@ -161,12 +192,13 @@ public class JacksonUtil {
     /**
      * 获取泛型的Collection类型
      *
-     * @param mapper          JsonMapper对象
+     * @param mapper JsonMapper对象
      * @param collectionClass 集合类型
-     * @param elementClasses  元素类型数组
+     * @param elementClasses 元素类型数组
      * @return JavaType
      */
-    public static JavaType getCollectionType(JsonMapper mapper, Class<?> collectionClass, Class<?>... elementClasses) {
+    public static JavaType getCollectionType(
+            JsonMapper mapper, Class<?> collectionClass, Class<?>... elementClasses) {
         return mapper.getTypeFactory().constructParametricType(collectionClass, elementClasses);
     }
 

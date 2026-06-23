@@ -13,5 +13,4 @@ public class FileConstant {
     public static final String FILE_UPLOAD_STATUS = "FILE_UPLOAD_STATUS";
 
     public static final String FILE_UPLOAD_PREFIX = "infinite.file.upload";
-
 }

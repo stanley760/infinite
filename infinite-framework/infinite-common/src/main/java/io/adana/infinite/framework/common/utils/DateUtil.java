@@ -1,7 +1,5 @@
 package io.adana.infinite.framework.common.utils;
 
-import org.apache.commons.lang3.StringUtils;
-
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -10,6 +8,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 日期处理
@@ -18,26 +17,19 @@ import java.util.Map;
  * @date 2020/2/11 12:53:33
  */
 public class DateUtil {
-    /**
-     * 时间格式(yyyy-MM-dd)
-     */
+    /** 时间格式(yyyy-MM-dd) */
     public static final String DATE_PATTERN = "yyyy-MM-dd";
-    /**
-     * 时间格式(yyyy-MM-dd HH:mm:ss)
-     */
+
+    /** 时间格式(yyyy-MM-dd HH:mm:ss) */
     public static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
-    /**
-     * 锁对象
-     */
+
+    /** 锁对象 */
     private static final Object LOCK_OBJ = new Object();
-    /**
-     * 存放不同的日期模板格式的sdf的Map
-     */
+
+    /** 存放不同的日期模板格式的sdf的Map */
     private static final Map<String, ThreadLocal<SimpleDateFormat>> SDF_MAP = new HashMap<>();
 
-    private DateUtil() {
-
-    }
+    private DateUtil() {}
 
     /**
      * 日期格式化 日期格式为：yyyy-MM-dd
@@ -84,7 +76,7 @@ public class DateUtil {
     /**
      * 日期指定格式化转为字符串
      *
-     * @param date    日期
+     * @param date 日期
      * @param pattern 格式，如：DateUtils.DATE_TIME_PATTERN
      * @return 返回yyyy-MM-dd格式日期
      */
@@ -95,7 +87,7 @@ public class DateUtil {
     /**
      * 字符串转为指定格式化的日期 【SimpleDateFormat】
      *
-     * @param date    日期字符串
+     * @param date 日期字符串
      * @param pattern 格式，如：DateUtils.DATE_TIME_PATTERN
      * @return 返回yyyy-MM-dd格式日期
      */
@@ -193,7 +185,7 @@ public class DateUtil {
         return localDate.atStartOfDay();
     }
 
-    public static Integer getCurrentTimeStamp(){
+    public static Integer getCurrentTimeStamp() {
         Timestamp ts = new Timestamp(new Date().getTime());
 
         return (int) ((ts.getTime()) / 1000);

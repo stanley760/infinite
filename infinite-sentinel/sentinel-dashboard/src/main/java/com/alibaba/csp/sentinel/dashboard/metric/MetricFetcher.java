@@ -56,6 +56,7 @@ import org.apache.http.impl.nio.client.HttpAsyncClients;
 import org.apache.http.impl.nio.reactor.IOReactorConfig;
 import org.apache.http.protocol.HTTP;
 import org.apache.http.util.EntityUtils;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,6 +122,10 @@ public class MetricFetcher {
             .setDefaultIOReactorConfig(ioConfig)
             .build();
         httpclient.start();
+    }
+
+    @PostConstruct
+    public void init() {
         start();
     }
 

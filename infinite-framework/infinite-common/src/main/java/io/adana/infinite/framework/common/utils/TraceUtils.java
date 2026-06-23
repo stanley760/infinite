@@ -1,21 +1,19 @@
 package io.adana.infinite.framework.common.utils;
 
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
-import io.opentelemetry.context.Context;
 import io.opentelemetry.api.trace.Span;
-import org.slf4j.MDC;
-
+import io.opentelemetry.context.Context;
 import java.util.UUID;
+import org.slf4j.MDC;
 
 /**
  * @author stanley
  * @version v1.0
  * @date 2025/12/05 00:20
- **/
+ */
 public class TraceUtils {
 
-    private TraceUtils() {
-    }
+    private TraceUtils() {}
 
     public static String getTraceId() {
         String traceId = getOpenTelemetryTraceId();
@@ -66,6 +64,4 @@ public class TraceUtils {
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
     }
-
-
 }

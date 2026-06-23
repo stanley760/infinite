@@ -1,10 +1,8 @@
 package io.adana.infinite.framework.common.utils;
 
-
-import org.junit.jupiter.api.Test;
-
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author stanley
@@ -24,7 +22,7 @@ public class MultiThreadTest {
 
     private static final Condition c1 = lock.newCondition();
     private static final Condition c2 = lock.newCondition();
-    private static final Condition c3= lock.newCondition();
+    private static final Condition c3 = lock.newCondition();
 
     @Test
     public void testDoubleThreadPrint() throws InterruptedException {
@@ -73,13 +71,10 @@ public class MultiThreadTest {
         t3.join();
     }
 
-
     /**
-     * thread 1:  println the number of 3 times
-     * thread 2:  println the number of 3 times and add one;
-     * thread 3:  println the number of 3 times and add two;
+     * thread 1: println the number of 3 times thread 2: println the number of 3 times and add one;
+     * thread 3: println the number of 3 times and add two;
      */
-
     static class PrintThreeTimesNumber implements Runnable {
 
         private final int remainder; // 该线程负责打印的余数 (0, 1, 2)
@@ -87,7 +82,11 @@ public class MultiThreadTest {
         private final Condition nextCondition;
         private final String threadName;
 
-        public PrintThreeTimesNumber(int remainder, Condition currentCondition, Condition nextCondition, String threadName) {
+        public PrintThreeTimesNumber(
+                int remainder,
+                Condition currentCondition,
+                Condition nextCondition,
+                String threadName) {
             this.remainder = remainder;
             this.currentCondition = currentCondition;
             this.nextCondition = nextCondition;
@@ -108,7 +107,7 @@ public class MultiThreadTest {
                             e.printStackTrace();
                         }
                     } else {
-                        System.out.println(threadName + " println: " + cnt ++);
+                        System.out.println(threadName + " println: " + cnt++);
                         if (cnt <= 100) {
                             nextCondition.signal();
                         }
@@ -124,8 +123,6 @@ public class MultiThreadTest {
             }
         }
     }
-
-
 
     @Test
     public void testThreeThreadPrintOrder() throws InterruptedException {
@@ -143,11 +140,9 @@ public class MultiThreadTest {
         c.join();
     }
 
-
-    private void print(int numb){
+    private void print(int numb) {
         for (int i = 0; i < 10; i++) {
             synchronized (object) {
-
                 while (count % 3 != numb - 1) {
                     try {
                         object.wait();
@@ -157,7 +152,7 @@ public class MultiThreadTest {
                 }
                 if (count < 30) {
                     System.out.println(Thread.currentThread().getName() + "打印" + numb);
-                    count ++;
+                    count++;
                     object.notifyAll();
                 }
             }

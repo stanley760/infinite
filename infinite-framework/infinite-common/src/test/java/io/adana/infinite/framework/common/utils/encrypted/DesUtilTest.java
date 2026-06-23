@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.common.utils.encrypted;
 
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 
 class DesUtilTest {
 
@@ -17,13 +17,15 @@ class DesUtilTest {
         assertThat(DesUtil.decodeByBase64("content")).isEqualTo(arr);
     }
 
-//    @Test
-//    void testEncrypt() {
-//        assertThat(DesUtil.encrypt("target", "AES", "key")).isEqualTo("aeh8Pt5CbLWHTJz0kCl/ew==");
-//    }
-//
-//    @Test
-//    void testDecrypt() {
-//        assertThat(DesUtil.decrypt("aeh8Pt5CbLWHTJz0kCl/ew==", "AES", "key")).isEqualTo("target");
-//    }
+    //    @Test
+    //    void testEncrypt() {
+    //        assertThat(DesUtil.encrypt("target", "AES",
+    // "key")).isEqualTo("aeh8Pt5CbLWHTJz0kCl/ew==");
+    //    }
+    //
+    //    @Test
+    //    void testDecrypt() {
+    //        assertThat(DesUtil.decrypt("aeh8Pt5CbLWHTJz0kCl/ew==", "AES",
+    // "key")).isEqualTo("target");
+    //    }
 }

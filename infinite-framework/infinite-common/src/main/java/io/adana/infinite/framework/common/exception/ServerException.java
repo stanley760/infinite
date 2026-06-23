@@ -47,5 +47,4 @@ public class ServerException extends RuntimeException {
         this.msg = msg;
         this.code = code;
     }
-
 }

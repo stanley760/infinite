@@ -5,6 +5,4 @@ public interface IEnum<T, V> {
     T code();
 
     V value();
-
-
 }

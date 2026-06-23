@@ -17,16 +17,21 @@ public class FunctionTest {
         user.setId(1L);
         user.setNickName("zhangsan");
         user.setGender(0);
-        Object lisi = FunctionUtils.apply(user.getGender() == 1, "lisi").callback((p) -> {
-            user.setNickName(p);
-            return user;
-        }, (p) -> {
-            user.setUserName(p);
-            return user;
-        });
+        Object lisi =
+                FunctionUtils.apply(user.getGender() == 1, "lisi")
+                        .callback(
+                                (p) -> {
+                                    user.setNickName(p);
+                                    return user;
+                                },
+                                (p) -> {
+                                    user.setUserName(p);
+                                    return user;
+                                });
         System.out.println(lisi);
 
-        FunctionUtils.run(user.getId() == 1).handle(() -> user.setUserNo("NO1"), () -> user.setUserNo("NO999999"));
+        FunctionUtils.run(user.getId() == 1)
+                .handle(() -> user.setUserNo("NO1"), () -> user.setUserNo("NO999999"));
     }
 
     @Data

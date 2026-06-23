@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.common.utils.aop;
 
+import java.lang.reflect.Field;
 import org.springframework.aop.framework.AdvisedSupport;
 import org.springframework.aop.framework.AopProxy;
 import org.springframework.aop.support.AopUtils;
-
-import java.lang.reflect.Field;
 
 /**
  * @author admin
@@ -33,7 +32,6 @@ public class AopTargetUtil {
         } catch (Exception e) {
             return proxy;
         }
-
     }
 
     private static Object getCglibProxyTargetObject(Object proxy) throws Exception {
@@ -48,7 +46,9 @@ public class AopTargetUtil {
         Field advised = dynamicAdvisedInterceptor.getClass().getDeclaredField("advised");
         advised.setAccessible(true);
 
-        return ((AdvisedSupport) advised.get(dynamicAdvisedInterceptor)).getTargetSource().getTarget();
+        return ((AdvisedSupport) advised.get(dynamicAdvisedInterceptor))
+                .getTargetSource()
+                .getTarget();
     }
 
     private static Object getJdkDynamicProxyTargetObject(Object proxy) throws Exception {
@@ -58,5 +58,4 @@ public class AopTargetUtil {
 
         return getObject(aopProxy);
     }
-
 }

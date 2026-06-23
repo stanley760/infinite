@@ -8,14 +8,14 @@ import java.util.function.Function;
  * @version v1.0
  * @description convert double layout of list to a list with each one field.
  * @date 2023/10/31 23:18
- **/
+ */
 public class DoubleListToListUtil {
 
-    private DoubleListToListUtil() {
-    }
+    private DoubleListToListUtil() {}
 
     @SuppressWarnings("unchecked")
-    public static <T, U> List<T> getAllLists(List<T> list, Function<? super T, ? extends U> fieldFunc) {
+    public static <T, U> List<T> getAllLists(
+            List<T> list, Function<? super T, ? extends U> fieldFunc) {
         Objects.requireNonNull(fieldFunc);
         List<T> result = new ArrayList<>(list);
 
@@ -34,7 +34,6 @@ public class DoubleListToListUtil {
                         result.addAll(childrens);
                     }
                 }
-
             }
         }
 

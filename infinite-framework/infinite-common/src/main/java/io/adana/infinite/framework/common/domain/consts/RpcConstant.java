@@ -5,11 +5,10 @@ package io.adana.infinite.framework.common.domain.consts;
  * @version v1.0
  * @description
  * @date 2026/02/26 11:50
- **/
+ */
 public interface RpcConstant {
 
     String RPC_API_PREFIX = "/rpc-api";
-
 
     String SYSTEM_NAME = "system-server";
 
@@ -18,11 +17,10 @@ public interface RpcConstant {
     /**
      * biz 服务名
      *
-     * 注意，需要保证和 spring.application.name 保持一致
+     * <p>注意，需要保证和 spring.application.name 保持一致
      */
     String BIZ_NAME = "biz-server";
-    /**
-     * biz 服务的前缀
-     */
+
+    /** biz 服务的前缀 */
     String BIZ_API_PREFIX = RPC_API_PREFIX + "/biz";
 }

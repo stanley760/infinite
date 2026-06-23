@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.common.utils;
 
 import com.google.common.hash.Hashing;
+import java.nio.charset.StandardCharsets;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * @author sakura

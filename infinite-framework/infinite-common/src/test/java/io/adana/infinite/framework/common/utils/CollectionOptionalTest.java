@@ -1,17 +1,17 @@
 package io.adana.infinite.framework.common.utils;
 
 import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-
 /**
  * @author sakura
- * @description: collectionOptional unit testing which the function is similar to the class of Optional.
+ * @description: collectionOptional unit testing which the function is similar to the class of
+ *     Optional.
  * @date 2023-03-03 14:30
  * @version 1.0
  */

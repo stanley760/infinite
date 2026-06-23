@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.common.function;
 
-
 import io.adana.infinite.framework.common.exception.ResultCode;
 
 /**

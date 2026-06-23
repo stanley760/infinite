@@ -1,16 +1,15 @@
 package io.adana.infinite.framework.common.utils;
 
+import java.util.Map;
 import org.springframework.core.convert.ConversionService;
 import org.springframework.core.convert.support.DefaultConversionService;
-
-import java.util.Map;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2026/02/26 16:28
- **/
+ */
 public class MapUtil {
     private static final ConversionService CONVERSION_SERVICE =
             DefaultConversionService.getSharedInstance();

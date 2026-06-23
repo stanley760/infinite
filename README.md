@@ -43,7 +43,29 @@ For further reference, please consider the following sections:
 * [Spring Boot DevTools](https://docs.spring.io/spring-boot/docs/2.3.2.RELEASE/reference/htmlsingle/#using-boot-devtools)
 * [Spring Data Redis (Access+Driver)](https://docs.spring.io/spring-boot/docs/2.3.2.RELEASE/reference/htmlsingle/#boot-features-redis)
 
+## Spotless 代码格式化
 
+### 已添加的配置
+
+| 文件 | 变更 |
+|---|---|
+| `infinite-dependencies/pom.xml` | 添加 `spotless.version` 和 `google-java-format.version` 属性 |
+| `pom.xml`（根） | 添加版本属性 + `pluginManagement` 声明 + `plugins` 激活 |
+| `infinite-sentinel/pom.xml` | `<skip>true</skip>` 排除 fork 的阿里代码 |
+
+### 插件配置说明
+
+- **格式规范**：Google Java Format（AOSP 风格，4 空格缩进）
+- **自动处理**：移除未使用 import、删除行尾空白、文件末尾换行
+- **构建集成**：`validate` 阶段自动执行 `spotless:check`，格式不符则构建失败
+
+### 常用命令
+
+| 命令 | 用途 |
+|---|---|
+| `mvn spotless:apply` | 自动格式化所有代码 |
+| `mvn spotless:check` | 仅检查格式（CI 用） |
+| `mvn spotless:apply -pl <module>` | 只格式化指定模块 |
 ## Guides
 The following guides illustrate how to use some features concretely:
 

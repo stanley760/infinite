@@ -27,7 +27,6 @@ public abstract class InfiniteCommonController<T> {
         return BaseResponse.success(rc, data);
     }
 
-
     protected BaseResponse<T> error() {
         return BaseResponse.error();
     }
@@ -46,7 +45,8 @@ public abstract class InfiniteCommonController<T> {
 
     protected BaseResponse<T> error(Exception e) {
         BaseResponse<T> error = error(ResultCodeEnum.SYSTEM_ERROR, null);
-        error.setMsg(String.format("%s: %s", e.getClass().getSimpleName(), e.getLocalizedMessage()));
+        error.setMsg(
+                String.format("%s: %s", e.getClass().getSimpleName(), e.getLocalizedMessage()));
         return error;
     }
 }

@@ -8,28 +8,28 @@ package io.adana.infinite.framework.common.utils.system;
  */
 public class SystemUtil {
 
-    private SystemUtil(){
-    }
+    private SystemUtil() {}
 
     /**
      * 判断是否为window系统
+     *
      * @return true: window系统; false: 非window系统
      */
-    public static boolean isWinOs(){
+    public static boolean isWinOs() {
         String os = System.getProperty("os.name");
-        if(os.toLowerCase().startsWith("win")){
+        if (os.toLowerCase().startsWith("win")) {
             return true;
         }
 
         return false;
-
     }
 
     /**
      * 获取用户当前工作目录
+     *
      * @return 当前工作目录路径
      */
-    public static String getUserCurrentDir(){
+    public static String getUserCurrentDir() {
         return System.getProperty("user.dir");
     }
 

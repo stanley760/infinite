@@ -18,23 +18,30 @@ public class OAuth2TokenCommonApiFallbackFactory implements FallbackFactory<OAut
     public OAuth2TokenCommonApi create(Throwable cause) {
         return new OAuth2TokenCommonApi() {
             @Override
-            public BaseResponse<OAuth2AccessTokenRespDTO> createAccessToken(OAuth2AccessTokenCreateReqDTO reqDTO) {
-                throw new ServerException("system服务 ---- 创建访问令牌接口 ----服务降级: " + cause.getCause(), cause);
+            public BaseResponse<OAuth2AccessTokenRespDTO> createAccessToken(
+                    OAuth2AccessTokenCreateReqDTO reqDTO) {
+                throw new ServerException(
+                        "system服务 ---- 创建访问令牌接口 ----服务降级: " + cause.getCause(), cause);
             }
 
             @Override
-            public BaseResponse<OAuth2AccessTokenCheckRespDTO> checkAccessToken(String accessToken) {
-                throw new ServerException("system服务 ---- 校验访问令牌接口 ----服务降级: " + cause.getCause(), cause);
+            public BaseResponse<OAuth2AccessTokenCheckRespDTO> checkAccessToken(
+                    String accessToken) {
+                throw new ServerException(
+                        "system服务 ---- 校验访问令牌接口 ----服务降级: " + cause.getCause(), cause);
             }
 
             @Override
             public BaseResponse<OAuth2AccessTokenRespDTO> removeAccessToken(String accessToken) {
-                throw new ServerException("system服务 ---- 移除访问令牌接口 ----服务降级: " + cause.getCause(), cause);
+                throw new ServerException(
+                        "system服务 ---- 移除访问令牌接口 ----服务降级: " + cause.getCause(), cause);
             }
 
             @Override
-            public BaseResponse<OAuth2AccessTokenRespDTO> refreshAccessToken(String refreshToken, String clientId) {
-                throw new ServerException("system服务 ---- 刷新访问令牌接口 ----服务降级: " + cause.getCause(), cause);
+            public BaseResponse<OAuth2AccessTokenRespDTO> refreshAccessToken(
+                    String refreshToken, String clientId) {
+                throw new ServerException(
+                        "system服务 ---- 刷新访问令牌接口 ----服务降级: " + cause.getCause(), cause);
             }
         };
     }

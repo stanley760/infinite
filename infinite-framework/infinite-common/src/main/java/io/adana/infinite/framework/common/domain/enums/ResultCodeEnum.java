@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.common.domain.enums;
 
-
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 
 /**
@@ -9,7 +8,7 @@ import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
  * @date 2020-07-22 01:09
  */
 public enum ResultCodeEnum {
-    //============== system ===============
+    // ============== system ===============
     REQUEST_PARAM_ERROR(CommonBizConstant.PARAM_INVALID_CODE, "parameters error"),
 
     REQUEST_REPEATE_ERROR(CommonBizConstant.REQUEST_REPEAT_CODE, "request repeat, try it again"),
@@ -18,14 +17,17 @@ public enum ResultCodeEnum {
     SYSTEM_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "service error"),
     RESULT_OK(CommonBizConstant.SERVER_SUCCESS_CODE, "success"),
     RESULT_EXIST(CommonBizConstant.RESULT_EXIST_CODE, "the recode exists"),
-    RESULT_OPERATE_FREQUENTLY(CommonBizConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),
-    //============== service ===============
+    RESULT_OPERATE_FREQUENTLY(
+            CommonBizConstant.OPERATE_FREQUENTLY_CODE, "the operation is frequent"),
+    // ============== service ===============
 
-    //============== file ===============
+    // ============== file ===============
     FILE_UPLOAD_NOT_EMPTY(CommonBizConstant.PARAM_INVALID_CODE, "the file is empty"),
     FILE_UPLOAD_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "the file errors"),
-    //============== user ==================
-    LOGIN_PARAMS_ERROR(CommonBizConstant.PARAM_INVALID_CODE, "params errors in which login.For detail,look the api doc"),
+    // ============== user ==================
+    LOGIN_PARAMS_ERROR(
+            CommonBizConstant.PARAM_INVALID_CODE,
+            "params errors in which login.For detail,look the api doc"),
     LOGIN_ERROR(CommonBizConstant.SERVER_ERROR_CODE, "the sign-on service errors"),
     LOGIN_CAPTCHA(CommonBizConstant.SERVER_ERROR_CODE, "the verification code errors"),
     USER_NOT_FOUND(CommonBizConstant.PARAM_INVALID_CODE, "the user is not existed"),
