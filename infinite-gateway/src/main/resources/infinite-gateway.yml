@@ -16,7 +16,7 @@ spring:
         gw-flow:
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: ${spring.profiles.active:dev}
+            namespace: ${spring.cloud.nacos.discovery.namespace:dev}
             dataId: ${spring.application.name}-gw-flow-rules
             groupId: SENTINEL_GROUP
             data-type: json
@@ -24,7 +24,7 @@ spring:
         gw-api:
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: ${spring.profiles.active:dev}
+            namespace: ${spring.cloud.nacos.discovery.namespace:dev}
             dataId: ${spring.application.name}-gw-api-rules
             groupId: SENTINEL_GROUP
             data-type: json

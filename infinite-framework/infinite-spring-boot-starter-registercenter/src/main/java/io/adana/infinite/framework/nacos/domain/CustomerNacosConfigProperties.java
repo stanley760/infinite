@@ -154,7 +154,10 @@ public class CustomerNacosConfigProperties {
             properties.put("namespace", Objects.toString(this.namespace, ""));
             properties.put("accessKey", Objects.toString(this.accessKey, ""));
             properties.put("secretKey", Objects.toString(this.secretKey, ""));
-            properties.put("contextPath", Objects.toString(this.contextPath, ""));
+            // 仅在 contextPath 非空时设置，否则让 Nacos Client 使用默认值 "/nacos"
+            if (StringUtils.isNotBlank(this.contextPath)) {
+                properties.put("contextPath", this.contextPath);
+            }
             properties.put("clusterName", Objects.toString(this.clusterName, ""));
             String endpointStr = Objects.toString(this.endpoint, "");
             if (StringUtils.isNotBlank(endpointStr)) {
