@@ -1,12 +1,10 @@
 package io.adana.infinite.framework.cache.util;
 
-
 import io.adana.infinite.framework.cache.annotation.*;
 import io.adana.infinite.framework.cache.config.*;
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.core.domain.enums.RefreshPolicy;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
-
 import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -58,7 +56,8 @@ public class CacheConfigUtil {
         return cc;
     }
 
-    public static PenetrationProtectConfig parsePenetrationProtectConfig(CachePenetrationProtect protectAnno) {
+    public static PenetrationProtectConfig parsePenetrationProtectConfig(
+            CachePenetrationProtect protectAnno) {
         PenetrationProtectConfig protectConfig = new PenetrationProtectConfig();
         protectConfig.setPenetrationProtect(protectAnno.value());
         if (!CacheConstant.isUndefined(protectAnno.timeout())) {
@@ -73,7 +72,8 @@ public class CacheConfigUtil {
         TimeUnit t = cacheRefresh.timeUnit();
         policy.setRefreshTime(t.toMillis(cacheRefresh.refresh()));
         if (!CacheConstant.isUndefined(cacheRefresh.expireRefreshAfterLastAccess())) {
-            policy.setExpireRefreshAfterLastAccess(t.toMillis(cacheRefresh.expireRefreshAfterLastAccess()));
+            policy.setExpireRefreshAfterLastAccess(
+                    t.toMillis(cacheRefresh.expireRefreshAfterLastAccess()));
         }
         if (!CacheConstant.isUndefined(cacheRefresh.refreshLockTimeout())) {
             policy.setRefreshLockTimeout(t.toMillis(cacheRefresh.refreshLockTimeout()));
@@ -81,7 +81,8 @@ public class CacheConfigUtil {
         return policy;
     }
 
-    public static <K, V> List<CacheInvalidateAnnotationConfig<K, V>> parseCacheInvalidates(Method m) {
+    public static <K, V> List<CacheInvalidateAnnotationConfig<K, V>> parseCacheInvalidates(
+            Method m) {
         List<CacheInvalidateAnnotationConfig<K, V>> annoList = null;
         CacheInvalidate ci = m.getAnnotation(CacheInvalidate.class);
         if (ci != null) {
@@ -100,12 +101,17 @@ public class CacheConfigUtil {
         return annoList;
     }
 
-    private static <K, V> CacheInvalidateAnnotationConfig<K, V> createCacheInvalidateAnnoConfig(CacheInvalidate anno, Method m) {
+    private static <K, V> CacheInvalidateAnnotationConfig<K, V> createCacheInvalidateAnnoConfig(
+            CacheInvalidate anno, Method m) {
         CacheInvalidateAnnotationConfig<K, V> cc = new CacheInvalidateAnnotationConfig<>();
         cc.setGroup(anno.group());
         cc.setName(anno.name());
         if (cc.getName() == null || cc.getName().trim().isEmpty()) {
-            throw new CacheConfigException("name is required for @CacheInvalidate: " + m.getClass().getName() + "." + m.getName());
+            throw new CacheConfigException(
+                    "name is required for @CacheInvalidate: "
+                            + m.getClass().getName()
+                            + "."
+                            + m.getName());
         }
         cc.setKey(anno.key());
         cc.setCondition(anno.condition());
@@ -123,19 +129,26 @@ public class CacheConfigUtil {
         cc.setGroup(anno.group());
         cc.setName(anno.name());
         if (cc.getName() == null || cc.getName().trim().isEmpty()) {
-            throw new CacheConfigException("name is required for @CacheUpdate: " + m.getClass().getName() + "." + m.getName());
+            throw new CacheConfigException(
+                    "name is required for @CacheUpdate: "
+                            + m.getClass().getName()
+                            + "."
+                            + m.getName());
         }
         cc.setKey(anno.key());
         cc.setValue(anno.value());
         if (cc.getValue() == null || cc.getValue().trim().isEmpty()) {
-            throw new CacheConfigException("value is required for @CacheUpdate: " + m.getClass().getName() + "." + m.getName());
+            throw new CacheConfigException(
+                    "value is required for @CacheUpdate: "
+                            + m.getClass().getName()
+                            + "."
+                            + m.getName());
         }
         cc.setCondition(anno.condition());
         cc.setMulti(anno.multi());
         cc.setDefineMethod(m);
         return cc;
     }
-
 
     private static boolean parseEnableCache(Method m) {
         EnableCache anno = m.getAnnotation(EnableCache.class);
@@ -154,7 +167,8 @@ public class CacheConfigUtil {
             cac.setEnableCacheContext(true);
             hasAnnotation = true;
         }
-        List<CacheInvalidateAnnotationConfig<K, V>> invalidateAnnoConfigs = parseCacheInvalidates(method);
+        List<CacheInvalidateAnnotationConfig<K, V>> invalidateAnnoConfigs =
+                parseCacheInvalidates(method);
         if (invalidateAnnoConfigs != null) {
             cac.setInvalidateAnnoConfigs(invalidateAnnoConfigs);
             hasAnnotation = true;
@@ -166,7 +180,8 @@ public class CacheConfigUtil {
         }
 
         if (cachedConfig != null && (invalidateAnnoConfigs != null || updateAnnoConfig != null)) {
-            throw new CacheConfigException("@Cached can't coexists with @CacheInvalidate or @CacheUpdate: " + method);
+            throw new CacheConfigException(
+                    "@Cached can't coexists with @CacheInvalidate or @CacheUpdate: " + method);
         }
 
         return hasAnnotation;

@@ -1,9 +1,8 @@
 package io.adana.infinite.framework.cache.core.util;
 
+import java.util.concurrent.ArrayBlockingQueue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.concurrent.ArrayBlockingQueue;
 
 /**
  * @author Stanley
@@ -27,7 +26,7 @@ public class ObjectPool<T> {
 
     public T borrowObject() {
         T t = queue.poll();
-        if(t == null) {
+        if (t == null) {
             logger.debug("The pool is not enough, create a new object");
             return factory.create();
         }
@@ -44,7 +43,7 @@ public class ObjectPool<T> {
 
     public interface ObjectFactory<T> {
         T create();
+
         void reset(T obj);
     }
 }
-

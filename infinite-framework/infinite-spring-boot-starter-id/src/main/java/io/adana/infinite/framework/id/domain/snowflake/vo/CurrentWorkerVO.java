@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.id.domain.snowflake.vo;
 
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.io.Serializable;
 
 /**
  * @author sakura
@@ -17,46 +16,29 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class CurrentWorkerVO implements Serializable {
 
-
     private static final long serialVersionUID = -7660826108886141482L;
 
-    /**
-     * current workerId
-     */
+    /** current workerId */
     private Integer workerId;
 
-    /**
-     * the current address of the single zookeeper machine.
-     */
+    /** the current address of the single zookeeper machine. */
     private String zkNodeAddress;
 
-    /**
-     * the path is to store data in zookeeper.
-     */
+    /** the path is to store data in zookeeper. */
     private String nodePath;
 
-    /**
-     * the path is the file of storing workerId in zookeeper.
-     */
+    /** the path is the file of storing workerId in zookeeper. */
     private String filePath;
 
-    /**
-     * the application's ip address.
-     */
+    /** the application's ip address. */
     private String ip;
 
-    /**
-     * the application's port.
-     */
+    /** the application's port. */
     private String port;
 
-    /**
-     * zookeeper
-     */
+    /** zookeeper */
     private String data;
 
-    /**
-     * the last time covert to the unit of milliseconds.
-     */
+    /** the last time covert to the unit of milliseconds. */
     private Long lastTime;
 }

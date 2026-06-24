@@ -5,13 +5,12 @@ import io.adana.infinite.framework.cache.core.domain.enums.RefreshPolicy;
 import io.adana.infinite.framework.cache.core.exception.CacheException;
 import io.adana.infinite.framework.cache.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.core.function.CacheMonitor;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -77,5 +76,4 @@ public class CacheConfig<K, V> implements Cloneable {
             throw new CacheException(e);
         }
     }
-
 }

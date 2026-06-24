@@ -9,8 +9,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -30,8 +30,8 @@ public class KafkaConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public KafkaDestinationResolver kafkaDestinationResolver(KafkaEnhanceProperties properties,
-                                                             Environment environment) {
+    public KafkaDestinationResolver kafkaDestinationResolver(
+            KafkaEnhanceProperties properties, Environment environment) {
         if (!StringUtils.hasText(properties.getEnvironment())) {
             String[] activeProfiles = environment.getActiveProfiles();
             if (activeProfiles.length > 0) {
@@ -44,28 +44,36 @@ public class KafkaConfiguration {
     @Bean
     @ConditionalOnBean(KafkaTemplate.class)
     @ConditionalOnMissingBean
-    public KafkaOperations kafkaOperations(KafkaTemplate<String, Object> kafkaTemplate,
-                                           KafkaDestinationResolver destinationResolver) {
+    public KafkaOperations kafkaOperations(
+            KafkaTemplate<String, Object> kafkaTemplate,
+            KafkaDestinationResolver destinationResolver) {
         return new DefaultKafkaOperations(kafkaTemplate, destinationResolver);
     }
 
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "kafka.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            prefix = "kafka.enhance",
+            name = "annotation-enabled",
+            havingValue = "true",
+            matchIfMissing = true)
     public KafkaProducerAspect kafkaProducerAspect(KafkaOperations kafkaOperations) {
         return new KafkaProducerAspect(kafkaOperations);
     }
 
     /**
      * Kafka 消费者监听器后置处理器
-     * <p>
-     * 当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
-     * </p>
+     *
+     * <p>当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
      */
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "kafka.enhance", name = "enabled-isolation", havingValue = "true")
-    public KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(KafkaDestinationResolver destinationResolver) {
+    @ConditionalOnProperty(
+            prefix = "kafka.enhance",
+            name = "enabled-isolation",
+            havingValue = "true")
+    public KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(
+            KafkaDestinationResolver destinationResolver) {
         return new KafkaListenerBeanPostProcessor(destinationResolver);
     }
 }

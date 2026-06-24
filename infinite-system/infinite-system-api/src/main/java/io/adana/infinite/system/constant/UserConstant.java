@@ -8,26 +8,17 @@ package io.adana.infinite.system.constant;
  */
 public class UserConstant {
 
-    /**
-     * dubbo's defined version.
-     */
+    /** dubbo's defined version. */
     public static final String SERVICE_VERSION = "1.0.0";
 
-    /**
-     * dubbo's defined group.
-     */
+    /** dubbo's defined group. */
     public static final String SERVICE_GROUP = "system";
 
     public static final String SYSTEM_USER_ID_NAME = "infinite_system";
 
-    /**
-     * business's data which is valid.
-     */
+    /** business's data which is valid. */
     public static final int BIZ_DATA_VALID = 1;
 
-    /**
-     * otherwise with the precious case.
-     */
+    /** otherwise with the precious case. */
     public static final int BIZ_DATA_INVALID = 0;
-
 }

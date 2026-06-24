@@ -5,14 +5,12 @@ import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.segment.SegmentAlloc;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
 import io.adana.infinite.framework.id.repository.SegmentRepository;
+import java.sql.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.sql.*;
-
 /**
- * JDBC-based segment repository implementation
- * Uses connection from configured JDBC URL
+ * JDBC-based segment repository implementation Uses connection from configured JDBC URL
  *
  * @author stanley
  * @version v1.0
@@ -84,9 +82,11 @@ public class JdbcSegmentRepository implements SegmentRepository {
 
         } catch (SQLException e) {
             throw new ServerException(
-                    "Database error allocating segment for key: " + key + ", error: " + e.getMessage(),
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
+                    "Database error allocating segment for key: "
+                            + key
+                            + ", error: "
+                            + e.getMessage(),
+                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         } finally {
             closeConnection(conn);
         }
@@ -96,9 +96,8 @@ public class JdbcSegmentRepository implements SegmentRepository {
     public void updateMax(String key, long maxVal) throws Exception {
         Connection conn = getConnection();
         try {
-            PreparedStatement stmt = conn.prepareStatement(
-                    "UPDATE leaf_alloc SET max_id = ? WHERE biz_tag = ?"
-            );
+            PreparedStatement stmt =
+                    conn.prepareStatement("UPDATE leaf_alloc SET max_id = ? WHERE biz_tag = ?");
             stmt.setLong(1, maxVal);
             stmt.setString(2, key);
             stmt.executeUpdate();
@@ -107,8 +106,7 @@ public class JdbcSegmentRepository implements SegmentRepository {
         } catch (SQLException e) {
             throw new ServerException(
                     "Database error updating max for key: " + key + ", error: " + e.getMessage(),
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
+                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         } finally {
             closeConnection(conn);
         }
@@ -132,16 +130,13 @@ public class JdbcSegmentRepository implements SegmentRepository {
         } catch (SQLException e) {
             throw new ServerException(
                     "Database error getting max for key: " + key + ", error: " + e.getMessage(),
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
+                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         } finally {
             closeConnection(conn);
         }
     }
 
-    /**
-     * Get database connection from configured properties
-     */
+    /** Get database connection from configured properties */
     private Connection getConnection() throws SQLException {
         String url = leafProperties.getUrl();
         String username = leafProperties.getUsername();
@@ -150,8 +145,7 @@ public class JdbcSegmentRepository implements SegmentRepository {
         if (url == null || username == null || password == null) {
             throw new ServerException(
                     "Database connection properties not configured. Please set leaf.jdbc.url, leaf.jdbc.username, leaf.jdbc.password",
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
+                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         }
 
         try {
@@ -159,14 +153,11 @@ public class JdbcSegmentRepository implements SegmentRepository {
         } catch (SQLException e) {
             throw new ServerException(
                     "Failed to connect to database: " + url + ", error: " + e.getMessage(),
-                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-            );
+                    DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         }
     }
 
-    /**
-     * Close connection safely
-     */
+    /** Close connection safely */
     private void closeConnection(Connection conn) {
         if (conn != null) {
             try {

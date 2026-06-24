@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.cache.jedis.cache;
 
-import  io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
+import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
 import lombok.Getter;
 import lombok.Setter;
 import redis.clients.jedis.Jedis;

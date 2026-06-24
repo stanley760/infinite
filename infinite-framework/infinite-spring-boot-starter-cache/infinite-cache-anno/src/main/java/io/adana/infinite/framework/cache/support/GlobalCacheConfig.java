@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.cache.support;
 
 import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
+import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.Map;
 
 /**
  * @author stanley
@@ -19,14 +18,11 @@ public class GlobalCacheConfig<T extends CacheBuilder<T>> {
     private String[] hiddenPackages;
     protected int statIntervalMinutes;
 
-
     private boolean penetrationProtect = false;
     private boolean enableMethodCache = true;
 
     private Map<String, CacheBuilder<T>> localCacheBuilders;
     private Map<String, CacheBuilder<T>> remoteCacheBuilders;
 
-    public GlobalCacheConfig() {
-    }
-
+    public GlobalCacheConfig() {}
 }

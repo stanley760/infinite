@@ -5,9 +5,8 @@ import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author sakura
@@ -29,7 +28,7 @@ public class UnzipRequestWrapper extends HttpServletRequestWrapper {
     public UnzipRequestWrapper(HttpServletRequest request) throws IOException {
         super(request);
         try (BufferedInputStream bis = new BufferedInputStream(request.getInputStream());
-             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[1024];
             int length;
 

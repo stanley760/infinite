@@ -10,16 +10,15 @@ import io.adana.infinite.framework.cache.lettuce.manager.LettuceRedisConnectionM
 import io.lettuce.core.AbstractRedisClient;
 import io.lettuce.core.api.StatefulConnection;
 import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2026/01/05 15:25
- **/
+ */
 @Slf4j
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class LettuceRedisCacheBuilder extends ExternalCacheBuilder<LettuceRedisCacheBuilder> {
@@ -34,7 +33,8 @@ public class LettuceRedisCacheBuilder extends ExternalCacheBuilder<LettuceRedisC
 
     @Override
     public <K, V> LettuceRedisCacheConfig<K, V> getConfig() {
-        return Optional.ofNullable((LettuceRedisCacheConfig<K, V>) this.config).orElseGet(LettuceRedisCacheConfig::new);
+        return Optional.ofNullable((LettuceRedisCacheConfig<K, V>) this.config)
+                .orElseGet(LettuceRedisCacheConfig::new);
     }
 
     @Override
@@ -66,7 +66,8 @@ public class LettuceRedisCacheBuilder extends ExternalCacheBuilder<LettuceRedisC
         this.<K, V>getConfig().setConnection(connection);
     }
 
-    public <K, V> LettuceRedisCacheBuilder pubSubConnection(StatefulRedisPubSubConnection<K, V> connection) {
+    public <K, V> LettuceRedisCacheBuilder pubSubConnection(
+            StatefulRedisPubSubConnection<K, V> connection) {
         this.<K, V>getConfig().setPubSubConnection(connection);
         return self();
     }

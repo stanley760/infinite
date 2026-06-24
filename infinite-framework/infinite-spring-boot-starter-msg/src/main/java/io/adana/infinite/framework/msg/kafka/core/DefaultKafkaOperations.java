@@ -3,14 +3,6 @@ package io.adana.infinite.framework.msg.kafka.core;
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.framework.msg.common.BaseMessage;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.kafka.clients.producer.ProducerRecord;
-import org.apache.kafka.common.header.internals.RecordHeader;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +10,13 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.header.internals.RecordHeader;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 /**
  * @author stanley
@@ -28,8 +27,9 @@ public class DefaultKafkaOperations implements KafkaOperations {
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private final KafkaDestinationResolver destinationResolver;
 
-    public DefaultKafkaOperations(KafkaTemplate<String, Object> kafkaTemplate,
-                                  KafkaDestinationResolver destinationResolver) {
+    public DefaultKafkaOperations(
+            KafkaTemplate<String, Object> kafkaTemplate,
+            KafkaDestinationResolver destinationResolver) {
         this.kafkaTemplate = kafkaTemplate;
         this.destinationResolver = destinationResolver;
     }
@@ -53,7 +53,8 @@ public class DefaultKafkaOperations implements KafkaOperations {
         try {
             return sendRecord(request).get(request.getTimeout().toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
-            throw new IllegalStateException("Kafka sync send failed, topic=" + request.getTopic(), e);
+            throw new IllegalStateException(
+                    "Kafka sync send failed, topic=" + request.getTopic(), e);
         }
     }
 
@@ -64,19 +65,23 @@ public class DefaultKafkaOperations implements KafkaOperations {
     }
 
     private void sendOneWay(KafkaSendRequest request) {
-        sendRecord(request).whenComplete((result, ex) -> {
-            if (ex != null) {
-                log.warn("Kafka oneway send failed, topic={}, key={}", request.getTopic(), request.getKey(), ex);
-            }
-        });
+        sendRecord(request)
+                .whenComplete(
+                        (result, ex) -> {
+                            if (ex != null) {
+                                log.warn(
+                                        "Kafka oneway send failed, topic={}, key={}",
+                                        request.getTopic(),
+                                        request.getKey(),
+                                        ex);
+                            }
+                        });
     }
 
     /**
      * 真正的 Kafka 批量发送 - 使用原生批量 API
-     * <p>
-     * Kafka 的批量发送是将多个 ProducerRecord 一次性发送给 broker,
-     * 由 Kafka 客户端内部进行 batching,提高网络效率和吞吐量
-     * </p>
+     *
+     * <p>Kafka 的批量发送是将多个 ProducerRecord 一次性发送给 broker, 由 Kafka 客户端内部进行 batching,提高网络效率和吞吐量
      */
     private List<SendResult<String, Object>> sendBatchNative(KafkaSendRequest request) {
         if (CollectionUtils.isEmpty(request.getPayloads())) {
@@ -95,48 +100,57 @@ public class DefaultKafkaOperations implements KafkaOperations {
         // 注意: Spring Kafka 的 KafkaTemplate 没有直接的批量 API
         // 但通过配置 batch.size 和 linger.ms,Kafka 客户端会自动 batching
         // 这里我们并行发送所有 record,利用 Kafka 客户端的 batching 机制
-        List<CompletableFuture<SendResult<String, Object>>> futures = records.stream()
-                .map(kafkaTemplate::send)
-                .toList();
+        List<CompletableFuture<SendResult<String, Object>>> futures =
+                records.stream().map(kafkaTemplate::send).toList();
 
         // 等待所有发送完成
         return futures.stream()
-                .map(future -> {
-                    try {
-                        return future.get(request.getTimeout().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
-                    } catch (Exception e) {
-                        throw new IllegalStateException("Kafka batch send failed", e);
-                    }
-                })
+                .map(
+                        future -> {
+                            try {
+                                return future.get(
+                                        request.getTimeout().toMillis(),
+                                        java.util.concurrent.TimeUnit.MILLISECONDS);
+                            } catch (Exception e) {
+                                throw new IllegalStateException("Kafka batch send failed", e);
+                            }
+                        })
                 .toList();
     }
 
     private CompletableFuture<SendResult<String, Object>> sendRecord(KafkaSendRequest request) {
-        ProducerRecord<String, Object> record = buildRecord(request, request.getPayload(), request.getKey());
+        ProducerRecord<String, Object> record =
+                buildRecord(request, request.getPayload(), request.getKey());
         return kafkaTemplate.send(record);
     }
 
     /**
      * Kafka 事务发送 - 保证与数据库操作的原子性
-     * <p>
-     * 需要在 Spring 事务上下文中调用,通常配合 @Transactional 使用。
-     * Kafka 事务保证消息发送和数据库操作要么都成功,要么都失败。
-     * </p>
+     *
+     * <p>需要在 Spring 事务上下文中调用,通常配合 @Transactional 使用。 Kafka 事务保证消息发送和数据库操作要么都成功,要么都失败。
      */
     private SendResult<String, Object> sendTransactional(KafkaSendRequest request) {
         // 检查是否在事务上下文中
-        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
-            log.warn("Kafka transactional send called outside of transaction context. " +
-                    "Consider adding @Transactional annotation.");
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager
+                .isSynchronizationActive()) {
+            log.warn(
+                    "Kafka transactional send called outside of transaction context. "
+                            + "Consider adding @Transactional annotation.");
         }
 
-        ProducerRecord<String, Object> record = buildRecord(request, request.getPayload(), request.getKey());
+        ProducerRecord<String, Object> record =
+                buildRecord(request, request.getPayload(), request.getKey());
 
         try {
             // 在事务中发送,KafkaTemplate 会自动参与 Spring 事务
-            return kafkaTemplate.send(record).get(request.getTimeout().toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+            return kafkaTemplate
+                    .send(record)
+                    .get(
+                            request.getTimeout().toMillis(),
+                            java.util.concurrent.TimeUnit.MILLISECONDS);
         } catch (Exception e) {
-            throw new IllegalStateException("Kafka transactional send failed, topic=" + request.getTopic(), e);
+            throw new IllegalStateException(
+                    "Kafka transactional send failed, topic=" + request.getTopic(), e);
         }
     }
 
@@ -145,23 +159,19 @@ public class DefaultKafkaOperations implements KafkaOperations {
         return buildRecord(request, payload, key);
     }
 
-    /**
-     * 构建 ProducerRecord,支持显式指定 key
-     */
-    private ProducerRecord<String, Object> buildRecord(KafkaSendRequest request, Object payload, String key) {
+    /** 构建 ProducerRecord,支持显式指定 key */
+    private ProducerRecord<String, Object> buildRecord(
+            KafkaSendRequest request, Object payload, String key) {
         String topic = destinationResolver.topic(request.getTopic());
-        ProducerRecord<String, Object> record = new ProducerRecord<>(
-                topic,
-                request.getPartition(),
-                request.getTimestamp(),
-                key,
-                payload
-        );
+        ProducerRecord<String, Object> record =
+                new ProducerRecord<>(
+                        topic, request.getPartition(), request.getTimestamp(), key, payload);
         addHeaders(record, payload, request.getHeaders());
         return record;
     }
 
-    private void addHeaders(ProducerRecord<String, Object> record, Object payload, Map<String, String> headers) {
+    private void addHeaders(
+            ProducerRecord<String, Object> record, Object payload, Map<String, String> headers) {
         String traceId = null;
         if (payload instanceof BaseMessage baseKafkaMessage) {
             traceId = baseKafkaMessage.getTraceId();
@@ -218,11 +228,16 @@ public class DefaultKafkaOperations implements KafkaOperations {
         }
         return (result, ex) -> {
             if (ex != null) {
-                log.error("Kafka async send failed, topic={}, key={}", request.getTopic(), request.getKey(), ex);
+                log.error(
+                        "Kafka async send failed, topic={}, key={}",
+                        request.getTopic(),
+                        request.getKey(),
+                        ex);
                 return;
             }
             if (result != null && result.getRecordMetadata() != null) {
-                log.debug("Kafka async send success, topic={}, partition={}, offset={}",
+                log.debug(
+                        "Kafka async send success, topic={}, partition={}, offset={}",
                         result.getRecordMetadata().topic(),
                         result.getRecordMetadata().partition(),
                         result.getRecordMetadata().offset());

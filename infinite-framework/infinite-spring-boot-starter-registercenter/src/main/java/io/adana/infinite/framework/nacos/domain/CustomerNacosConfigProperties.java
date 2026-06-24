@@ -4,15 +4,14 @@ import io.adana.infinite.framework.nacos.enums.ConfigEnv;
 import io.adana.infinite.framework.nacos.enums.EnvironmentEnum;
 import io.adana.infinite.framework.nacos.factory.CustomerNacosFactory;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * 自定义 Nacos 配置属性，支持共享配置和扩展配置。
@@ -64,9 +63,7 @@ public class CustomerNacosConfigProperties {
 
     private CustomerNacosConfigService configService;
 
-    /**
-     * 支持通过 String 设置（兼容 @Value 注入和 EnvironmentPostProcessor 手动赋值）
-     */
+    /** 支持通过 String 设置（兼容 @Value 注入和 EnvironmentPostProcessor 手动赋值） */
     public void setEnv(String env) {
         if (StringUtils.isNotBlank(env)) {
             try {
@@ -82,21 +79,22 @@ public class CustomerNacosConfigProperties {
         this.env = env;
     }
 
-    /**
-     * 根据环境初始化共享配置和扩展配置
-     */
+    /** 根据环境初始化共享配置和扩展配置 */
     public void envConfigInit() {
         if (this.env != null) {
             // 加载扩展配置
-            List<Config> extConfigList = assembleExtraConfigs(this.extConfigs, ConfigEnv::getExtendConfig);
+            List<Config> extConfigList =
+                    assembleExtraConfigs(this.extConfigs, ConfigEnv::getExtendConfig);
             this.setExtConfigs(extConfigList);
             // 加载共享配置
-            List<Config> sharedConfigList = assembleExtraConfigs(this.sharedConfigs, ConfigEnv::getSharedConfig);
+            List<Config> sharedConfigList =
+                    assembleExtraConfigs(this.sharedConfigs, ConfigEnv::getSharedConfig);
             this.setSharedConfigs(sharedConfigList);
         }
     }
 
-    private List<Config> assembleExtraConfigs(List<Config> configs, Function<ConfigEnv, Config> mapper) {
+    private List<Config> assembleExtraConfigs(
+            List<Config> configs, Function<ConfigEnv, Config> mapper) {
         Map<String, Config> configMap = new LinkedHashMap<>(16);
 
         if (configs != null) {
@@ -106,16 +104,21 @@ public class CustomerNacosConfigProperties {
         }
 
         if (this.env != null) {
-            List<Config> newConfigs = Arrays.stream(this.env.getConfigs())
-                    .map(mapper)
-                    .filter(Objects::nonNull)
-                    .filter(ls -> StringUtils.isNotBlank(ls.getDataId()))
-                    .collect(Collectors.toList());
-            newConfigs.forEach(ls -> {
-                String namespaceConfig = ls.getNamespace();
-                namespaceConfig = StringUtils.isBlank(namespaceConfig) ? getNamespace() : namespaceConfig;
-                ls.namespace(namespaceConfig);
-            });
+            List<Config> newConfigs =
+                    Arrays.stream(this.env.getConfigs())
+                            .map(mapper)
+                            .filter(Objects::nonNull)
+                            .filter(ls -> StringUtils.isNotBlank(ls.getDataId()))
+                            .collect(Collectors.toList());
+            newConfigs.forEach(
+                    ls -> {
+                        String namespaceConfig = ls.getNamespace();
+                        namespaceConfig =
+                                StringUtils.isBlank(namespaceConfig)
+                                        ? getNamespace()
+                                        : namespaceConfig;
+                        ls.namespace(namespaceConfig);
+                    });
 
             configs.addAll(newConfigs);
         }
@@ -170,8 +173,11 @@ public class CustomerNacosConfigProperties {
                 }
             }
             // endpoint 为空时不设置，Nacos Client 会使用 serverAddr
-            log.info("[NacosExtraConfig] Creating ConfigService with properties: serverAddr={}, namespace={}, username={}",
-                    this.serverAddr, this.namespace, this.username);
+            log.info(
+                    "[NacosExtraConfig] Creating ConfigService with properties: serverAddr={}, namespace={}, username={}",
+                    this.serverAddr,
+                    this.namespace,
+                    this.username);
 
             try {
                 this.configService = CustomerNacosFactory.createNacosConfigService(properties);

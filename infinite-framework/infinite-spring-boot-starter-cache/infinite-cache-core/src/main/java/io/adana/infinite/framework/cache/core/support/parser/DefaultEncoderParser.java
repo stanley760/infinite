@@ -10,7 +10,6 @@ import io.adana.infinite.framework.cache.core.support.kryo.KryoValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo.KryoValueEncoder;
 import io.adana.infinite.framework.cache.core.support.kryo5.Kryo5ValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo5.Kryo5ValueEncoder;
-
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +20,7 @@ import java.util.function.Function;
  * @version v1.0
  * @description default encoder
  * @date 2025/06/14 22:52
- **/
+ */
 public class DefaultEncoderParser implements EncoderParser {
 
     protected static Map<String, String> parseQueryParameters(String query) {

@@ -1,6 +1,9 @@
 package io.adana.infinite.gateway.context;
 
 import com.alibaba.nacos.common.utils.JacksonUtils;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cloud.gateway.event.RefreshRoutesEvent;
@@ -10,10 +13,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
-
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -42,12 +41,14 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
 
         try {
             log.debug("保存路由: id={}, uri={}", definition.getId(), definition.getUri());
-            definitionRepository.save(Mono.just(definition))
-                    .doAfterTerminate(() -> {
-                        this.eventPublisher.publishEvent(new RefreshRoutesEvent(this));
-                        routeVersionMap.put(definition.getId(), System.currentTimeMillis());
-                        log.debug("路由保存成功: {}", definition.getId());
-                    })
+            definitionRepository
+                    .save(Mono.just(definition))
+                    .doAfterTerminate(
+                            () -> {
+                                this.eventPublisher.publishEvent(new RefreshRoutesEvent(this));
+                                routeVersionMap.put(definition.getId(), System.currentTimeMillis());
+                                log.debug("路由保存成功: {}", definition.getId());
+                            })
                     .subscribe();
             return true;
         } catch (Exception e) {
@@ -64,13 +65,15 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
 
         try {
             log.debug("删除路由: id={}", id);
-            definitionRepository.delete(Mono.just(id))
+            definitionRepository
+                    .delete(Mono.just(id))
                     .doOnError(err -> log.error("删除路由失败: id={}", id, err))
-                    .doAfterTerminate(() -> {
-                        this.eventPublisher.publishEvent(new RefreshRoutesEvent(this));
-                        routeVersionMap.remove(id);
-                        log.debug("路由删除成功: {}", id);
-                    })
+                    .doAfterTerminate(
+                            () -> {
+                                this.eventPublisher.publishEvent(new RefreshRoutesEvent(this));
+                                routeVersionMap.remove(id);
+                                log.debug("路由删除成功: {}", id);
+                            })
                     .subscribe();
             return true;
         } catch (Exception e) {
@@ -89,32 +92,42 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
         long startTime = System.currentTimeMillis();
 
         try {
-            Set<String> newRouteIds = definitions.stream()
-                    .map(RouteDefinition::getId)
-                    .filter(StringUtils::isNotBlank)
-                    .collect(Collectors.toSet());
+            Set<String> newRouteIds =
+                    definitions.stream()
+                            .map(RouteDefinition::getId)
+                            .filter(StringUtils::isNotBlank)
+                            .collect(Collectors.toSet());
 
             List<String> toDelete = new ArrayList<>();
             List<RouteDefinition> toAdd = new ArrayList<>();
             List<RouteDefinition> toUpdate = new ArrayList<>();
 
-            definitionRepository.getRouteDefinitions()
-                    .filter(item -> !StringUtils.startsWith(item.getId(), "ReactiveCompositeDiscoveryClient_"))
-                    .doOnNext(routeDefinition -> {
-                        String id = routeDefinition.getId();
-                        if (!newRouteIds.contains(id)) {
-                            toDelete.add(id);
-                        }
-                    })
+            definitionRepository
+                    .getRouteDefinitions()
+                    .filter(
+                            item ->
+                                    !StringUtils.startsWith(
+                                            item.getId(), "ReactiveCompositeDiscoveryClient_"))
+                    .doOnNext(
+                            routeDefinition -> {
+                                String id = routeDefinition.getId();
+                                if (!newRouteIds.contains(id)) {
+                                    toDelete.add(id);
+                                }
+                            })
                     .subscribe();
 
             Map<String, RouteDefinition> existingRoutes = new HashMap<>();
-            definitionRepository.getRouteDefinitions()
-                    .doOnNext(routeDefinition -> {
-                        if (!StringUtils.startsWith(routeDefinition.getId(), "ReactiveCompositeDiscoveryClient_")) {
-                            existingRoutes.put(routeDefinition.getId(), routeDefinition);
-                        }
-                    })
+            definitionRepository
+                    .getRouteDefinitions()
+                    .doOnNext(
+                            routeDefinition -> {
+                                if (!StringUtils.startsWith(
+                                        routeDefinition.getId(),
+                                        "ReactiveCompositeDiscoveryClient_")) {
+                                    existingRoutes.put(routeDefinition.getId(), routeDefinition);
+                                }
+                            })
                     .subscribe();
 
             for (RouteDefinition newRoute : definitions) {
@@ -128,8 +141,11 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
                 }
             }
 
-            log.info("路由变更统计 - 删除: {}, 新增: {}, 修改: {}",
-                    toDelete.size(), toAdd.size(), toUpdate.size());
+            log.info(
+                    "路由变更统计 - 删除: {}, 新增: {}, 修改: {}",
+                    toDelete.size(),
+                    toAdd.size(),
+                    toUpdate.size());
 
             for (String id : toDelete) {
                 deleteRoute(id);

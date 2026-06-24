@@ -5,17 +5,16 @@ import io.adana.infinite.framework.cache.core.builder.EmbeddedCacheBuilder;
 import io.adana.infinite.framework.cache.core.condition.CaffeineCondition;
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import java.util.List;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * @author stanley
  * @version v1.0
  * @description caffeine autoConfiguration class
  * @date 2025/05/07 10:57
- **/
+ */
 @Component
 @Conditional(CaffeineCondition.class)
 public class CaffeineAutoConfiguration extends EmbeddedCacheAutoInitialize {

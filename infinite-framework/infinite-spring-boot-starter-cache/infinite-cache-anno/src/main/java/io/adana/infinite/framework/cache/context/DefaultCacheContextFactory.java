@@ -1,7 +1,5 @@
 package io.adana.infinite.framework.cache.context;
 
-import io.adana.infinite.framework.cache.context.CacheInvokeContext;
-
 /**
  * @author ywb
  * @description:

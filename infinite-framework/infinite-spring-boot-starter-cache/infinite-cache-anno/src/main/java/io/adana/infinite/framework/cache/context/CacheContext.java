@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.cache.context;
 
 import io.adana.infinite.framework.cache.config.ConfigMap;
-import io.adana.infinite.framework.cache.support.ConfigProvider;
 import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
 import io.adana.infinite.framework.cache.resolver.DefaultCacheResolver;
+import io.adana.infinite.framework.cache.support.ConfigProvider;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,7 +27,8 @@ public class CacheContext<K, V> {
         this.cacheContextFactory = new DefaultCacheContextFactory<>();
     }
 
-    public CacheContext(CacheResolver<K, V> cacheResolver, CacheContextFactory<K, V> cacheContextFactory) {
+    public CacheContext(
+            CacheResolver<K, V> cacheResolver, CacheContextFactory<K, V> cacheContextFactory) {
         this.cacheResolver = cacheResolver;
         this.cacheContextFactory = cacheContextFactory;
     }

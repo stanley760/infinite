@@ -3,10 +3,9 @@ package io.adana.infinite.framework.cache.core.support.embedded;
 import io.adana.infinite.framework.cache.core.domain.response.CacheRespCode;
 import io.adana.infinite.framework.cache.core.domain.response.CacheValueHolder;
 import io.adana.infinite.framework.cache.core.util.Cleaner;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author ywb
@@ -39,8 +38,6 @@ public class LinkedHashMapCache<K, V> extends AbstractEmbeddedCache<K, V> {
         throw new IllegalArgumentException(clazz.getName());
     }
 
-
-
     public void cleanExpiredEntry() {
         lock.lock();
         long t = System.currentTimeMillis();
@@ -54,7 +51,10 @@ public class LinkedHashMapCache<K, V> extends AbstractEmbeddedCache<K, V> {
                         h = (CacheValueHolder) value;
                     } catch (ClassCastException e) {
                         // assert false
-                        log.error("value of key {} is not a CacheValueHolder. type={}", en.getKey(), value.getClass());
+                        log.error(
+                                "value of key {} is not a CacheValueHolder. type={}",
+                                en.getKey(),
+                                value.getClass());
                         it.remove();
                         continue;
                     }

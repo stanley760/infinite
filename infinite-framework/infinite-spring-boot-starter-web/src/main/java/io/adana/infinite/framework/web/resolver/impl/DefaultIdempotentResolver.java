@@ -4,10 +4,9 @@ import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.encrypted.Md5Util;
 import io.adana.infinite.framework.web.annotation.Idempotent;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
-import org.aspectj.lang.JoinPoint;
-
 import java.util.Arrays;
 import java.util.stream.Collectors;
+import org.aspectj.lang.JoinPoint;
 
 /**
  * @author ywb
@@ -17,18 +16,20 @@ import java.util.stream.Collectors;
  */
 public class DefaultIdempotentResolver implements IdempotentResolver {
 
-
     /**
      * using the encrypted data of method and arguements to calculate
      *
-     * @param joinPoint  AOP aspector
+     * @param joinPoint AOP aspector
      * @param idempotent the annotation of idempotence
      * @return {@link java.lang.String }
      */
     @Override
     public String resolve(JoinPoint joinPoint, Idempotent idempotent) {
         String methodName = joinPoint.getSignature().toString();
-        String argStr = Arrays.stream(joinPoint.getArgs()).map(Object::toString).collect(Collectors.joining(SymbolConstant.SYMBOL_COMMAS));
+        String argStr =
+                Arrays.stream(joinPoint.getArgs())
+                        .map(Object::toString)
+                        .collect(Collectors.joining(SymbolConstant.SYMBOL_COMMAS));
         // avoid that the key is too long
         return Md5Util.encodeBase64ByMd5(methodName + argStr);
     }

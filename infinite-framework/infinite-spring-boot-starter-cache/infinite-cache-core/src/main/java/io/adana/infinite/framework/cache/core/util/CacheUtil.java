@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.function.CacheLoader;
 import io.adana.infinite.framework.cache.core.support.AbstractCache;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.ProxyCache;
-
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -28,8 +27,9 @@ public class CacheUtil {
         return (AbstractCache<K, V>) c;
     }
 
-    private record MonitoredCacheLoader<K, V>(Cache<K, V> cache, CacheLoader<K, V> delegate,
-                                              Consumer<CacheEvent<K, V>> eventConsumer) implements CacheLoader<K, V> {
+    private record MonitoredCacheLoader<K, V>(
+            Cache<K, V> cache, CacheLoader<K, V> delegate, Consumer<CacheEvent<K, V>> eventConsumer)
+            implements CacheLoader<K, V> {
 
         @Override
         public V load(K key) throws Throwable {
@@ -42,7 +42,8 @@ public class CacheUtil {
                 return value;
             } finally {
                 long costTime = (System.currentTimeMillis() - startTime);
-                CacheEvent<K, V> event = CacheEvent.createLoadEvent(cache, costTime, key, value, result);
+                CacheEvent<K, V> event =
+                        CacheEvent.createLoadEvent(cache, costTime, key, value, result);
                 eventConsumer.accept(event);
             }
         }
@@ -58,7 +59,8 @@ public class CacheUtil {
                 return map;
             } finally {
                 long costTime = System.currentTimeMillis() - startTime; // 转换为毫秒
-                CacheEvent<K, V> event = CacheEvent.createLoadAllEvent(cache, costTime, keys, map, resp);
+                CacheEvent<K, V> event =
+                        CacheEvent.createLoadAllEvent(cache, costTime, keys, map, resp);
                 eventConsumer.accept(event);
             }
         }
@@ -72,12 +74,13 @@ public class CacheUtil {
     private record FunctionCacheLoader<K, V>(Function<K, V> function) implements CacheLoader<K, V> {
 
         @Override
-            public V load(K key) throws Throwable {
-                return function.apply(key);
-            }
+        public V load(K key) throws Throwable {
+            return function.apply(key);
         }
+    }
 
-    public static <K, V> CacheLoader<K, V> createProxyLoader(Cache<K, V> cache, CacheLoader<K, V> loader, Consumer<CacheEvent<K, V>> eventConsumer) {
+    public static <K, V> CacheLoader<K, V> createProxyLoader(
+            Cache<K, V> cache, CacheLoader<K, V> loader, Consumer<CacheEvent<K, V>> eventConsumer) {
         Objects.requireNonNull(cache, "cache cannot be null");
         Objects.requireNonNull(loader, "loader cannot be null");
         Objects.requireNonNull(eventConsumer, "eventConsumer cannot be null");
@@ -90,8 +93,8 @@ public class CacheUtil {
         return new MonitoredCacheLoader<>(cache, loader, eventConsumer);
     }
 
-
-    public static <K, V> CacheLoader<K, V> createProxyLoader(Cache<K, V> cache, Function<K, V> loader, Consumer<CacheEvent<K, V>> eventConsumer) {
+    public static <K, V> CacheLoader<K, V> createProxyLoader(
+            Cache<K, V> cache, Function<K, V> loader, Consumer<CacheEvent<K, V>> eventConsumer) {
         Objects.requireNonNull(cache, "cache cannot be null");
         Objects.requireNonNull(loader, "loader cannot be null");
         Objects.requireNonNull(eventConsumer, "eventConsumer cannot be null");

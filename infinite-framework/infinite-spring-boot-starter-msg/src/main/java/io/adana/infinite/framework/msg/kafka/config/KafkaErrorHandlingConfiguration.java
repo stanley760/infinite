@@ -23,24 +23,29 @@ public class KafkaErrorHandlingConfiguration {
     @Bean
     @ConditionalOnBean({KafkaTemplate.class, KafkaDestinationResolver.class})
     @ConditionalOnMissingBean
-    public CommonErrorHandler kafkaCommonErrorHandler(KafkaEnhanceProperties properties,
-                                                      KafkaTemplate<?, ?> kafkaTemplate) {
-        DefaultErrorHandler errorHandler = properties.getDlt().isEnabled()
-                ? new DefaultErrorHandler(deadLetterPublishingRecoverer(properties, kafkaTemplate),
-                backOff(properties.getRetry()))
-                : new DefaultErrorHandler(backOff(properties.getRetry()));
+    public CommonErrorHandler kafkaCommonErrorHandler(
+            KafkaEnhanceProperties properties, KafkaTemplate<?, ?> kafkaTemplate) {
+        DefaultErrorHandler errorHandler =
+                properties.getDlt().isEnabled()
+                        ? new DefaultErrorHandler(
+                                deadLetterPublishingRecoverer(properties, kafkaTemplate),
+                                backOff(properties.getRetry()))
+                        : new DefaultErrorHandler(backOff(properties.getRetry()));
         errorHandler.setCommitRecovered(properties.getDlt().isEnabled());
         return errorHandler;
     }
 
-    private DeadLetterPublishingRecoverer deadLetterPublishingRecoverer(KafkaEnhanceProperties properties,
-                                                                        KafkaTemplate<?, ?> kafkaTemplate) {
-        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate,
-                (record, exception) -> {
-                    String topic = record.topic() + properties.getDlt().getSuffix();
-                    int partition = properties.getDlt().isSamePartition() ? record.partition() : -1;
-                    return new TopicPartition(topic, partition);
-                });
+    private DeadLetterPublishingRecoverer deadLetterPublishingRecoverer(
+            KafkaEnhanceProperties properties, KafkaTemplate<?, ?> kafkaTemplate) {
+        DeadLetterPublishingRecoverer recoverer =
+                new DeadLetterPublishingRecoverer(
+                        kafkaTemplate,
+                        (record, exception) -> {
+                            String topic = record.topic() + properties.getDlt().getSuffix();
+                            int partition =
+                                    properties.getDlt().isSamePartition() ? record.partition() : -1;
+                            return new TopicPartition(topic, partition);
+                        });
         recoverer.setFailIfSendResultIsError(properties.getDlt().isFailIfSendResultIsError());
         return recoverer;
     }

@@ -20,7 +20,9 @@ public abstract class ApiRequestFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // 只过滤 API 请求的地址
         String apiUri = request.getRequestURI().substring(request.getContextPath().length());
-        return !StringUtils.startsWithAny(apiUri, webProperties.getAdminApi().getPrefix(), webProperties.getAppApi().getPrefix());
+        return !StringUtils.startsWithAny(
+                apiUri,
+                webProperties.getAdminApi().getPrefix(),
+                webProperties.getAppApi().getPrefix());
     }
-
 }

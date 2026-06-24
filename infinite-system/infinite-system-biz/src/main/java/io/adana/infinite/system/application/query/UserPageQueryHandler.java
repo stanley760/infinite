@@ -3,24 +3,22 @@ package io.adana.infinite.system.application.query;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.application.converter.UserResponseConverter;
+import io.adana.infinite.system.domain.po.UserEntity;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.infrastructure.converter.UserPOConverter;
-import io.adana.infinite.system.domain.po.UserEntity;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 /**
  * 用户分页查询处理器
- * <p>
- * CQRS查询端 - 处理用户分页查询
- * </p>
+ *
+ * <p>CQRS查询端 - 处理用户分页查询
  */
 @Slf4j
 @Component
@@ -41,8 +39,7 @@ public class UserPageQueryHandler {
         log.info("Querying user page with query: {}", query);
 
         // 构建查询条件
-        QueryWrapper queryWrapper = QueryWrapper.create()
-            .where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
 
         // 用户名模糊查询
         if (query.getUsername() != null && !query.getUsername().isEmpty()) {
@@ -82,17 +79,18 @@ public class UserPageQueryHandler {
         Page<UserEntity> result = userMapper.paginate(page, queryWrapper);
 
         // 转换为响应对象
-        List<UserResponse> responses = result.getRecords().stream()
-            .map(userPOConverter::toDomain)
-            .map(userResponseConverter::toResponse)
-            .collect(Collectors.toList());
+        List<UserResponse> responses =
+                result.getRecords().stream()
+                        .map(userPOConverter::toDomain)
+                        .map(userResponseConverter::toResponse)
+                        .collect(Collectors.toList());
 
         return UserPageResponse.builder()
-            .pageNum((int) result.getPageNumber())
-            .pageSize((int) result.getPageSize())
-            .total(result.getTotalRow())
-            .pages((int) result.getTotalPage())
-            .records(responses)
-            .build();
+                .pageNum((int) result.getPageNumber())
+                .pageSize((int) result.getPageSize())
+                .total(result.getTotalRow())
+                .pages((int) result.getTotalPage())
+                .records(responses)
+                .build();
     }
 }

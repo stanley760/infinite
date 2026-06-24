@@ -1,28 +1,23 @@
 package io.adana.infinite.framework.rpc.manager;
 
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.annotation.PreDestroy;
 import java.util.concurrent.atomic.AtomicInteger;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Dubbo 优雅停机管理器
- * <p>
- * 在 Spring 容器关闭时（{@code @PreDestroy}），先下线所有 Dubbo 服务，
- * 再等待在途请求完成，最后才允许进程退出。
- * </p>
- * <p>
- * 停机流程：
+ *
+ * <p>在 Spring 容器关闭时（{@code @PreDestroy}），先下线所有 Dubbo 服务， 再等待在途请求完成，最后才允许进程退出。
+ *
+ * <p>停机流程：
+ *
  * <ol>
- *   <li>收到关闭信号 → 下线所有 Dubbo 服务（拒绝新请求）</li>
- *   <li>等待在途请求完成（轮询 inFlightCounter 直至为 0 或超时）</li>
- *   <li>超时后强制退出</li>
+ *   <li>收到关闭信号 → 下线所有 Dubbo 服务（拒绝新请求）
+ *   <li>等待在途请求完成（轮询 inFlightCounter 直至为 0 或超时）
+ *   <li>超时后强制退出
  * </ol>
- * </p>
- * <p>
- * 配合 K8s 的 {@code terminationGracePeriodSeconds} 和
- * {@code preStop} 钩子使用，可实现零丢包滚动发布。
- * </p>
+ *
+ * <p>配合 K8s 的 {@code terminationGracePeriodSeconds} 和 {@code preStop} 钩子使用，可实现零丢包滚动发布。
  *
  * @author stanley
  */
@@ -40,38 +35,31 @@ public class DubboGracefulShutdownManager {
 
     private final DubboServiceLifecycleManager lifecycleManager;
 
-    public DubboGracefulShutdownManager(DubboServiceLifecycleManager lifecycleManager,
-                                         long shutdownTimeoutMs) {
+    public DubboGracefulShutdownManager(
+            DubboServiceLifecycleManager lifecycleManager, long shutdownTimeoutMs) {
         this.lifecycleManager = lifecycleManager;
         this.shutdownTimeoutMs = shutdownTimeoutMs;
     }
 
-    /**
-     * 在途请求进入时调用
-     */
+    /** 在途请求进入时调用 */
     public void onRequestStart() {
         inFlightCounter.incrementAndGet();
     }
 
-    /**
-     * 在途请求完成时调用
-     */
+    /** 在途请求完成时调用 */
     public void onRequestEnd() {
         inFlightCounter.decrementAndGet();
     }
 
-    /**
-     * 获取当前在途请求数
-     */
+    /** 获取当前在途请求数 */
     public int getInFlightCount() {
         return inFlightCounter.get();
     }
 
     /**
      * 优雅停机入口
-     * <p>
-     * 由 Spring {@code @PreDestroy} 触发，确保在 Spring 容器关闭前执行。
-     * </p>
+     *
+     * <p>由 Spring {@code @PreDestroy} 触发，确保在 Spring 容器关闭前执行。
      */
     @PreDestroy
     public void gracefulShutdown() {
@@ -89,7 +77,9 @@ public class DubboGracefulShutdownManager {
         long deadline = System.currentTimeMillis() + shutdownTimeoutMs;
         int remaining = inFlightCounter.get();
         while (remaining > 0 && System.currentTimeMillis() < deadline) {
-            log.info("[GracefulShutdown] Waiting for {} in-flight requests to complete...", remaining);
+            log.info(
+                    "[GracefulShutdown] Waiting for {} in-flight requests to complete...",
+                    remaining);
             try {
                 Thread.sleep(POLL_INTERVAL_MS);
             } catch (InterruptedException e) {
@@ -100,8 +90,10 @@ public class DubboGracefulShutdownManager {
         }
 
         if (remaining > 0) {
-            log.warn("[GracefulShutdown] Timeout! {} in-flight requests still pending after {}ms. Forcing shutdown.",
-                    remaining, shutdownTimeoutMs);
+            log.warn(
+                    "[GracefulShutdown] Timeout! {} in-flight requests still pending after {}ms. Forcing shutdown.",
+                    remaining,
+                    shutdownTimeoutMs);
         } else {
             log.info("[GracefulShutdown] All in-flight requests completed. Safe to shutdown.");
         }

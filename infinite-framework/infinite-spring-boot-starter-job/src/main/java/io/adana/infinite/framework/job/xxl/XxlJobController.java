@@ -13,14 +13,13 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.CommonUtil;
 import io.adana.infinite.framework.common.utils.IpUtil;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * @author ywb
@@ -37,23 +36,22 @@ public class XxlJobController extends InfiniteCommonController<Void> {
 
     private final XxlJobProperties xxlJobProperty;
 
-
     @GetMapping("/handle/{name}/{params}")
-    public BaseResponse<Void> handleExcetor(@PathVariable("name") String name,@PathVariable("params") String params) {
-        String adminClientAddressUrl = "http://"+ IpUtil.getIp() + ":" + xxlJobProperty.getPort();
+    public BaseResponse<Void> handleExcetor(
+            @PathVariable("name") String name, @PathVariable("params") String params) {
+        String adminClientAddressUrl = "http://" + IpUtil.getIp() + ":" + xxlJobProperty.getPort();
         String accessToken = xxlJobProperty.getAccessToken();
         ExecutorBiz executorBiz = new ExecutorBizClient(adminClientAddressUrl, accessToken);
         ReturnT<String> retval = executorBiz.run(getTriggerParam(name, params));
         log.info("retval:{}", JSON.toJSONString(retval));
         // 200 表示正常、其他失败
-        if(retval.getCode() == 200){
-           return success();
+        if (retval.getCode() == 200) {
+            return success();
         }
         return error(retval.getMsg());
     }
 
-
-    private TriggerParam getTriggerParam(String name, String params){
+    private TriggerParam getTriggerParam(String name, String params) {
         TriggerParam triggerParam = new TriggerParam();
         String uuid = CommonUtil.getUuid();
         int id = Hashing.murmur3_32_fixed().hashString(uuid, StandardCharsets.UTF_8).asInt();
@@ -76,6 +74,5 @@ public class XxlJobController extends InfiniteCommonController<Void> {
         // 本次调度日志时间
         triggerParam.setLogDateTime(System.currentTimeMillis());
         return triggerParam;
-
     }
 }

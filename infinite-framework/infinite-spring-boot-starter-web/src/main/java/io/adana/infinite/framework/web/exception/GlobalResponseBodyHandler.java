@@ -11,10 +11,9 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 /**
- * 全局响应结果（ResponseBody）处理器
- * GlobalResponseBodyHandler 本质上是 AOP，它不应该改变 Controller 返回的数据结构
- * 目前，GlobalResponseBodyHandler 的主要作用是，记录 Controller 的返回结果，
- * 方便 {@link  io.adana.infinite.framework.web.filters.ApiAccessLogFilter} 记录访问日志
+ * 全局响应结果（ResponseBody）处理器 GlobalResponseBodyHandler 本质上是 AOP，它不应该改变 Controller 返回的数据结构
+ * 目前，GlobalResponseBodyHandler 的主要作用是，记录 Controller 的返回结果， 方便 {@link
+ * io.adana.infinite.framework.web.filters.ApiAccessLogFilter} 记录访问日志
  *
  * @author ss
  */
@@ -33,11 +32,16 @@ public class GlobalResponseBodyHandler implements ResponseBodyAdvice<Object> {
 
     @Override
     @SuppressWarnings("NullableProblems") // 避免 IDEA 警告
-    public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType, Class selectedConverterType,
-                                  ServerHttpRequest request, ServerHttpResponse response) {
+    public Object beforeBodyWrite(
+            Object body,
+            MethodParameter returnType,
+            MediaType selectedContentType,
+            Class selectedConverterType,
+            ServerHttpRequest request,
+            ServerHttpResponse response) {
         // 记录 Controller 结果
-        WebFrameworkUtil.setBaseResponse(((ServletServerHttpRequest) request).getServletRequest(), (BaseResponse<?>) body);
+        WebFrameworkUtil.setBaseResponse(
+                ((ServletServerHttpRequest) request).getServletRequest(), (BaseResponse<?>) body);
         return body;
     }
-
 }

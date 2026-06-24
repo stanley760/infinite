@@ -6,12 +6,11 @@ import io.adana.infinite.framework.cache.context.CacheInvokeContext;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
 import io.adana.infinite.framework.cache.util.ExpressionUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -33,13 +32,15 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         Object result = context.getInvoker().invoke();
         context.setResult(result);
 
-        CacheUpdateAnnotationConfig<K, V> config = context.getCacheInvokeConfig().getUpdateAnnoConfig();
+        CacheUpdateAnnotationConfig<K, V> config =
+                context.getCacheInvokeConfig().getUpdateAnnoConfig();
         updateCache(context, config);
 
         return result;
     }
 
-    private void updateCache(CacheInvokeContext<K, V> context, CacheUpdateAnnotationConfig<K, V> config) {
+    private void updateCache(
+            CacheInvokeContext<K, V> context, CacheUpdateAnnotationConfig<K, V> config) {
         Cache<K, V> cache = cacheResolver.resolveCache(context, config);
         if (cache == null) {
             return;
@@ -63,7 +64,8 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         }
     }
 
-    private void updateMultipleEntries(Cache<K, V> cache, Object key, Object value, CacheUpdateAnnotationConfig<K, V> config) {
+    private void updateMultipleEntries(
+            Cache<K, V> cache, Object key, Object value, CacheUpdateAnnotationConfig<K, V> config) {
         if (value == null) {
             return;
         }
@@ -72,12 +74,16 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         Iterable<?> valueIterable = toIterable(value);
 
         if (keyIterable == null) {
-            log.error("cache @CacheUpdate key is not instance of Iterable or array: {}", config.getDefineMethod());
+            log.error(
+                    "cache @CacheUpdate key is not instance of Iterable or array: {}",
+                    config.getDefineMethod());
             return;
         }
 
         if (valueIterable == null) {
-            log.error("cache @CacheUpdate value is not instance of Iterable or array: {}", config.getDefineMethod());
+            log.error(
+                    "cache @CacheUpdate value is not instance of Iterable or array: {}",
+                    config.getDefineMethod());
             return;
         }
 
@@ -88,7 +94,9 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         valueIterable.forEach(e -> valueList.add((V) e));
 
         if (keyList.size() != valueList.size()) {
-            log.error("cache @CacheUpdate key size not equals with value size: {}", config.getDefineMethod());
+            log.error(
+                    "cache @CacheUpdate key size not equals with value size: {}",
+                    config.getDefineMethod());
             return;
         }
 
@@ -98,8 +106,6 @@ public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         }
         cache.putAll(updateMap);
     }
-
-
 
     @Override
     public boolean supports(CacheInvokeConfig<K, V> config) {

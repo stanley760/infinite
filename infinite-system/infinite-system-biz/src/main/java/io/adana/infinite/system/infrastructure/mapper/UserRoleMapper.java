@@ -2,14 +2,11 @@ package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.domain.po.UserRoleEntity;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.List;
-
-/**
- * 用户角色关联Mapper接口
- */
+/** 用户角色关联Mapper接口 */
 @Mapper
 public interface UserRoleMapper extends BaseMapper<UserRoleEntity> {
 

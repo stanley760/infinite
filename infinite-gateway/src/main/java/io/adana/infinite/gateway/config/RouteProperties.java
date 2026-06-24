@@ -6,15 +6,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
-
 @Data
 @Component
 @ConfigurationProperties(prefix = "gateway.route")
 @Validated
 public class RouteProperties {
 
-    @NotBlank
-    private String nacosDataId = "gateway-routes";
+    @NotBlank private String nacosDataId = "gateway-routes";
 
     private String nacosGroup = "DEFAULT_GROUP";
 

@@ -22,9 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 用户创建命令处理器
- * <p>
- * CQRS命令端 - 处理用户创建命令
- * </p>
+ *
+ * <p>CQRS命令端 - 处理用户创建命令
  */
 @Slf4j
 @Component
@@ -52,15 +51,15 @@ public class UserCreateCommandHandler {
         String userNo = generateUserNo();
         // 2. 创建用户聚合根
         Username username = new Username(command.getUsername());
-        User user = userDomainService.createUser(
-            userIdObj,
-             userNo,
-            username,
-            command.getPassword(),
-            command.getNickName(),
-            command.getOperatorId(),
-            command.getOperatorName()
-        );
+        User user =
+                userDomainService.createUser(
+                        userIdObj,
+                        userNo,
+                        username,
+                        command.getPassword(),
+                        command.getNickName(),
+                        command.getOperatorId(),
+                        command.getOperatorName());
 
         assembleUserInfoValues(command, user);
 
@@ -76,16 +75,18 @@ public class UserCreateCommandHandler {
 
     private void assembleUserInfoValues(UserCreateCommand command, User user) {
         // 3. 设置额外信息
-        if (command.getGender() != null || command.getEmail() != null ||
-            command.getPhone() != null || command.getDetailAddress() != null) {
+        if (command.getGender() != null
+                || command.getEmail() != null
+                || command.getPhone() != null
+                || command.getDetailAddress() != null) {
             user.updateBasicInfo(
-                command.getNickName(), GenderEnum.fromCode(
-                    command.getGender() != null ? command.getGender().getCode() : 2),
-                new Email(command.getEmail()),
-                new Phone(command.getPhone()),
-                command.getDetailAddress(),
-                command.getOperatorId()
-            );
+                    command.getNickName(),
+                    GenderEnum.fromCode(
+                            command.getGender() != null ? command.getGender().getCode() : 2),
+                    new Email(command.getEmail()),
+                    new Phone(command.getPhone()),
+                    command.getDetailAddress(),
+                    command.getOperatorId());
         }
 
         // 4. 设置部门
@@ -99,9 +100,7 @@ public class UserCreateCommandHandler {
         }
     }
 
-    /**
-     * 生成用户ID
-     */
+    /** 生成用户ID */
     private Long generateUserId() {
         return Try.of(() -> distributedIdApi.getNextId("system_user_id"))
                 .map(response -> Long.valueOf(response.getData()))
@@ -109,9 +108,7 @@ public class UserCreateCommandHandler {
                 .getOrElseThrow(e -> new ServerException("生成分布式id服务发生异常错误", e));
     }
 
-    /**
-     * 生成用户编号
-     */
+    /** 生成用户编号 */
     private String generateUserNo() {
         return Try.of(() -> distributedIdApi.getNextId("N", "system_user_no"))
                 .map(BaseResponse::getData)

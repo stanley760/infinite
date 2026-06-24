@@ -16,5 +16,4 @@ import lombok.Setter;
 public class EmbeddedCacheConfig<K, V> extends CacheConfig<K, V> {
 
     private Integer limit = CacheConstant.DEFAULT_LOCAL_LIMIT;
-
 }

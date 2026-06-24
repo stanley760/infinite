@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.web.config.thread;
 
+import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Bean;
@@ -8,17 +10,12 @@ import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.ThreadPoolExecutor;
-
 /**
  * @author sakura
  * @version 1.0
  * @description
- * @date 2020/12/7 17:20
- * TODO 借鉴参考动态修改线程池参数来修改现有线程池配置
+ * @date 2020/12/7 17:20 TODO 借鉴参考动态修改线程池参数来修改现有线程池配置
  */
-
 @Configuration
 @EnableAsync
 @Slf4j
@@ -45,7 +42,6 @@ public class ThreadAsyncConfig implements AsyncConfigurer {
         executor.initialize();
         return executor;
     }
-
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {

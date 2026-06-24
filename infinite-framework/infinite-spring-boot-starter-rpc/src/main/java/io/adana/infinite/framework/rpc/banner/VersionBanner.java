@@ -1,10 +1,14 @@
 package io.adana.infinite.framework.rpc.banner;
 
 /**
- * <p>Title: Nepxion Banner</p>
- * <p>Description: Nepxion Banner</p>
- * <p>Copyright: Copyright (c) 2017-2050</p>
- * <p>Company: Nepxion</p>
+ * Title: Nepxion Banner
+ *
+ * <p>Description: Nepxion Banner
+ *
+ * <p>Copyright: Copyright (c) 2017-2050
+ *
+ * <p>Company: Nepxion
+ *
  * @author Haojun Ren
  * @version 1.0
  */

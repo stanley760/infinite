@@ -9,7 +9,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
  * @version 1.0
  */
 public class CacheEncodeException extends CacheException {
-    final static String MESSAGE = "it errors on encoding of cache";
+    static final String MESSAGE = "it errors on encoding of cache";
 
     public CacheEncodeException(String message, JsonProcessingException e) {
         super(message == null || message.isBlank() ? message : MESSAGE);

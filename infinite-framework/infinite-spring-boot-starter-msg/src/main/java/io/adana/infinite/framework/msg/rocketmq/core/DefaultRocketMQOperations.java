@@ -3,6 +3,9 @@ package io.adana.infinite.framework.msg.rocketmq.core;
 import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.framework.msg.common.BaseMessage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
@@ -13,10 +16,6 @@ import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 /**
  * @author stanley
  */
@@ -26,8 +25,8 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
     private final RocketMQTemplate rocketmqTemplate;
     private final RocketMQDestinationResolver destinationResolver;
 
-    public DefaultRocketMQOperations(RocketMQTemplate rocketmqTemplate,
-                                     RocketMQDestinationResolver destinationResolver) {
+    public DefaultRocketMQOperations(
+            RocketMQTemplate rocketmqTemplate, RocketMQDestinationResolver destinationResolver) {
         this.rocketmqTemplate = rocketmqTemplate;
         this.destinationResolver = destinationResolver;
     }
@@ -36,7 +35,8 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
     public Object send(RocketMQSendRequest request) {
         validate(request);
         String destination = destinationResolver.destination(request.getTopic(), request.getTag());
-        Message<?> message = buildMessage(request.getPayload(), request.getKey(), request.getUserProperties());
+        Message<?> message =
+                buildMessage(request.getPayload(), request.getKey(), request.getUserProperties());
         long timeout = request.getTimeout().toMillis();
 
         return switch (request.getMode()) {
@@ -49,14 +49,31 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
                 rocketmqTemplate.sendOneWay(destination, message);
                 yield null;
             }
-            case ORDERLY -> rocketmqTemplate.syncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), timeout);
+            case ORDERLY ->
+                    rocketmqTemplate.syncSendOrderly(
+                            destination,
+                            message,
+                            required(request.getShardingKey(), "shardingKey"),
+                            timeout);
             case ORDERLY_ASYNC -> {
-                rocketmqTemplate.asyncSendOrderly(destination, message, required(request.getShardingKey(), "shardingKey"), callback(request), timeout);
+                rocketmqTemplate.asyncSendOrderly(
+                        destination,
+                        message,
+                        required(request.getShardingKey(), "shardingKey"),
+                        callback(request),
+                        timeout);
                 yield null;
             }
-            case DELAY -> rocketmqTemplate.syncSend(destination, message, timeout, validDelayLevel(request.getDelayLevel()));
+            case DELAY ->
+                    rocketmqTemplate.syncSend(
+                            destination,
+                            message,
+                            timeout,
+                            validDelayLevel(request.getDelayLevel()));
             case BATCH -> sendBatch(destination, request);
-            case TRANSACTION -> rocketmqTemplate.sendMessageInTransaction(destination, message, request.getTransactionArg());
+            case TRANSACTION ->
+                    rocketmqTemplate.sendMessageInTransaction(
+                            destination, message, request.getTransactionArg());
         };
     }
 
@@ -66,13 +83,20 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
             throw new IllegalArgumentException("batch payloads must not be empty");
         }
 
-        List<? extends Message<?>> messages = payloads.stream()
-                .map(payload -> buildMessage(payload, request.getKey(), request.getUserProperties()))
-                .toList();
+        List<? extends Message<?>> messages =
+                payloads.stream()
+                        .map(
+                                payload ->
+                                        buildMessage(
+                                                payload,
+                                                request.getKey(),
+                                                request.getUserProperties()))
+                        .toList();
 
         int batchSize = request.getBatchSize();
         if (batchSize <= 0 || messages.size() <= batchSize) {
-            return rocketmqTemplate.syncSend(destination, messages, request.getTimeout().toMillis());
+            return rocketmqTemplate.syncSend(
+                    destination, messages, request.getTimeout().toMillis());
         }
 
         SendResult last = null;
@@ -82,7 +106,8 @@ public class DefaultRocketMQOperations implements RocketMQOperations {
         return last;
     }
 
-    private Message<?> buildMessage(Object payload, String key, Map<String, String> userProperties) {
+    private Message<?> buildMessage(
+            Object payload, String key, Map<String, String> userProperties) {
         if (payload == null) {
             throw new IllegalArgumentException("payload must not be null");
         }

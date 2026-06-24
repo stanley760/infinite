@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.id.coordinator;
 
 import io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.data.Stat;
-
-import java.util.List;
 
 /**
  * @author sakura
@@ -31,11 +30,7 @@ public class ZookeeperCoordinatorAdapter implements CoordinatorApi {
     @Override
     public String createPersistentSequential(String path, String data) throws Exception {
         return zookeeperCuratorApi.createSpecialSequenceNode(
-                org.apache.zookeeper.CreateMode.PERSISTENT_SEQUENTIAL,
-                path,
-                data,
-                0L
-        );
+                org.apache.zookeeper.CreateMode.PERSISTENT_SEQUENTIAL, path, data, 0L);
     }
 
     @Override
@@ -45,7 +40,8 @@ public class ZookeeperCoordinatorAdapter implements CoordinatorApi {
 
     @Override
     public String createEphemeralSequential(String path, String data, Long ttl) throws Exception {
-        return zookeeperCuratorApi.createSpecialSequenceNode(CreateMode.PERSISTENT_SEQUENTIAL_WITH_TTL, path, data, ttl);
+        return zookeeperCuratorApi.createSpecialSequenceNode(
+                CreateMode.PERSISTENT_SEQUENTIAL_WITH_TTL, path, data, ttl);
     }
 
     @Override

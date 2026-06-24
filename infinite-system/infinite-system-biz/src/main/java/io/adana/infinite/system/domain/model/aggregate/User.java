@@ -9,22 +9,16 @@ import io.adana.infinite.system.domain.model.valueobject.*;
 import io.adana.infinite.system.domain.service.PasswordEncryptionService;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 用户聚合根
- * <p>
- * 用户聚合的核心实体，负责：
- * 1. 维护用户的核心状态和行为
- * 2. 管理聚合内部实体（角色、部门）
- * 3. 发布领域事件
- * 4. 保证聚合内数据一致性
- * </p>
+ *
+ * <p>用户聚合的核心实体，负责： 1. 维护用户的核心状态和行为 2. 管理聚合内部实体（角色、部门） 3. 发布领域事件 4. 保证聚合内数据一致性
  */
 @Getter
 public class User {
@@ -37,38 +31,25 @@ public class User {
     private final Username username;
     private Password password;
     private String nickName;
-    @Setter
-    private GenderEnum gender;
-    @Setter
-    private Avatar avatar;
-    @Setter
-    private Email email;
-    @Setter
-    private Phone phone;
-    @Setter
-    private String detailAddress;
-    @Setter
-    private UserStatusEnum status;
+    @Setter private GenderEnum gender;
+    @Setter private Avatar avatar;
+    @Setter private Email email;
+    @Setter private Phone phone;
+    @Setter private String detailAddress;
+    @Setter private UserStatusEnum status;
 
     // ===== 登录相关信息 =====
-    @Setter
-    private LocalDateTime lastLoginTime;
-    @Setter
-    private String lastLoginIp;
+    @Setter private LocalDateTime lastLoginTime;
+    @Setter private String lastLoginIp;
 
     // ===== 审计字段 =====
-    @Setter
-    private LocalDateTime createTime;
+    @Setter private LocalDateTime createTime;
     private Long creatorId;
     private String creatorName;
-    @Setter
-    private LocalDateTime updateTime;
-    @Setter
-    private Long updaterId;
-    @Setter
-    private String updaterName;
-    @Setter
-    private Integer delFlag;
+    @Setter private LocalDateTime updateTime;
+    @Setter private Long updaterId;
+    @Setter private String updaterName;
+    @Setter private Integer delFlag;
 
     // ===== 聚合内实体集合 =====
     private Set<UserRole> roles;
@@ -78,8 +59,13 @@ public class User {
     private transient List<Object> domainEvents;
 
     // ===== 私有构造函数 =====
-    private User(UserId userId, String userNo, Username username, Password password,
-                 String nickName, UserStatusEnum status) {
+    private User(
+            UserId userId,
+            String userNo,
+            Username username,
+            Password password,
+            String nickName,
+            UserStatusEnum status) {
         this.userId = userId;
         this.userNo = userNo;
         this.username = username;
@@ -102,18 +88,23 @@ public class User {
     /**
      * 创建新用户
      *
-     * @param userId      用户ID
-     * @param userNo      用户编号
-     * @param username    用户名
-     * @param password    密码
-     * @param nickName    昵称
-     * @param creatorId   创建者ID
+     * @param userId 用户ID
+     * @param userNo 用户编号
+     * @param username 用户名
+     * @param password 密码
+     * @param nickName 昵称
+     * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 用户聚合根
      */
-    public static User create(UserId userId, String userNo, Username username,
-                              Password password, String nickName, Long creatorId,
-                              String creatorName) {
+    public static User create(
+            UserId userId,
+            String userNo,
+            Username username,
+            Password password,
+            String nickName,
+            Long creatorId,
+            String creatorName) {
         User user = new User(userId, userNo, username, password, nickName, UserStatusEnum.ENABLED);
         user.creatorId = creatorId;
         user.creatorName = creatorName;
@@ -121,12 +112,9 @@ public class User {
         user.updaterName = creatorName;
 
         // 发布用户创建事件
-        user.addDomainEvent(new UserCreatedEvent(
-                userId.getValue(),
-                username.getValue(),
-                userNo,
-                LocalDateTime.now()
-        ));
+        user.addDomainEvent(
+                new UserCreatedEvent(
+                        userId.getValue(), username.getValue(), userNo, LocalDateTime.now()));
 
         return user;
     }
@@ -136,12 +124,12 @@ public class User {
     /**
      * 修改密码
      *
-     * @param oldPassword       旧密码
-     * @param newPassword       新密码
+     * @param oldPassword 旧密码
+     * @param newPassword 新密码
      * @param encryptionService 密码加密服务
      */
-    public void changePassword(String oldPassword, String newPassword,
-                               PasswordEncryptionService encryptionService) {
+    public void changePassword(
+            String oldPassword, String newPassword, PasswordEncryptionService encryptionService) {
 
         Asserts.isTrue(password.matches(oldPassword, encryptionService))
                 .throwException(UserDomainException.USER_OLD_PASSWORD_ERROR);
@@ -150,17 +138,15 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布密码变更事件
-        addDomainEvent(new PasswordChangedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new PasswordChangedEvent(
+                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
      * 重置密码（管理员操作）
      *
-     * @param newPassword       新密码
+     * @param newPassword 新密码
      * @param encryptionService 密码加密服务
      */
     public void resetPassword(String newPassword, PasswordEncryptionService encryptionService) {
@@ -168,11 +154,9 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布密码重置事件
-        addDomainEvent(new PasswordChangedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new PasswordChangedEvent(
+                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
@@ -190,18 +174,16 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布状态变更事件
-        addDomainEvent(new UserStatusChangedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                oldStatus,
-                newStatus,
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new UserStatusChangedEvent(
+                        this.userId.getValue(),
+                        this.username.getValue(),
+                        oldStatus,
+                        newStatus,
+                        LocalDateTime.now()));
     }
 
-    /**
-     * 锁定用户
-     */
+    /** 锁定用户 */
     public void lock() {
         if (this.status == UserStatusEnum.LOCKED) {
             return;
@@ -209,9 +191,7 @@ public class User {
         changeStatus(UserStatusEnum.LOCKED);
     }
 
-    /**
-     * 解锁用户
-     */
+    /** 解锁用户 */
     public void unlock() {
 
         Asserts.isFalse(this.status != UserStatusEnum.LOCKED)
@@ -220,9 +200,7 @@ public class User {
         changeStatus(UserStatusEnum.ENABLED);
     }
 
-    /**
-     * 禁用用户
-     */
+    /** 禁用用户 */
     public void disable() {
         if (this.status == UserStatusEnum.DISABLED) {
             return;
@@ -230,9 +208,7 @@ public class User {
         changeStatus(UserStatusEnum.DISABLED);
     }
 
-    /**
-     * 启用用户
-     */
+    /** 启用用户 */
     public void enable() {
         if (this.status == UserStatusEnum.ENABLED) {
             return;
@@ -243,15 +219,20 @@ public class User {
     /**
      * 更新基本信息
      *
-     * @param nickName      昵称
-     * @param gender        性别
-     * @param email         邮箱
-     * @param phone         手机号
+     * @param nickName 昵称
+     * @param gender 性别
+     * @param email 邮箱
+     * @param phone 手机号
      * @param detailAddress 详细地址
-     * @param updaterId     更新者ID
+     * @param updaterId 更新者ID
      */
-    public void updateBasicInfo(String nickName, GenderEnum gender, Email email,
-                                Phone phone, String detailAddress, Long updaterId) {
+    public void updateBasicInfo(
+            String nickName,
+            GenderEnum gender,
+            Email email,
+            Phone phone,
+            String detailAddress,
+            Long updaterId) {
         if (nickName != null) {
             this.nickName = nickName;
         }
@@ -271,11 +252,9 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布用户更新事件
-        addDomainEvent(new UserUpdatedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new UserUpdatedEvent(
+                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
@@ -288,11 +267,9 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布用户更新事件
-        addDomainEvent(new UserUpdatedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new UserUpdatedEvent(
+                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
@@ -306,12 +283,12 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布用户登录事件
-        addDomainEvent(new UserLoggedInEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                loginIp,
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new UserLoggedInEvent(
+                        this.userId.getValue(),
+                        this.username.getValue(),
+                        loginIp,
+                        LocalDateTime.now()));
     }
 
     /**
@@ -326,7 +303,7 @@ public class User {
     /**
      * 分配角色（含操作者信息）
      *
-     * @param roleId     角色ID
+     * @param roleId 角色ID
      * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
      */
     public void assignRole(Long roleId, Long operatorId) {
@@ -339,12 +316,12 @@ public class User {
             this.updateTime = LocalDateTime.now();
 
             // 发布角色分配事件（含操作者信息，用于审计日志）
-            addDomainEvent(new UserRoleAssignedEvent(
-                    this.userId.getValue(),
-                    this.username.getValue(),
-                    roleId,
-                    LocalDateTime.now()
-            ));
+            addDomainEvent(
+                    new UserRoleAssignedEvent(
+                            this.userId.getValue(),
+                            this.username.getValue(),
+                            roleId,
+                            LocalDateTime.now()));
         }
     }
 
@@ -364,7 +341,7 @@ public class User {
     /**
      * 批量分配角色（含操作者信息）
      *
-     * @param roleIds    角色ID列表
+     * @param roleIds 角色ID列表
      * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
      */
     public void assignRoles(List<Long> roleIds, Long operatorId) {
@@ -391,9 +368,7 @@ public class User {
         this.updateTime = LocalDateTime.now();
     }
 
-    /**
-     * 清空所有角色
-     */
+    /** 清空所有角色 */
     public void clearRoles() {
         this.roles.clear();
         this.updateTime = LocalDateTime.now();
@@ -402,7 +377,7 @@ public class User {
     /**
      * 设置部门
      *
-     * @param deptId    部门ID
+     * @param deptId 部门ID
      * @param isPrimary 是否为主部门
      */
     public void setDepartment(Long deptId, Boolean isPrimary) {
@@ -413,11 +388,8 @@ public class User {
         // 清除之前的部门关联
         this.departments.clear();
 
-        UserDepartment userDepartment = new UserDepartment(
-                this.userId.getValue(),
-                deptId,
-                isPrimary
-        );
+        UserDepartment userDepartment =
+                new UserDepartment(this.userId.getValue(), deptId, isPrimary);
         this.departments.add(userDepartment);
         this.updateTime = LocalDateTime.now();
     }
@@ -425,7 +397,7 @@ public class User {
     /**
      * 删除用户（逻辑删除）
      *
-     * @param deletorId   删除者ID
+     * @param deletorId 删除者ID
      * @param deletorName 删除者名称
      */
     public void delete(Long deletorId, String deletorName) {
@@ -435,18 +407,18 @@ public class User {
         this.updateTime = LocalDateTime.now();
 
         // 发布用户删除事件
-        addDomainEvent(new UserDeletedEvent(
-                this.userId.getValue(),
-                this.username.getValue(),
-                deletorId,
-                LocalDateTime.now()
-        ));
+        addDomainEvent(
+                new UserDeletedEvent(
+                        this.userId.getValue(),
+                        this.username.getValue(),
+                        deletorId,
+                        LocalDateTime.now()));
     }
 
     /**
      * 恢复已删除的用户
      *
-     * @param restorerId   恢复者ID
+     * @param restorerId 恢复者ID
      * @param restorerName 恢复者名称
      */
     public void restore(Long restorerId, String restorerName) {
@@ -480,9 +452,7 @@ public class User {
      * @return 角色ID列表
      */
     public List<Long> getRoleIds() {
-        return this.roles.stream()
-                .map(UserRole::getRoleId)
-                .collect(Collectors.toList());
+        return this.roles.stream().map(UserRole::getRoleId).collect(Collectors.toList());
     }
 
     /**
@@ -508,8 +478,9 @@ public class User {
     }
 
     public List<Object> getDomainEvents() {
-        return this.domainEvents != null ?
-                new ArrayList<>(this.domainEvents) : Collections.emptyList();
+        return this.domainEvents != null
+                ? new ArrayList<>(this.domainEvents)
+                : Collections.emptyList();
     }
 
     public void clearDomainEvents() {

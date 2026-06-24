@@ -4,11 +4,10 @@ import io.adana.infinite.system.application.service.UserRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 /**
  * @author stanley
@@ -24,10 +23,9 @@ import java.util.List;
 public class PermisssionController {
 
     private final UserRoleService userRoleService;
+
     // ==================== 角色管理 ====================
-    /**
-     * 分配角色
-     */
+    /** 分配角色 */
     @PutMapping("/{userId}/roles")
     @Operation(summary = "分配角色")
     public void assignRole(

@@ -5,10 +5,9 @@ import io.adana.infinite.framework.cache.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.config.ConfigMap;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
+import java.lang.reflect.Method;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.lang.reflect.Method;
 
 /**
  * @author stanley

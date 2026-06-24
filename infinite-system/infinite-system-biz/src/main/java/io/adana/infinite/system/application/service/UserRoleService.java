@@ -2,12 +2,11 @@ package io.adana.infinite.system.application.service;
 
 import io.adana.infinite.system.application.command.UserRoleAssignCommandHandler;
 import io.adana.infinite.system.dto.command.UserRoleAssignCommand;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * @author stanley
@@ -25,8 +24,8 @@ public class UserRoleService {
     /**
      * 分配角色
      *
-     * @param userId     用户ID
-     * @param roleIds    角色ID列表
+     * @param userId 用户ID
+     * @param roleIds 角色ID列表
      * @param operatorId 操作者ID
      */
     @Transactional(rollbackFor = Exception.class)

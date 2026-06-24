@@ -16,10 +16,8 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * OpenTelemetry 自动配置类
- * <p>
- * 当启用 OpenTelemetry 时，自动配置链路追踪功能
- * 适用于所有依赖 web starter 的应用（包括 admin、gateway、biz 服务等）
- * </p>
+ *
+ * <p>当启用 OpenTelemetry 时，自动配置链路追踪功能 适用于所有依赖 web starter 的应用（包括 admin、gateway、biz 服务等）
  *
  * @author stanley
  * @date 2026/06/02
@@ -37,26 +35,23 @@ public class OpenTelemetryAutoConfiguration {
     @Bean
     public OpenTelemetry openTelemetry() {
         // 创建 OTLP gRPC Span Exporter
-        OtlpGrpcSpanExporter spanExporter = OtlpGrpcSpanExporter.builder()
-                .setEndpoint(endpoint)
-                .build();
+        OtlpGrpcSpanExporter spanExporter =
+                OtlpGrpcSpanExporter.builder().setEndpoint(endpoint).build();
 
         // 创建 Resource，设置服务名称（直接使用字符串 key，避免依赖 semconv 包）
-        Attributes attributes = Attributes.of(
-                AttributeKey.stringKey("service.name"), applicationName
-        );
+        Attributes attributes =
+                Attributes.of(AttributeKey.stringKey("service.name"), applicationName);
         Resource resource = Resource.getDefault().merge(Resource.create(attributes));
 
         // 创建 Tracer Provider
-        SdkTracerProvider tracerProvider = SdkTracerProvider.builder()
-                .addSpanProcessor(SimpleSpanProcessor.create(spanExporter))
-                .setResource(resource)
-                .build();
+        SdkTracerProvider tracerProvider =
+                SdkTracerProvider.builder()
+                        .addSpanProcessor(SimpleSpanProcessor.create(spanExporter))
+                        .setResource(resource)
+                        .build();
 
         // 创建 OpenTelemetry 实例
-        return OpenTelemetrySdk.builder()
-                .setTracerProvider(tracerProvider)
-                .build();
+        return OpenTelemetrySdk.builder().setTracerProvider(tracerProvider).build();
     }
 
     @Bean

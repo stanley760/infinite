@@ -14,9 +14,6 @@ import io.adana.infinite.framework.cache.core.support.embedded.AbstractEmbeddedC
 import io.adana.infinite.framework.cache.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.List;
@@ -29,6 +26,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -41,8 +40,7 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
 
     private volatile ConcurrentHashMap<Object, LoaderLock<V>> loaderMap;
 
-    @Getter
-    protected volatile boolean closed;
+    @Getter protected volatile boolean closed;
 
     private static final ReentrantLock REENTRANT_LOCK = new ReentrantLock();
 
@@ -60,21 +58,22 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         return loaderMap;
     }
 
-
     protected abstract CacheGetResp<V> operateGet(K key);
 
     protected abstract MultiGetResp<K, V> operateGetAll(Set<? extends K> keys);
 
-    protected abstract CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit);
+    protected abstract CacheResp operatePut(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit);
 
-    protected abstract CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit);
+    protected abstract CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit);
 
-    protected abstract CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit);
+    protected abstract CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit);
 
     protected abstract CacheResp operateEvict(K key);
 
     protected abstract CacheResp operateEvictAll(Set<? extends K> keys);
-
 
     private void notifyMonitor(CacheEvent<K, V> e) {
         List<CacheMonitor<K, V>> monitors = config().getMonitors();
@@ -93,11 +92,11 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
             result = operateGet(key);
         }
 
-        CacheEvent<K, V> event = CacheEvent.createGetEvent(this, System.currentTimeMillis() - t, key, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createGetEvent(this, System.currentTimeMillis() - t, key, result);
         notify(result, event);
         return result;
     }
-
 
     @Override
     public MultiGetResp<K, V> getAllWrapper(Set<? extends K> keys) {
@@ -109,23 +108,25 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
             result = operateGetAll(keys);
         }
         // 使用新的CacheEvent工厂方法
-        CacheEvent<K, V> event = CacheEvent.createGetAllEvent(this, System.currentTimeMillis() - t,
-                keys, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createGetAllEvent(this, System.currentTimeMillis() - t, keys, result);
         notify(result, event);
         return result;
     }
 
-
     @Override
     public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue) {
-        return computeIfAbsentImpl(key, loader, cacheNullValue,
-                0, null, this);
+        return computeIfAbsentImpl(key, loader, cacheNullValue, 0, null, this);
     }
 
     @Override
-    public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullValue, long expireAfterWrite, TimeUnit timeUnit) {
-        return computeIfAbsentImpl(key, loader, cacheNullValue,
-                expireAfterWrite, timeUnit, this);
+    public V computeIfAbsent(
+            K key,
+            Function<K, V> loader,
+            boolean cacheNullValue,
+            long expireAfterWrite,
+            TimeUnit timeUnit) {
+        return computeIfAbsentImpl(key, loader, cacheNullValue, expireAfterWrite, timeUnit, this);
     }
 
     @Override
@@ -137,15 +138,15 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         } else {
             result = operatePut(key, value, expireAfterWrite, timeUnit);
         }
-        CacheEvent<K, V> event = CacheEvent.createPutEvent(this,
-                System.currentTimeMillis() - t, key, value, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createPutEvent(this, System.currentTimeMillis() - t, key, value, result);
         notify(result, event);
         return result;
     }
 
-
     @Override
-    public CacheResp putAllWrapper(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    public CacheResp putAllWrapper(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         long t = System.currentTimeMillis();
         CacheResp result;
         if (map == null) {
@@ -153,7 +154,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         } else {
             result = operatePutAll(map, expireAfterWrite, timeUnit);
         }
-        CacheEvent<K, V> event = CacheEvent.createPutAllEvent(this, System.currentTimeMillis() - t, map, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createPutAllEvent(this, System.currentTimeMillis() - t, map, result);
         notify(result, event);
         return result;
     }
@@ -167,7 +169,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         } else {
             result = operateEvict(key);
         }
-        CacheEvent<K, V> event = CacheEvent.createEvictEvent(this, System.currentTimeMillis() - t, key, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createEvictEvent(this, System.currentTimeMillis() - t, key, result);
         notify(result, event);
         return result;
     }
@@ -181,7 +184,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         } else {
             result = operateEvictAll(keys);
         }
-        CacheEvent<K, V> event = CacheEvent.createEvictAllEvent(this, System.currentTimeMillis() - t, keys, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createEvictAllEvent(this, System.currentTimeMillis() - t, keys, result);
         notify(result, event);
         return result;
     }
@@ -195,7 +199,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         } else {
             result = operatePutIfAbsent(key, value, expireAfterWrite, timeUnit);
         }
-        CacheEvent<K, V> event = CacheEvent.createPutEvent(this, System.currentTimeMillis() - t, key, value, result);
+        CacheEvent<K, V> event =
+                CacheEvent.createPutEvent(this, System.currentTimeMillis() - t, key, value, result);
         notify(result, event);
         return result;
     }
@@ -218,10 +223,16 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         }
     }
 
-    public static <K, V> V computeIfAbsentImpl(K key, Function<K, V> loader, boolean cacheNull,
-                                               long expireAfterWrite, TimeUnit timeUnit, Cache<K, V> cache) {
+    public static <K, V> V computeIfAbsentImpl(
+            K key,
+            Function<K, V> loader,
+            boolean cacheNull,
+            long expireAfterWrite,
+            TimeUnit timeUnit,
+            Cache<K, V> cache) {
         AbstractCache<K, V> abstractCache = CacheUtil.getAbstractCache(cache);
-        CacheLoader<K, V> newLoader = CacheUtil.createProxyLoader(cache, loader, abstractCache::notify);
+        CacheLoader<K, V> newLoader =
+                CacheUtil.createProxyLoader(cache, loader, abstractCache::notify);
         CacheGetResp<V> r;
         if (cache instanceof RefreshCache<K, V> refreshCache) {
             r = refreshCache.getWrapper(key);
@@ -232,19 +243,23 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         if (r.isSuccess()) {
             return r.getValue();
         } else {
-            Consumer<V> cacheUpdater = (loadedValue) -> {
-                if (needUpdate(loadedValue, cacheNull, newLoader)) {
-                    if (timeUnit != null) {
-                        cache.putWrapper(key, loadedValue, expireAfterWrite, timeUnit).waitForResult();
-                    } else {
-                        cache.putWrapper(key, loadedValue).waitForResult();
-                    }
-                }
-            };
+            Consumer<V> cacheUpdater =
+                    (loadedValue) -> {
+                        if (needUpdate(loadedValue, cacheNull, newLoader)) {
+                            if (timeUnit != null) {
+                                cache.putWrapper(key, loadedValue, expireAfterWrite, timeUnit)
+                                        .waitForResult();
+                            } else {
+                                cache.putWrapper(key, loadedValue).waitForResult();
+                            }
+                        }
+                    };
 
             V loadedValue;
             if (cache.config().isCachePenetrationProtect()) {
-                loadedValue = synchronizedLoad(cache.config(), abstractCache, key, newLoader, cacheUpdater);
+                loadedValue =
+                        synchronizedLoad(
+                                cache.config(), abstractCache, key, newLoader, cacheUpdater);
             } else {
                 loadedValue = newLoader.apply(key);
                 cacheUpdater.accept(loadedValue);
@@ -254,19 +269,26 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         }
     }
 
-    public static <K, V> V synchronizedLoad(CacheConfig<K, V> config, AbstractCache<K, V> abstractCache,
-                                            K key, Function<K, V> newLoader, Consumer<V> cacheUpdater) {
+    public static <K, V> V synchronizedLoad(
+            CacheConfig<K, V> config,
+            AbstractCache<K, V> abstractCache,
+            K key,
+            Function<K, V> newLoader,
+            Consumer<V> cacheUpdater) {
         ConcurrentHashMap<Object, LoaderLock<V>> loaderMap = abstractCache.initOrGetLoaderMap();
         Object lockKey = buildLoaderLockKey(abstractCache, key);
         while (true) {
             boolean[] create = new boolean[1];
-            LoaderLock<V> ll = loaderMap.computeIfAbsent(lockKey, (unusedKey) -> {
-                create[0] = true;
-                LoaderLock<V> loaderLock = new LoaderLock<>();
-                loaderLock.signal = new CountDownLatch(1);
-                loaderLock.loaderThread = Thread.currentThread();
-                return loaderLock;
-            });
+            LoaderLock<V> ll =
+                    loaderMap.computeIfAbsent(
+                            lockKey,
+                            (unusedKey) -> {
+                                create[0] = true;
+                                LoaderLock<V> loaderLock = new LoaderLock<>();
+                                loaderLock.signal = new CountDownLatch(1);
+                                loaderLock.loaderThread = Thread.currentThread();
+                                return loaderLock;
+                            });
             if (create[0] || ll.loaderThread == Thread.currentThread()) {
                 try {
                     CacheGetResp<V> getResult = abstractCache.getWrapper(key);
@@ -310,7 +332,8 @@ public abstract class AbstractCache<K, V> implements Cache<K, V> {
         }
     }
 
-    private static <K, V> boolean needUpdate(V loadedValue, boolean cacheNull, Function<K, V> loader) {
+    private static <K, V> boolean needUpdate(
+            V loadedValue, boolean cacheNull, Function<K, V> loader) {
         if (loadedValue == null && !cacheNull) {
             return false;
         }

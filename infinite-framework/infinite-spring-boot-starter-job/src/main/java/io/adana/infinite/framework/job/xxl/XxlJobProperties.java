@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.job.xxl;
 
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
-import java.io.Serial;
-import java.io.Serializable;
 
 /**
  * @author sakura
@@ -15,8 +14,7 @@ import java.io.Serializable;
 @ConfigurationProperties(prefix = "infinite.xxl-job")
 public class XxlJobProperties implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 595695575090479637L;
+    @Serial private static final long serialVersionUID = 595695575090479637L;
 
     @Value("${xxl-job.admin.address}")
     private String adminAddress;

@@ -6,11 +6,10 @@ import io.adana.infinite.framework.web.config.cache.RedisAutoConfiguration;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.DefaultIdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
+import java.util.List;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-
-import java.util.List;
 
 /**
  * @author ywb
@@ -18,7 +17,7 @@ import java.util.List;
  * @date 2023-10-18 17:56
  * @version 1.0
  */
-//todo 考虑改用infinite-spring-boot-starter-cache
+// todo 考虑改用infinite-spring-boot-starter-cache
 @Import(RedisCache.class)
 @AutoConfiguration(after = RedisAutoConfiguration.class)
 public class IdempontentConfig {
@@ -27,12 +26,12 @@ public class IdempontentConfig {
      * create the bean of idempotent aspect.
      *
      * @param redisCache the redisTemplate operator.
-     * @param resolvers  the key resolver.
+     * @param resolvers the key resolver.
      * @return {@link IdempotentAspect}
      */
     @Bean
-    public IdempotentAspect idempotentAspect(RedisCache<String, String, String> redisCache,
-                                             List<IdempotentResolver> resolvers) {
+    public IdempotentAspect idempotentAspect(
+            RedisCache<String, String, String> redisCache, List<IdempotentResolver> resolvers) {
         return new IdempotentAspect(redisCache, resolvers);
     }
 

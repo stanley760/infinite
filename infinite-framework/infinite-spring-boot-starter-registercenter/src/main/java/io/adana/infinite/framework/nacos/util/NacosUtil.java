@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.nacos.util;
 
-
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 
 /**
@@ -9,8 +8,7 @@ import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
  */
 public class NacosUtil {
 
-    private NacosUtil() {
-    }
+    private NacosUtil() {}
 
     /**
      * get a instance of DefinedNacosConfigProperties.Config
@@ -28,28 +26,20 @@ public class NacosUtil {
      * @return {@link CustomerNacosConfigProperties.Config}
      */
     public static CustomerNacosConfigProperties.Config create(String dataId) {
-        return create()
-                .dataId(dataId);
+        return create().dataId(dataId);
     }
 
     public static CustomerNacosConfigProperties.Config create(String dataId, String group) {
-        return create()
-                .dataId(dataId)
-                .group(group);
+        return create().dataId(dataId).group(group);
     }
 
-    public static CustomerNacosConfigProperties.Config create(String dataId, String group, String namespace) {
-        return create()
-                .dataId(dataId)
-                .group(group)
-                .namespace(namespace);
+    public static CustomerNacosConfigProperties.Config create(
+            String dataId, String group, String namespace) {
+        return create().dataId(dataId).group(group).namespace(namespace);
     }
 
-    public static CustomerNacosConfigProperties.Config create(String dataId, String group, String namespace, Boolean refresh) {
-        return create()
-                .dataId(dataId)
-                .group(group)
-                .namespace(namespace)
-                .refresh(refresh);
+    public static CustomerNacosConfigProperties.Config create(
+            String dataId, String group, String namespace, Boolean refresh) {
+        return create().dataId(dataId).group(group).namespace(namespace).refresh(refresh);
     }
 }

@@ -2,15 +2,14 @@ package io.adana.infinite.framework.cache.common.config.init;
 
 import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.ConfigurableEnvironment;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
  * @author ywb
@@ -19,30 +18,38 @@ import java.util.concurrent.locks.ReentrantLock;
  * @version 1.0
  */
 @Slf4j
-public abstract class AbstractCacheInitialize<T extends CacheBuilder<T>> implements InitializingBean, CacheInit<T> {
+public abstract class AbstractCacheInitialize<T extends CacheBuilder<T>>
+        implements InitializingBean, CacheInit<T> {
 
-    @Autowired
-    protected ConfigurableEnvironment environment;
+    @Autowired protected ConfigurableEnvironment environment;
 
     private final ReentrantLock reentrantLock = new ReentrantLock();
 
-    @Autowired
-    protected AutoConfigureBeans<T> autoConfigureBeans;
+    @Autowired protected AutoConfigureBeans<T> autoConfigureBeans;
 
     private volatile boolean initFlag = false;
+
     @Override
     public void afterPropertiesSet() throws Exception {
         List<String> cacheTypes = getCacheTypes();
         if (cacheTypes == null || cacheTypes.isEmpty()) {
-            throw new IllegalStateException("getCacheTypes() must return non-empty list in " + this.getClass().getSimpleName());
+            throw new IllegalStateException(
+                    "getCacheTypes() must return non-empty list in "
+                            + this.getClass().getSimpleName());
         }
         log.info("Initializing cache auto configuration for types: {}", cacheTypes);
         if (!initFlag) {
             reentrantLock.lock();
             try {
                 if (!initFlag) {
-                    process("infinite.cache.local.", autoConfigureBeans.getLocalCacheBuilders(), true);
-                    process("infinite.cache.remote.", autoConfigureBeans.getRemoteCacheBuilders(), false);
+                    process(
+                            "infinite.cache.local.",
+                            autoConfigureBeans.getLocalCacheBuilders(),
+                            true);
+                    process(
+                            "infinite.cache.remote.",
+                            autoConfigureBeans.getRemoteCacheBuilders(),
+                            false);
                     initFlag = true;
                 }
             } finally {

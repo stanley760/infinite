@@ -14,33 +14,32 @@ import org.springframework.context.event.ContextRefreshedEvent;
 
 /**
  * Dubbo 序列化配置自动装配
- * <p>
- * 装配内容：
+ *
+ * <p>装配内容：
+ *
  * <ul>
- *   <li>自动设置首选序列化方式（prefer-serialization）— 当 prefer=fastjson2 时自动注册 ProtocolConfig</li>
- *   <li>在 Spring 容器刷新后配置序列化安全白名单/黑名单</li>
+ *   <li>自动设置首选序列化方式（prefer-serialization）— 当 prefer=fastjson2 时自动注册 ProtocolConfig
+ *   <li>在 Spring 容器刷新后配置序列化安全白名单/黑名单
  * </ul>
- * </p>
- * <p>
- * Dubbo 3.3.0 内置两种序列化：
+ *
+ * <p>Dubbo 3.3.0 内置两种序列化：
+ *
  * <ul>
- *   <li><b>hessian2</b> — dubbo 协议默认，二进制格式，性能高</li>
- *   <li><b>fastjson2</b> — triple 协议推荐，JSON 二进制格式，安全性更好</li>
+ *   <li><b>hessian2</b> — dubbo 协议默认，二进制格式，性能高
+ *   <li><b>fastjson2</b> — triple 协议推荐，JSON 二进制格式，安全性更好
  * </ul>
- * </p>
- * <p>
- * 首选序列化通过 {@code infinite.rpc.serialization.prefer} 配置：
+ *
+ * <p>首选序列化通过 {@code infinite.rpc.serialization.prefer} 配置：
+ *
  * <ul>
- *   <li>{@code prefer=hessian2}（默认）— Dubbo 默认行为，无需额外配置</li>
- *   <li>{@code prefer=fastjson2} — 自动注册 {@link ProtocolConfig}，设置 {@code preferSerialization="fastjson2"}</li>
+ *   <li>{@code prefer=hessian2}（默认）— Dubbo 默认行为，无需额外配置
+ *   <li>{@code prefer=fastjson2} — 自动注册 {@link ProtocolConfig}，设置 {@code
+ *       preferSerialization="fastjson2"}
  * </ul>
- * </p>
- * <p>
- * <b>序列化安全白名单</b>：通过 {@link ContextRefreshedEvent} 监听器在容器就绪后
- * 将配置注册到 Dubbo 的 {@link SerializeSecurityManager}。使用
- * {@link ApplicationListener} 而非 {@code @Bean} 返回 SerializeSecurityManager，
- * 避免覆盖 Dubbo 内部实例或产生 Bean 冲突。
- * </p>
+ *
+ * <p><b>序列化安全白名单</b>：通过 {@link ContextRefreshedEvent} 监听器在容器就绪后 将配置注册到 Dubbo 的 {@link
+ * SerializeSecurityManager}。使用 {@link ApplicationListener} 而非 {@code @Bean} 返回
+ * SerializeSecurityManager， 避免覆盖 Dubbo 内部实例或产生 Bean 冲突。
  *
  * @author stanley
  */
@@ -50,31 +49,30 @@ import org.springframework.context.event.ContextRefreshedEvent;
 @EnableConfigurationProperties(DubboServiceLifecycleProperties.class)
 public class DubboSerializationAutoConfiguration {
 
-    /**
-     * 记录序列化配置信息
-     */
+    /** 记录序列化配置信息 */
     @Bean
-    public SerializationConfigLogger serializationConfigLogger(DubboServiceLifecycleProperties properties) {
+    public SerializationConfigLogger serializationConfigLogger(
+            DubboServiceLifecycleProperties properties) {
         DubboServiceLifecycleProperties.Serialization serialization = properties.getSerialization();
-        log.info("[Serialization] prefer={}, securityCheck={}",
-                serialization.getPrefer(), serialization.isSecurityCheckEnabled());
+        log.info(
+                "[Serialization] prefer={}, securityCheck={}",
+                serialization.getPrefer(),
+                serialization.isSecurityCheckEnabled());
         return new SerializationConfigLogger(serialization);
     }
 
     /**
      * 当首选序列化为 fastjson2 时，自动设置 Dubbo ProtocolConfig
-     * <p>
-     * 通过注册 {@link ProtocolConfig} Bean 设置 {@code preferSerialization}，
-     * 使 Dubbo 自动使用 fastjson2 序列化，无需用户手动在 YAML 中配置
-     * {@code dubbo.protocol.prefer-serialization}。
-     * </p>
-     * <p>
-     * 当 {@code prefer=hessian2}（默认）时不注册此 Bean，
-     * 因为 Dubbo 默认就是 hessian2。
-     * </p>
+     *
+     * <p>通过注册 {@link ProtocolConfig} Bean 设置 {@code preferSerialization}， 使 Dubbo 自动使用 fastjson2
+     * 序列化，无需用户手动在 YAML 中配置 {@code dubbo.protocol.prefer-serialization}。
+     *
+     * <p>当 {@code prefer=hessian2}（默认）时不注册此 Bean， 因为 Dubbo 默认就是 hessian2。
      */
     @Bean
-    @ConditionalOnProperty(prefix = "infinite.rpc.serialization", name = "prefer",
+    @ConditionalOnProperty(
+            prefix = "infinite.rpc.serialization",
+            name = "prefer",
             havingValue = "fastjson2")
     public ProtocolConfig fastjson2ProtocolConfig() {
         ProtocolConfig config = new ProtocolConfig();
@@ -85,25 +83,27 @@ public class DubboSerializationAutoConfiguration {
 
     /**
      * 序列化安全配置监听器
-     * <p>
-     * 在 Spring 容器刷新完成后，通过 Dubbo 的 {@link SerializeSecurityManager} API
-     * 注册白名单/黑名单。使用 {@link ApplicationListener} 而非 {@code @Bean} 返回
-     * SerializeSecurityManager，原因：
+     *
+     * <p>在 Spring 容器刷新完成后，通过 Dubbo 的 {@link SerializeSecurityManager} API 注册白名单/黑名单。使用 {@link
+     * ApplicationListener} 而非 {@code @Bean} 返回 SerializeSecurityManager，原因：
+     *
      * <ol>
-     *   <li>避免覆盖 Dubbo 内部创建的 SerializeSecurityManager Bean</li>
-     *   <li>确保在 Dubbo Bootstrap 初始化之后执行，获取正确的运行时实例</li>
-     *   <li>通过 Dubbo 的 ScopeModel 体系获取实例，保证与运行时一致</li>
+     *   <li>避免覆盖 Dubbo 内部创建的 SerializeSecurityManager Bean
+     *   <li>确保在 Dubbo Bootstrap 初始化之后执行，获取正确的运行时实例
+     *   <li>通过 Dubbo 的 ScopeModel 体系获取实例，保证与运行时一致
      * </ol>
-     * </p>
      */
     @Bean
-    @ConditionalOnProperty(prefix = "infinite.rpc.serialization", name = "security-check-enabled",
+    @ConditionalOnProperty(
+            prefix = "infinite.rpc.serialization",
+            name = "security-check-enabled",
             havingValue = "true")
     public ApplicationListener<ContextRefreshedEvent> serializationSecurityRegistrar(
             DubboServiceLifecycleProperties properties) {
 
         return event -> {
-            DubboServiceLifecycleProperties.Serialization serialization = properties.getSerialization();
+            DubboServiceLifecycleProperties.Serialization serialization =
+                    properties.getSerialization();
 
             try {
                 // 通过 Dubbo 的 ScopeModel API 获取运行时 SerializeSecurityManager
@@ -113,8 +113,7 @@ public class DubboSerializationAutoConfiguration {
 
                 // 遍历所有 ModuleModel，确保白名单注册到所有模块
                 for (org.apache.dubbo.rpc.model.ModuleModel moduleModel :
-                        frameworkModel.getApplicationModels()
-                                .stream()
+                        frameworkModel.getApplicationModels().stream()
                                 .flatMap(app -> app.getModuleModels().stream())
                                 .toList()) {
 
@@ -129,8 +128,10 @@ public class DubboSerializationAutoConfiguration {
                     break;
                 }
             } catch (Exception e) {
-                log.warn("[Serialization] Failed to register security config via Dubbo ScopeModel, "
-                         + "falling back to standalone instance: {}", e.getMessage());
+                log.warn(
+                        "[Serialization] Failed to register security config via Dubbo ScopeModel, "
+                                + "falling back to standalone instance: {}",
+                        e.getMessage());
                 // 降级：创建独立实例（功能受限，但至少白名单配置不会丢失）
                 SerializeSecurityManager fallbackManager = new SerializeSecurityManager();
                 registerSecurityConfig(fallbackManager, serialization);
@@ -138,11 +139,10 @@ public class DubboSerializationAutoConfiguration {
         };
     }
 
-    /**
-     * 注册白名单/黑名单到指定的 SerializeSecurityManager
-     */
-    private void registerSecurityConfig(SerializeSecurityManager securityManager,
-                                          DubboServiceLifecycleProperties.Serialization serialization) {
+    /** 注册白名单/黑名单到指定的 SerializeSecurityManager */
+    private void registerSecurityConfig(
+            SerializeSecurityManager securityManager,
+            DubboServiceLifecycleProperties.Serialization serialization) {
         // 注册白名单
         String[] allowList = serialization.getAllowList();
         if (allowList != null && allowList.length > 0) {
@@ -164,13 +164,12 @@ public class DubboSerializationAutoConfiguration {
         }
     }
 
-    /**
-     * 序列化配置日志记录器
-     */
+    /** 序列化配置日志记录器 */
     public static class SerializationConfigLogger {
         private final DubboServiceLifecycleProperties.Serialization serialization;
 
-        public SerializationConfigLogger(DubboServiceLifecycleProperties.Serialization serialization) {
+        public SerializationConfigLogger(
+                DubboServiceLifecycleProperties.Serialization serialization) {
             this.serialization = serialization;
         }
 

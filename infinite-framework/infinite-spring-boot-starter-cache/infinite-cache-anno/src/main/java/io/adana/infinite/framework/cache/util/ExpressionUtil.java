@@ -21,19 +21,25 @@ public class ExpressionUtil {
 
     private static final Logger logger = LoggerFactory.getLogger(ExpressionUtil.class);
 
-    public static boolean evaluateCondition(CacheInvokeContext<?, ?> context, CacheAnnotationConfig<?, ?> config) {
+    public static boolean evaluateCondition(
+            CacheInvokeContext<?, ?> context, CacheAnnotationConfig<?, ?> config) {
         try {
             if (config.getConditionEvaluator() == null) {
                 initializeConditionEvaluator(config);
             }
             return config.getConditionEvaluator().apply(context);
         } catch (Exception e) {
-            logger.error("Error evaluating condition for {}: {}", context.getMethod(), e.getMessage(), e);
+            logger.error(
+                    "Error evaluating condition for {}: {}",
+                    context.getMethod(),
+                    e.getMessage(),
+                    e);
             return true;
         }
     }
 
-    public static boolean evaluatePostCondition(CacheInvokeContext<?, ?> context, CacheExtendAnnotationConfig<?, ?> cac) {
+    public static boolean evaluatePostCondition(
+            CacheInvokeContext<?, ?> context, CacheExtendAnnotationConfig<?, ?> cac) {
 
         try {
             if (cac.getPostConditionEvaluator() == null) {
@@ -41,12 +47,18 @@ public class ExpressionUtil {
             }
             return cac.getPostConditionEvaluator().apply(context);
         } catch (Exception e) {
-            logger.error("error occurs when eval postCondition \"{}\" in {}:{}", cac.getPostCondition(), context.getMethod(), e.getMessage(), e);
+            logger.error(
+                    "error occurs when eval postCondition \"{}\" in {}:{}",
+                    cac.getPostCondition(),
+                    context.getMethod(),
+                    e.getMessage(),
+                    e);
             return false;
         }
     }
 
-    public static Object evaluateKey(CacheInvokeContext<?, ?> context, CacheAnnotationConfig<?, ?> config) {
+    public static Object evaluateKey(
+            CacheInvokeContext<?, ?> context, CacheAnnotationConfig<?, ?> config) {
         try {
             if (config.getKeyEvaluator() == null) {
                 initializeKeyEvaluator(config);
@@ -58,14 +70,16 @@ public class ExpressionUtil {
         }
     }
 
-    public static Object evaluateValue(CacheInvokeContext<?, ?> context, CacheUpdateAnnotationConfig<?, ?> config) {
+    public static Object evaluateValue(
+            CacheInvokeContext<?, ?> context, CacheUpdateAnnotationConfig<?, ?> config) {
         try {
             if (config.getValueEvaluator() == null) {
                 initializeValueEvaluator(config);
             }
             return config.getValueEvaluator().apply(context);
         } catch (Exception e) {
-            logger.error("Error evaluating value for {}: {}", context.getMethod(), e.getMessage(), e);
+            logger.error(
+                    "Error evaluating value for {}: {}", context.getMethod(), e.getMessage(), e);
             return ExpressionUtil.EVAL_FAILED;
         }
     }
@@ -95,10 +109,13 @@ public class ExpressionUtil {
         String keyScript = cac.getKey();
         if (cac.getKeyEvaluator() == null) {
             if (CacheConstant.isUndefined(keyScript)) {
-                cac.setKeyEvaluator(o -> {
-                    CacheInvokeContext<?, ?> c = (CacheInvokeContext<?, ?>) o;
-                    return c.getArgs() == null || c.getArgs().length == 0 ? "_$CACHE_NULL_KEY$_" : c.getArgs();
-                });
+                cac.setKeyEvaluator(
+                        o -> {
+                            CacheInvokeContext<?, ?> c = (CacheInvokeContext<?, ?>) o;
+                            return c.getArgs() == null || c.getArgs().length == 0
+                                    ? "_$CACHE_NULL_KEY$_"
+                                    : c.getArgs();
+                        });
             } else {
                 ExpressionEvaluator e = new ExpressionEvaluator(keyScript, cac.getDefineMethod());
                 cac.setKeyEvaluator(e);
@@ -106,7 +123,5 @@ public class ExpressionUtil {
         }
     }
 
-    private static void initializeValueEvaluator(CacheAnnotationConfig<?, ?> config) {
-
-    }
+    private static void initializeValueEvaluator(CacheAnnotationConfig<?, ?> config) {}
 }

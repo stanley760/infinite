@@ -1,23 +1,20 @@
 package io.adana.infinite.system.dto.query;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.io.Serial;
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 用户分页查询
- * <p>
- * CQRS查询端 - 用于分页查询用户列表
- * </p>
+ *
+ * <p>CQRS查询端 - 用于分页查询用户列表
  */
 @Data
 @Schema(description = "用户分页查询")
 public class UserPageQuery implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "页码", example = "1")
     private Integer pageNum = 1;

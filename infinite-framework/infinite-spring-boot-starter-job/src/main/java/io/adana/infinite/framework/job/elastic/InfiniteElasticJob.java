@@ -1,8 +1,7 @@
 package io.adana.infinite.framework.job.elastic;
 
-import org.springframework.context.annotation.Import;
-
 import java.lang.annotation.*;
+import org.springframework.context.annotation.Import;
 
 /**
  * the annotation of schedule-job-distribute-system
@@ -80,16 +79,14 @@ public @interface InfiniteElasticJob {
     boolean monitorExecution() default true;
 
     /**
-     * The maximum value for time difference between server
-     * and registry center in seconds
+     * The maximum value for time difference between server and registry center in seconds
      *
      * @return {@link int}
      */
     int maxTimeDiffSeconds() default -1;
 
     /**
-     * Service scheduling interval in minutes for repairing
-     * job server inconsistent state
+     * Service scheduling interval in minutes for repairing job server inconsistent state
      *
      * @return {@link int}
      */
@@ -124,8 +121,7 @@ public @interface InfiniteElasticJob {
     boolean disabled() default false;
 
     /**
-     * Enable or disable local configuration override
-     * registry center configuration
+     * Enable or disable local configuration override registry center configuration
      *
      * @return {@link java.lang.Boolean}
      */

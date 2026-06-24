@@ -1,20 +1,18 @@
 package io.adana.infinite.framework.web.strategy.file;
 
 import io.adana.infinite.framework.web.annotation.StrategyHandleType;
-import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.template.SliceUploadTemplate;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author ywb
@@ -43,13 +41,14 @@ public class MappedByteBufferStrategy extends SliceUploadTemplate {
             accessFile = new RandomAccessFile(tmpFile, "rw");
             channel = accessFile.getChannel();
 
-            long chunkSize = Objects.isNull(param.getChunkSize()) ? properties.getDefaultChunkSize() * 1024 * 1024
-                    : param.getChunkSize();
-            //写入该分片数据
+            long chunkSize =
+                    Objects.isNull(param.getChunkSize())
+                            ? properties.getDefaultChunkSize() * 1024 * 1024
+                            : param.getChunkSize();
+            // 写入该分片数据
             long offset = chunkSize * param.getChunk();
             byte[] fileData = param.getFile().getBytes();
-            mappedByteBuffer = channel
-                    .map(FileChannel.MapMode.READ_WRITE, offset, fileData.length);
+            mappedByteBuffer = channel.map(FileChannel.MapMode.READ_WRITE, offset, fileData.length);
             mappedByteBuffer.put(fileData);
             return super.checkAndSetUploadProgress(param, path);
         } catch (Exception e) {

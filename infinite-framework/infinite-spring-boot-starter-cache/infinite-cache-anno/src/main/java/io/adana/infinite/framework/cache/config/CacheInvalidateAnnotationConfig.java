@@ -14,5 +14,4 @@ import lombok.Setter;
 public class CacheInvalidateAnnotationConfig<K, V> extends CacheAnnotationConfig<K, V> {
 
     private boolean multi;
-
 }

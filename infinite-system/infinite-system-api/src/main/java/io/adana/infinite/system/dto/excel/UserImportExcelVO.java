@@ -2,19 +2,18 @@ package io.adana.infinite.system.dto.excel;
 
 import cn.idev.excel.annotation.ExcelProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
-
 /**
  * 用户导入Excel VO
- * <p>
- * 用于用户批量导入的Excel模板定义
- * </p>
+ *
+ * <p>用于用户批量导入的Excel模板定义
+ *
  * @author stanley
  */
 @Data
@@ -24,8 +23,7 @@ import java.io.Serializable;
 @Schema(description = "用户导入Excel VO")
 public class UserImportExcelVO implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @ExcelProperty("用户编号")
     @Schema(description = "用户编号")

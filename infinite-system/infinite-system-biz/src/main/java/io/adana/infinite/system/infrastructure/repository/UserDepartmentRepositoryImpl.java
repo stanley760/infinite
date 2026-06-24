@@ -1,19 +1,16 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import io.adana.infinite.system.domain.model.entity.UserDepartment;
-import io.adana.infinite.system.domain.repository.UserDepartmentRepository;
 import io.adana.infinite.system.domain.po.UserDeptEntity;
+import io.adana.infinite.system.domain.repository.UserDepartmentRepository;
 import io.adana.infinite.system.infrastructure.mapper.UserDepartmentMapper;
+import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.Optional;
-
-/**
- * 用户部门仓储实现
- */
+/** 用户部门仓储实现 */
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -23,8 +20,10 @@ public class UserDepartmentRepositoryImpl implements UserDepartmentRepository {
 
     @Override
     public void save(UserDepartment userDepartment) {
-        log.info("Saving user department association: userId={}, deptId={}",
-            userDepartment.getUserId(), userDepartment.getDeptId());
+        log.info(
+                "Saving user department association: userId={}, deptId={}",
+                userDepartment.getUserId(),
+                userDepartment.getDeptId());
 
         UserDeptEntity entity = new UserDeptEntity();
         entity.setUserId(userDepartment.getUserId());
@@ -44,11 +43,8 @@ public class UserDepartmentRepositoryImpl implements UserDepartmentRepository {
             return Optional.empty();
         }
 
-        UserDepartment userDepartment = new UserDepartment(
-            entity.getUserId(),
-            entity.getDeptId(),
-            true
-        );
+        UserDepartment userDepartment =
+                new UserDepartment(entity.getUserId(), entity.getDeptId(), true);
 
         return Optional.of(userDepartment);
     }

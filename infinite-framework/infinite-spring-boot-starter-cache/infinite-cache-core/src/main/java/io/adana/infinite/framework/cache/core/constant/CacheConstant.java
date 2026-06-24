@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.cache.core.constant;
 
-
 import java.time.Duration;
 
 /**
@@ -13,13 +12,11 @@ public interface CacheConstant {
     String DEFAULT_GROUP = "default";
 
     boolean DEFAULT_ENABLED = true;
-    /**
-     * 数据源：本地缓存
-     */
+
+    /** 数据源：本地缓存 */
     String LOCAL = "local";
-    /**
-     * 数据源：redis、nosql等远程数据库
-     */
+
+    /** 数据源：redis、nosql等远程数据库 */
     String REMOTE = "remote";
 
     String TYPE = "type";
@@ -38,9 +35,7 @@ public interface CacheConstant {
 
     int DEFAULT_LOCAL_LIMIT = 100;
 
-    /**
-     * the default value of expiration.(30 days)
-     */
+    /** the default value of expiration.(30 days) */
     long DEFAULT_EXPIRE = 60 * 60 * 24 * 30L;
 
     boolean DEFAULT_CACHE_NULL_VALUE = false;

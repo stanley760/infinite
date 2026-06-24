@@ -1,32 +1,25 @@
 package io.adana.infinite.system.dto.enums;
 
-import lombok.Getter;
-
 import java.util.Arrays;
+import lombok.Getter;
 
 /**
  * 用户状态值对象
- * <p>
- * 定义用户的各种状态及其业务含义
- * </p>
+ *
+ * <p>定义用户的各种状态及其业务含义
+ *
  * @author stanley
  */
 @Getter
 public enum UserStatusEnum {
 
-    /**
-     * 禁用状态 - 用户被禁用，无法登录和使用系统
-     */
+    /** 禁用状态 - 用户被禁用，无法登录和使用系统 */
     DISABLED(0, "禁用"),
 
-    /**
-     * 启用状态 - 用户正常，可以登录和使用系统
-     */
+    /** 启用状态 - 用户正常，可以登录和使用系统 */
     ENABLED(1, "启用"),
 
-    /**
-     * 锁定状态 - 用户被锁定，通常因为多次登录失败等安全原因
-     */
+    /** 锁定状态 - 用户被锁定，通常因为多次登录失败等安全原因 */
     LOCKED(2, "锁定");
 
     private final int code;
@@ -45,16 +38,16 @@ public enum UserStatusEnum {
      */
     public static UserStatusEnum fromCode(int code) {
         return Arrays.stream(values())
-            .filter(status -> status.code == code)
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Invalid user status code: " + code));
+                .filter(status -> status.code == code)
+                .findFirst()
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Invalid user status code: " + code));
     }
 
     /**
      * 判断用户是否可以登录
-     * <p>
-     * 只有启用状态的用户可以登录
-     * </p>
+     *
+     * <p>只有启用状态的用户可以登录
      *
      * @return 是否可以登录
      */
@@ -64,9 +57,8 @@ public enum UserStatusEnum {
 
     /**
      * 判断是否可以变更状态
-     * <p>
-     * 锁定状态的用户需要先解锁才能变更到其他状态
-     * </p>
+     *
+     * <p>锁定状态的用户需要先解锁才能变更到其他状态
      *
      * @return 是否可以变更状态
      */
@@ -76,9 +68,6 @@ public enum UserStatusEnum {
 
     @Override
     public String toString() {
-        return "UserStatus{" +
-            "code=" + code +
-            ", description='" + description + '\'' +
-            '}';
+        return "UserStatus{" + "code=" + code + ", description='" + description + '\'' + '}';
     }
 }

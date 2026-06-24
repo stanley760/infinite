@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.etcd.domain;
 
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.io.Serial;
-import java.io.Serializable;
 
 /**
  * @author sakura
@@ -19,41 +18,26 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class KeyValue implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = -123456789012345678L;
+    @Serial private static final long serialVersionUID = -123456789012345678L;
 
-    /**
-     * The key
-     */
+    /** The key */
     private String key;
 
-    /**
-     * The value
-     */
+    /** The value */
     private String value;
 
-    /**
-     * The revision of the key-value
-     */
+    /** The revision of the key-value */
     private Long revision;
 
-    /**
-     * The creation revision
-     */
+    /** The creation revision */
     private Long createRevision;
 
-    /**
-     * The modification revision
-     */
+    /** The modification revision */
     private Long modRevision;
 
-    /**
-     * The version of the key
-     */
+    /** The version of the key */
     private Long version;
 
-    /**
-     * The lease id attached to the key
-     */
+    /** The lease id attached to the key */
     private Long lease;
 }

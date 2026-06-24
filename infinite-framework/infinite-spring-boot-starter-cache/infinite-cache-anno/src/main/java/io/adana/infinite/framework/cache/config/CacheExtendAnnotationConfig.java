@@ -2,18 +2,17 @@ package io.adana.infinite.framework.cache.config;
 
 import io.adana.infinite.framework.cache.core.domain.enums.CacheType;
 import io.adana.infinite.framework.cache.core.domain.enums.RefreshPolicy;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/06/16 23:56
- **/
+ */
 @Getter
 @Setter
 public class CacheExtendAnnotationConfig<K, V> extends CacheAnnotationConfig<K, V> {

@@ -1,21 +1,20 @@
 package io.adana.infinite.framework.cache.jedis.manager;
 
-import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCache;
 import io.adana.infinite.framework.cache.jedis.cache.JedisCacheConfig;
-import lombok.extern.slf4j.Slf4j;
-import redis.clients.jedis.BinaryJedisPubSub;
-import redis.clients.jedis.Jedis;
-import redis.clients.jedis.UnifiedJedis;
-
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.extern.slf4j.Slf4j;
+import redis.clients.jedis.BinaryJedisPubSub;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.UnifiedJedis;
 
 /**
  * @author stanley
@@ -85,7 +84,8 @@ public class JedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
         } else if (jedisConnection instanceof UnifiedJedis unifiedJedis) {
             unifiedJedis.publish(channel, message);
         } else {
-            throw new IllegalStateException("Unsupported jedis connection type: " + jedisConnection.getClass());
+            throw new IllegalStateException(
+                    "Unsupported jedis connection type: " + jedisConnection.getClass());
         }
     }
 
@@ -108,14 +108,15 @@ public class JedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
         }
     }
 
-
-    private void executeJedisSubscribe(Object jedisConnection, CacheMessagePubSub pubSub, byte[] channel) {
+    private void executeJedisSubscribe(
+            Object jedisConnection, CacheMessagePubSub pubSub, byte[] channel) {
         if (jedisConnection instanceof Jedis jedis) {
             jedis.subscribe(pubSub, channel);
         } else if (jedisConnection instanceof UnifiedJedis unifiedJedis) {
             unifiedJedis.subscribe(pubSub, channel);
         } else {
-            throw new IllegalStateException("Unsupported jedis connection type: " + jedisConnection.getClass());
+            throw new IllegalStateException(
+                    "Unsupported jedis connection type: " + jedisConnection.getClass());
         }
     }
 
@@ -156,7 +157,6 @@ public class JedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
             reentrantLock.unlock();
         }
     }
-
 
     private void safeUnsubscribe() {
         try {

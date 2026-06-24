@@ -3,13 +3,12 @@ package io.adana.infinite.framework.etcd;
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import io.adana.infinite.framework.etcd.service.EtcdClientServiceImpl;
+import java.util.Objects;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-
-import java.util.Objects;
 
 /**
  * @author sakura

@@ -5,10 +5,9 @@ import feign.RequestTemplate;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * LoginUser 的 RequestInterceptor 实现类：Feign 请求时，将 {@link LoginUser} 设置到 header 中，继续透传给被调用的服务
@@ -34,5 +33,4 @@ public class LoginUserRequestInterceptor implements RequestInterceptor {
             throw ex;
         }
     }
-
 }

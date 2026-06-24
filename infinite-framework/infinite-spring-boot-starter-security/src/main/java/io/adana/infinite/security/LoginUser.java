@@ -3,12 +3,11 @@ package io.adana.infinite.security;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.adana.infinite.framework.common.domain.enums.UserTypeEnum;
 import io.adana.infinite.framework.common.utils.MapUtil;
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
 /**
  * 登录用户信息
@@ -20,44 +19,38 @@ public class LoginUser {
 
     public static final String INFO_KEY_NICKNAME = "nickname";
     public static final String INFO_KEY_DEPT_ID = "deptId";
-    /**
-     * 用户编号
-     */
+
+    /** 用户编号 */
     private Long id;
+
     /**
      * 用户类型
-     * <p>
-     * 关联 {@link UserTypeEnum}
+     *
+     * <p>关联 {@link UserTypeEnum}
      */
     private Integer userType;
-    /**
-     * 额外的用户信息
-     */
+
+    /** 额外的用户信息 */
     private Map<String, String> info;
-    /**
-     * 租户编号
-     */
+
+    /** 租户编号 */
     private Long tenantId;
-    /**
-     * 授权范围
-     */
+
+    /** 授权范围 */
     private List<String> scopes;
 
     // ========== 上下文 ==========
-    /**
-     * 过期时间
-     */
+    /** 过期时间 */
     private LocalDateTime expiresTime;
+
     /**
      * 上下文字段，不进行持久化
-     * <p>
-     * 1. 用于基于 LoginUser 维度的临时缓存
+     *
+     * <p>1. 用于基于 LoginUser 维度的临时缓存
      */
-    @JsonIgnore
-    private Map<String, Object> context;
-    /**
-     * 访问的租户编号
-     */
+    @JsonIgnore private Map<String, Object> context;
+
+    /** 访问的租户编号 */
     private Long visitTenantId;
 
     public void setContext(String key, Object value) {
@@ -70,5 +63,4 @@ public class LoginUser {
     public <T> T getContext(String key, Class<T> type) {
         return MapUtil.get(context, key, type);
     }
-
 }

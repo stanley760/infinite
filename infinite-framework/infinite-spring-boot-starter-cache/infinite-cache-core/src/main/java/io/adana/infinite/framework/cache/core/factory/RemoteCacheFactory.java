@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.cache.core.factory;
 
+import static io.adana.infinite.framework.cache.core.constant.CacheConstant.DEFAULT_CACHE_NULL_VALUE;
+
 import io.adana.infinite.framework.cache.core.builder.ExternalCacheBuilder;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.core.template.QuickJavaConfig;
-
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-
-import static io.adana.infinite.framework.cache.core.constant.CacheConstant.DEFAULT_CACHE_NULL_VALUE;
 
 /**
  * @author ywb
@@ -27,8 +26,9 @@ public class RemoteCacheFactory<K, V> implements CacheFactory<K, V> {
 
     @Override
     public Cache<K, V> createCache(QuickJavaConfig config) {
-        ExternalCacheBuilder<?> cacheBuilder = (ExternalCacheBuilder<?>) cacheBuilderTemplate
-                .getCacheBuilder(1, config.getGroupName());
+        ExternalCacheBuilder<?> cacheBuilder =
+                (ExternalCacheBuilder<?>)
+                        cacheBuilderTemplate.getCacheBuilder(1, config.getGroupName());
         if (cacheBuilder == null) {
             throw new CacheConfigException("no remote cache builder: " + config.getGroupName());
         }
@@ -55,8 +55,10 @@ public class RemoteCacheFactory<K, V> implements CacheFactory<K, V> {
             cacheBuilder.getConfig().setValueDecoder(config.getValueDecoder());
         }
 
-        cacheBuilder.setCacheNullValue(config.getCacheNullValue() != null ?
-                config.getCacheNullValue() : DEFAULT_CACHE_NULL_VALUE);
+        cacheBuilder.setCacheNullValue(
+                config.getCacheNullValue() != null
+                        ? config.getCacheNullValue()
+                        : DEFAULT_CACHE_NULL_VALUE);
         return cacheBuilder.buildCache();
     }
 }

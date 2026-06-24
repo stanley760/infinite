@@ -2,42 +2,38 @@ package io.adana.infinite.framework.id.domain.segment;
 
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/04/18 00:09
- **/
+ */
 public class SegmentBuffer {
-    /**
-     * 双buffer
-     */
+    /** 双buffer */
     private final Segment[] segments;
-    /**
-     * 线程是否在运行中
-     */
+
+    /** 线程是否在运行中 */
     private final AtomicBoolean threadRunning;
+
     /**
-     * Dedicated lock object for segment buffer synchronization.
-     * Using a private final object avoids the "synchronization on method parameter" warning
-     * and prevents external code from interfering with the lock.
+     * Dedicated lock object for segment buffer synchronization. Using a private final object avoids
+     * the "synchronization on method parameter" warning and prevents external code from interfering
+     * with the lock.
      */
     private final Object lock = new Object();
+
     private String key;
-    /**
-     * 当前的使用的segment的index
-     */
+
+    /** 当前的使用的segment的index */
     private volatile int currentPos;
-    /**
-     * 下一个segment是否处于可切换状态
-     */
+
+    /** 下一个segment是否处于可切换状态 */
     private volatile boolean nextReady;
-    /**
-     * 是否初始化完成
-     */
+
+    /** 是否初始化完成 */
     private volatile boolean initOk;
+
     private volatile int step;
 
     private volatile int minStep;
@@ -47,7 +43,7 @@ public class SegmentBuffer {
     private volatile double threshold = 0.9;
 
     public SegmentBuffer() {
-        segments = new Segment[]{new Segment(this), new Segment(this)};
+        segments = new Segment[] {new Segment(this), new Segment(this)};
         currentPos = 0;
         nextReady = false;
         initOk = false;
@@ -103,8 +99,8 @@ public class SegmentBuffer {
     }
 
     /**
-     * Get the dedicated lock object for synchronizing segment buffer operations.
-     * Use this instead of synchronizing on the SegmentBuffer instance itself.
+     * Get the dedicated lock object for synchronizing segment buffer operations. Use this instead
+     * of synchronizing on the SegmentBuffer instance itself.
      *
      * @return lock object
      */
@@ -146,6 +142,7 @@ public class SegmentBuffer {
 
     /**
      * Check if current segment is running low and needs next buffer
+     *
      * @return true if current segment is below configured threshold
      */
     public boolean isNextSegmentRequired() {
@@ -155,9 +152,7 @@ public class SegmentBuffer {
         return idle < thresholdValue && !nextReady;
     }
 
-    /**
-     * Switch to next segment buffer
-     */
+    /** Switch to next segment buffer */
     public synchronized void switchToNextSegment() {
         if (nextReady) {
             switchPos();
@@ -168,15 +163,26 @@ public class SegmentBuffer {
 
     @Override
     public String toString() {
-        return "SegmentBuffer{" + "key='" + key + '\'' +
-                ", segments=" + Arrays.toString(segments) +
-                ", currentPos=" + currentPos +
-                ", nextReady=" + nextReady +
-                ", initOk=" + initOk +
-                ", threadRunning=" + threadRunning +
-                ", step=" + step +
-                ", minStep=" + minStep +
-                ", updateTimestamp=" + updateTimestamp +
-                '}';
+        return "SegmentBuffer{"
+                + "key='"
+                + key
+                + '\''
+                + ", segments="
+                + Arrays.toString(segments)
+                + ", currentPos="
+                + currentPos
+                + ", nextReady="
+                + nextReady
+                + ", initOk="
+                + initOk
+                + ", threadRunning="
+                + threadRunning
+                + ", step="
+                + step
+                + ", minStep="
+                + minStep
+                + ", updateTimestamp="
+                + updateTimestamp
+                + '}';
     }
 }

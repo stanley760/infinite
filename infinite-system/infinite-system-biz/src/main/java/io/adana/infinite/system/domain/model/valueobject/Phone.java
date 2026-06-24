@@ -1,23 +1,18 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
-import lombok.Getter;
-
 import java.util.Objects;
 import java.util.regex.Pattern;
+import lombok.Getter;
 
 /**
  * 手机号值对象
- * <p>
- * 手机号验证规则：
- * - 大陆手机号格式：1开头，第二位3-9，共11位数字
- * - 可为空（可选字段）
- * </p>
+ *
+ * <p>手机号验证规则： - 大陆手机号格式：1开头，第二位3-9，共11位数字 - 可为空（可选字段）
  */
 @Getter
 public class Phone {
 
-    private static final Pattern PHONE_PATTERN =
-        Pattern.compile("^1[3-9]\\d{9}$");
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^1[3-9]\\d{9}$");
 
     private final String value;
 

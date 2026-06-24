@@ -8,15 +8,14 @@ import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConf
 import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -48,6 +47,7 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
             throw new CacheConfigException("no value decoder");
         }
     }
+
     // TODO "jedis"、lettuce、redisson
     public abstract CacheResp publish(CacheMessage cacheMessage);
 
@@ -67,7 +67,8 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
             if (value instanceof CacheMessage) {
                 processCacheMessage((CacheMessage) value);
             } else {
-                log.error("the message is not instance of CacheMessage, class={}", value.getClass());
+                log.error(
+                        "the message is not instance of CacheMessage, class={}", value.getClass());
             }
         } catch (Throwable e) {
             log.error("receive cache notify error", e);
@@ -78,14 +79,21 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
         if (sourceId.equals(cacheMessage.getSourceId())) {
             return;
         }
-        Cache<K, V> cache = cacheManager.getCache(cacheMessage.getGroup(), cacheMessage.getCacheName());
+        Cache<K, V> cache =
+                cacheManager.getCache(cacheMessage.getGroup(), cacheMessage.getCacheName());
         if (cache == null) {
-            log.warn("Cache instance not exists: {},{}", cacheMessage.getGroup(), cacheMessage.getCacheName());
+            log.warn(
+                    "Cache instance not exists: {},{}",
+                    cacheMessage.getGroup(),
+                    cacheMessage.getCacheName());
             return;
         }
         Cache<K, V> absCache = CacheUtil.getAbstractCache(cache);
         if (!(absCache instanceof MultiLevelCache)) {
-            log.warn("Cache instance is not MultiLevelCache: {},{}", cacheMessage.getGroup(), cacheMessage.getCacheName());
+            log.warn(
+                    "Cache instance is not MultiLevelCache: {},{}",
+                    cacheMessage.getGroup(),
+                    cacheMessage.getCacheName());
             return;
         }
         Cache<K, V>[] caches = ((MultiLevelCache<K, V>) absCache).getCaches();

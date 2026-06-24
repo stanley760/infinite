@@ -18,6 +18,9 @@ public class InfiniteEtcdCondition implements Condition {
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         Environment env = context.getEnvironment();
         // the property which is "infinite.etcd.endpoints"
-        return env.containsProperty(CommonConfigConstant.INFINITE_ETCD_PREFIX_NAME.concat(SymbolConstant.SYMBOL_DOT).concat("endpoints"));
+        return env.containsProperty(
+                CommonConfigConstant.INFINITE_ETCD_PREFIX_NAME
+                        .concat(SymbolConstant.SYMBOL_DOT)
+                        .concat("endpoints"));
     }
 }

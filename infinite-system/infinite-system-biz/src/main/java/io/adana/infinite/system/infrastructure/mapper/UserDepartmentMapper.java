@@ -2,14 +2,11 @@ package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.domain.po.UserDeptEntity;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.List;
-
-/**
- * 用户部门关联Mapper接口
- */
+/** 用户部门关联Mapper接口 */
 @Mapper
 public interface UserDepartmentMapper extends BaseMapper<UserDeptEntity> {
 

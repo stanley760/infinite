@@ -4,6 +4,7 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -13,8 +14,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
-
-import java.util.List;
 
 /**
  * @author sakura
@@ -26,8 +25,7 @@ import java.util.List;
 @ActiveProfiles("dev")
 public class DistributedIdTestApplication {
 
-    @Autowired
-    private DistributedIdApi distributedIdApi;
+    @Autowired private DistributedIdApi distributedIdApi;
 
     public static void main(String[] args) {
         SpringApplication.run(DistributedIdTestApplication.class, args);
@@ -66,5 +64,4 @@ public class DistributedIdTestApplication {
         BaseResponse<List<String>> resp = distributedIdApi.getNextId("U", "user", 5);
         log.info(JacksonUtil.toJsonString(resp));
     }
-
 }

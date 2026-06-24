@@ -13,9 +13,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * 用户领域服务
- * <p>
- * 处理跨聚合根的业务逻辑或需要协调多个领域对象的业务操作
- * </p>
+ *
+ * <p>处理跨聚合根的业务逻辑或需要协调多个领域对象的业务操作
  */
 @Slf4j
 @Service
@@ -40,30 +39,39 @@ public class UserDomainService {
     /**
      * 验证用户名唯一性（排除指定用户）
      *
-     * @param username      用户名
+     * @param username 用户名
      * @param excludeUserId 排除的用户ID
      * @throws Exception 如果用户名已存在
      */
     public void validateUsernameUnique(Username username, UserId excludeUserId) {
 
-        Asserts.isFalse(userRepository.existsByUsernameAndIdNot(username.getValue()
-                , excludeUserId.getValue()), username.getValue())
+        Asserts.isFalse(
+                        userRepository.existsByUsernameAndIdNot(
+                                username.getValue(), excludeUserId.getValue()),
+                        username.getValue())
                 .throwException(UserDomainException.USER_NAME_SAME_ERROR);
     }
 
     /**
      * 创建用户（包含业务规则验证）
      *
-     * @param userId        用户ID
-     * @param userNo        用户编号
-     * @param username      用户名
+     * @param userId 用户ID
+     * @param userNo 用户编号
+     * @param username 用户名
      * @param plainPassword 明文密码
-     * @param nickName      昵称
-     * @param creatorId     创建者ID
-     * @param creatorName   创建者名称
+     * @param nickName 昵称
+     * @param creatorId 创建者ID
+     * @param creatorName 创建者名称
      * @return 用户聚合根
      */
-    public User createUser(UserId userId, String userNo, Username username, String plainPassword, String nickName, Long creatorId, String creatorName) {
+    public User createUser(
+            UserId userId,
+            String userNo,
+            Username username,
+            String plainPassword,
+            String nickName,
+            Long creatorId,
+            String creatorName) {
         // 验证用户名唯一性
         validateUsernameUnique(username);
 

@@ -17,14 +17,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = DistributedLockConstant.CONFIG_LOCK_PREFIX)
 public class DistributedLockProperties {
 
-    /**
-     * the prefix name of the lock.
-     */
+    /** the prefix name of the lock. */
     private String name;
 
-    /**
-     * the expiration date, the unit is a millisecond and the default is 30 sec.
-     */
+    /** the expiration date, the unit is a millisecond and the default is 30 sec. */
     private Long expire = 30000L;
 
     /**
@@ -33,21 +29,18 @@ public class DistributedLockProperties {
      */
     private Long acquireLockTimeout = 3000L;
 
-    /**
-     * the retry times when acquire the lock failed.
-     */
+    /** the retry times when acquire the lock failed. */
     private Integer retryTimes = 5;
 
     /**
-     * ther interval time when acquire the lock failed. the unit is a millisecond,
-     * and the default value is two hundred milliseconds.
+     * ther interval time when acquire the lock failed. the unit is a millisecond, and the default
+     * value is two hundred milliseconds.
      */
     private Long retryIntervalTimeout = 200L;
 
     /**
-     * 锁服务实现，支持两种配置方式：
-     * 1. 简单名称方式（推荐）：如 "redis"、"redisson"、"zookeeper"、"etcd"
-     * 2. 类路径方式：如 "io.adana.infinite.framework.lock.service.RedisLockServiceImpl"
+     * 锁服务实现，支持两种配置方式： 1. 简单名称方式（推荐）：如 "redis"、"redisson"、"zookeeper"、"etcd" 2. 类路径方式：如
+     * "io.adana.infinite.framework.lock.service.RedisLockServiceImpl"
      */
     private Class<? extends DistributedLockService<?>> lockService;
 }

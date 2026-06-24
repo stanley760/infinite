@@ -12,5 +12,4 @@ import io.adana.infinite.framework.cache.core.event.CacheEvent;
 public interface CacheMonitor<K, V> {
 
     void afterOperation(CacheEvent<K, V> event);
-
 }

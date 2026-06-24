@@ -1,6 +1,9 @@
 package io.adana.infinite.framework.lock.builder;
 
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -15,10 +18,6 @@ import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * @author sakura
  * @description
@@ -27,7 +26,8 @@ import java.util.List;
  */
 public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuilder {
 
-    private static final ParameterNameDiscoverer NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
+    private static final ParameterNameDiscoverer NAME_DISCOVERER =
+            new DefaultParameterNameDiscoverer();
 
     private static final ExpressionParser PARSER = new SpelExpressionParser();
 
@@ -42,11 +42,12 @@ public class DefaultDistributedLockKeyBuilder implements DistributedLockKeyBuild
         if (keys == null || keys.length < 1) {
             return Strings.EMPTY;
         }
-        MethodSignature signature = (MethodSignature)point.getSignature();
+        MethodSignature signature = (MethodSignature) point.getSignature();
         Method method = signature.getMethod();
         Object[] args = point.getArgs();
         // evaluation context
-        StandardEvaluationContext ctx = new MethodBasedEvaluationContext(null, method, args, NAME_DISCOVERER);
+        StandardEvaluationContext ctx =
+                new MethodBasedEvaluationContext(null, method, args, NAME_DISCOVERER);
         ctx.setBeanResolver(beanResolver);
         // create a new List.
         List<String> expressionKeys = new ArrayList<>(keys.length);

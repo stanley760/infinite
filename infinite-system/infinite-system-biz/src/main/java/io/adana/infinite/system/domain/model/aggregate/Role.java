@@ -4,21 +4,16 @@ import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.model.entity.RolePermission;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
 import io.adana.infinite.system.dto.enums.RoleStatusEnum;
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 /**
  * 角色聚合根
- * <p>
- * 角色聚合的核心实体，负责：
- * 1. 维护角色的核心状态和行为
- * 2. 管理角色与菜单、权限的关联关系
- * 3. 支持角色层级和权限继承
- * 4. 保证聚合内数据一致性
- * </p>
+ *
+ * <p>角色聚合的核心实体，负责： 1. 维护角色的核心状态和行为 2. 管理角色与菜单、权限的关联关系 3. 支持角色层级和权限继承 4. 保证聚合内数据一致性
+ *
  * @author stanley
  */
 @Getter
@@ -38,35 +33,30 @@ public class Role {
     private Integer level;
 
     // ===== 其他属性 =====
-    @Getter
-    private Integer sort;
-    @Getter
-    private String description;
-    @Getter
-    private Integer isSystem;
+    @Getter private Integer sort;
+    @Getter private String description;
+    @Getter private Integer isSystem;
 
     // ===== 审计字段 =====
-    @Getter
-    private LocalDateTime createTime;
-    @Getter
-    private Long creatorId;
-    @Getter
-    private String creatorName;
-    @Getter
-    private LocalDateTime updateTime;
-    @Getter
-    private Long updaterId;
-    @Getter
-    private String updaterName;
-    @Getter
-    private Integer delFlag;
+    @Getter private LocalDateTime createTime;
+    @Getter private Long creatorId;
+    @Getter private String creatorName;
+    @Getter private LocalDateTime updateTime;
+    @Getter private Long updaterId;
+    @Getter private String updaterName;
+    @Getter private Integer delFlag;
 
     // ===== 聚合内实体集合 =====
     private Set<RoleMenu> menus;
     private Set<RolePermission> permissions;
 
     // ===== 私有构造函数 =====
-    private Role(Long roleId, String roleCode, String roleName, RoleStatusEnum status, DataScopeEnum dataScope) {
+    private Role(
+            Long roleId,
+            String roleCode,
+            String roleName,
+            RoleStatusEnum status,
+            DataScopeEnum dataScope) {
         this.roleId = roleId;
         this.roleCode = roleCode;
         this.roleName = roleName;
@@ -87,16 +77,17 @@ public class Role {
     /**
      * 创建新角色
      *
-     * @param roleId      角色ID
-     * @param roleCode    角色编码
-     * @param roleName    角色名称
-     * @param creatorId   创建者ID
+     * @param roleId 角色ID
+     * @param roleCode 角色编码
+     * @param roleName 角色名称
+     * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 角色聚合根
      */
-    public static Role create(Long roleId, String roleCode, String roleName,
-                              Long creatorId, String creatorName) {
-        Role role = new Role(roleId, roleCode, roleName, RoleStatusEnum.ENABLED, DataScopeEnum.SELF);
+    public static Role create(
+            Long roleId, String roleCode, String roleName, Long creatorId, String creatorName) {
+        Role role =
+                new Role(roleId, roleCode, roleName, RoleStatusEnum.ENABLED, DataScopeEnum.SELF);
         role.creatorId = creatorId;
         role.creatorName = creatorName;
         role.updaterId = creatorId;
@@ -155,7 +146,7 @@ public class Role {
      * 设置父角色
      *
      * @param parentId 父角色ID
-     * @param level    层级
+     * @param level 层级
      */
     public void setParent(Long parentId, Integer level) {
         this.parentId = parentId;
@@ -208,9 +199,7 @@ public class Role {
         this.updateTime = LocalDateTime.now();
     }
 
-    /**
-     * 清空所有菜单
-     */
+    /** 清空所有菜单 */
     public void clearMenus() {
         this.menus.clear();
         this.updateTime = LocalDateTime.now();
@@ -257,13 +246,12 @@ public class Role {
             return;
         }
 
-        this.permissions.removeIf(rolePermission -> rolePermission.getPermissionId().equals(permissionId));
+        this.permissions.removeIf(
+                rolePermission -> rolePermission.getPermissionId().equals(permissionId));
         this.updateTime = LocalDateTime.now();
     }
 
-    /**
-     * 清空所有权限
-     */
+    /** 清空所有权限 */
     public void clearPermissions() {
         this.permissions.clear();
         this.updateTime = LocalDateTime.now();
@@ -272,7 +260,7 @@ public class Role {
     /**
      * 删除角色（逻辑删除）
      *
-     * @param deletorId   删除者ID
+     * @param deletorId 删除者ID
      * @param deletorName 删除者名称
      */
     public void delete(Long deletorId, String deletorName) {
@@ -290,7 +278,7 @@ public class Role {
     /**
      * 恢复已删除的角色
      *
-     * @param restorerId   恢复者ID
+     * @param restorerId 恢复者ID
      * @param restorerName 恢复者名称
      */
     public void restore(Long restorerId, String restorerName) {
@@ -333,9 +321,7 @@ public class Role {
      * @return 菜单ID列表
      */
     public List<Long> getMenuIds() {
-        return this.menus.stream()
-                .map(RoleMenu::getMenuId)
-                .collect(Collectors.toList());
+        return this.menus.stream().map(RoleMenu::getMenuId).collect(Collectors.toList());
     }
 
     /**

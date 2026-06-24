@@ -6,12 +6,8 @@ package io.adana.infinite.framework.zookeeper.constant;
  */
 public class ZookeeperConstant {
 
-    /**
-     * zookeeper's prefix name.
-     */
+    /** zookeeper's prefix name. */
     public static final String INFINITE_ZK_PREFIX_NAME = "infinite.zookeeper";
 
-    private ZookeeperConstant() {
-
-    }
+    private ZookeeperConstant() {}
 }

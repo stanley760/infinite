@@ -4,20 +4,18 @@ import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 /**
  * 用户响应转换器
- * <p>
- * 使用 MapStruct 将领域模型（User聚合根）转换为响应对象（Response）
- * 位于应用层，符合 DDD 分层架构
- * </p>
+ *
+ * <p>使用 MapStruct 将领域模型（User聚合根）转换为响应对象（Response） 位于应用层，符合 DDD 分层架构
+ *
  * @author stanley
  */
 @Mapper(componentModel = "spring")
@@ -75,8 +73,6 @@ public interface UserResponseConverter {
         if (roles == null || roles.isEmpty()) {
             return List.of();
         }
-        return roles.stream()
-            .map(UserRole::getRoleId)
-            .collect(Collectors.toList());
+        return roles.stream().map(UserRole::getRoleId).collect(Collectors.toList());
     }
 }

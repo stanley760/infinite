@@ -1,25 +1,22 @@
 package io.adana.infinite.framework.lock.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.KeyValue;
 import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.concurrent.CompletableFuture;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 class EtcdLockServiceImplTest {
 
-    @Mock
-    private EtcdClientApi etcdClientApi;
+    @Mock private EtcdClientApi etcdClientApi;
 
-    @Mock
-    private DistributedLockProperties properties;
+    @Mock private DistributedLockProperties properties;
 
     private EtcdLockServiceImpl etcdLockService;
 
@@ -44,9 +41,12 @@ class EtcdLockServiceImplTest {
         Long leaseId = 12345L;
 
         // 当 checkExists 被调用时返回 null 表示锁不存在
-        when(etcdClientApi.exists(expectedPath)).thenReturn(CompletableFuture.completedFuture(false));
-        when(etcdClientApi.grantLease(anyLong())).thenReturn(CompletableFuture.completedFuture(leaseId));
-        when(etcdClientApi.putWithLease(anyString(), anyString(), anyLong())).thenReturn(CompletableFuture.completedFuture(null));
+        when(etcdClientApi.exists(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(false));
+        when(etcdClientApi.grantLease(anyLong()))
+                .thenReturn(CompletableFuture.completedFuture(leaseId));
+        when(etcdClientApi.putWithLease(anyString(), anyString(), anyLong()))
+                .thenReturn(CompletableFuture.completedFuture(null));
 
         // 测试获取锁
         Long result = etcdLockService.acquire(lockKey, lockValue, 30000L, 3000L);
@@ -66,16 +66,21 @@ class EtcdLockServiceImplTest {
         KeyValue existingNode = mock(KeyValue.class);
         when(existingNode.getValue()).thenReturn(lockValue);
 
-        when(etcdClientApi.exists(expectedPath)).thenReturn(CompletableFuture.completedFuture(true));
-        when(etcdClientApi.get(expectedPath)).thenReturn(CompletableFuture.completedFuture(existingNode));
+        when(etcdClientApi.exists(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(true));
+        when(etcdClientApi.get(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(existingNode));
 
         // 设置超时时间很短，确保会超时
         long acquireLockTimeout = 100L;
 
         // 测试超时
-        Exception exception = assertThrows(Exception.class, () -> {
-            etcdLockService.acquire(lockKey, lockValue, 30000L, acquireLockTimeout);
-        });
+        Exception exception =
+                assertThrows(
+                        Exception.class,
+                        () -> {
+                            etcdLockService.acquire(lockKey, lockValue, 30000L, acquireLockTimeout);
+                        });
 
         assertTrue(exception.getMessage().contains("Failed to acquire lock"));
     }
@@ -90,9 +95,12 @@ class EtcdLockServiceImplTest {
 
         KeyValue existingNode = mock(KeyValue.class);
         when(existingNode.getValue()).thenReturn(lockValue);
-        when(etcdClientApi.get(expectedPath)).thenReturn(CompletableFuture.completedFuture(existingNode));
-        when(etcdClientApi.delete(expectedPath)).thenReturn(CompletableFuture.completedFuture(null));
-        when(etcdClientApi.revokeLease(leaseId)).thenReturn(CompletableFuture.completedFuture(null));
+        when(etcdClientApi.get(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(existingNode));
+        when(etcdClientApi.delete(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(null));
+        when(etcdClientApi.revokeLease(leaseId))
+                .thenReturn(CompletableFuture.completedFuture(null));
 
         // 测试释放锁
         Boolean result = etcdLockService.release(lockKey, lockValue, leaseId);
@@ -130,7 +138,8 @@ class EtcdLockServiceImplTest {
 
         KeyValue existingNode = mock(KeyValue.class);
         when(existingNode.getValue()).thenReturn(otherValue);
-        when(etcdClientApi.get(expectedPath)).thenReturn(CompletableFuture.completedFuture(existingNode));
+        when(etcdClientApi.get(expectedPath))
+                .thenReturn(CompletableFuture.completedFuture(existingNode));
 
         // 测试释放值不匹配的锁
         Boolean result = etcdLockService.release(lockKey, lockValue, leaseId);

@@ -1,27 +1,24 @@
 package io.adana.infinite.framework.cache.core.domain;
 
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.PropertySource;
 import org.springframework.util.Assert;
 
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 /**
  * @author stanley
- * @description: parse some config properties from
- *  the spring class named ConfigurableEnvironment
+ * @description: parse some config properties from the spring class named ConfigurableEnvironment
  * @date 2025-05-14 14:44
  * @version 1.0
  */
 public class ConfigProperty {
 
     private final ConfigurableEnvironment environment;
-    @Getter
-    private final String prefix;
+    @Getter private final String prefix;
 
     /**
      * 创建配置树
@@ -165,7 +162,6 @@ public class ConfigProperty {
         return getOptionalProperty(key).map(converter);
     }
 
-
     /**
      * 获取直接子键集合
      *
@@ -173,10 +169,11 @@ public class ConfigProperty {
      */
     public Set<String> directChildrenKeys() {
         return getProperties().keySet().stream()
-                .map(s -> {
-                    int dotIndex = s.indexOf('.');
-                    return dotIndex >= 0 ? s.substring(0, dotIndex) : null;
-                })
+                .map(
+                        s -> {
+                            int dotIndex = s.indexOf('.');
+                            return dotIndex >= 0 ? s.substring(0, dotIndex) : null;
+                        })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
@@ -188,10 +185,7 @@ public class ConfigProperty {
      */
     public Map<String, ConfigProperty> getSubTrees() {
         return directChildrenKeys().stream()
-                .collect(Collectors.toMap(
-                        key -> key,
-                        key -> subTree(key + ".")
-                ));
+                .collect(Collectors.toMap(key -> key, key -> subTree(key + ".")));
     }
 
     /**
@@ -225,4 +219,3 @@ public class ConfigProperty {
         return "ConfigProperty{prefix='" + prefix + "'}";
     }
 }
-

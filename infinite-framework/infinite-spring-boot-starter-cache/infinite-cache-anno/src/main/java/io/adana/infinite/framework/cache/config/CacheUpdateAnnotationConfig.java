@@ -8,7 +8,7 @@ import java.util.function.Function;
  * @date 2025-06-18 16:22
  * @version 1.0
  */
-public class CacheUpdateAnnotationConfig<K, V> extends CacheAnnotationConfig<K, V>  {
+public class CacheUpdateAnnotationConfig<K, V> extends CacheAnnotationConfig<K, V> {
 
     private String value;
     private boolean multi;
@@ -19,9 +19,7 @@ public class CacheUpdateAnnotationConfig<K, V> extends CacheAnnotationConfig<K, 
         super();
     }
 
-    /**
-     * 建造者模式创建配置
-     */
+    /** 建造者模式创建配置 */
     public static Builder<?, ?> newBuilder() {
         return new Builder<>();
     }
@@ -52,9 +50,7 @@ public class CacheUpdateAnnotationConfig<K, V> extends CacheAnnotationConfig<K, 
         this.multi = multi;
     }
 
-    /**
-     * 建造者类
-     */
+    /** 建造者类 */
     public static class Builder<K, V> {
         private final CacheUpdateAnnotationConfig<K, V> config;
 

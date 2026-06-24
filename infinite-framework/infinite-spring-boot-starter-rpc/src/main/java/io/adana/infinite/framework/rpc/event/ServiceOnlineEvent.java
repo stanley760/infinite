@@ -18,5 +18,4 @@ public class ServiceOnlineEvent extends ApplicationEvent {
         super(source);
         this.serviceInfo = serviceInfo;
     }
-
 }

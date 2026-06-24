@@ -15,7 +15,7 @@ public interface IdempotentResolver {
      * resolve the special key
      *
      * @param idempotent the annotation of idempotence
-     * @param joinPoint  AOP aspector
+     * @param joinPoint AOP aspector
      * @return {@link java.lang.String}
      */
     String resolve(JoinPoint joinPoint, Idempotent idempotent);

@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Table(value = "t_menu", schema = "infinite")
-@Schema(description =  "数据字典")
+@Schema(description = "数据字典")
 public class DictionaryEntity extends BaseEntity<DictionaryEntity> {
 
     @Column("dict_name")

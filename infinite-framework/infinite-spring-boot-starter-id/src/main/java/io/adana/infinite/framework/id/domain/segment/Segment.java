@@ -1,27 +1,22 @@
 package io.adana.infinite.framework.id.domain.segment;
 
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/04/18 00:08
- **/
+ */
 @Getter
 public class Segment {
     private final SegmentBuffer buffer;
-    @Setter
-    private AtomicLong value = new AtomicLong(0);
-    @Setter
-    private volatile long max;
-    @Setter
-    private volatile int step;
-    @Setter
-    private volatile int randomStep;
+    @Setter private AtomicLong value = new AtomicLong(0);
+    @Setter private volatile long max;
+    @Setter private volatile int step;
+    @Setter private volatile int randomStep;
 
     public Segment(SegmentBuffer buffer) {
         this.buffer = buffer;
@@ -33,13 +28,7 @@ public class Segment {
 
     @Override
     public String toString() {
-        return "Segment(" + "value:" +
-                value +
-                ",max:" +
-                max +
-                ",step:" +
-                step +
-                ")";
+        return "Segment(" + "value:" + value + ",max:" + max + ",step:" + step + ")";
     }
 
     /**
@@ -55,8 +44,8 @@ public class Segment {
      * Update segment with new values (thread-safe)
      *
      * @param newValue new starting value
-     * @param newMax   new maximum value
-     * @param newStep  new step size
+     * @param newMax new maximum value
+     * @param newStep new step size
      */
     public synchronized void updateSegment(long newValue, long newMax, int newStep) {
         this.value.set(newValue);

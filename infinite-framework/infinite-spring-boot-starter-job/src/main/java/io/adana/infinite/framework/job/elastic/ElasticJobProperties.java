@@ -18,86 +18,57 @@ import org.springframework.stereotype.Component;
 @Component
 public class ElasticJobProperties<T> {
 
-    /**
-     * ZooKeeper server IP list
-     * Include IP and port, such as: ZkNode1:2181,ZkNode2:2181
-     */
+    /** ZooKeeper server IP list Include IP and port, such as: ZkNode1:2181,ZkNode2:2181 */
     private String zkServerNode;
 
-    /**
-     * ZooKeeper namespace
-     */
+    /** ZooKeeper namespace */
     private String zkServerNamespace;
 
-    /**
-     * The initial value of milliseconds for the retry interval
-     */
+    /** The initial value of milliseconds for the retry interval */
     private int baseSleepTimeMills = 5000;
 
-    /**
-     * The maximum value of milliseconds for the retry interval
-     */
+    /** The maximum value of milliseconds for the retry interval */
     private int maxSleepTimeMills = 5000;
 
-    /**
-     * Maximum number of retries
-     */
+    /** Maximum number of retries */
     private int maxRetries = 5;
 
-    /**
-     * Session timeout in milliseconds
-     */
+    /** Session timeout in milliseconds */
     private int sessionTimeoutMills = 60000;
 
-    /**
-     * Connection timeout in milliseconds
-     */
+    /** Connection timeout in milliseconds */
     private int connectTimeoutMills = 15000;
 
     /**
      * Distributed Listener Configuration
-     * <p>
-     * The timeout in milliseconds before the last job is executed
-     * </p>
+     *
+     * <p>The timeout in milliseconds before the last job is executed
      */
     private long startedTimeoutMills = 60000;
 
     /**
      * Distributed Listener Configuration
-     * <p>
-     * The timeout in milliseconds after the last job is executed
-     * </p>
+     *
+     * <p>The timeout in milliseconds after the last job is executed
      */
     private long completedTimeoutMills = 60000;
 
-    /**
-     * Permission token to connect to ZooKeeper
-     * <b>
-     * no need
-     * </b>
-     */
+    /** Permission token to connect to ZooKeeper <b> no need </b> */
     private String digest;
 
     /**
      * Event Tracing Configuration
-     * <p>
-     * The type of event tracing storage adapter
-     * </p>
-     * <p>
-     * rdb: Event tracing storage in RDB
-     * log: Event tracing storage in log
-     * default: nothing to do
-     * </p>
+     *
+     * <p>The type of event tracing storage adapter
+     *
+     * <p>rdb: Event tracing storage in RDB log: Event tracing storage in log default: nothing to do
      */
     private String type;
 
     /**
      * Event Tracing Configuration
-     * <p>
-     * The object of event tracing storage adapter
-     * </p>
+     *
+     * <p>The object of event tracing storage adapter
      */
-    @NestedConfigurationProperty
-    private T storage;
-
+    @NestedConfigurationProperty private T storage;
 }

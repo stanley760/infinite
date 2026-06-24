@@ -23,6 +23,7 @@ public class SpringEnvUtil implements EnvironmentAware {
 
     /**
      * 获取当前激活的 Profile
+     *
      * @return 激活的 profile 字符串，如果没有配置则返回 "default"
      */
     public static String getActiveProfile() {
@@ -33,9 +34,7 @@ public class SpringEnvUtil implements EnvironmentAware {
         return profiles.length > 0 ? profiles[0] : "default";
     }
 
-    /**
-     * (可选) 判断当前是否是指定的 profile
-     */
+    /** (可选) 判断当前是否是指定的 profile */
     public static boolean isProfile(String profileName) {
         if (environment == null) {
             return false;

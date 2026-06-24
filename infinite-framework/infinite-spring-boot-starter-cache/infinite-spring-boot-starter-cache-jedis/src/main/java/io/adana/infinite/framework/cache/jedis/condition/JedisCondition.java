@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.cache.jedis.condition;
 
-
 import io.adana.infinite.framework.cache.core.condition.CacheCondition;
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
 

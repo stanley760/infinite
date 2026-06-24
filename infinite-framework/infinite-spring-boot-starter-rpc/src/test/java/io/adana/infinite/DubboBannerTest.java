@@ -5,7 +5,6 @@ import io.adana.infinite.framework.rpc.banner.Description;
 import io.adana.infinite.framework.rpc.banner.DubboBanner;
 import io.adana.infinite.framework.rpc.banner.LogoBanner;
 import io.adana.infinite.framework.rpc.domain.DubboConstant;
-
 import java.io.IOException;
 
 /**
@@ -20,14 +19,31 @@ public class DubboBannerTest {
         System.setProperty(DubboConstant.BANNER_SHOWN, "true");
         System.setProperty(DubboConstant.BANNER_SHOWN_ANSI_MODE, "true");
 
-        LogoBanner logoBanner = new LogoBanner(DubboBannerTest.class, "/banner.txt",
-                "Welcome to system", 10, 9,
-                new Color[] { Color.red, Color.yellow, Color.cyan, Color.magenta, Color.green,
-                        Color.blue, Color.red, Color.yellow, Color.cyan, Color.magenta }, true);
+        LogoBanner logoBanner =
+                new LogoBanner(
+                        DubboBannerTest.class,
+                        "/banner.txt",
+                        "Welcome to system",
+                        10,
+                        9,
+                        new Color[] {
+                            Color.red,
+                            Color.yellow,
+                            Color.cyan,
+                            Color.magenta,
+                            Color.green,
+                            Color.blue,
+                            Color.red,
+                            Color.yellow,
+                            Color.cyan,
+                            Color.magenta
+                        },
+                        true);
 
-        DubboBanner.show(logoBanner, new Description(DubboConstant.VERSION + ":", "3.2.14",
-                0, 1), new Description(DubboConstant.SITE + ":",
-                DubboConstant.WEB_SITE, 0, 1));
+        DubboBanner.show(
+                logoBanner,
+                new Description(DubboConstant.VERSION + ":", "3.2.14", 0, 1),
+                new Description(DubboConstant.SITE + ":", DubboConstant.WEB_SITE, 0, 1));
 
         try {
             System.in.read();

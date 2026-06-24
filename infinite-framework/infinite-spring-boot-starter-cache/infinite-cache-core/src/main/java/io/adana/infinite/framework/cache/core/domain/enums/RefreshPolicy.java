@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.cache.core.domain.enums;
 
+import java.util.concurrent.TimeUnit;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author stanley

@@ -5,7 +5,7 @@ package io.adana.infinite.framework.cache.core.lifecycle;
  * @version v1.0
  * @description
  * @date 2025/06/14 13:37
- **/
+ */
 public interface Lifecycle {
     void init();
 

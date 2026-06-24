@@ -1,9 +1,8 @@
 package io.adana.infinite.framework.cache.core.support.decoder;
 
+import java.nio.charset.StandardCharsets;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * @author stanley
@@ -15,8 +14,7 @@ import java.nio.charset.StandardCharsets;
 public class DecoderContext {
 
     private final byte[] buffer;
-    @Setter
-    private int currentIndex;
+    @Setter private int currentIndex;
     private final boolean useIdentityNumber;
     private final DecoderMap decoderMap;
 
@@ -31,9 +29,7 @@ public class DecoderContext {
         this.currentIndex += offset;
     }
 
-    /**
-     * 从缓冲区读取一个整数
-     */
+    /** 从缓冲区读取一个整数 */
     public int readInt(int index) {
         int x = buffer[index] & 0xFF;
         x = (x << 8) | (buffer[index + 1] & 0xFF);
@@ -42,25 +38,19 @@ public class DecoderContext {
         return x;
     }
 
-    /**
-     * 从缓冲区读取一个短整数
-     */
+    /** 从缓冲区读取一个短整数 */
     public short readShort(int index) {
         int x = buffer[index] & 0xFF;
         x = (x << 8) | (buffer[index + 1] & 0xFF);
         return (short) x;
     }
 
-    /**
-     * 从缓冲区读取字符串
-     */
+    /** 从缓冲区读取字符串 */
     public String readString(int index, int length) {
         return new String(buffer, index, length, StandardCharsets.UTF_8);
     }
 
-    /**
-     * 解析头部信息获取身份标识
-     */
+    /** 解析头部信息获取身份标识 */
     public int parseHeader() {
         int x = 0;
         x = x | (buffer[0] & 0xFF);

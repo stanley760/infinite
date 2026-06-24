@@ -1,44 +1,36 @@
 package io.adana.infinite.id.segment;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.segment.SegmentIDGen;
 import io.adana.infinite.framework.id.service.SegmentService;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-
 /**
  * SegmentService 单元测试
- * <p>
- * 测试内容包括：
- * 1. 单个 ID 生成（带/不带前缀）
- * 2. 批量 ID 生成
- * 3. 配置开关验证（segmentEnable）
- * 4. 输入参数验证（空 key、非法前缀）
- * 5. 高并发场景下的正确性
- * </p>
+ *
+ * <p>测试内容包括： 1. 单个 ID 生成（带/不带前缀） 2. 批量 ID 生成 3. 配置开关验证（segmentEnable） 4. 输入参数验证（空 key、非法前缀） 5.
+ * 高并发场景下的正确性
  */
 @DisplayName("SegmentService Test")
 class SegmentServiceTest {
 
-    @Mock
-    private LeafProperties leafProperties;
+    @Mock private LeafProperties leafProperties;
 
-    @Mock
-    private SegmentIDGen segmentIDGen;
+    @Mock private SegmentIDGen segmentIDGen;
 
     private SegmentService segmentService;
 
@@ -52,7 +44,8 @@ class SegmentServiceTest {
         when(leafProperties.getSegmentEnable()).thenReturn(true);
 
         // Mock segmentIDGen.getNextId() 返回递增的 ID
-        when(segmentIDGen.getNextId(anyString())).thenAnswer(invocation -> idCounter.getAndIncrement());
+        when(segmentIDGen.getNextId(anyString()))
+                .thenAnswer(invocation -> idCounter.getAndIncrement());
 
         segmentService = new SegmentService(leafProperties, segmentIDGen);
     }
@@ -112,7 +105,9 @@ class SegmentServiceTest {
         when(leafProperties.getSegmentEnable()).thenReturn(false);
 
         BaseResponse<String> response = segmentService.getNextId(null, "order");
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response.getCode(),
                 "Should return error when segment mode is disabled");
     }
 
@@ -120,11 +115,15 @@ class SegmentServiceTest {
     @DisplayName("key 为空时返回错误响应")
     void testGetNextIdWithEmptyKey() {
         BaseResponse<String> response = segmentService.getNextId(null, "");
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response.getCode(),
                 "Should return error when key is empty");
 
         BaseResponse<String> response2 = segmentService.getNextId(null, null);
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response2.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response2.getCode(),
                 "Should return error when key is null");
     }
 
@@ -133,11 +132,15 @@ class SegmentServiceTest {
     void testGetNextIdWithInvalidPrefix() {
         // 前缀包含非法字符（如空格、特殊符号）
         BaseResponse<String> response = segmentService.getNextId("ORD!", "order");
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response.getCode(),
                 "Should return error when prefix contains invalid characters");
 
         BaseResponse<String> response2 = segmentService.getNextId("ORD ID", "order");
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response2.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response2.getCode(),
                 "Should return error when prefix contains spaces");
     }
 
@@ -149,9 +152,12 @@ class SegmentServiceTest {
 
         for (String prefix : validPrefixes) {
             BaseResponse<String> response = segmentService.getNextId(prefix, "order");
-            assertEquals(ResultCodeEnum.RESULT_OK.getCode(), response.getCode(),
+            assertEquals(
+                    ResultCodeEnum.RESULT_OK.getCode(),
+                    response.getCode(),
                     "Prefix '" + prefix + "' should be valid");
-            assertTrue(response.getData().startsWith(prefix),
+            assertTrue(
+                    response.getData().startsWith(prefix),
                     "ID should start with prefix '" + prefix + "'");
         }
     }
@@ -161,12 +167,16 @@ class SegmentServiceTest {
     void testBatchCountOutOfRange() {
         // count = 0
         BaseResponse<List<String>> response1 = segmentService.getNextId(null, "order", 0);
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response1.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response1.getCode(),
                 "Should return error when count is 0");
 
         // count 超过 MAX_BATCH_SIZE (10000)
         BaseResponse<List<String>> response2 = segmentService.getNextId(null, "order", 10001);
-        assertNotEquals(ResultCodeEnum.RESULT_OK.getCode(), response2.getCode(),
+        assertNotEquals(
+                ResultCodeEnum.RESULT_OK.getCode(),
+                response2.getCode(),
                 "Should return error when count exceeds MAX_BATCH_SIZE");
     }
 
@@ -184,22 +194,26 @@ class SegmentServiceTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        BaseResponse<String> response = segmentService.getNextId(null, "order");
-                        if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode() && response.getData() != null) {
-                            Boolean existing = idMap.putIfAbsent(response.getData(), Boolean.TRUE);
-                            if (existing != null) {
-                                fail("Duplicate ID detected: " + response.getData());
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                BaseResponse<String> response =
+                                        segmentService.getNextId(null, "order");
+                                if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()
+                                        && response.getData() != null) {
+                                    Boolean existing =
+                                            idMap.putIfAbsent(response.getData(), Boolean.TRUE);
+                                    if (existing != null) {
+                                        fail("Duplicate ID detected: " + response.getData());
+                                    }
+                                }
                             }
+                            successCount.incrementAndGet();
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                    successCount.incrementAndGet();
-                } finally {
-                    latch.countDown();
-                }
-            });
+                    });
         }
 
         latch.await(30, TimeUnit.SECONDS);

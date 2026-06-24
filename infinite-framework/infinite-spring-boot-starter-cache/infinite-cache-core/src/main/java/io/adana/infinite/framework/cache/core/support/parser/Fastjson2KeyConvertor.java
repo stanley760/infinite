@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.core.support.parser;
 
 import com.alibaba.fastjson2.JSON;
-
 import java.util.function.Function;
 
 /**
@@ -9,7 +8,7 @@ import java.util.function.Function;
  * @version v1.0
  * @description
  * @date 2025/06/14 23:42
- **/
+ */
 public class Fastjson2KeyConvertor implements Function<Object, Object> {
 
     public static final Fastjson2KeyConvertor INSTANCE = new Fastjson2KeyConvertor();
@@ -24,5 +23,4 @@ public class Fastjson2KeyConvertor implements Function<Object, Object> {
         }
         return JSON.toJSONString(originalKey);
     }
-
 }

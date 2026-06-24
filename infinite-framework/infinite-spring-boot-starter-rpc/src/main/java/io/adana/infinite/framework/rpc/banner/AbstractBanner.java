@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.rpc.banner;
 
 import com.taobao.text.util.RenderUtil;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 
 /**
  * @description generic banner
@@ -17,27 +16,21 @@ import java.nio.charset.StandardCharsets;
 public abstract class AbstractBanner {
 
     private final Log log = LogFactory.getLog(AbstractBanner.class);
-    /**
-     * Resource类
-     */
+
+    /** Resource类 */
     protected Class<?> resourceClass;
 
-    /**
-     * Resource位置
-     */
+    /** Resource位置 */
     protected String resourceLocation;
 
-    /**
-     * 默认旗标文本
-     */
+    /** 默认旗标文本 */
     protected String defaultBanner;
 
-    /**
-     * 最终旗标文本
-     */
+    /** 最终旗标文本 */
     protected String banner;
 
-    protected AbstractBanner(Class<?> resourceClass, String resourceLocation, String defaultBanner) {
+    protected AbstractBanner(
+            Class<?> resourceClass, String resourceLocation, String defaultBanner) {
         this.resourceClass = resourceClass;
         this.resourceLocation = resourceLocation;
         this.defaultBanner = defaultBanner;
@@ -57,7 +50,6 @@ public abstract class AbstractBanner {
                 this.banner = generateBanner(bannerText);
             }
         }
-
     }
 
     /**

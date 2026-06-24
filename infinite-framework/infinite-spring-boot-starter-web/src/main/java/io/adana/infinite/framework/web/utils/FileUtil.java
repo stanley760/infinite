@@ -2,17 +2,16 @@ package io.adana.infinite.framework.web.utils;
 
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.encrypted.Md5Util;
-import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.*;
 import java.math.BigInteger;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.security.MessageDigest;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * @author ywb
@@ -23,10 +22,9 @@ import java.security.MessageDigest;
 @Component
 public class FileUtil {
 
-    private final static Logger log = LoggerFactory.getLogger(FileUtil.class);
+    private static final Logger log = LoggerFactory.getLogger(FileUtil.class);
 
-    private FileUtil() {
-    }
+    private FileUtil() {}
 
     public static String trimDiagonal(String path) {
 
@@ -49,8 +47,7 @@ public class FileUtil {
     }
 
     /**
-     * 在MappedByteBuffer释放后再对它进行读操作的话就会引发jvm crash，
-     * 在并发情况下很容易发生 正在释放时另一个线程正开始读取，于是crash就发生了。
+     * 在MappedByteBuffer释放后再对它进行读操作的话就会引发jvm crash， 在并发情况下很容易发生 正在释放时另一个线程正开始读取，于是crash就发生了。
      * 所以为了系统稳定性释放前一般需要检 查是否还有线程在读或写
      */
     public static void freedMappedByteBuffer(final MappedByteBuffer mappedByteBuffer) {
@@ -70,7 +67,8 @@ public class FileUtil {
                     if (cleaner != null) {
                         // Cleaner 类在不同 JDK 版本中的位置可能不同
                         try {
-                            java.lang.reflect.Method cleanMethod = cleaner.getClass().getMethod("clean");
+                            java.lang.reflect.Method cleanMethod =
+                                    cleaner.getClass().getMethod("clean");
                             cleanMethod.invoke(cleaner);
                         } catch (NoSuchMethodException e) {
                             log.warn("Cleaner.clean() method not found, skipping manual cleanup");
@@ -133,9 +131,7 @@ public class FileUtil {
         return value;
     }
 
-
     public static String getFileMd5(MultipartFile file) {
-
 
         try {
             byte[] uploadBytes = file.getBytes();
@@ -148,11 +144,13 @@ public class FileUtil {
 
     public static String getExtension(String fileName) {
 
-        if (StringUtils.INDEX_NOT_FOUND == StringUtils.indexOf(fileName, SymbolConstant.SYMBOL_DOT)) {
+        if (StringUtils.INDEX_NOT_FOUND
+                == StringUtils.indexOf(fileName, SymbolConstant.SYMBOL_DOT)) {
             return StringUtils.EMPTY;
         }
-        String ext = StringUtils.substring(fileName,
-                StringUtils.lastIndexOf(fileName, SymbolConstant.SYMBOL_DOT) + 1);
+        String ext =
+                StringUtils.substring(
+                        fileName, StringUtils.lastIndexOf(fileName, SymbolConstant.SYMBOL_DOT) + 1);
         return StringUtils.trimToEmpty(ext);
     }
 }

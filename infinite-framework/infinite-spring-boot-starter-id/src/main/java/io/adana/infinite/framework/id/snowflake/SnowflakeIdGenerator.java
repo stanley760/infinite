@@ -9,24 +9,21 @@ import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.domain.snowflake.vo.PropertiesResponseVO;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
 import io.adana.infinite.framework.id.service.IdGenerator;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.util.CollectionUtils;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ThreadLocalRandom;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.util.CollectionUtils;
 
 /**
  * Snowflake ID Generator (Meituan Leaf Style)
- * <p>
- * 采用 synchronized 同步实现，符合美团 Leaf Snowflake 算法规范
- * </p>
- * ID结构:
- * |--- 41 bits timestamp ---|--- 10 bits workerId ---|--- 12 bits sequence ---|
+ *
+ * <p>采用 synchronized 同步实现，符合美团 Leaf Snowflake 算法规范 ID结构: |--- 41 bits timestamp ---|--- 10 bits
+ * workerId ---|--- 12 bits sequence ---|
  *
  * @author sakura
  */
@@ -38,20 +35,13 @@ public class SnowflakeIdGenerator implements IdGenerator {
 
     private final SnowflakeInitialize initialize;
 
-    /**
-     * 缓存 workerId 对应的配置信息，避免每次生成 ID 时都加载
-     */
+    /** 缓存 workerId 对应的配置信息，避免每次生成 ID 时都加载 */
     private final ConcurrentMap<String, WorkerConfig> workerConfigCache = new ConcurrentHashMap<>();
 
-    /**
-     * Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间)
-     * 美团 Leaf Snowflake 的默认起始时间戳
-     */
+    /** Thu Nov 04 2010 09:42:54 GMT+0800 (中国标准时间) 美团 Leaf Snowflake 的默认起始时间戳 */
     private static final long TWEPOCH = 1288834974657L;
 
-    /**
-     * Worker配置，包含workerId和相关状态信息
-     */
+    /** Worker配置，包含workerId和相关状态信息 */
     private static class WorkerConfig {
         final long workerId;
         long lastTimestamp = -1L;
@@ -69,25 +59,27 @@ public class SnowflakeIdGenerator implements IdGenerator {
      * @return WorkerConfig
      */
     private WorkerConfig getWorkerConfig(String key) {
-        return workerConfigCache.computeIfAbsent(key, k -> {
-            // 判断是否开启 snowflake 模式
-            Asserts.isTrue(leafProperties.getSnowflakeEnable())
-                    .throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
+        return workerConfigCache.computeIfAbsent(
+                key,
+                k -> {
+                    // 判断是否开启 snowflake 模式
+                    Asserts.isTrue(leafProperties.getSnowflakeEnable())
+                            .throwException(DistributedIdException.SNOWFLAKE_MODE_ENABLE_ERROR);
 
-            long current = System.currentTimeMillis();
-            Asserts.isTrue(current > TWEPOCH)
-                    .throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
+                    long current = System.currentTimeMillis();
+                    Asserts.isTrue(current > TWEPOCH)
+                            .throwException(DistributedIdException.TWEPOCH_BEHIND_CURRENT_TIME);
 
-            // 从协调获取 workerId
-            PropertiesResponseVO responseVO = loadProperties(key);
-            long workerId = responseVO.getWorkerId();
-            log.info("Snowflake worker initialized with workerId: {}", workerId);
+                    // 从协调获取 workerId
+                    PropertiesResponseVO responseVO = loadProperties(key);
+                    long workerId = responseVO.getWorkerId();
+                    log.info("Snowflake worker initialized with workerId: {}", workerId);
 
-            Asserts.isTrue(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID)
-                    .throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
+                    Asserts.isTrue(workerId >= 0 && workerId <= LeafConstant.MAX_WORKER_ID)
+                            .throwException(DistributedIdException.WORKER_ID_VALUE_RANGE_OUTSIDE);
 
-            return new WorkerConfig(workerId);
-        });
+                    return new WorkerConfig(workerId);
+                });
     }
 
     /**
@@ -99,24 +91,22 @@ public class SnowflakeIdGenerator implements IdGenerator {
     private PropertiesResponseVO loadProperties(String key) {
         var workerVO = initialize.process(key);
         long workerId = workerVO.getWorkerId();
-        return PropertiesResponseVO.builder()
-                .twepoch(TWEPOCH)
-                .workerId(workerId)
-                .build();
+        return PropertiesResponseVO.builder().twepoch(TWEPOCH).workerId(workerId).build();
     }
 
     /**
      * 生成下一个 ID（synchronized 同步实现）
      *
      * @param prefix 前缀
-     * @param key    键名
+     * @param key 键名
      * @return BaseResponse<String>
      */
     @Override
     public synchronized BaseResponse<String> getNextId(String prefix, String key) {
         WorkerConfig config = getWorkerConfig(key);
         long id = nextId(config);
-        return new BaseResponse<>(ResultCodeEnum.RESULT_OK,
+        return new BaseResponse<>(
+                ResultCodeEnum.RESULT_OK,
                 StringUtils.defaultIfBlank(prefix, StringUtils.EMPTY) + id);
     }
 
@@ -168,8 +158,8 @@ public class SnowflakeIdGenerator implements IdGenerator {
      * 批量生成 ID（synchronized 同步实现）
      *
      * @param prefix 前缀
-     * @param key    键名
-     * @param count  数量
+     * @param key 键名
+     * @param count 数量
      * @return BaseResponse<List<String>>
      */
     @Override
@@ -204,8 +194,8 @@ public class SnowflakeIdGenerator implements IdGenerator {
      * 组装 ID
      *
      * @param timestamp 时间戳
-     * @param workerId  workerId
-     * @param sequence  序列号
+     * @param workerId workerId
+     * @param sequence 序列号
      * @return 组装后的ID
      */
     private long assembleId(long timestamp, long workerId, long sequence) {

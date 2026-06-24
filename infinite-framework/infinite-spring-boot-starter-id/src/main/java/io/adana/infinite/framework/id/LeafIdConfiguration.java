@@ -35,47 +35,41 @@ import org.springframework.core.env.Environment;
 @EnableConfigurationProperties(LeafProperties.class)
 public class LeafIdConfiguration {
 
-    /**
-     * ZooKeeper 协调器适配器
-     */
+    /** ZooKeeper 协调器适配器 */
     @Bean
     @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "zookeeper")
-    public CoordinatorApi zookeeperCoordinatorAdapter(@Autowired(required = false) ZookeeperCuratorApi zookeeperCuratorApi) {
+    public CoordinatorApi zookeeperCoordinatorAdapter(
+            @Autowired(required = false) ZookeeperCuratorApi zookeeperCuratorApi) {
         if (zookeeperCuratorApi == null) {
-            throw new IllegalStateException("ZookeeperCuratorApi bean is not available. Please ensure infinite.zookeeper.enable=true and zookeeper configuration is correct.");
+            throw new IllegalStateException(
+                    "ZookeeperCuratorApi bean is not available. Please ensure infinite.zookeeper.enable=true and zookeeper configuration is correct.");
         }
         return new ZookeeperCoordinatorAdapter(zookeeperCuratorApi);
     }
 
-    /**
-     * etcd 协调器适配器
-     */
+    /** etcd 协调器适配器 */
     @Bean
     @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "etcd")
     public CoordinatorApi etcdCoordinatorAdapter(
             @Autowired(required = false) EtcdClientApi etcdClient) {
         if (etcdClient == null) {
-            throw new IllegalStateException("EtcdClientApi bean is not available. Please ensure infinite.etcd.enable=true and etcd configuration is correct.");
+            throw new IllegalStateException(
+                    "EtcdClientApi bean is not available. Please ensure infinite.etcd.enable=true and etcd configuration is correct.");
         }
         return new EtcdCoordinatorAdapter(etcdClient);
     }
 
-    /**
-     * SnowflakeInitialize
-     */
+    /** SnowflakeInitialize */
     @Bean
     @ConditionalOnProperty(value = "leaf.enable", havingValue = "true", matchIfMissing = true)
     public SnowflakeInitialize snowflakeInitialize(
-            LeafProperties leafProperties,
-            CoordinatorApi coordinator,
-            Environment environment) {
+            LeafProperties leafProperties, CoordinatorApi coordinator, Environment environment) {
         return new SnowflakeInitialize(leafProperties, coordinator, environment);
     }
 
     @Bean
     public SnowflakeIdGenerator snowflakeIdGenerator(
-            LeafProperties leafProperties,
-            SnowflakeInitialize snowflakeInitialize) {
+            LeafProperties leafProperties, SnowflakeInitialize snowflakeInitialize) {
         return new SnowflakeIdGenerator(leafProperties, snowflakeInitialize);
     }
 
@@ -83,7 +77,6 @@ public class LeafIdConfiguration {
     public SnowflakeService snowflakeService(IdGenerator snowflakeIdGenerator) {
         return new SnowflakeService(snowflakeIdGenerator);
     }
-
 
     @Bean
     @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
@@ -99,10 +92,7 @@ public class LeafIdConfiguration {
 
     @Bean
     @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
-    public SegmentService segmentService(
-            LeafProperties leafProperties,
-            SegmentIDGen segmentIDGen) {
+    public SegmentService segmentService(LeafProperties leafProperties, SegmentIDGen segmentIDGen) {
         return new SegmentService(leafProperties, segmentIDGen);
     }
-
 }

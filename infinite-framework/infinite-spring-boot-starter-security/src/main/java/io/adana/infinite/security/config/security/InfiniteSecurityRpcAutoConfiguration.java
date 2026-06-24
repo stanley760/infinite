@@ -13,13 +13,15 @@ import org.springframework.context.annotation.Bean;
  * @author ss
  */
 @AutoConfiguration
-@EnableFeignClients(clients = {OAuth2TokenCommonApi.class, // 主要是引入相关的 API 服务
-        PermissionCommonApi.class})
+@EnableFeignClients(
+        clients = {
+            OAuth2TokenCommonApi.class, // 主要是引入相关的 API 服务
+            PermissionCommonApi.class
+        })
 public class InfiniteSecurityRpcAutoConfiguration {
 
     @Bean
     public LoginUserRequestInterceptor loginUserRequestInterceptor() {
         return new LoginUserRequestInterceptor();
     }
-
 }

@@ -8,6 +8,9 @@ import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
 import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import io.adana.infinite.framework.common.utils.type.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -19,10 +22,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
 /**
  * @author sakura
  * @description webmvc 配置类
@@ -31,7 +30,6 @@ import java.util.List;
 @Configuration
 @ComponentScan(basePackages = "io.adana.infinite.framework.web.**")
 public class WebMvcConfig implements WebMvcConfigurer {
-
 
     /**
      * 处理时间的格式
@@ -64,9 +62,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-
-    }
+    public void addInterceptors(InterceptorRegistry registry) {}
 
     /**
      * 配置转化消息
@@ -75,36 +71,46 @@ public class WebMvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        ObjectMapper build = new Jackson2ObjectMapperBuilder()
-                .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
-                .serializerByType(LocalDateTime.class, localDateTimeSerializer())
-                .build();
+        ObjectMapper build =
+                new Jackson2ObjectMapperBuilder()
+                        .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+                        .serializerByType(LocalDateTime.class, localDateTimeSerializer())
+                        .build();
         // 处理Null
         build.setSerializerFactory(
                 build.getSerializerFactory()
-                        .withSerializerModifier(new BeanSerializerModifier() {
-                            @Override
-                            public List<BeanPropertyWriter> changeProperties(SerializationConfig config, BeanDescription beanDesc,
-                                                                             List<BeanPropertyWriter> beanProperties) {
-                                for (BeanPropertyWriter beanProperty : beanProperties) {
+                        .withSerializerModifier(
+                                new BeanSerializerModifier() {
+                                    @Override
+                                    public List<BeanPropertyWriter> changeProperties(
+                                            SerializationConfig config,
+                                            BeanDescription beanDesc,
+                                            List<BeanPropertyWriter> beanProperties) {
+                                        for (BeanPropertyWriter beanProperty : beanProperties) {
 
-                                    TypeDealContext arrayCtx = new TypeDealContext(new ArrayType());
-                                    TypeDealContext boolCtx = new TypeDealContext(new BoolType());
-                                    TypeDealContext dateCtx = new TypeDealContext(new DateTimeType());
-                                    TypeDealContext mapCtx = new TypeDealContext(new MapType());
-                                    TypeDealContext numbCtx = new TypeDealContext(new NumberType());
-                                    TypeDealContext strCtx = new TypeDealContext(new StringType());
+                                            TypeDealContext arrayCtx =
+                                                    new TypeDealContext(new ArrayType());
+                                            TypeDealContext boolCtx =
+                                                    new TypeDealContext(new BoolType());
+                                            TypeDealContext dateCtx =
+                                                    new TypeDealContext(new DateTimeType());
+                                            TypeDealContext mapCtx =
+                                                    new TypeDealContext(new MapType());
+                                            TypeDealContext numbCtx =
+                                                    new TypeDealContext(new NumberType());
+                                            TypeDealContext strCtx =
+                                                    new TypeDealContext(new StringType());
 
-                                    arrayCtx.dealType(beanProperty);
-                                    boolCtx.dealType(beanProperty);
-                                    dateCtx.dealType(beanProperty);
-                                    mapCtx.dealType(beanProperty);
-                                    numbCtx.dealType(beanProperty);
-                                    strCtx.dealType(beanProperty);
-                                }
-                                return beanProperties;
-                            }
-                        }));
+                                            arrayCtx.dealType(beanProperty);
+                                            boolCtx.dealType(beanProperty);
+                                            dateCtx.dealType(beanProperty);
+                                            mapCtx.dealType(beanProperty);
+                                            numbCtx.dealType(beanProperty);
+                                            strCtx.dealType(beanProperty);
+                                        }
+                                        return beanProperties;
+                                    }
+                                }));
         converters.add(new MappingJackson2HttpMessageConverter(build));
     }
 }

@@ -2,15 +2,13 @@ package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 角色仓储接口
- * <p>
- * 定义角色聚合根的持久化操作
- * </p>
+ *
+ * <p>定义角色聚合根的持久化操作
  */
 public interface RoleRepository {
 
@@ -49,7 +47,7 @@ public interface RoleRepository {
     /**
      * 检查角色编码是否存在（排除指定角色）
      *
-     * @param roleCode    角色编码
+     * @param roleCode 角色编码
      * @param excludeRoleId 排除的角色ID
      * @return 是否存在
      */

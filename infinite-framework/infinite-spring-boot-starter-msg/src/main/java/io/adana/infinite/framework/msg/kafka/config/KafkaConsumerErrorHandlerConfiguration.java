@@ -10,12 +10,10 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.util.backoff.ExponentialBackOff;
 
-
 /**
  * Kafka 消费者错误处理配置
- * <p>
- * 提供基于 Spring Kafka 官方 CommonErrorHandler 的重试和 DLT 能力
- * </p>
+ *
+ * <p>提供基于 Spring Kafka 官方 CommonErrorHandler 的重试和 DLT 能力
  *
  * @author stanley
  */
@@ -32,10 +30,8 @@ public class KafkaConsumerErrorHandlerConfiguration {
 
     /**
      * 配置默认的错误处理器
-     * <p>
-     * 当没有业务自定义 CommonErrorHandler 时,使用此默认实现
-     * 支持指数退避重试和死信队列
-     * </p>
+     *
+     * <p>当没有业务自定义 CommonErrorHandler 时,使用此默认实现 支持指数退避重试和死信队列
      */
     @Bean
     @ConditionalOnProperty(prefix = "kafka.enhance.dlt", name = "enabled", havingValue = "true")
@@ -46,10 +42,8 @@ public class KafkaConsumerErrorHandlerConfiguration {
         KafkaEnhanceProperties.Dlt dlt = properties.getDlt();
 
         // 配置指数退避策略
-        ExponentialBackOff backOff = new ExponentialBackOff(
-                retry.getInitialInterval(),
-                retry.getMultiplier()
-        );
+        ExponentialBackOff backOff =
+                new ExponentialBackOff(retry.getInitialInterval(), retry.getMultiplier());
         backOff.setMaxElapsedTime(retry.getMaxInterval());
         backOff.setMaxAttempts(retry.getMaxAttempts());
 
@@ -59,8 +53,12 @@ public class KafkaConsumerErrorHandlerConfiguration {
         // 创建默认错误处理器
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
 
-        log.info("Kafka error handler configured: maxAttempts={}, initialInterval={}, multiplier={}, dltEnabled={}",
-                retry.getMaxAttempts(), retry.getInitialInterval(), retry.getMultiplier(), dlt.isEnabled());
+        log.info(
+                "Kafka error handler configured: maxAttempts={}, initialInterval={}, multiplier={}, dltEnabled={}",
+                retry.getMaxAttempts(),
+                retry.getInitialInterval(),
+                retry.getMultiplier(),
+                dlt.isEnabled());
 
         return errorHandler;
     }

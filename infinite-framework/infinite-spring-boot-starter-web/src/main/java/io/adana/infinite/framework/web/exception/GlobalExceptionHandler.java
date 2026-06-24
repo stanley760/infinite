@@ -17,6 +17,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ValidationException;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -41,13 +46,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-
 /**
  * @author sakura
  * @date 2020/7/22 16:33
@@ -57,13 +55,11 @@ import java.util.Set;
 public class GlobalExceptionHandler {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 
-
     public static final Set<String> IGNORE_ERROR_MESSAGES = SetUtils.hashSet("无效的刷新令牌");
 
     private final String applicationName;
 
     private final ApiErrorLogCommonApi apiErrorLogApi;
-
 
     public GlobalExceptionHandler(String applicationName, ApiErrorLogCommonApi apiErrorLogApi) {
         this.applicationName = applicationName;
@@ -71,8 +67,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理所有异常，主要是提供给 Filter 使用
-     * 因为 Filter 不走 SpringMVC 的流程，但是我们又需要兜底处理异常，所以这里提供一个全量的异常处理过程，保持逻辑统一。
+     * 处理所有异常，主要是提供给 Filter 使用 因为 Filter 不走 SpringMVC 的流程，但是我们又需要兜底处理异常，所以这里提供一个全量的异常处理过程，保持逻辑统一。
      *
      * @param request 请求
      * @param ex 异常
@@ -80,13 +75,16 @@ public class GlobalExceptionHandler {
      */
     public BaseResponse<?> allExceptionHandler(HttpServletRequest request, Throwable ex) {
         if (ex instanceof MissingServletRequestParameterException) {
-            return missingServletRequestParameterExceptionHandler((MissingServletRequestParameterException) ex);
+            return missingServletRequestParameterExceptionHandler(
+                    (MissingServletRequestParameterException) ex);
         }
         if (ex instanceof MethodArgumentTypeMismatchException) {
-            return methodArgumentTypeMismatchExceptionHandler((MethodArgumentTypeMismatchException) ex);
+            return methodArgumentTypeMismatchExceptionHandler(
+                    (MethodArgumentTypeMismatchException) ex);
         }
         if (ex instanceof MethodArgumentNotValidException) {
-            return methodArgumentNotValidExceptionExceptionHandler((MethodArgumentNotValidException) ex);
+            return methodArgumentNotValidExceptionExceptionHandler(
+                    (MethodArgumentNotValidException) ex);
         }
         if (ex instanceof BindException) {
             return bindExceptionHandler((BindException) ex);
@@ -107,10 +105,12 @@ public class GlobalExceptionHandler {
             return noResourceFoundExceptionHandler(request, (NoResourceFoundException) ex);
         }
         if (ex instanceof HttpRequestMethodNotSupportedException) {
-            return httpRequestMethodNotSupportedExceptionHandler((HttpRequestMethodNotSupportedException) ex);
+            return httpRequestMethodNotSupportedExceptionHandler(
+                    (HttpRequestMethodNotSupportedException) ex);
         }
         if (ex instanceof HttpMediaTypeNotSupportedException) {
-            return httpMediaTypeNotSupportedExceptionHandler((HttpMediaTypeNotSupportedException) ex);
+            return httpMediaTypeNotSupportedExceptionHandler(
+                    (HttpMediaTypeNotSupportedException) ex);
         }
         if (ex instanceof ServerException) {
             return serverExceptionHandler((ServerException) ex);
@@ -127,27 +127,32 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(value = MissingServletRequestParameterException.class)
-    public BaseResponse<?> missingServletRequestParameterExceptionHandler(MissingServletRequestParameterException ex) {
+    public BaseResponse<?> missingServletRequestParameterExceptionHandler(
+            MissingServletRequestParameterException ex) {
         log.warn("[missingServletRequestParameterExceptionHandler]", ex);
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数缺失:%s", ex.getParameterName()));
-    }
-    /**
-     * 处理 SpringMVC 请求参数类型错误
-     * <p>
-     * 例如说，接口上设置了 @RequestParam("xx") 参数为 Integer，结果传递 xx 参数类型为 String
-     * </p>
-     */
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public BaseResponse<?> methodArgumentTypeMismatchExceptionHandler(MethodArgumentTypeMismatchException ex) {
-        log.warn("[methodArgumentTypeMismatchExceptionHandler]", ex);
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数类型错误:%s", ex.getMessage()));
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE,
+                String.format("请求参数缺失:%s", ex.getParameterName()));
     }
 
     /**
-     * 处理 SpringMVC 参数校验不正确
+     * 处理 SpringMVC 请求参数类型错误
+     *
+     * <p>例如说，接口上设置了 @RequestParam("xx") 参数为 Integer，结果传递 xx 参数类型为 String
      */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public BaseResponse<?> methodArgumentTypeMismatchExceptionHandler(
+            MethodArgumentTypeMismatchException ex) {
+        log.warn("[methodArgumentTypeMismatchExceptionHandler]", ex);
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE,
+                String.format("请求参数类型错误:%s", ex.getMessage()));
+    }
+
+    /** 处理 SpringMVC 参数校验不正确 */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public BaseResponse<?> methodArgumentNotValidExceptionExceptionHandler(MethodArgumentNotValidException ex) {
+    public BaseResponse<?> methodArgumentNotValidExceptionExceptionHandler(
+            MethodArgumentNotValidException ex) {
         log.warn("[methodArgumentNotValidExceptionExceptionHandler]", ex);
         // 获取 errorMessage
         String errorMessage = null;
@@ -165,54 +170,55 @@ public class GlobalExceptionHandler {
         if (StringUtils.isEmpty(errorMessage)) {
             return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE);
         }
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", errorMessage));
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", errorMessage));
     }
 
-    /**
-     * 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验
-     */
+    /** 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验 */
     @ExceptionHandler(BindException.class)
     public BaseResponse<?> bindExceptionHandler(BindException ex) {
         log.warn("[handleBindException]", ex);
         FieldError fieldError = ex.getFieldError();
         assert fieldError != null;
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE,
+                String.format("请求参数不正确:%s", fieldError.getDefaultMessage()));
     }
 
     /**
      * 处理 SpringMVC 请求参数类型错误
-     * <p>
-     * 例如说，接口上设置了 @RequestBody 实体中 xx 属性类型为 Integer，结果传递 xx 参数类型为 String
-     * </p>
      *
+     * <p>例如说，接口上设置了 @RequestBody 实体中 xx 属性类型为 Integer，结果传递 xx 参数类型为 String
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @SuppressWarnings("PatternVariableCanBeUsed")
-    public BaseResponse<?> methodArgumentTypeInvalidFormatExceptionHandler(HttpMessageNotReadableException ex) {
+    public BaseResponse<?> methodArgumentTypeInvalidFormatExceptionHandler(
+            HttpMessageNotReadableException ex) {
         log.warn("[methodArgumentTypeInvalidFormatExceptionHandler]", ex);
         if (ex.getCause() instanceof InvalidFormatException) {
             InvalidFormatException invalidFormatException = (InvalidFormatException) ex.getCause();
-            return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数类型错误:%s", invalidFormatException.getValue()));
+            return BaseResponse.error(
+                    CommonBizConstant.PARAM_INVALID_CODE,
+                    String.format("请求参数类型错误:%s", invalidFormatException.getValue()));
         }
         if (StringUtils.startsWith(ex.getMessage(), "Required request body is missing")) {
-            return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, "请求参数类型错误: request body 缺失");
+            return BaseResponse.error(
+                    CommonBizConstant.PARAM_INVALID_CODE, "请求参数类型错误: request body 缺失");
         }
         return defaultExceptionHandler(ServletUtil.getRequest(), ex);
     }
 
-    /**
-     * 处理 Validator 校验不通过产生的异常
-     */
+    /** 处理 Validator 校验不通过产生的异常 */
     @ExceptionHandler(value = ConstraintViolationException.class)
     public BaseResponse<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
         log.warn("[constraintViolationExceptionHandler]", ex);
         ConstraintViolation<?> constraintViolation = ex.getConstraintViolations().iterator().next();
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", constraintViolation.getMessage()));
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE,
+                String.format("请求参数不正确:%s", constraintViolation.getMessage()));
     }
 
-    /**
-     * 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常
-     */
+    /** 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常 */
     @ExceptionHandler(value = ValidationException.class)
     public BaseResponse<?> validationException(ValidationException ex) {
         log.warn("[constraintViolationExceptionHandler]", ex);
@@ -220,81 +226,85 @@ public class GlobalExceptionHandler {
         return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE);
     }
 
-    /**
-     * 处理上传文件过大异常
-     */
+    /** 处理上传文件过大异常 */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public BaseResponse<?> maxUploadSizeExceededExceptionHandler(MaxUploadSizeExceededException ex) {
+    public BaseResponse<?> maxUploadSizeExceededExceptionHandler(
+            MaxUploadSizeExceededException ex) {
         log.error("[maxUploadSizeExceededExceptionHandler]", ex);
         return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, "上传文件过大，请调整后重试");
     }
 
     /**
      * 处理 SpringMVC 请求地址不存在
-     * <p>
-     * 注意，它需要设置如下两个配置项：
-     * 1. spring.mvc.throw-exception-if-no-handler-found 为 true
-     * 2. spring.mvc.static-path-pattern 为 /statics/**
-     * </p>
+     *
+     * <p>注意，它需要设置如下两个配置项： 1. spring.mvc.throw-exception-if-no-handler-found 为 true 2.
+     * spring.mvc.static-path-pattern 为 /statics/**
      */
     @ExceptionHandler(NoHandlerFoundException.class)
     public BaseResponse<?> noHandlerFoundExceptionHandler(NoHandlerFoundException ex) {
         log.warn("[noHandlerFoundExceptionHandler]", ex);
-        return BaseResponse.error(CommonBizConstant.NOT_FOUND_CODE, String.format("请求地址不存在:%s", ex.getRequestURL()));
+        return BaseResponse.error(
+                CommonBizConstant.NOT_FOUND_CODE, String.format("请求地址不存在:%s", ex.getRequestURL()));
     }
 
-    /**
-     * 处理 SpringMVC 请求地址不存在
-     */
+    /** 处理 SpringMVC 请求地址不存在 */
     @ExceptionHandler(NoResourceFoundException.class)
-    private BaseResponse<?> noResourceFoundExceptionHandler(HttpServletRequest req, NoResourceFoundException ex) {
+    private BaseResponse<?> noResourceFoundExceptionHandler(
+            HttpServletRequest req, NoResourceFoundException ex) {
         log.warn("[noResourceFoundExceptionHandler, request:{}, error:]", req, ex);
-        return BaseResponse.error(CommonBizConstant.NOT_FOUND_CODE, String.format("请求地址不存在:%s", ex.getResourcePath()));
+        return BaseResponse.error(
+                CommonBizConstant.NOT_FOUND_CODE,
+                String.format("请求地址不存在:%s", ex.getResourcePath()));
     }
 
     /**
      * 处理 SpringMVC 请求方法不正确
-     * <p>
-     * 例如说，A 接口的方法为 GET 方式，结果请求方法为 POST 方式，导致不匹配
-     * </p>
+     *
+     * <p>例如说，A 接口的方法为 GET 方式，结果请求方法为 POST 方式，导致不匹配
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public BaseResponse<?> httpRequestMethodNotSupportedExceptionHandler(HttpRequestMethodNotSupportedException ex) {
+    public BaseResponse<?> httpRequestMethodNotSupportedExceptionHandler(
+            HttpRequestMethodNotSupportedException ex) {
         log.warn("[httpRequestMethodNotSupportedExceptionHandler]", ex);
-        return BaseResponse.error(CommonBizConstant.REQUEST_METHOD_NOT_ALLOWED_CODE, String.format("请求方法不正确:%s", ex.getMessage()));
+        return BaseResponse.error(
+                CommonBizConstant.REQUEST_METHOD_NOT_ALLOWED_CODE,
+                String.format("请求方法不正确:%s", ex.getMessage()));
     }
 
     /**
      * 处理 SpringMVC 请求的 Content-Type 不正确
-     * <p>
-     * 例如说，A 接口的 Content-Type 为 application/json，结果请求的 Content-Type 为 application/octet-stream，导致不匹配
-     * </p>
+     *
+     * <p>例如说，A 接口的 Content-Type 为 application/json，结果请求的 Content-Type 为
+     * application/octet-stream，导致不匹配
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public BaseResponse<?> httpMediaTypeNotSupportedExceptionHandler(HttpMediaTypeNotSupportedException ex) {
+    public BaseResponse<?> httpMediaTypeNotSupportedExceptionHandler(
+            HttpMediaTypeNotSupportedException ex) {
         log.warn("[httpMediaTypeNotSupportedExceptionHandler]", ex);
-        return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE, String.format("请求类型不正确:%s", ex.getMessage()));
+        return BaseResponse.error(
+                CommonBizConstant.PARAM_INVALID_CODE, String.format("请求类型不正确:%s", ex.getMessage()));
     }
 
-    /**
-     * 处理 Spring Security 权限不足的异常
-     * 来源是，使用 @PreAuthorize 注解，AOP 进行权限拦截
-     */
+    /** 处理 Spring Security 权限不足的异常 来源是，使用 @PreAuthorize 注解，AOP 进行权限拦截 */
     @ExceptionHandler(value = AccessDeniedException.class)
-    public BaseResponse<?> accessDeniedExceptionHandler(HttpServletRequest req, AccessDeniedException ex) {
-        log.warn("[accessDeniedExceptionHandler][userId({}) 无法访问 url({})]", WebFrameworkUtil.getLoginUserId(req),
-                req.getRequestURL(), ex);
+    public BaseResponse<?> accessDeniedExceptionHandler(
+            HttpServletRequest req, AccessDeniedException ex) {
+        log.warn(
+                "[accessDeniedExceptionHandler][userId({}) 无法访问 url({})]",
+                WebFrameworkUtil.getLoginUserId(req),
+                req.getRequestURL(),
+                ex);
         return BaseResponse.error(CommonBizConstant.RESOURCE_FORBIDDEN_CODE);
     }
 
     /**
      * 处理 Guava UncheckedExecutionException
-     * <p>
-     * 例如说，缓存加载报错，可见 <a href="https://t.zsxq.com/UszdH">https://t.zsxq.com/UszdH</a>
-     * </p>
+     *
+     * <p>例如说，缓存加载报错，可见 <a href="https://t.zsxq.com/UszdH">https://t.zsxq.com/UszdH</a>
      */
     @ExceptionHandler(value = UncheckedExecutionException.class)
-    public BaseResponse<?> uncheckedExecutionExceptionHandler(HttpServletRequest req, UncheckedExecutionException ex) {
+    public BaseResponse<?> uncheckedExecutionExceptionHandler(
+            HttpServletRequest req, UncheckedExecutionException ex) {
         return allExceptionHandler(req, ex.getCause());
     }
 
@@ -311,7 +321,8 @@ public class GlobalExceptionHandler {
             try {
                 StackTraceElement[] stackTraces = ex.getStackTrace();
                 for (StackTraceElement stackTrace : stackTraces) {
-                    if (ObjectUtils.notEqual(stackTrace.getClassName(), ServerException.class.getName())) {
+                    if (ObjectUtils.notEqual(
+                            stackTrace.getClassName(), ServerException.class.getName())) {
                         log.warn("[serverExceptionHandler]\n\t{}", stackTrace);
                         break;
                     }
@@ -335,9 +346,7 @@ public class GlobalExceptionHandler {
         return BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
     }
 
-    /**
-     * 处理系统异常，兜底处理所有的一切
-     */
+    /** 处理系统异常，兜底处理所有的一切 */
     @ExceptionHandler(value = Exception.class)
     public BaseResponse<?> defaultExceptionHandler(HttpServletRequest req, Throwable ex) {
         if (ex.getCause() != null && ex.getCause() instanceof ServerException) {
@@ -361,11 +370,16 @@ public class GlobalExceptionHandler {
             // 执行插入 errorLog
             apiErrorLogApi.createApiErrorLogAsync(errorLog);
         } catch (Throwable th) {
-            log.error("[createExceptionLog][url({}) log({}) 发生异常]", req.getRequestURI(),  JacksonUtil.toJsonString(errorLog), th);
+            log.error(
+                    "[createExceptionLog][url({}) log({}) 发生异常]",
+                    req.getRequestURI(),
+                    JacksonUtil.toJsonString(errorLog),
+                    th);
         }
     }
 
-    private void buildExceptionLog(ApiErrorLogCreateReqDTO errorLog, HttpServletRequest request, Throwable e) {
+    private void buildExceptionLog(
+            ApiErrorLogCreateReqDTO errorLog, HttpServletRequest request, Throwable e) {
         // 处理用户信息
         errorLog.setUserId(WebFrameworkUtil.getLoginUserId(request));
         errorLog.setUserType(WebFrameworkUtil.getLoginUserType(request));
@@ -385,13 +399,16 @@ public class GlobalExceptionHandler {
         errorLog.setTraceId(TraceUtils.getTraceId());
         errorLog.setApplicationName(applicationName);
         errorLog.setRequestUrl(request.getRequestURI());
-        Map<String, Object> requestParams = Map.of("query", ServletUtil.getParamMap(request),
-                "body", StringUtils.defaultString(ServletUtil.getBody(request)));
+        Map<String, Object> requestParams =
+                Map.of(
+                        "query",
+                        ServletUtil.getParamMap(request),
+                        "body",
+                        StringUtils.defaultString(ServletUtil.getBody(request)));
         errorLog.setRequestParams(JacksonUtil.toJsonString(requestParams));
         errorLog.setRequestMethod(request.getMethod());
         errorLog.setUserAgent(ServletUtil.getUserAgent(request));
         errorLog.setUserIp(ServletUtil.getClientIP(request));
         errorLog.setExceptionTime(LocalDateTime.now());
     }
-
 }

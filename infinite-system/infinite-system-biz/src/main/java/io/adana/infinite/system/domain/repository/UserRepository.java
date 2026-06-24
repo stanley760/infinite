@@ -2,15 +2,13 @@ package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 用户仓储接口
- * <p>
- * 定义用户聚合根的持久化操作
- * </p>
+ *
+ * <p>定义用户聚合根的持久化操作
  */
 public interface UserRepository {
 
@@ -65,7 +63,7 @@ public interface UserRepository {
     /**
      * 检查用户名是否存在（排除指定用户）
      *
-     * @param username      用户名
+     * @param username 用户名
      * @param excludeUserId 排除的用户ID
      * @return 是否存在
      */

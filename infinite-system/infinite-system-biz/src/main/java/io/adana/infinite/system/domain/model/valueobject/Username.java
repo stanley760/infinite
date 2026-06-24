@@ -1,24 +1,19 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
-import lombok.Getter;
-
 import java.util.Objects;
 import java.util.regex.Pattern;
+import lombok.Getter;
 
 /**
  * 用户名值对象
- * <p>
- * 用户名验证规则：
- * - 长度：3-20个字符
- * - 格式：只能包含字母、数字、下划线、中文
- * - 唯一性：在系统内必须唯一
- * </p>
+ *
+ * <p>用户名验证规则： - 长度：3-20个字符 - 格式：只能包含字母、数字、下划线、中文 - 唯一性：在系统内必须唯一
  */
 @Getter
 public class Username {
 
     private static final Pattern USERNAME_PATTERN =
-        Pattern.compile("^[a-zA-Z0-9_\\u4e00-\\u9fa5]{3,20}$");
+            Pattern.compile("^[a-zA-Z0-9_\\u4e00-\\u9fa5]{3,20}$");
 
     private final String value;
 
@@ -28,8 +23,7 @@ public class Username {
         }
         if (!isValid(value)) {
             throw new IllegalArgumentException(
-                "Username must be 3-20 characters and contain only letters, numbers, underscores, or Chinese characters"
-            );
+                    "Username must be 3-20 characters and contain only letters, numbers, underscores, or Chinese characters");
         }
         this.value = value;
     }

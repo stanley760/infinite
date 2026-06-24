@@ -1,19 +1,19 @@
 package io.adana.infinite.framework.cache.support;
 
-import io.adana.infinite.framework.cache.core.lifecycle.Lifecycle;
-import io.adana.infinite.framework.cache.core.lifecycle.LifecycleManager;
+import io.adana.infinite.framework.cache.context.CacheContext;
 import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.core.builder.EmbeddedCacheBuilder;
 import io.adana.infinite.framework.cache.core.builder.ExternalCacheBuilder;
 import io.adana.infinite.framework.cache.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.core.function.ParserFunction;
-import io.adana.infinite.framework.cache.core.manager.CacheManager;
-import io.adana.infinite.framework.cache.core.metric.StatInfo;
-import io.adana.infinite.framework.cache.context.CacheContext;
-import io.adana.infinite.framework.cache.core.support.embedded.EmbeddedCacheConfig;
-import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
 import io.adana.infinite.framework.cache.core.generate.CacheNameGenerator;
 import io.adana.infinite.framework.cache.core.generate.DefaultCacheNameGenerator;
+import io.adana.infinite.framework.cache.core.lifecycle.Lifecycle;
+import io.adana.infinite.framework.cache.core.lifecycle.LifecycleManager;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.metric.StatInfo;
+import io.adana.infinite.framework.cache.core.support.embedded.EmbeddedCacheConfig;
+import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
 import io.adana.infinite.framework.cache.core.support.parser.DefaultEncoderParser;
 import io.adana.infinite.framework.cache.core.support.parser.DefaultKeyConvertorParser;
 import io.adana.infinite.framework.cache.core.support.parser.KeyConvertorParser;
@@ -22,14 +22,13 @@ import io.adana.infinite.framework.cache.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.core.template.CacheMonitorInstaller;
 import io.adana.infinite.framework.cache.core.template.MetricsMonitorInstaller;
 import io.adana.infinite.framework.cache.core.template.NotifyMonitorInstaller;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.Duration;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -43,21 +42,15 @@ public class ConfigProvider<K, V> implements Lifecycle {
 
     private final LifecycleManager lifecycleManager;
 
-    @Getter
-    @Setter
-    protected GlobalCacheConfig<?> globalCacheConfig;
+    @Getter @Setter protected GlobalCacheConfig<?> globalCacheConfig;
 
-    @Setter
-    protected EncoderParser encoderParser;
+    @Setter protected EncoderParser encoderParser;
 
-    @Setter
-    protected KeyConvertorParser keyConvertorParser;
+    @Setter protected KeyConvertorParser keyConvertorParser;
 
-    @Setter
-    private Consumer<StatInfo> metricsCallback;
+    @Setter private Consumer<StatInfo> metricsCallback;
 
-    @Getter
-    private CacheBuilderTemplate<K, V> cacheBuilderTemplate;
+    @Getter private CacheBuilderTemplate<K, V> cacheBuilderTemplate;
 
     public ConfigProvider() {
         this.lifecycleManager = new LifecycleManager(this::doInit, this::doShutdown);
@@ -65,6 +58,7 @@ public class ConfigProvider<K, V> implements Lifecycle {
         this.keyConvertorParser = new DefaultKeyConvertorParser();
         metricsCallback = new StatInfoLogger(false);
     }
+
     @Override
     public final void init() {
         lifecycleManager.init();
@@ -86,10 +80,15 @@ public class ConfigProvider<K, V> implements Lifecycle {
     }
 
     protected void doInit() {
-        Map<String, ? extends CacheBuilder<?>> localCacheBuilders = globalCacheConfig.getLocalCacheBuilders();
-        Map<String, ? extends CacheBuilder<?>> remoteCacheBuilders = globalCacheConfig.getRemoteCacheBuilders();
-        cacheBuilderTemplate = new CacheBuilderTemplate<>(globalCacheConfig.isPenetrationProtect(),
-                localCacheBuilders, remoteCacheBuilders);
+        Map<String, ? extends CacheBuilder<?>> localCacheBuilders =
+                globalCacheConfig.getLocalCacheBuilders();
+        Map<String, ? extends CacheBuilder<?>> remoteCacheBuilders =
+                globalCacheConfig.getRemoteCacheBuilders();
+        cacheBuilderTemplate =
+                new CacheBuilderTemplate<>(
+                        globalCacheConfig.isPenetrationProtect(),
+                        localCacheBuilders,
+                        remoteCacheBuilders);
 
         // 配置本地缓存构建器
         configureLocalCacheBuilders();
@@ -101,7 +100,8 @@ public class ConfigProvider<K, V> implements Lifecycle {
 
     protected void doShutdown() {
         try {
-            for (CacheMonitorInstaller<K, V> installer : cacheBuilderTemplate.getCacheMonitorInstallers()) {
+            for (CacheMonitorInstaller<K, V> installer :
+                    cacheBuilderTemplate.getCacheMonitorInstallers()) {
                 if (installer instanceof Lifecycle) {
                     ((Lifecycle) installer).shutdown();
                 }
@@ -160,7 +160,8 @@ public class ConfigProvider<K, V> implements Lifecycle {
     }
 
     protected CacheMonitorInstaller<K, V> notifyMonitorInstaller() {
-        return new NotifyMonitorInstaller<>(group -> globalCacheConfig.getRemoteCacheBuilders().get(group));
+        return new NotifyMonitorInstaller<>(
+                group -> globalCacheConfig.getRemoteCacheBuilders().get(group));
     }
 
     public Function<Object, byte[]> parseValueEncoder(String valueEncoder) {
@@ -179,9 +180,7 @@ public class ConfigProvider<K, V> implements Lifecycle {
         return new DefaultCacheNameGenerator(hiddenPackages);
     }
 
-
     public CacheContext<K, V> newContext(CacheManager<K, V> cacheManager) {
         return new CacheContext<>(cacheManager, this);
     }
-
 }

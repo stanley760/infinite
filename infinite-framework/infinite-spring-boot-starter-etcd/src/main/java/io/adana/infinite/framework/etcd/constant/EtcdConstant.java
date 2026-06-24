@@ -7,19 +7,13 @@ package io.adana.infinite.framework.etcd.constant;
  */
 public class EtcdConstant {
 
-    /**
-     * etcd configuration prefix
-     */
+    /** etcd configuration prefix */
     public static final String INFINITE_ETCD_PREFIX_NAME = "infinite.etcd";
 
-    /**
-     * etcd separator for key hierarchy
-     */
+    /** etcd separator for key hierarchy */
     public static final String ETCD_KEY_SEPARATOR = "/";
 
-    /**
-     * sequence number separator in key name
-     */
+    /** sequence number separator in key name */
     public static final String ETCD_SEQUENCE_SEPARATOR = "-";
 
     private EtcdConstant() {

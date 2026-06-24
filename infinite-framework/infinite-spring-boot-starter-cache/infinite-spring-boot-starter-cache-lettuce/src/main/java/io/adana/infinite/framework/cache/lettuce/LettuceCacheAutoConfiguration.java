@@ -17,14 +17,13 @@ import io.lettuce.core.cluster.api.StatefulRedisClusterConnection;
 import io.lettuce.core.masterreplica.MasterReplica;
 import io.lettuce.core.masterreplica.StatefulRedisMasterReplicaConnection;
 import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
-import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.context.annotation.Conditional;
-
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.Conditional;
 
 /**
  * @author stanley
@@ -34,7 +33,8 @@ import java.util.stream.Collectors;
  */
 @AutoConfiguration
 @Conditional(LettuceCondition.class)
-public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<LettuceRedisCacheBuilder> {
+public class LettuceCacheAutoConfiguration
+        extends ExternalCacheAutoInitialize<LettuceRedisCacheBuilder> {
 
     @Override
     public List<String> getCacheTypes() {
@@ -46,7 +46,10 @@ public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<L
         Map<String, Object> map = property.subTree("uri").getProperties();
         String readFromStr = property.getProperty("readFrom");
         String mode = property.getProperty("mode");
-        long asyncResultTimeoutInMillis = property.getProperty("asyncResultTimeoutInMillis", CacheConstant.ASYNC_RESULT_TIMEOUT.toMillis());
+        long asyncResultTimeoutInMillis =
+                property.getProperty(
+                        "asyncResultTimeoutInMillis",
+                        CacheConstant.ASYNC_RESULT_TIMEOUT.toMillis());
         boolean enablePubSub = super.parseBroadcastChannel(property) != null;
         ReadFrom readFrom = null;
         if (readFromStr != null) {
@@ -59,57 +62,71 @@ public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<L
         if (map == null || map.isEmpty()) {
             throw new CacheConfigException("lettuce uri is required");
         } else {
-            List<RedisURI> uriList = map.values().stream()
-                    .map(k -> RedisURI.create(URI.create(k.toString())))
-                    .collect(Collectors.toList());
+            List<RedisURI> uriList =
+                    map.values().stream()
+                            .map(k -> RedisURI.create(URI.create(k.toString())))
+                            .collect(Collectors.toList());
 
             if ("Cluster".equalsIgnoreCase(mode)) {
                 RedisClusterClient clusterClient = RedisClusterClient.create(uriList);
                 client = clusterClient;
                 connection = createClusterConnection(property, readFrom, clusterClient);
                 if (enablePubSub) {
-                    pubSubConnection = createClusterPubSubConnection(property, readFrom, clusterClient);
+                    pubSubConnection =
+                            createClusterPubSubConnection(property, readFrom, clusterClient);
                 }
             } else {
                 RedisClient redisClient = RedisClient.create();
                 client = redisClient;
-                redisClient.setOptions(ClientOptions.builder()
-                        .disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
-                        .build());
-                StatefulRedisMasterReplicaConnection<byte[], byte[]> c = MasterReplica.connect(
-                        redisClient, new LettuceRedisCacheCodec<>(), uriList);
+                redisClient.setOptions(
+                        ClientOptions.builder()
+                                .disconnectedBehavior(
+                                        ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
+                                .build());
+                StatefulRedisMasterReplicaConnection<byte[], byte[]> c =
+                        MasterReplica.connect(redisClient, new LettuceRedisCacheCodec<>(), uriList);
                 if (readFrom != null) {
                     c.setReadFrom(readFrom);
                 }
                 connection = c;
                 if (enablePubSub) {
-                    pubSubConnection = redisClient.connectPubSub(new LettuceRedisCacheCodec<>(), uriList.get(0));
+                    pubSubConnection =
+                            redisClient.connectPubSub(
+                                    new LettuceRedisCacheCodec<>(), uriList.get(0));
                 }
             }
         }
 
-        LettuceRedisCacheBuilder externalCacheBuilder = LettuceRedisCacheBuilder.newBuilder()
-                .connection(connection)
-                .pubSubConnection(pubSubConnection)
-                .redisClient(client)
-                .asyncResultTimeoutInMillis(asyncResultTimeoutInMillis);
+        LettuceRedisCacheBuilder externalCacheBuilder =
+                LettuceRedisCacheBuilder.newBuilder()
+                        .connection(connection)
+                        .pubSubConnection(pubSubConnection)
+                        .redisClient(client)
+                        .asyncResultTimeoutInMillis(asyncResultTimeoutInMillis);
         parseGeneralConfig(externalCacheBuilder, property);
 
         // eg: "remote.default.client"
         autoConfigureBeans.getCustomContainer().put(prefix + ".client", client);
-        LettuceRedisConnectionManager<byte[], byte[]> m = LettuceRedisConnectionManager.defaultManager();
+        LettuceRedisConnectionManager<byte[], byte[]> m =
+                LettuceRedisConnectionManager.defaultManager();
         m.init(client, connection);
         autoConfigureBeans.getCustomContainer().put(prefix + ".connection", m.connection(client));
         autoConfigureBeans.getCustomContainer().put(prefix + ".commands", m.commands(client));
-        autoConfigureBeans.getCustomContainer().put(prefix + ".asyncCommands", m.asyncCommands(client));
-        autoConfigureBeans.getCustomContainer().put(prefix + ".reactiveCommands", m.reactiveCommands(client));
+        autoConfigureBeans
+                .getCustomContainer()
+                .put(prefix + ".asyncCommands", m.asyncCommands(client));
+        autoConfigureBeans
+                .getCustomContainer()
+                .put(prefix + ".reactiveCommands", m.reactiveCommands(client));
         return externalCacheBuilder;
     }
 
     private void configureClusterClientOptions(RedisClusterClient client, ConfigProperty ct) {
         int enablePeriodicRefresh = ct.getProperty("enablePeriodicRefresh", 60);
-        boolean enableAllAdaptiveRefreshTriggers = ct.getProperty("enableAllAdaptiveRefreshTriggers", true);
-        ClusterTopologyRefreshOptions.Builder topologyOptionBuilder = ClusterTopologyRefreshOptions.builder();
+        boolean enableAllAdaptiveRefreshTriggers =
+                ct.getProperty("enableAllAdaptiveRefreshTriggers", true);
+        ClusterTopologyRefreshOptions.Builder topologyOptionBuilder =
+                ClusterTopologyRefreshOptions.builder();
         if (enablePeriodicRefresh > 0) {
             topologyOptionBuilder.enablePeriodicRefresh(Duration.ofSeconds(enablePeriodicRefresh));
         }
@@ -117,17 +134,19 @@ public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<L
             topologyOptionBuilder.enableAllAdaptiveRefreshTriggers();
         }
 
-        ClusterClientOptions options = ClusterClientOptions.builder()
-                .topologyRefreshOptions(topologyOptionBuilder.build())
-                .disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
-                .build();
+        ClusterClientOptions options =
+                ClusterClientOptions.builder()
+                        .topologyRefreshOptions(topologyOptionBuilder.build())
+                        .disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS)
+                        .build();
         client.setOptions(options);
     }
 
     private StatefulRedisClusterConnection<byte[], byte[]> createClusterConnection(
             ConfigProperty ct, ReadFrom readFrom, RedisClusterClient client) {
         configureClusterClientOptions(client, ct);
-        StatefulRedisClusterConnection<byte[], byte[]> connection = client.connect(new LettuceRedisCacheCodec<>());
+        StatefulRedisClusterConnection<byte[], byte[]> connection =
+                client.connect(new LettuceRedisCacheCodec<>());
         if (readFrom != null) {
             connection.setReadFrom(readFrom);
         }
@@ -138,7 +157,8 @@ public class LettuceCacheAutoConfiguration extends ExternalCacheAutoInitialize<L
     private StatefulRedisPubSubConnection<byte[], byte[]> createClusterPubSubConnection(
             ConfigProperty ct, ReadFrom readFrom, RedisClusterClient client) {
         configureClusterClientOptions(client, ct);
-        StatefulRedisClusterConnection<byte[], byte[]> connection = client.connect(new LettuceRedisCacheCodec<>());
+        StatefulRedisClusterConnection<byte[], byte[]> connection =
+                client.connect(new LettuceRedisCacheCodec<>());
         if (readFrom != null) {
             connection.setReadFrom(readFrom);
         }

@@ -1,8 +1,13 @@
 package io.adana.infinite.framework.msg.rocketmq.aspect;
 
+import io.adana.infinite.framework.msg.common.EvaluationData;
 import io.adana.infinite.framework.msg.rocketmq.annotation.RocketMQSend;
 import io.adana.infinite.framework.msg.rocketmq.core.*;
-import io.adana.infinite.framework.msg.common.EvaluationData;
+import java.lang.reflect.Method;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -21,12 +26,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Method;
-import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 @Slf4j
 @Aspect
 @Component
@@ -34,7 +33,8 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
 
     private final RocketMQOperations rocketMQOperations;
     private final ExpressionParser expressionParser = new SpelExpressionParser();
-    private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
+    private final ParameterNameDiscoverer parameterNameDiscoverer =
+            new DefaultParameterNameDiscoverer();
     private final Map<String, Expression> expressionCache = new ConcurrentHashMap<>();
     private BeanFactory beanFactory;
 
@@ -48,14 +48,22 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
     }
 
     @Around("@annotation(send)")
-    public Object handleProducer(ProceedingJoinPoint joinPoint, RocketMQSend send) throws Throwable {
+    public Object handleProducer(ProceedingJoinPoint joinPoint, RocketMQSend send)
+            throws Throwable {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        EvaluationData before = EvaluationData.before(method, joinPoint.getArgs(),
-                parameterNameDiscoverer.getParameterNames(method), beanFactory);
+        EvaluationData before =
+                EvaluationData.before(
+                        method,
+                        joinPoint.getArgs(),
+                        parameterNameDiscoverer.getParameterNames(method),
+                        beanFactory);
 
         // 检查条件过滤
-        if (StringUtils.hasText(send.condition()) && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
-            log.debug("RocketMQ message sending skipped due to condition: method={}", method.getName());
+        if (StringUtils.hasText(send.condition())
+                && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
+            log.debug(
+                    "RocketMQ message sending skipped due to condition: method={}",
+                    method.getName());
             return joinPoint.proceed();
         }
 
@@ -72,23 +80,31 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         long elapsed = System.currentTimeMillis() - startTime;
 
         // 记录发送结果(仅同步模式)
-        if (send.mode() == SendMode.SYNC || send.mode() == SendMode.ORDERLY ||
-            send.mode() == SendMode.DELAY || send.mode() == SendMode.TRANSACTION) {
-            log.debug("RocketMQ message sent successfully: topic={}, tag={}, mode={}, elapsed={}ms",
-                    request.getTopic(), request.getTag(), send.mode(), elapsed);
+        if (send.mode() == SendMode.SYNC
+                || send.mode() == SendMode.ORDERLY
+                || send.mode() == SendMode.DELAY
+                || send.mode() == SendMode.TRANSACTION) {
+            log.debug(
+                    "RocketMQ message sent successfully: topic={}, tag={}, mode={}, elapsed={}ms",
+                    request.getTopic(),
+                    request.getTag(),
+                    send.mode(),
+                    elapsed);
         }
 
         return send.returnResult() ? sendResult : result;
     }
 
     private Object executeByTiming(RocketMQSend send, RocketMQSendRequest request) {
-        if (send.timing() == SendTiming.AFTER_COMMIT && TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    executeSend(request, send.exceptionPolicy());
-                }
-            });
+        if (send.timing() == SendTiming.AFTER_COMMIT
+                && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            executeSend(request, send.exceptionPolicy());
+                        }
+                    });
             return null;
         }
         return executeSend(request, send.exceptionPolicy());
@@ -99,7 +115,11 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
             return rocketMQOperations.send(request);
         } catch (RuntimeException e) {
             if (exceptionPolicy == ExceptionPolicy.LOG) {
-                log.error("RocketMQ send failed, topic={}, mode={}", request.getTopic(), request.getMode(), e);
+                log.error(
+                        "RocketMQ send failed, topic={}, mode={}",
+                        request.getTopic(),
+                        request.getMode(),
+                        e);
                 return null;
             }
             if (exceptionPolicy == ExceptionPolicy.IGNORE) {
@@ -115,7 +135,8 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         List<?> payloads = null;
         if (mode == SendMode.BATCH) {
             if (!(payload instanceof List<?> list)) {
-                throw new IllegalArgumentException("@RocketMQSend batch mode requires payload expression to return List");
+                throw new IllegalArgumentException(
+                        "@RocketMQSend batch mode requires payload expression to return List");
             }
             payloads = list;
             payload = null;
@@ -169,13 +190,12 @@ public class RocketMQProducerAspect implements BeanFactoryAware {
         if (!isExpression(expression)) {
             return type.cast(expression);
         }
-        Expression parsed = expressionCache.computeIfAbsent(expression, expressionParser::parseExpression);
+        Expression parsed =
+                expressionCache.computeIfAbsent(expression, expressionParser::parseExpression);
         return parsed.getValue(data.context(), type);
     }
 
     private boolean isExpression(String expression) {
         return expression.contains("#") || expression.contains("@") || expression.contains("T(");
     }
-
-
 }

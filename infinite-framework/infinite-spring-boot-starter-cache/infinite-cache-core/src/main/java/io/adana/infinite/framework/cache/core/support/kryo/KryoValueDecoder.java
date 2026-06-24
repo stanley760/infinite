@@ -4,7 +4,6 @@ import com.esotericsoftware.kryo.Kryo;
 import com.esotericsoftware.kryo.io.Input;
 import io.adana.infinite.framework.cache.core.support.decoder.AbstractValueDecoder;
 import io.adana.infinite.framework.cache.core.support.decoder.DecoderContext;
-
 import java.io.ByteArrayInputStream;
 
 /**
@@ -28,11 +27,10 @@ public class KryoValueDecoder extends AbstractValueDecoder {
         return decodeWithKryo(input);
     }
 
-
     private Object decodeWithKryo(Input input) {
         KryoValueEncoder.KryoCache kryoCache = null;
         try {
-            kryoCache =  KryoValueEncoder.kryoCacheObjectPool.borrowObject();
+            kryoCache = KryoValueEncoder.kryoCacheObjectPool.borrowObject();
             Kryo kryo = kryoCache.getKryo();
             ClassLoader classLoader = KryoValueDecoder.class.getClassLoader();
             Thread t = Thread.currentThread();
@@ -42,8 +40,8 @@ public class KryoValueDecoder extends AbstractValueDecoder {
             }
             kryo.setClassLoader(classLoader);
             return kryo.readClassAndObject(input);
-        }finally {
-            if(kryoCache != null){
+        } finally {
+            if (kryoCache != null) {
                 KryoValueEncoder.kryoCacheObjectPool.returnObject(kryoCache);
             }
         }

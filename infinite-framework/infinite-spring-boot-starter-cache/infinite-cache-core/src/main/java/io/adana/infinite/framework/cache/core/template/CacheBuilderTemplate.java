@@ -2,11 +2,10 @@ package io.adana.infinite.framework.cache.core.template;
 
 import io.adana.infinite.framework.cache.core.builder.AbstractCacheBuilder;
 import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
-import lombok.Getter;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import lombok.Getter;
 
 /**
  * @author stanley
@@ -16,14 +15,16 @@ import java.util.Map;
  */
 public class CacheBuilderTemplate<K, V> {
 
-    @Getter
-    private final boolean penetrationProtect;
+    @Getter private final boolean penetrationProtect;
+
     @Getter
     private final List<CacheMonitorInstaller<K, V>> cacheMonitorInstallers = new ArrayList<>();
+
     private final Map<String, ? extends CacheBuilder<?>>[] cacheBuilders;
 
     @SafeVarargs
-    public CacheBuilderTemplate(boolean penetrationProtect, Map<String, ? extends CacheBuilder<?>>... cacheBuilders) {
+    public CacheBuilderTemplate(
+            boolean penetrationProtect, Map<String, ? extends CacheBuilder<?>>... cacheBuilders) {
         this.penetrationProtect = penetrationProtect;
         this.cacheBuilders = cacheBuilders;
     }
@@ -36,5 +37,4 @@ public class CacheBuilderTemplate<K, V> {
             return cb;
         }
     }
-
 }

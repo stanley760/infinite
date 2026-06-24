@@ -1,31 +1,23 @@
 package io.adana.infinite.system.dto.enums;
 
-import lombok.Getter;
-
 import java.util.Arrays;
+import lombok.Getter;
 
 /**
  * 菜单类型枚举
- * <p>
- * 定义系统中菜单的各种类型及其业务含义
- * </p>
+ *
+ * <p>定义系统中菜单的各种类型及其业务含义
  */
 @Getter
 public enum MenuTypeEnum {
 
-    /**
-     * 目录 - 顶级菜单，包含子菜单
-     */
+    /** 目录 - 顶级菜单，包含子菜单 */
     DIRECTORY(0, "目录"),
 
-    /**
-     * 菜单 - 可点击跳转的菜单项
-     */
+    /** 菜单 - 可点击跳转的菜单项 */
     MENU(1, "菜单"),
 
-    /**
-     * 按钮 - 页面功能按钮，对应具体权限
-     */
+    /** 按钮 - 页面功能按钮，对应具体权限 */
     BUTTON(2, "按钮");
 
     private final int code;
@@ -44,8 +36,8 @@ public enum MenuTypeEnum {
      */
     public static MenuTypeEnum fromCode(int code) {
         return Arrays.stream(values())
-            .filter(type -> type.code == code)
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Invalid menu type code: " + code));
+                .filter(type -> type.code == code)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid menu type code: " + code));
     }
 }

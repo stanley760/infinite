@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.cache.core.support.stat;
 
 import io.adana.infinite.framework.cache.core.exception.CacheException;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.io.Serial;
 import java.io.Serializable;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -16,17 +15,13 @@ import java.io.Serializable;
 @Getter
 public class CacheStat implements Serializable, Cloneable {
 
-    @Serial
-    private static final long serialVersionUID = -8802969946750554026L;
+    @Serial private static final long serialVersionUID = -8802969946750554026L;
 
     // 必要的getter/setter方法
     // 基本信息
-    @Setter
-    protected String cacheName;
-    @Setter
-    protected long statStartTime;
-    @Setter
-    protected long statEndTime;
+    @Setter protected String cacheName;
+    @Setter protected long statStartTime;
+    @Setter protected long statEndTime;
 
     // 操作统计访问器
     // Get操作统计
@@ -54,7 +49,6 @@ public class CacheStat implements Serializable, Cloneable {
     // Load操作相关
     private long loadSuccessCount;
     private long loadFailCount;
-
 
     @Override
     public CacheStat clone() {

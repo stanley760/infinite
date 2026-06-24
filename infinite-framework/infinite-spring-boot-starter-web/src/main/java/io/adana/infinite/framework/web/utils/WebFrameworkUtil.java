@@ -21,11 +21,10 @@ public class WebFrameworkUtil {
 
     public static final String HEADER_TENANT_ID = "tenant-id";
     public static final String HEADER_VISIT_TENANT_ID = "visit-tenant-id";
-    /**
-     * 终端的 Header
-     *
-     */
+
+    /** 终端的 Header */
     public static final String HEADER_TERMINAL = "terminal";
+
     private static final String REQUEST_ATTRIBUTE_LOGIN_USER_ID = "login_user_id";
     private static final String REQUEST_ATTRIBUTE_LOGIN_USER_TYPE = "login_user_type";
     private static final String REQUEST_ATTRIBUTE_COMMON_RESULT = "common_result";
@@ -36,8 +35,7 @@ public class WebFrameworkUtil {
     }
 
     /**
-     * 获得租户编号，从 header 中
-     * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtil 统一提供
+     * 获得租户编号，从 header 中 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtil 统一提供
      *
      * @param request 请求
      * @return 租户编号
@@ -48,8 +46,7 @@ public class WebFrameworkUtil {
     }
 
     /**
-     * 获得访问的租户编号，从 header 中
-     * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtil 统一提供
+     * 获得访问的租户编号，从 header 中 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtil 统一提供
      *
      * @param request 请求
      * @return 租户编号
@@ -66,7 +63,7 @@ public class WebFrameworkUtil {
     /**
      * 设置用户类型
      *
-     * @param request  请求
+     * @param request 请求
      * @param userType 用户类型
      */
     public static void setLoginUserType(ServletRequest request, Integer userType) {
@@ -74,8 +71,7 @@ public class WebFrameworkUtil {
     }
 
     /**
-     * 获得当前用户的编号，从请求中
-     * 注意：该方法仅限于 framework 框架使用！！！
+     * 获得当前用户的编号，从请求中 注意：该方法仅限于 framework 框架使用！！！
      *
      * @param request 请求
      * @return 用户编号
@@ -88,8 +84,7 @@ public class WebFrameworkUtil {
     }
 
     /**
-     * 获得当前用户的类型
-     * 注意：该方法仅限于 web 相关的 framework 组件使用！！！
+     * 获得当前用户的类型 注意：该方法仅限于 web 相关的 framework 组件使用！！！
      *
      * @param request 请求
      * @return 用户编号
@@ -146,7 +141,8 @@ public class WebFrameworkUtil {
         if (!(requestAttributes instanceof ServletRequestAttributes)) {
             return null;
         }
-        ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) requestAttributes;
+        ServletRequestAttributes servletRequestAttributes =
+                (ServletRequestAttributes) requestAttributes;
         return servletRequestAttributes.getRequest();
     }
 
@@ -162,8 +158,8 @@ public class WebFrameworkUtil {
 
     /**
      * 判断是否为 RPC 请求
-     * <p>
-     * 约定大于配置，只要以 Api 结尾，都认为是 RPC 接口
+     *
+     * <p>约定大于配置，只要以 Api 结尾，都认为是 RPC 接口
      *
      * @param className 类名
      * @return 是否为 RPC 请求
@@ -171,5 +167,4 @@ public class WebFrameworkUtil {
     public static boolean isRpcRequest(String className) {
         return className.endsWith("Api");
     }
-
 }

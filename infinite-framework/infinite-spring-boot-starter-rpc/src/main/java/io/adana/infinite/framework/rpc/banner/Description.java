@@ -12,9 +12,7 @@ public class Description {
     private int leftCellPadding = 0;
     private int rightCellPadding = 1;
 
-    public Description() {
-
-    }
+    public Description() {}
 
     public Description(String name, String description, int leftCellPadding, int rightCellPadding) {
         this.name = name;

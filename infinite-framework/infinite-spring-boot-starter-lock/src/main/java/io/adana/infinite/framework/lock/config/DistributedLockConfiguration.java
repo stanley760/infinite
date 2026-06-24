@@ -6,6 +6,7 @@ import io.adana.infinite.framework.lock.domain.DistributedLockProperties;
 import io.adana.infinite.framework.lock.factory.DistributedLockFactory;
 import io.adana.infinite.framework.lock.service.DistributedLockService;
 import io.adana.infinite.framework.zookeeper.domain.ZookeeperProperties;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.BeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
@@ -19,8 +20,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
-import java.util.List;
-
 /**
  * @author sakura
  * @description:
@@ -30,7 +29,8 @@ import java.util.List;
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE)
 @RequiredArgsConstructor
 @ComponentScan(basePackages = {"io.adana.infinite.common.lock.*"})
-@EnableConfigurationProperties(value = {DistributedLockProperties.class, ZookeeperProperties.class, EtcdProperties.class})
+@EnableConfigurationProperties(
+        value = {DistributedLockProperties.class, ZookeeperProperties.class, EtcdProperties.class})
 public class DistributedLockConfiguration {
 
     private final DistributedLockProperties lockProperties;
@@ -65,7 +65,6 @@ public class DistributedLockConfiguration {
         return factory;
     }
 
-
     /**
      * defined a bean with a parser from which are some annotation's properties.
      *
@@ -74,11 +73,10 @@ public class DistributedLockConfiguration {
      */
     @Bean("defaultDistributedLockKeyBuilder")
     @ConditionalOnMissingBean
-    public DefaultDistributedLockKeyBuilder defaultDistributedLockKeyBuilder(BeanFactory beanFactory) {
+    public DefaultDistributedLockKeyBuilder defaultDistributedLockKeyBuilder(
+            BeanFactory beanFactory) {
         return new DefaultDistributedLockKeyBuilder(beanFactory);
     }
-
-
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {

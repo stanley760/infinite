@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.id.domain.segment;
 
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.io.Serial;
-import java.io.Serializable;
 
 /**
  * Represents a segment allocation from database
@@ -22,26 +21,17 @@ import java.io.Serializable;
 @AllArgsConstructor
 public class SegmentAlloc implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
-    /**
-     * Business key (e.g., "user", "order", "payment")
-     */
+    /** Business key (e.g., "user", "order", "payment") */
     private String key;
 
-    /**
-     * Maximum allocated ID value
-     */
+    /** Maximum allocated ID value */
     private Long maxId;
 
-    /**
-     * Step size for the segment
-     */
+    /** Step size for the segment */
     private Integer step;
 
-    /**
-     * Last update timestamp
-     */
+    /** Last update timestamp */
     private Long updateTime;
 }

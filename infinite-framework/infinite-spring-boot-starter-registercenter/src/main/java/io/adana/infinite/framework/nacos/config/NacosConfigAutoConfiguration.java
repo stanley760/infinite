@@ -12,10 +12,9 @@ import org.springframework.core.annotation.Order;
 
 /**
  * Spring Boot 3.x Nacos 配置自动装配。
- * <p>
- * 旧版使用 BootstrapConfiguration + PropertySourceLocator（bootstrap 上下文），
- * Spring Boot 3.x 移除了 bootstrap 上下文，改为 spring.config.import 机制。
- * 此配置类在 Spring Boot 主上下文中加载额外的共享/扩展配置。
+ *
+ * <p>旧版使用 BootstrapConfiguration + PropertySourceLocator（bootstrap 上下文）， Spring Boot 3.x 移除了
+ * bootstrap 上下文，改为 spring.config.import 机制。 此配置类在 Spring Boot 主上下文中加载额外的共享/扩展配置。
  *
  * @author sakura
  */
@@ -31,14 +30,11 @@ public class NacosConfigAutoConfiguration {
         return new CustomerNacosConfigProperties();
     }
 
-    /**
-     * 当 spring.config.import 机制加载完主配置后，
-     * 此 Loader负责加载额外的共享配置和扩展配置。
-     */
+    /** 当 spring.config.import 机制加载完主配置后， 此 Loader负责加载额外的共享配置和扩展配置。 */
     @Bean
     @ConditionalOnMissingBean
-    public NacosExtraConfigLoader nacosExtraConfigLoader(CustomerNacosConfigProperties properties,
-                                                         NacosConfigProperties nacosConfigProperties) {
+    public NacosExtraConfigLoader nacosExtraConfigLoader(
+            CustomerNacosConfigProperties properties, NacosConfigProperties nacosConfigProperties) {
         return new NacosExtraConfigLoader(properties, nacosConfigProperties);
     }
 }

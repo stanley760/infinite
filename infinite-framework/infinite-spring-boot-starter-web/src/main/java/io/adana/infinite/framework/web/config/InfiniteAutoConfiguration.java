@@ -8,12 +8,14 @@ import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
+import java.util.Map;
+import java.util.function.Predicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
@@ -29,20 +31,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
-import java.util.Map;
-import java.util.function.Predicate;
-
 @AutoConfiguration
 @EnableConfigurationProperties(WebProperties.class)
 public class InfiniteAutoConfiguration {
 
-    /**
-     * 应用名
-     */
+    /** 应用名 */
     @Value("${spring.application.name}")
     private String applicationName;
 
-    public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(T filter, Integer order) {
+    public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(
+            T filter, Integer order) {
         FilterRegistrationBean<T> bean = new FilterRegistrationBean<>(filter);
         bean.setOrder(order);
         return bean;
@@ -60,29 +58,32 @@ public class InfiniteAutoConfiguration {
                 return mapping;
             }
 
-            /**
-             * 构建 prefix → 匹配条件的映射
-             */
-            private Map<String, Predicate<Class<?>>> buildPathPrefixes(WebProperties webProperties) {
+            /** 构建 prefix → 匹配条件的映射 */
+            private Map<String, Predicate<Class<?>>> buildPathPrefixes(
+                    WebProperties webProperties) {
                 AntPathMatcher antPathMatcher = new AntPathMatcher(".");
-                Map<String, Predicate<Class<?>>> pathPrefixes = Maps.newLinkedHashMapWithExpectedSize(2);
+                Map<String, Predicate<Class<?>>> pathPrefixes =
+                        Maps.newLinkedHashMapWithExpectedSize(2);
                 putPathPrefix(pathPrefixes, webProperties.getAdminApi(), antPathMatcher);
                 putPathPrefix(pathPrefixes, webProperties.getAppApi(), antPathMatcher);
                 return pathPrefixes;
             }
 
-            /**
-             * 设置 API 前缀，仅仅匹配 controller 包下的
-             */
-            private void putPathPrefix(Map<String, Predicate<Class<?>>> pathPrefixes, WebProperties.Api api, AntPathMatcher matcher) {
+            /** 设置 API 前缀，仅仅匹配 controller 包下的 */
+            private void putPathPrefix(
+                    Map<String, Predicate<Class<?>>> pathPrefixes,
+                    WebProperties.Api api,
+                    AntPathMatcher matcher) {
                 if (api == null || StringUtils.hasLength(api.getPrefix())) {
                     return;
                 }
-                pathPrefixes.put(api.getPrefix(), // api 前缀
-                        clazz -> clazz.isAnnotationPresent(RestController.class)
-                                && matcher.match(api.getController(), clazz.getPackage().getName()));
+                pathPrefixes.put(
+                        api.getPrefix(), // api 前缀
+                        clazz ->
+                                clazz.isAnnotationPresent(RestController.class)
+                                        && matcher.match(
+                                                api.getController(), clazz.getPackage().getName()));
             }
-
         };
     }
 
@@ -106,9 +107,7 @@ public class InfiniteAutoConfiguration {
         return new WebFrameworkUtil(webProperties);
     }
 
-    /**
-     * 创建 CorsFilter Bean，解决跨域问题
-     */
+    /** 创建 CorsFilter Bean，解决跨域问题 */
     @Bean
     @Order(value = WebFilterOrderEnum.CORS_FILTER) // 特殊：修复因执行顺序影响到跨域配置不生效问题
     public FilterRegistrationBean<CorsFilter> corsFilterBean() {
@@ -128,14 +127,12 @@ public class InfiniteAutoConfiguration {
         return createFilterBean(new CorsFilter(source), WebFilterOrderEnum.CORS_FILTER);
     }
 
-    /**
-     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容
-     */
+    /** 创建 RequestBodyCacheFilter Bean，可重复读取请求内容 */
     @Bean
     public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
-        return createFilterBean(new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
+        return createFilterBean(
+                new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
     }
-
 
     /**
      * 创建 RestTemplate 实例
@@ -159,5 +156,4 @@ public class InfiniteAutoConfiguration {
     public RestTemplate loadBalancedRestTemplate(RestTemplateBuilder restTemplateBuilder) {
         return restTemplateBuilder.build();
     }
-
 }

@@ -1,16 +1,13 @@
 package io.adana.infinite.system.domain.model.entity;
 
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 用户部门关联实体
- * <p>
- * 属于用户聚合内部，不能被外部直接访问
- * 只能通过聚合根User进行操作
- * </p>
+ *
+ * <p>属于用户聚合内部，不能被外部直接访问 只能通过聚合根User进行操作
  */
 @Getter
 public class UserDepartment {
@@ -23,8 +20,8 @@ public class UserDepartment {
     /**
      * 创建新的用户部门关联
      *
-     * @param userId    用户ID
-     * @param deptId    部门ID
+     * @param userId 用户ID
+     * @param deptId 部门ID
      * @param isPrimary 是否为主部门
      */
     public UserDepartment(Long userId, Long deptId, Boolean isPrimary) {
@@ -37,16 +34,12 @@ public class UserDepartment {
         this.assignedTime = LocalDateTime.now();
     }
 
-    /**
-     * 标记为主部门
-     */
+    /** 标记为主部门 */
     public void markAsPrimary() {
         this.isPrimary = true;
     }
 
-    /**
-     * 取消主部门标记
-     */
+    /** 取消主部门标记 */
     public void markAsNonPrimary() {
         this.isPrimary = false;
     }
@@ -56,8 +49,7 @@ public class UserDepartment {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UserDepartment that = (UserDepartment) o;
-        return Objects.equals(userId, that.userId) &&
-            Objects.equals(deptId, that.deptId);
+        return Objects.equals(userId, that.userId) && Objects.equals(deptId, that.deptId);
     }
 
     @Override
@@ -67,11 +59,15 @@ public class UserDepartment {
 
     @Override
     public String toString() {
-        return "UserDepartment{" +
-            "userId=" + userId +
-            ", deptId=" + deptId +
-            ", isPrimary=" + isPrimary +
-            ", assignedTime=" + assignedTime +
-            '}';
+        return "UserDepartment{"
+                + "userId="
+                + userId
+                + ", deptId="
+                + deptId
+                + ", isPrimary="
+                + isPrimary
+                + ", assignedTime="
+                + assignedTime
+                + '}';
     }
 }

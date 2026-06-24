@@ -8,12 +8,11 @@ import io.adana.infinite.framework.cache.core.event.EventType;
 import io.adana.infinite.framework.cache.core.function.CacheMonitor;
 import io.adana.infinite.framework.cache.core.support.stat.CacheStat;
 import io.adana.infinite.framework.cache.core.support.stat.OperationStat;
-import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author ywb
@@ -27,8 +26,7 @@ public class DefaultCacheMonitor<K, V> implements CacheMonitor<K, V> {
     private final ReentrantLock reentrantLock = new ReentrantLock();
 
     protected CacheStat cacheStat;
-    @Getter
-    private final String cacheName;
+    @Getter private final String cacheName;
     private volatile CacheEvent<K, V> lastProcessedEvent;
 
     public DefaultCacheMonitor(String cacheName) {
@@ -42,7 +40,11 @@ public class DefaultCacheMonitor<K, V> implements CacheMonitor<K, V> {
     public void resetStat() {
         reentrantLock.lock();
         try {
-            cacheStat = CacheStat.builder().cacheName(cacheName).startTime(System.currentTimeMillis()).build();
+            cacheStat =
+                    CacheStat.builder()
+                            .cacheName(cacheName)
+                            .startTime(System.currentTimeMillis())
+                            .build();
             lastProcessedEvent = null;
         } finally {
             reentrantLock.unlock();

@@ -2,7 +2,6 @@ package io.adana.infinite.framework.etcd.api;
 
 import io.adana.infinite.framework.etcd.domain.KeyValue;
 import io.adana.infinite.framework.etcd.domain.WatchEvent;
-
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -10,7 +9,7 @@ import java.util.function.Consumer;
 /**
  * @author sakura
  * @description etcd client API - provides etcd-native operations for distributed coordination
- *              Following internet company standards: clean separation, async-first, extensible
+ *     Following internet company standards: clean separation, async-first, extensible
  * @date 2024-02-11
  */
 public interface EtcdClientApi {
@@ -20,7 +19,7 @@ public interface EtcdClientApi {
     /**
      * Put a key-value pair into etcd
      *
-     * @param key   the key
+     * @param key the key
      * @param value the value
      * @return CompletableFuture of the operation result
      */
@@ -29,8 +28,8 @@ public interface EtcdClientApi {
     /**
      * Put a key-value pair with lease
      *
-     * @param key    the key
-     * @param value  the value
+     * @param key the key
+     * @param value the value
      * @param leaseId the lease ID (for ephemeral keys)
      * @return CompletableFuture of the operation result
      */
@@ -86,14 +85,15 @@ public interface EtcdClientApi {
      */
     CompletableFuture<Long> deletePrefix(String prefix);
 
-    // ==================== Sequential Node Operations (ZooKeeper Compatibility) ====================
+    // ==================== Sequential Node Operations (ZooKeeper Compatibility)
+    // ====================
 
     /**
-     * Create a sequential node (compatible with ZooKeeper's PERSISTENT_SEQUENTIAL)
-     * This generates a unique sequence number and appends it to the base path
+     * Create a sequential node (compatible with ZooKeeper's PERSISTENT_SEQUENTIAL) This generates a
+     * unique sequence number and appends it to the base path
      *
      * @param basePath the base path (e.g., "/workers/node-")
-     * @param data     the node data
+     * @param data the node data
      * @return CompletableFuture of the actual created path with sequence number
      */
     CompletableFuture<String> createSequentialNode(String basePath, String data);
@@ -102,11 +102,12 @@ public interface EtcdClientApi {
      * Create an ephemeral sequential node (compatible with ZooKeeper's EPHEMERAL_SEQUENTIAL)
      *
      * @param basePath the base path (e.g., "/workers/node-")
-     * @param data     the node data
+     * @param data the node data
      * @param ttlSeconds TTL in seconds for the lease
      * @return CompletableFuture of the actual created path with sequence number
      */
-    CompletableFuture<String> createEphemeralSequentialNode(String basePath, String data, long ttlSeconds);
+    CompletableFuture<String> createEphemeralSequentialNode(
+            String basePath, String data, long ttlSeconds);
 
     // ==================== Lease Management ====================
 
@@ -135,8 +136,8 @@ public interface EtcdClientApi {
     CompletableFuture<Void> keepAliveOnce(long leaseId);
 
     /**
-     * Start auto-renewal for a lease
-     * The lease will be automatically renewed until stopped or revoked
+     * Start auto-renewal for a lease The lease will be automatically renewed until stopped or
+     * revoked
      *
      * @param leaseId the lease ID
      * @return CompletableFuture of the auto-renewal task ID
@@ -156,7 +157,7 @@ public interface EtcdClientApi {
     /**
      * Watch for changes on a specific key
      *
-     * @param key      the key to watch
+     * @param key the key to watch
      * @param listener the event listener
      * @return CompletableFuture of the watch ID
      */
@@ -165,7 +166,7 @@ public interface EtcdClientApi {
     /**
      * Watch for changes on keys with a prefix
      *
-     * @param prefix   the key prefix to watch
+     * @param prefix the key prefix to watch
      * @param listener the event listener
      * @return CompletableFuture of the watch ID
      */

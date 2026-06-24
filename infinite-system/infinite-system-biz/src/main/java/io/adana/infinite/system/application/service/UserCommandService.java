@@ -2,21 +2,19 @@ package io.adana.infinite.system.application.service;
 
 import io.adana.infinite.system.application.command.*;
 import io.adana.infinite.system.dto.command.*;
-import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
 import io.adana.infinite.system.dto.response.UserResponse;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 /**
  * 用户命令应用服务
- * <p>
- * CQRS命令端的应用服务门面，负责协调各个命令处理器
- * </p>
+ *
+ * <p>CQRS命令端的应用服务门面，负责协调各个命令处理器
+ *
  * @author stanley
  */
 @Slf4j
@@ -29,7 +27,6 @@ public class UserCommandService {
     private final UserDeleteCommandHandler userDeleteCommandHandler;
     private final UserPasswordChangeCommandHandler userPasswordChangeCommandHandler;
     private final UserStatusChangeCommandHandler userStatusChangeCommandHandler;
-
 
     /**
      * 创建用户
@@ -58,8 +55,8 @@ public class UserCommandService {
     /**
      * 删除用户
      *
-     * @param userId       用户ID
-     * @param operatorId   操作者ID
+     * @param userId 用户ID
+     * @param operatorId 操作者ID
      * @param operatorName 操作者名称
      */
     @Transactional(rollbackFor = Exception.class)
@@ -72,8 +69,8 @@ public class UserCommandService {
     /**
      * 批量删除用户
      *
-     * @param userIds      用户ID列表
-     * @param operatorId   操作者ID
+     * @param userIds 用户ID列表
+     * @param operatorId 操作者ID
      * @param operatorName 操作者名称
      */
     @Transactional(rollbackFor = Exception.class)
@@ -100,9 +97,9 @@ public class UserCommandService {
     /**
      * 重置密码
      *
-     * @param userId      用户ID
+     * @param userId 用户ID
      * @param newPassword 新密码
-     * @param operatorId  操作者ID
+     * @param operatorId 操作者ID
      */
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(Long userId, String newPassword, Long operatorId) {
@@ -117,7 +114,10 @@ public class UserCommandService {
      */
     @Transactional(rollbackFor = Exception.class)
     public void changeStatus(UserStatusChangeCommand command) {
-        log.info("Changing status for user ID: {} with operation: {}", command.getUserId(), command.getOperation());
+        log.info(
+                "Changing status for user ID: {} with operation: {}",
+                command.getUserId(),
+                command.getOperation());
         userStatusChangeCommandHandler.handle(command);
     }
 
@@ -176,6 +176,4 @@ public class UserCommandService {
         command.setOperation(UserStatusOperationEnum.ENABLED);
         userStatusChangeCommandHandler.handle(command);
     }
-
-
 }

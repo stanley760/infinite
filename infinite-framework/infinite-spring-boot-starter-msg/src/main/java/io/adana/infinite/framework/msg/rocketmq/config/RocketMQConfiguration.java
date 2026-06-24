@@ -1,14 +1,13 @@
 package io.adana.infinite.framework.msg.rocketmq.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.adana.infinite.framework.msg.rocketmq.aspect.RocketMQProducerAspect;
 import io.adana.infinite.framework.msg.rocketmq.core.DefaultRocketMQOperations;
-import io.adana.infinite.framework.msg.rocketmq.core.RocketMQLocalTransactionExecutor;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQDestinationResolver;
+import io.adana.infinite.framework.msg.rocketmq.core.RocketMQLocalTransactionExecutor;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQOperations;
 import io.adana.infinite.framework.msg.rocketmq.core.RocketMQTransactionListenerAdapter;
 import jakarta.annotation.Resource;
+import java.util.List;
 import org.apache.rocketmq.client.producer.TransactionMQProducer;
 import org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
@@ -24,27 +23,26 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.messaging.converter.CompositeMessageConverter;
 import org.springframework.messaging.converter.JacksonJsonMessageConverter;
-import org.springframework.messaging.converter.MappingJackson2MessageConverter;
 import org.springframework.messaging.converter.MessageConverter;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 /**
  * @author stanley
  * @version v1.0
- * @description configure the type of LocalTime in java above 1.8
- * that cannot parse in rocketMQ
+ * @description configure the type of LocalTime in java above 1.8 that cannot parse in rocketMQ
  * @date 2025/12/05 00:00
- **/
+ */
 @AutoConfiguration(after = RocketMQAutoConfiguration.class)
 @ConditionalOnClass(value = RocketMQTemplate.class)
-@ConditionalOnProperty(prefix = "rocketmq", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        prefix = "rocketmq",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 @EnableConfigurationProperties(RocketMQProperties.class)
 public class RocketMQConfiguration {
 
-    @Resource
-    private Environment environment;
+    @Resource private Environment environment;
 
     @Bean
     @ConditionalOnMissingBean
@@ -60,8 +58,8 @@ public class RocketMQConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public RocketMQOperations rocketMQOperations(RocketMQTemplate rocketMQTemplate,
-                                                 RocketMQDestinationResolver destinationResolver) {
+    public RocketMQOperations rocketMQOperations(
+            RocketMQTemplate rocketMQTemplate, RocketMQDestinationResolver destinationResolver) {
         return new DefaultRocketMQOperations(rocketMQTemplate, destinationResolver);
     }
 
@@ -71,7 +69,8 @@ public class RocketMQConfiguration {
             RocketMQTemplate rocketMQTemplate,
             ObjectProvider<RocketMQLocalTransactionExecutor> executorsProvider) {
         List<RocketMQLocalTransactionExecutor> executors = executorsProvider.stream().toList();
-        RocketMQTransactionListenerAdapter adapter = new RocketMQTransactionListenerAdapter(executors);
+        RocketMQTransactionListenerAdapter adapter =
+                new RocketMQTransactionListenerAdapter(executors);
         if (rocketMQTemplate.getProducer() instanceof TransactionMQProducer transactionMQProducer) {
             transactionMQProducer.setTransactionListener(adapter);
         }
@@ -80,7 +79,11 @@ public class RocketMQConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "rocketmq.enhance", name = "annotation-enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            prefix = "rocketmq.enhance",
+            name = "annotation-enabled",
+            havingValue = "true",
+            matchIfMissing = true)
     public RocketMQProducerAspect rocketMQProducerAspect(RocketMQOperations rocketMQOperations) {
         return new RocketMQProducerAspect(rocketMQOperations);
     }
@@ -90,12 +93,12 @@ public class RocketMQConfiguration {
     @ConditionalOnMissingBean(RocketMQMessageConverter.class)
     public RocketMQMessageConverter rocketMQMessageConverter() {
         RocketMQMessageConverter converter = new RocketMQMessageConverter();
-        CompositeMessageConverter compositeMessageConverter = (CompositeMessageConverter) converter.getMessageConverter();
+        CompositeMessageConverter compositeMessageConverter =
+                (CompositeMessageConverter) converter.getMessageConverter();
         List<MessageConverter> messageConverterList = compositeMessageConverter.getConverters();
         JacksonJsonMessageConverter jsonMessageConverter = new JacksonJsonMessageConverter();
         messageConverterList.add(jsonMessageConverter);
 
         return converter;
     }
-
 }

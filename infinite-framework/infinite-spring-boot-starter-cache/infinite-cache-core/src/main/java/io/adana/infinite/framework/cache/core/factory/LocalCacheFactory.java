@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.template.CacheBuilderTemplate;
 import io.adana.infinite.framework.cache.core.template.QuickJavaConfig;
-
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -25,7 +24,9 @@ public class LocalCacheFactory<K, V> implements CacheFactory<K, V> {
 
     @Override
     public Cache<K, V> createCache(QuickJavaConfig config) {
-        EmbeddedCacheBuilder cacheBuilder = (EmbeddedCacheBuilder) cacheBuilderTemplate.getCacheBuilder(0, config.getGroupName());
+        EmbeddedCacheBuilder cacheBuilder =
+                (EmbeddedCacheBuilder)
+                        cacheBuilderTemplate.getCacheBuilder(0, config.getGroupName());
         if (cacheBuilder == null) {
             throw new CacheConfigException("no local cache builder: " + config.getGroupName());
         }
@@ -33,17 +34,19 @@ public class LocalCacheFactory<K, V> implements CacheFactory<K, V> {
         if (config.getLocalLimit() != null && config.getLocalLimit() > 0) {
             cacheBuilder.setLimit(config.getLocalLimit());
         }
-        if (config.getCacheType() == CacheType.MIXED &&
-                config.getLocalExpire() != null && config.getLocalExpire().toMillis() > 0) {
-            cacheBuilder.expireAfterWrite(config.getLocalExpire().toMillis(), TimeUnit.MILLISECONDS);
+        if (config.getCacheType() == CacheType.MIXED
+                && config.getLocalExpire() != null
+                && config.getLocalExpire().toMillis() > 0) {
+            cacheBuilder.expireAfterWrite(
+                    config.getLocalExpire().toMillis(), TimeUnit.MILLISECONDS);
         } else if (config.getExpire() != null && config.getExpire().toMillis() > 0) {
             cacheBuilder.expireAfterWrite(config.getExpire().toMillis(), TimeUnit.MILLISECONDS);
         }
         if (config.getKeyConvertor() != null) {
             cacheBuilder.getConfig().setKeyConvertor(config.getKeyConvertor());
         }
-        cacheBuilder.setCacheNullValue(config.getCacheNullValue() != null ?
-                config.getCacheNullValue() : false);
+        cacheBuilder.setCacheNullValue(
+                config.getCacheNullValue() != null ? config.getCacheNullValue() : false);
         return cacheBuilder.buildCache();
     }
 }

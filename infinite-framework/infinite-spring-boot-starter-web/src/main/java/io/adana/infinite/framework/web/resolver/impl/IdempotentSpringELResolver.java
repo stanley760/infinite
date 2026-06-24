@@ -3,14 +3,13 @@ package io.adana.infinite.framework.web.resolver.impl;
 import io.adana.infinite.framework.common.utils.aop.AspectUtil;
 import io.adana.infinite.framework.web.annotation.Idempotent;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
+import java.lang.reflect.Method;
 import org.aspectj.lang.JoinPoint;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.ParameterNameDiscoverer;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
-
-import java.lang.reflect.Method;
 
 /**
  * @author ywb
@@ -20,11 +19,10 @@ import java.lang.reflect.Method;
  */
 public class IdempotentSpringELResolver implements IdempotentResolver {
 
-
     /**
      * bases on springEL expression
      *
-     * @param joinPoint  AOP aspector
+     * @param joinPoint AOP aspector
      * @param idempotent the annotation of idempotence
      * @return {@link java.lang.String}
      */
@@ -40,16 +38,16 @@ public class IdempotentSpringELResolver implements IdempotentResolver {
      * parse the expression of springEL
      *
      * @param expression raw expression string
-     * @param method     the current method with the annotation
-     * @param args       the value
+     * @param method the current method with the annotation
+     * @param args the value
      * @return {@link java.lang.String}
      */
     private String parseExpression(String expression, Method method, Object[] args) {
-        //获取被拦截方法参数名列表
+        // 获取被拦截方法参数名列表
         ParameterNameDiscoverer discoverer = new DefaultParameterNameDiscoverer();
         String[] paramNameArr = discoverer.getParameterNames(method);
 
-        //SPEL解析
+        // SPEL解析
         ExpressionParser parser = new SpelExpressionParser();
         StandardEvaluationContext context = new StandardEvaluationContext();
         if (paramNameArr != null && paramNameArr.length > 0) {

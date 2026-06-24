@@ -7,14 +7,13 @@ import lombok.Getter;
 
 /**
  * 性别枚举
- * <p>
- * 用于 API 层的性别参数限制
- * </p>
+ *
+ * <p>用于 API 层的性别参数限制
+ *
  * @author ss
  */
 @Schema(description = "性别枚举")
 public enum GenderEnum {
-
     @Schema(description = "男")
     MALE(0, "男"),
 
@@ -25,8 +24,7 @@ public enum GenderEnum {
     UNKNOWN(2, "未知");
 
     private final int code;
-    @Getter
-    private final String description;
+    @Getter private final String description;
 
     GenderEnum(int code, String description) {
         this.code = code;
@@ -38,11 +36,7 @@ public enum GenderEnum {
         return code;
     }
 
-    /**
-     * JSON 反序列化时支持多种格式：
-     * - 数字：0, 1, 2
-     * - 字符串：MALE, FEMALE, UNKNOWN
-     */
+    /** JSON 反序列化时支持多种格式： - 数字：0, 1, 2 - 字符串：MALE, FEMALE, UNKNOWN */
     @JsonCreator
     public static GenderEnum fromValue(Object value) {
         if (value == null) {
@@ -76,9 +70,6 @@ public enum GenderEnum {
 
     @Override
     public String toString() {
-        return "Gender{" +
-                "code=" + code +
-                ", description='" + description + '\'' +
-                '}';
+        return "Gender{" + "code=" + code + ", description='" + description + '\'' + '}';
     }
 }

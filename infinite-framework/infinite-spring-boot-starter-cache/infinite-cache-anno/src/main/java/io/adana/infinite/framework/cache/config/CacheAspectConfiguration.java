@@ -1,8 +1,5 @@
 package io.adana.infinite.framework.cache.config;
 
-import io.adana.infinite.framework.cache.support.ConfigProvider;
-import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.support.CacheHandleExecutor;
 import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
 import io.adana.infinite.framework.cache.resolver.DefaultCacheResolver;
@@ -10,14 +7,16 @@ import io.adana.infinite.framework.cache.strategy.CacheHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheInvalidateHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheInvokeHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheUpdateHandleStrategy;
+import io.adana.infinite.framework.cache.support.CacheHandleExecutor;
+import io.adana.infinite.framework.cache.support.ConfigProvider;
+import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Role;
-
-import java.util.List;
 
 /**
  * @author ywb
@@ -31,8 +30,13 @@ public class CacheAspectConfiguration {
 
     @Bean
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheAspect cacheAspect(ApplicationContext applicationContext, ConfigMap configMap, GlobalCacheConfig<?> globalCacheConfig, CacheHandleExecutor cacheHandleExecutor) {
-        return new CacheAspect(applicationContext, configMap, globalCacheConfig, cacheHandleExecutor);
+    public CacheAspect cacheAspect(
+            ApplicationContext applicationContext,
+            ConfigMap configMap,
+            GlobalCacheConfig<?> globalCacheConfig,
+            CacheHandleExecutor cacheHandleExecutor) {
+        return new CacheAspect(
+                applicationContext, configMap, globalCacheConfig, cacheHandleExecutor);
     }
 
     @Bean
@@ -50,8 +54,9 @@ public class CacheAspectConfiguration {
 
     @Bean
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheResolver cacheResolver(@Autowired(required = false) CacheManager cacheManager,
-                                       @Autowired(required = false) ConfigProvider configProvider) {
+    public CacheResolver cacheResolver(
+            @Autowired(required = false) CacheManager cacheManager,
+            @Autowired(required = false) ConfigProvider configProvider) {
         if (cacheManager == null || configProvider == null) {
             // 处理 Bean 不存在的情况，或者抛出异常
             throw new IllegalStateException("CacheManager or ConfigProvider not found");
@@ -73,7 +78,8 @@ public class CacheAspectConfiguration {
 
     @Bean
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    public CacheInvalidateHandleStrategy cacheInvalidateHandleStrategy(CacheResolver cacheResolver) {
+    public CacheInvalidateHandleStrategy cacheInvalidateHandleStrategy(
+            CacheResolver cacheResolver) {
         return new CacheInvalidateHandleStrategy(cacheResolver);
     }
 

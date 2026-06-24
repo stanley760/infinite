@@ -17,9 +17,10 @@ import org.springframework.core.annotation.Order;
  * @author sakura
  * @date 2023/10/16 17:38
  * @version v1.0
- **/
+ */
 @Order(Integer.MIN_VALUE)
-public class DubboBannerApplicationListener implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
+public class DubboBannerApplicationListener
+        implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
     private DubboBannerApplicationListener() {}
 
@@ -32,7 +33,6 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
     }
 
     /**
-     *
      * @author sakura
      * @date 2023/10/16 17:40:12
      * @param event published event
@@ -56,15 +56,22 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
 
         // 创建 LogoBanner - 使用 banner.txt 资源文件
         // 6个元素，每个元素1行，使用青色、红色、红色、黄色、黄色、洋红色
-        LogoBanner logoBanner = new LogoBanner(
-                DubboBannerApplicationListener.class,
-                "/banner.txt",
-                "",
-                6,
-                1,
-                new Color[]{Color.cyan, Color.red, Color.red, Color.yellow, Color.yellow, Color.magenta},
-                false
-        );
+        LogoBanner logoBanner =
+                new LogoBanner(
+                        DubboBannerApplicationListener.class,
+                        "/banner.txt",
+                        "",
+                        6,
+                        1,
+                        new Color[] {
+                            Color.cyan,
+                            Color.red,
+                            Color.red,
+                            Color.yellow,
+                            Color.yellow,
+                            Color.magenta
+                        },
+                        false);
 
         // 创建 Description - Dubbo 版本信息
         Description versionDescription = new Description("Dubbo Version:", version, 0, 1);
@@ -74,7 +81,9 @@ public class DubboBannerApplicationListener implements ApplicationListener<Appli
 
         DescriptionBanner descriptionBanner = new DescriptionBanner();
 
-        return logoBanner.getBanner() + System.lineSeparator() +
-                descriptionBanner.getBanner(java.util.Arrays.asList(versionDescription, siteDescription));
+        return logoBanner.getBanner()
+                + System.lineSeparator()
+                + descriptionBanner.getBanner(
+                        java.util.Arrays.asList(versionDescription, siteDescription));
     }
 }

@@ -11,20 +11,18 @@ import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.vavr.control.Try;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
  * @version v1.0
  * @date 2026/02/26 11:32
- **/
+ */
 @Slf4j
 public class OperateLogRecordServiceImpl implements ILogRecordService {
 
-    @Resource
-    private OperateLogCommonApi operateLogApi;
+    @Resource private OperateLogCommonApi operateLogApi;
 
     private static void fillUserFields(OperateLogCreateReqDTO reqDTO) {
         // 使用 SecurityFrameworkUtils。因为要考虑，rpc、mq、job，它其实不是 web；
@@ -60,20 +58,27 @@ public class OperateLogRecordServiceImpl implements ILogRecordService {
     @Override
     public void record(LogRecord logRecord) {
         OperateLogCreateReqDTO reqDTO = new OperateLogCreateReqDTO();
-        Try.run(() -> {
-            reqDTO.setTraceId(TraceUtils.getTraceId());
-            // 补充用户信息
-            fillUserFields(reqDTO);
-            // 补全模块信息
-            fillModuleFields(reqDTO, logRecord);
-            // 补全请求信息
-            fillRequestFields(reqDTO);
+        Try.run(
+                        () -> {
+                            reqDTO.setTraceId(TraceUtils.getTraceId());
+                            // 补充用户信息
+                            fillUserFields(reqDTO);
+                            // 补全模块信息
+                            fillModuleFields(reqDTO, logRecord);
+                            // 补全请求信息
+                            fillRequestFields(reqDTO);
 
-            // 2. 异步记录日志
-            operateLogApi.createOperateLogAsync(reqDTO);
-        }).onFailure(ex -> {
-            log.error("[record url:{}, log:{} exception]", reqDTO.getRequestUrl(), reqDTO, ex);
-        });
+                            // 2. 异步记录日志
+                            operateLogApi.createOperateLogAsync(reqDTO);
+                        })
+                .onFailure(
+                        ex -> {
+                            log.error(
+                                    "[record url:{}, log:{} exception]",
+                                    reqDTO.getRequestUrl(),
+                                    reqDTO,
+                                    ex);
+                        });
     }
 
     @Override

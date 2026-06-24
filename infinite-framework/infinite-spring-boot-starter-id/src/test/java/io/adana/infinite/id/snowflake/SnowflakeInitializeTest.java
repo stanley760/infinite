@@ -1,5 +1,10 @@
 package io.adana.infinite.id.snowflake;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
 import io.adana.infinite.framework.common.utils.IpUtil;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.id.coordinator.CoordinatorApi;
@@ -7,6 +12,10 @@ import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.po.EndPoint;
 import io.adana.infinite.framework.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.framework.id.snowflake.SnowflakeInitialize;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,36 +24,17 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.core.env.Environment;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
-
 /**
  * SnowflakeInitialize 单元测试
- * <p>
- * 核心测试场景：
- * 1. 首次启动 — 父节点不存在，创建根节点
- * 2. 正常重启 — 父节点存在，复用已有 workerId
- * 3. 过期节点回收 — 下线实例的节点被主动删除
- * 4. 全部节点过期回收 — 回收后视为首次启动
- * 5. 部分节点过期回收 — 仅回收过期节点，保留存活节点
- * 6. 回收异常容错 — 回收失败不影响主流程
- * 7. 本地文件兜底 — 协调器不可用时从本地加载
+ *
+ * <p>核心测试场景： 1. 首次启动 — 父节点不存在，创建根节点 2. 正常重启 — 父节点存在，复用已有 workerId 3. 过期节点回收 — 下线实例的节点被主动删除 4.
+ * 全部节点过期回收 — 回收后视为首次启动 5. 部分节点过期回收 — 仅回收过期节点，保留存活节点 6. 回收异常容错 — 回收失败不影响主流程 7. 本地文件兜底 — 协调器不可用时从本地加载
  * 8. 可配置过期阈值
- * <p>
- * 注意事项：
- * - IpUtil.getIp() 是静态方法，无法用标准 Mockito mock。
- * 测试中使用 IpUtil.getIp() 的真实返回值构建 NODE_PATH 和子节点名称，
- * 确保 updateByRootNode 中 nodeMap.get(url) 能正确匹配。
- * - scheduledUploadData 启动守护线程每 3 秒调用 coordinator.setData，
- * 每个 mock 场景都必须 stub coordinator.setData 避免异常。
- * - storeLocalWorkerId 会写本地磁盘文件，测试中通过 mock coordinator 让流程走到断言即可。
+ *
+ * <p>注意事项： - IpUtil.getIp() 是静态方法，无法用标准 Mockito mock。 测试中使用 IpUtil.getIp() 的真实返回值构建 NODE_PATH
+ * 和子节点名称， 确保 updateByRootNode 中 nodeMap.get(url) 能正确匹配。 - scheduledUploadData 启动守护线程每 3 秒调用
+ * coordinator.setData， 每个 mock 场景都必须 stub coordinator.setData 避免异常。 - storeLocalWorkerId
+ * 会写本地磁盘文件，测试中通过 mock coordinator 让流程走到断言即可。
  */
 @DisplayName("SnowflakeInitialize Test")
 class SnowflakeInitializeTest {
@@ -53,19 +43,17 @@ class SnowflakeInitializeTest {
 
     /**
      * Use the real IP from IpUtil.getIp() to match what SnowflakeInitialize actually uses.
-     * IpUtil.getIp() is a static method that reads from the network interface;
-     * it cannot be mocked with standard Mockito. Using the real return value ensures
-     * that nodeMap.get(url) in updateByRootNode can find the correct match.
+     * IpUtil.getIp() is a static method that reads from the network interface; it cannot be mocked
+     * with standard Mockito. Using the real return value ensures that nodeMap.get(url) in
+     * updateByRootNode can find the correct match.
      */
     private static final String IP = IpUtil.getIp();
+
     private static final String PORT = "8080";
 
-    @Mock
-    private LeafProperties leafProperties;
-    @Mock
-    private CoordinatorApi coordinator;
-    @Mock
-    private Environment environment;
+    @Mock private LeafProperties leafProperties;
+    @Mock private CoordinatorApi coordinator;
+    @Mock private Environment environment;
     private SnowflakeInitialize snowflakeInitialize;
 
     @BeforeEach
@@ -85,33 +73,26 @@ class SnowflakeInitializeTest {
     // Helper methods
     // ========================================================================
 
-    /**
-     * Build EndPoint JSON as byte array
-     */
+    /** Build EndPoint JSON as byte array */
     private byte[] buildEndPointData(String ip, String port, long currentTime) {
         EndPoint endPoint = new EndPoint(ip, port, currentTime);
         return JacksonUtil.toJsonString(endPoint).getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * Build the full path for a child node
-     */
+    /** Build the full path for a child node */
     private String fullPath(String childNode) {
         return NODE_PATH + "/" + childNode;
     }
 
-    /**
-     * Build a child node name in the format: ip:port-workerId
-     */
+    /** Build a child node name in the format: ip:port-workerId */
     private String childNode(String ip, String port, int workerId) {
         return ip + ":" + port + "-" + workerId;
     }
 
     /**
-     * Mock a CoordinatorStat that reports exists=true.
-     * Must be called as a standalone statement, NOT inside when().thenReturn(),
-     * because it internally calls mock()/when() which would interfere with
-     * Mockito's unfinished stubbing state machine.
+     * Mock a CoordinatorStat that reports exists=true. Must be called as a standalone statement,
+     * NOT inside when().thenReturn(), because it internally calls mock()/when() which would
+     * interfere with Mockito's unfinished stubbing state machine.
      */
     private CoordinatorApi.CoordinatorStat mockExistsStat() {
         CoordinatorApi.CoordinatorStat stat = mock(CoordinatorApi.CoordinatorStat.class);
@@ -120,8 +101,8 @@ class SnowflakeInitializeTest {
     }
 
     /**
-     * Mock a CoordinatorStat that reports exists=false.
-     * Same caveat as mockExistsStat() — call as a standalone statement.
+     * Mock a CoordinatorStat that reports exists=false. Same caveat as mockExistsStat() — call as a
+     * standalone statement.
      */
     private CoordinatorApi.CoordinatorStat mockNotExistsStat() {
         CoordinatorApi.CoordinatorStat stat = mock(CoordinatorApi.CoordinatorStat.class);
@@ -145,7 +126,8 @@ class SnowflakeInitializeTest {
 
             // createSpecialNode → createPersistentSequential
             String createdPath = fullPath(childNode(IP, PORT, 0));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(createdPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(createdPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -213,7 +195,9 @@ class SnowflakeInitializeTest {
 
             // Expired: 60 seconds ago — exceeds 30s threshold
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
 
             // Active: 3 seconds ago — within threshold
             when(coordinator.getData(fullPath(activeChild)))
@@ -241,13 +225,18 @@ class SnowflakeInitializeTest {
                     .thenReturn(Collections.emptyList());
 
             when(coordinator.getData(fullPath(expiredChild1)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
             when(coordinator.getData(fullPath(expiredChild2)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 120_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 120_000));
 
             // After all reclaimed → createSpecialNode
             String newPath = fullPath(childNode(IP, PORT, 2));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -269,14 +258,16 @@ class SnowflakeInitializeTest {
             String activeChild3 = childNode(IP, PORT, 3);
 
             List<String> allActive = Arrays.asList(activeChild1, activeChild2, activeChild3);
-            when(coordinator.getChildren(NODE_PATH))
-                    .thenReturn(allActive)
-                    .thenReturn(allActive);
+            when(coordinator.getChildren(NODE_PATH)).thenReturn(allActive).thenReturn(allActive);
 
             when(coordinator.getData(fullPath(activeChild1)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 2000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 2000));
             when(coordinator.getData(fullPath(activeChild2)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 10_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 10_000));
             when(coordinator.getData(fullPath(activeChild3)))
                     .thenReturn(buildEndPointData(IP, PORT, System.currentTimeMillis() - 5000));
 
@@ -329,10 +320,15 @@ class SnowflakeInitializeTest {
                     .thenReturn(Collections.emptyList());
 
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.99", "9999", System.currentTimeMillis() - threshold - 1));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.99",
+                                    "9999",
+                                    System.currentTimeMillis() - threshold - 1));
 
             String newPath = fullPath(childNode(IP, PORT, 10));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -392,20 +388,26 @@ class SnowflakeInitializeTest {
                     .thenReturn(Collections.singletonList(expiredChild1)); // child1 still there
 
             when(coordinator.getData(fullPath(expiredChild1)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
             when(coordinator.getData(fullPath(expiredChild2)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 60_000));
 
             // First delete fails
             doThrow(new RuntimeException("Connection refused"))
-                    .when(coordinator).deleteNode(fullPath(expiredChild1));
+                    .when(coordinator)
+                    .deleteNode(fullPath(expiredChild1));
             // Second delete succeeds
             doNothing().when(coordinator).deleteNode(fullPath(expiredChild2));
 
             // After reclaim, only expiredChild1 remains. Current instance not in list.
             // Will go to else branch → createSpecialNode
             String newPath = fullPath(childNode(IP, PORT, 3));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -438,12 +440,15 @@ class SnowflakeInitializeTest {
 
             // Second node is expired and reclaimed
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 60_000));
 
             // After reclaim, only errorChild remains. Current instance not in list.
             // Will go to else branch → createSpecialNode
             String newPath = fullPath(childNode(IP, PORT, 3));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -506,10 +511,13 @@ class SnowflakeInitializeTest {
 
             // 90 seconds ago — exceeds 60s threshold
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 90_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 90_000));
 
             String newPath = fullPath(childNode(IP, PORT, 7));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -564,10 +572,13 @@ class SnowflakeInitializeTest {
                     .thenReturn(Collections.singletonList(otherChild));
 
             when(coordinator.getData(fullPath(otherChild)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 2000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 2000));
 
             String newPath = fullPath(childNode(IP, PORT, 1));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -590,10 +601,13 @@ class SnowflakeInitializeTest {
                     .thenReturn(Collections.emptyList());
 
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
 
             String newPath = fullPath(childNode(IP, PORT, 4));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -615,7 +629,8 @@ class SnowflakeInitializeTest {
         @Test
         @DisplayName("协调器连接异常 — 降级到本地文件加载 workerId")
         void testFallbackToLocalFile() throws Exception {
-            when(coordinator.checkExists(anyString())).thenThrow(new RuntimeException("etcd unavailable"));
+            when(coordinator.checkExists(anyString()))
+                    .thenThrow(new RuntimeException("etcd unavailable"));
 
             // When coordinator throws an exception, process() catches it and falls back
             // to loadWorkerIdByFile(). If a local file exists from a previous test run,
@@ -654,15 +669,22 @@ class SnowflakeInitializeTest {
                     .thenReturn(afterReclaim);
 
             when(coordinator.getData(fullPath(expiredChild)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 60_000));
             when(coordinator.getData(fullPath(activeChild1)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 5000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 5000));
             when(coordinator.getData(fullPath(activeChild2)))
-                    .thenReturn(buildEndPointData("10.0.1.12", "8083", System.currentTimeMillis() - 8000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.12", "8083", System.currentTimeMillis() - 8000));
 
             // Current instance not in active list — needs new node
             String newPath = fullPath(childNode(IP, PORT, 3));
-            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString())).thenReturn(newPath);
+            when(coordinator.createPersistentSequential(eq(NODE_PATH), anyString()))
+                    .thenReturn(newPath);
 
             CurrentWorkerVO result = snowflakeInitialize.process("order");
 
@@ -685,14 +707,16 @@ class SnowflakeInitializeTest {
             String activeChild3 = childNode(IP, PORT, 2);
 
             List<String> allActive = Arrays.asList(activeChild1, activeChild2, activeChild3);
-            when(coordinator.getChildren(NODE_PATH))
-                    .thenReturn(allActive)
-                    .thenReturn(allActive);
+            when(coordinator.getChildren(NODE_PATH)).thenReturn(allActive).thenReturn(allActive);
 
             when(coordinator.getData(fullPath(activeChild1)))
-                    .thenReturn(buildEndPointData("10.0.1.10", "8081", System.currentTimeMillis() - 2000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.10", "8081", System.currentTimeMillis() - 2000));
             when(coordinator.getData(fullPath(activeChild2)))
-                    .thenReturn(buildEndPointData("10.0.1.11", "8082", System.currentTimeMillis() - 5000));
+                    .thenReturn(
+                            buildEndPointData(
+                                    "10.0.1.11", "8082", System.currentTimeMillis() - 5000));
             when(coordinator.getData(fullPath(activeChild3)))
                     .thenReturn(buildEndPointData(IP, PORT, System.currentTimeMillis() - 1000));
 

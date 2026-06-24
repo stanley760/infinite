@@ -8,26 +8,16 @@ package io.adana.infinite.framework.nacos.domain;
  */
 public class SymbolConstant {
 
-    /**
-     * Colon
-     */
+    /** Colon */
     public static final String SYMBOL_COLON = ":";
 
-    /**
-     * dot
-     */
+    /** dot */
     public static final String SYMBOL_DOT = ".";
 
-
-    /**
-     * commas
-     */
+    /** commas */
     public static final String SYMBOL_COMMAS = ",";
 
-
-    /**
-     * underline
-     */
+    /** underline */
     public static final String SYMBOL_UNDERLINE = "_";
 
     private SymbolConstant() {

@@ -3,8 +3,7 @@ package io.adana.infinite.framework.id.repository;
 import io.adana.infinite.framework.id.domain.segment.SegmentAlloc;
 
 /**
- * Repository for segment allocation from database
- * Follows DDD pattern like UserRepository
+ * Repository for segment allocation from database Follows DDD pattern like UserRepository
  *
  * @author stanley
  * @version v1.0
@@ -14,10 +13,9 @@ import io.adana.infinite.framework.id.domain.segment.SegmentAlloc;
 public interface SegmentRepository {
 
     /**
-     * Allocate a new segment from database
-     * Updates existing record or inserts new one if not exists
+     * Allocate a new segment from database Updates existing record or inserts new one if not exists
      *
-     * @param key  business key (e.g., "user", "order")
+     * @param key business key (e.g., "user", "order")
      * @param step step size for the segment
      * @return SegmentAlloc with max allocated value
      * @throws Exception if database operation fails
@@ -27,7 +25,7 @@ public interface SegmentRepository {
     /**
      * Update segment allocation in database
      *
-     * @param key  business key
+     * @param key business key
      * @param maxVal new max value
      * @throws Exception if database operation fails
      */
@@ -36,7 +34,7 @@ public interface SegmentRepository {
     /**
      * Get current max allocated for a key
      *
-     * @param key  business key
+     * @param key business key
      * @return current max value, or 0 if not exists
      * @throws Exception if database operation fails
      */

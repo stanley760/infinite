@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Primary;
  * @version v1.0
  * @description
  * @date 2026/02/26 11:29
- **/
+ */
 @EnableLogRecord(tenant = "")
 @AutoConfiguration
 public class OperateLogConfiguration {

@@ -11,7 +11,6 @@ import io.adana.infinite.framework.cache.core.support.embedded.AbstractEmbeddedC
 import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-
 import java.util.function.Function;
 
 /**
@@ -67,22 +66,26 @@ public class CacheNotifyMonitor<K, V> implements CacheMonitor<K, V> {
         switch (event.getEventType()) {
             case PUT:
                 m.setType(CacheMessage.TYPE_PUT);
-                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
+                m.setKeys(new Object[] {convertKey(event.getKey(), localCache)});
                 break;
             case EVICT:
                 m.setType(CacheMessage.TYPE_REMOVE);
-                m.setKeys(new Object[]{convertKey(event.getKey(), localCache)});
+                m.setKeys(new Object[] {convertKey(event.getKey(), localCache)});
                 break;
             case PUT_ALL:
                 m.setType(CacheMessage.TYPE_PUT_ALL);
                 if (event.getMap() != null) {
-                    m.setKeys(event.getMap().keySet().stream().map(k -> convertKey(k, localCache)).toArray());
+                    m.setKeys(
+                            event.getMap().keySet().stream()
+                                    .map(k -> convertKey(k, localCache))
+                                    .toArray());
                 }
                 break;
             case EVICT_ALL:
                 m.setType(CacheMessage.TYPE_REMOVE_ALL);
                 if (event.getKeys() != null) {
-                    m.setKeys(event.getKeys().stream().map(k -> convertKey(k, localCache)).toArray());
+                    m.setKeys(
+                            event.getKeys().stream().map(k -> convertKey(k, localCache)).toArray());
                 }
                 break;
             default:

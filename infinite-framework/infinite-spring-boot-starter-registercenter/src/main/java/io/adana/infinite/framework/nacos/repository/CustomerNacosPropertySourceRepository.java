@@ -18,7 +18,6 @@ package io.adana.infinite.framework.nacos.repository;
 
 import io.adana.infinite.framework.nacos.client.CustomerNacosPropertySource;
 import io.adana.infinite.framework.nacos.domain.SymbolConstant;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,57 +28,53 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class CustomerNacosPropertySourceRepository {
 
-	private static final ConcurrentHashMap<String, CustomerNacosPropertySource> NACOS_PROPERTY_SOURCE_REPOSITORY = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, CustomerNacosPropertySource>
+            NACOS_PROPERTY_SOURCE_REPOSITORY = new ConcurrentHashMap<>();
 
-	private CustomerNacosPropertySourceRepository() {
+    private CustomerNacosPropertySourceRepository() {}
 
-	}
+    /**
+     * @return all nacos properties from application context.
+     */
+    public static List<CustomerNacosPropertySource> getAll() {
+        return new ArrayList<>(NACOS_PROPERTY_SOURCE_REPOSITORY.values());
+    }
 
-	/**
-	 * @return all nacos properties from application context.
-	 */
-	public static List<CustomerNacosPropertySource> getAll() {
-		return new ArrayList<>(NACOS_PROPERTY_SOURCE_REPOSITORY.values());
-	}
+    /**
+     * @deprecated recommend to use {@link
+     *     CustomerNacosPropertySourceRepository#collectNacosPropertySource}.
+     * @param nacosPropertySource nacosPropertySource
+     */
+    @Deprecated
+    public static void collectNacosPropertySources(
+            CustomerNacosPropertySource nacosPropertySource) {
+        NACOS_PROPERTY_SOURCE_REPOSITORY.putIfAbsent(
+                nacosPropertySource.getDataId(), nacosPropertySource);
+    }
 
-	/**
-	 * @deprecated recommend to use {@link CustomerNacosPropertySourceRepository#collectNacosPropertySource}.
-	 *
-	 * @param nacosPropertySource nacosPropertySource
-	 */
-	@Deprecated
-	public static void collectNacosPropertySources(
-			CustomerNacosPropertySource nacosPropertySource) {
-		NACOS_PROPERTY_SOURCE_REPOSITORY.putIfAbsent(nacosPropertySource.getDataId(),
-				nacosPropertySource);
-	}
+    /**
+     * @deprecated recommend to use {@link
+     *     CustomerNacosPropertySourceRepository#getNacosPropertySource(String, String)}.
+     * @param dataId dataId
+     * @return NacosPropertySource
+     */
+    @Deprecated
+    public static CustomerNacosPropertySource getNacosPropertySource(String dataId) {
+        return NACOS_PROPERTY_SOURCE_REPOSITORY.get(dataId);
+    }
 
-	/**
-	 * @deprecated  recommend to use
-	 * {@link CustomerNacosPropertySourceRepository#getNacosPropertySource(String, String)}.
-	 * @param dataId dataId
-	 * @return NacosPropertySource
-	 */
-	@Deprecated
-	public static CustomerNacosPropertySource getNacosPropertySource(String dataId) {
-		return NACOS_PROPERTY_SOURCE_REPOSITORY.get(dataId);
-	}
+    public static void collectNacosPropertySource(CustomerNacosPropertySource nacosPropertySource) {
+        NACOS_PROPERTY_SOURCE_REPOSITORY.putIfAbsent(
+                getMapKey(nacosPropertySource.getDataId(), nacosPropertySource.getGroup()),
+                nacosPropertySource);
+    }
 
-	public static void collectNacosPropertySource(
-			CustomerNacosPropertySource nacosPropertySource) {
-		NACOS_PROPERTY_SOURCE_REPOSITORY
-				.putIfAbsent(getMapKey(nacosPropertySource.getDataId(),
-						nacosPropertySource.getGroup()), nacosPropertySource);
-	}
+    public static CustomerNacosPropertySource getNacosPropertySource(String dataId, String group) {
+        return NACOS_PROPERTY_SOURCE_REPOSITORY.get(getMapKey(dataId, group));
+    }
 
-	public static CustomerNacosPropertySource getNacosPropertySource(String dataId,
-			String group) {
-		return NACOS_PROPERTY_SOURCE_REPOSITORY.get(getMapKey(dataId, group));
-	}
-
-	public static String getMapKey(String dataId, String group) {
-		return String.join(SymbolConstant.SYMBOL_COMMAS, String.valueOf(dataId),
-				String.valueOf(group));
-	}
-
+    public static String getMapKey(String dataId, String group) {
+        return String.join(
+                SymbolConstant.SYMBOL_COMMAS, String.valueOf(dataId), String.valueOf(group));
+    }
 }

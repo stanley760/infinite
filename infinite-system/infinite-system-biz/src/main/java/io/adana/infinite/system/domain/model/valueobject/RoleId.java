@@ -4,9 +4,8 @@ import java.util.Objects;
 
 /**
  * 角色ID值对象
- * <p>
- * 封装角色ID，确保类型安全和业务语义
- * </p>
+ *
+ * <p>封装角色ID，确保类型安全和业务语义
  */
 public class RoleId {
 

@@ -2,11 +2,10 @@ package io.adana.infinite.framework.cache.core.support.multi;
 
 import io.adana.infinite.framework.cache.core.CacheConfig;
 import io.adana.infinite.framework.cache.core.support.Cache;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -31,5 +30,4 @@ public class MultiLevelCacheConfig<K, V> extends CacheConfig<K, V> {
         }
         return copy;
     }
-
 }

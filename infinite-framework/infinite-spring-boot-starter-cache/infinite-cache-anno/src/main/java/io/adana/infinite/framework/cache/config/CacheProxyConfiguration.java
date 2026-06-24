@@ -47,11 +47,14 @@ public class CacheProxyConfiguration<K, V> implements ImportAware, ApplicationCo
 
     @Override
     public void setImportMetadata(AnnotationMetadata importMetadata) {
-        this.enableMethodCache = AnnotationAttributes.fromMap(
-                importMetadata.getAnnotationAttributes(EnableMethodCache.class.getName(), false));
+        this.enableMethodCache =
+                AnnotationAttributes.fromMap(
+                        importMetadata.getAnnotationAttributes(
+                                EnableMethodCache.class.getName(), false));
         if (this.enableMethodCache == null) {
             throw new IllegalArgumentException(
-                    "@EnableMethodCache is not present on importing class " + importMetadata.getClassName());
+                    "@EnableMethodCache is not present on importing class "
+                            + importMetadata.getClassName());
         }
     }
 

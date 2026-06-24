@@ -4,11 +4,10 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-
-import java.io.Serializable;
 
 /**
  * @author ywb
@@ -25,7 +24,7 @@ public class UserDeptEntity extends BaseEntity<UserDeptEntity> implements Serial
 
     private static final long serialVersionUID = -1800309795965386018L;
 
-    @Schema(description= "用户主键id")
+    @Schema(description = "用户主键id")
     @Column("user_id")
     private Long userId;
 

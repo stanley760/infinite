@@ -1,24 +1,18 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.Getter;
 
 /**
  * 菜单聚合根
- * <p>
- * 菜单聚合的核心实体，负责：
- * 1. 维护菜单的核心状态和行为
- * 2. 支持树形结构
- * 3. 管理菜单与权限的关联
- * 4. 保证聚合内数据一致性
- * </p>
+ *
+ * <p>菜单聚合的核心实体，负责： 1. 维护菜单的核心状态和行为 2. 支持树形结构 3. 管理菜单与权限的关联 4. 保证聚合内数据一致性
  */
 @Getter
 public class Menu {
@@ -82,16 +76,21 @@ public class Menu {
     /**
      * 创建新菜单
      *
-     * @param menuId      菜单ID
-     * @param menuName    菜单名称
-     * @param parentId    父菜单ID
-     * @param type        菜单类型
-     * @param creatorId   创建者ID
+     * @param menuId 菜单ID
+     * @param menuName 菜单名称
+     * @param parentId 父菜单ID
+     * @param type 菜单类型
+     * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 菜单聚合根
      */
-    public static Menu create(Long menuId, String menuName, Long parentId, MenuTypeEnum type,
-                              Long creatorId, String creatorName) {
+    public static Menu create(
+            Long menuId,
+            String menuName,
+            Long parentId,
+            MenuTypeEnum type,
+            Long creatorId,
+            String creatorName) {
         Menu menu = new Menu(menuId, menuName, parentId, type);
         menu.creatorId = creatorId;
         menu.creatorName = creatorName;
@@ -105,15 +104,20 @@ public class Menu {
     /**
      * 修改菜单基本信息
      *
-     * @param menuName  菜单名称
-     * @param url       菜单路径
+     * @param menuName 菜单名称
+     * @param url 菜单路径
      * @param routeName 路由名称
      * @param component 组件路径
-     * @param icon      图标
-     * @param sort      排序
+     * @param icon 图标
+     * @param sort 排序
      */
-    public void updateBasicInfo(String menuName, String url, String routeName,
-                                String component, String icon, Integer sort) {
+    public void updateBasicInfo(
+            String menuName,
+            String url,
+            String routeName,
+            String component,
+            String icon,
+            Integer sort) {
         if (menuName != null && !menuName.equals(this.menuName)) {
             this.menuName = menuName;
         }
@@ -138,7 +142,7 @@ public class Menu {
     /**
      * 设置父菜单
      *
-     * @param parentId   父菜单ID
+     * @param parentId 父菜单ID
      * @param parentName 父菜单名称
      */
     public void setParent(Long parentId, String parentName) {
@@ -176,7 +180,7 @@ public class Menu {
      * 设置是否外链
      *
      * @param isFrame 是否外链
-     * @param link    外链地址
+     * @param link 外链地址
      */
     public void setFrame(Integer isFrame, String link) {
         this.isFrame = isFrame != null ? isFrame : 0;
@@ -197,7 +201,7 @@ public class Menu {
     /**
      * 删除菜单（逻辑删除）
      *
-     * @param deletorId   删除者ID
+     * @param deletorId 删除者ID
      * @param deletorName 删除者名称
      */
     public void delete(Long deletorId, String deletorName) {
@@ -210,7 +214,7 @@ public class Menu {
     /**
      * 恢复已删除的菜单
      *
-     * @param restorerId   恢复者ID
+     * @param restorerId 恢复者ID
      * @param restorerName 恢复者名称
      */
     public void restore(Long restorerId, String restorerName) {

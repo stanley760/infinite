@@ -10,7 +10,6 @@ import io.lettuce.core.api.StatefulConnection;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.cluster.RedisClusterClient;
 import io.lettuce.core.cluster.api.StatefulRedisClusterConnection;
-
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -20,15 +19,16 @@ import java.util.WeakHashMap;
  * @version v1.0
  * @description
  * @date 2026/01/05 15:30
- **/
+ */
 public class LettuceRedisConnectionManager<K, V> {
 
-    private static final LettuceRedisConnectionManager<?, ?> CONNECTION_MANAGER = new LettuceRedisConnectionManager<>();
+    private static final LettuceRedisConnectionManager<?, ?> CONNECTION_MANAGER =
+            new LettuceRedisConnectionManager<>();
 
-    private final Map<AbstractRedisClient, LettuceObjects<K, V>> map = Collections.synchronizedMap(new WeakHashMap<>());
+    private final Map<AbstractRedisClient, LettuceObjects<K, V>> map =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
-    private LettuceRedisConnectionManager() {
-    }
+    private LettuceRedisConnectionManager() {}
 
     @SuppressWarnings("unchecked")
     public static <K, V> LettuceRedisConnectionManager<K, V> defaultManager() {
@@ -44,22 +44,27 @@ public class LettuceRedisConnectionManager<K, V> {
     }
 
     public void init(AbstractRedisClient redisClient, StatefulConnection<K, V> connection) {
-        map.computeIfAbsent(redisClient, key -> {
-            LettuceObjects<K, V> lo = new LettuceObjects<>();
-            lo.setConnection(connection);
-            return lo;
-        });
+        map.computeIfAbsent(
+                redisClient,
+                key -> {
+                    LettuceObjects<K, V> lo = new LettuceObjects<>();
+                    lo.setConnection(connection);
+                    return lo;
+                });
     }
 
     public StatefulConnection<K, V> connection(AbstractRedisClient redisClient) {
         LettuceObjects<K, V> lo = getLettuceObjectsFromMap(redisClient);
         if (lo.getConnection() == null) {
             if (redisClient instanceof RedisClient) {
-                lo.setConnection(((RedisClient) redisClient).connect(new LettuceRedisCacheCodec<>()));
+                lo.setConnection(
+                        ((RedisClient) redisClient).connect(new LettuceRedisCacheCodec<>()));
             } else if (redisClient instanceof RedisClusterClient) {
-                lo.setConnection(((RedisClusterClient) redisClient).connect(new LettuceRedisCacheCodec<>()));
+                lo.setConnection(
+                        ((RedisClusterClient) redisClient).connect(new LettuceRedisCacheCodec<>()));
             } else {
-                throw new CacheConfigException("type " + redisClient.getClass() + " is not supported");
+                throw new CacheConfigException(
+                        "type " + redisClient.getClass() + " is not supported");
             }
         }
         return lo.getConnection();
@@ -74,12 +79,12 @@ public class LettuceRedisConnectionManager<K, V> {
             } else if (lo.getConnection() instanceof StatefulRedisClusterConnection) {
                 lo.setCommands(((StatefulRedisClusterConnection<K, V>) lo.getConnection()).sync());
             } else {
-                throw new CacheConfigException("type " + lo.getConnection().getClass() + " is not supported");
+                throw new CacheConfigException(
+                        "type " + lo.getConnection().getClass() + " is not supported");
             }
         }
         return lo.getCommands();
     }
-
 
     public Object asyncCommands(AbstractRedisClient redisClient) {
         connection(redisClient);
@@ -88,9 +93,11 @@ public class LettuceRedisConnectionManager<K, V> {
             if (lo.getConnection() instanceof StatefulRedisConnection) {
                 lo.setAsyncCommands(((StatefulRedisConnection<K, V>) lo.getConnection()).async());
             } else if (lo.getConnection() instanceof StatefulRedisClusterConnection) {
-                lo.setAsyncCommands(((StatefulRedisClusterConnection<K, V>) lo.getConnection()).async());
+                lo.setAsyncCommands(
+                        ((StatefulRedisClusterConnection<K, V>) lo.getConnection()).async());
             } else {
-                throw new CacheConfigException("type " + lo.getConnection().getClass() + " is not supported");
+                throw new CacheConfigException(
+                        "type " + lo.getConnection().getClass() + " is not supported");
             }
         }
         return lo.getAsyncCommands();
@@ -101,11 +108,14 @@ public class LettuceRedisConnectionManager<K, V> {
         LettuceObjects<K, V> lo = getLettuceObjectsFromMap(redisClient);
         if (lo.getReactiveCommands() == null) {
             if (lo.getConnection() instanceof StatefulRedisConnection) {
-                lo.setReactiveCommands(((StatefulRedisConnection<K, V>) lo.getConnection()).reactive());
+                lo.setReactiveCommands(
+                        ((StatefulRedisConnection<K, V>) lo.getConnection()).reactive());
             } else if (lo.getConnection() instanceof StatefulRedisClusterConnection) {
-                lo.setReactiveCommands(((StatefulRedisClusterConnection<K, V>) lo.getConnection()).reactive());
+                lo.setReactiveCommands(
+                        ((StatefulRedisClusterConnection<K, V>) lo.getConnection()).reactive());
             } else {
-                throw new CacheConfigException("type " + lo.getConnection().getClass() + " is not supported");
+                throw new CacheConfigException(
+                        "type " + lo.getConnection().getClass() + " is not supported");
             }
         }
         return lo.getReactiveCommands();

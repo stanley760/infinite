@@ -2,7 +2,6 @@ package io.adana.infinite.framework.cache.core.support.java;
 
 import io.adana.infinite.framework.cache.core.support.decoder.AbstractValueDecoder;
 import io.adana.infinite.framework.cache.core.support.decoder.DecoderContext;
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -28,7 +27,8 @@ public class JavaValueDecoder extends AbstractValueDecoder {
         return ois.readObject();
     }
 
-    protected ObjectInputStream createObjectInputStream(ByteArrayInputStream in) throws IOException {
+    protected ObjectInputStream createObjectInputStream(ByteArrayInputStream in)
+            throws IOException {
         return new ObjectInputStream(in);
     }
 }

@@ -1,11 +1,9 @@
 package io.adana.infinite.framework.rpc.annotation;
 
-
+import java.lang.annotation.*;
 import org.apache.dubbo.config.spring.context.annotation.EnableDubbo;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
-
-import java.lang.annotation.*;
 
 /**
  * @author sakura
@@ -17,5 +15,4 @@ import java.lang.annotation.*;
 @SpringBootApplication
 @EnableDiscoveryClient
 @EnableDubbo
-public @interface SpringDubboApplication {
-}
+public @interface SpringDubboApplication {}

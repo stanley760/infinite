@@ -9,28 +9,22 @@ import org.apache.dubbo.rpc.*;
 
 /**
  * Provider 端在途请求计数 Filter
- * <p>
- * 配合 {@link DubboGracefulShutdownManager} 实现优雅停机。
- * 在每个请求进入时递增计数器，请求结束时递减。
- * </p>
- * <p>
- * 此 Filter 通过 Spring 注入 {@link DubboGracefulShutdownManager}，
- * 需要在 AutoConfiguration 中设置实例。
- * </p>
+ *
+ * <p>配合 {@link DubboGracefulShutdownManager} 实现优雅停机。 在每个请求进入时递增计数器，请求结束时递减。
+ *
+ * <p>此 Filter 通过 Spring 注入 {@link DubboGracefulShutdownManager}， 需要在 AutoConfiguration 中设置实例。
  *
  * @author stanley
  */
 @Slf4j
-@Activate(group = CommonConstants.PROVIDER, order = -10000,
+@Activate(
+        group = CommonConstants.PROVIDER,
+        order = -10000,
         value = "infinite.graceful.shutdown.enabled")
 public class InFlightRequestFilter implements Filter, BaseFilter.Listener {
 
-    /**
-     * -- SETTER --
-     *  设置 ShutdownManager 实例（由 AutoConfiguration 调用）
-     */
-    @Setter
-    private static volatile DubboGracefulShutdownManager shutdownManager;
+    /** -- SETTER -- 设置 ShutdownManager 实例（由 AutoConfiguration 调用） */
+    @Setter private static volatile DubboGracefulShutdownManager shutdownManager;
 
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {

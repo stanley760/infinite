@@ -10,12 +10,16 @@ import com.alibaba.nacos.api.exception.NacosException;
  */
 public interface CustomerNacosConfigService extends ConfigService {
 
-    String getConfig(String dataId, String group, String namespace, long timeoutMs) throws NacosException;
+    String getConfig(String dataId, String group, String namespace, long timeoutMs)
+            throws NacosException;
 
-    String getConfigAndSignListener(String dataId, String group,String namespace, long timeoutMs, Listener listener) throws NacosException;
+    String getConfigAndSignListener(
+            String dataId, String group, String namespace, long timeoutMs, Listener listener)
+            throws NacosException;
 
-    boolean publishConfig(String dataId, String group, String namespace, String content, String type) throws NacosException;
+    boolean publishConfig(
+            String dataId, String group, String namespace, String content, String type)
+            throws NacosException;
 
     boolean removeConfig(String dataId, String group, String namespace) throws NacosException;
-
 }

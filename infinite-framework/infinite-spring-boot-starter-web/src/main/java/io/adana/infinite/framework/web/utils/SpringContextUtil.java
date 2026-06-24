@@ -18,8 +18,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SpringContextUtil implements ApplicationContextAware {
 
-    @Getter
-    private static ApplicationContext applicationContext;
+    @Getter private static ApplicationContext applicationContext;
 
     /**
      * get the object of Bean through its name.
@@ -28,7 +27,8 @@ public class SpringContextUtil implements ApplicationContextAware {
      * @return Bean
      */
     public static Object getBean(String name) {
-        Asserts.isFalse(StringUtils.isBlank(name)).throwException(CommonWebException.GET_BEAN_NAME_ERROR);
+        Asserts.isFalse(StringUtils.isBlank(name))
+                .throwException(CommonWebException.GET_BEAN_NAME_ERROR);
         return getApplicationContext().getBean(name);
     }
 
@@ -36,7 +36,7 @@ public class SpringContextUtil implements ApplicationContextAware {
      * get the Bean throught its class.
      *
      * @param clazz Bean Class
-     * @param <T>   the type
+     * @param <T> the type
      * @return Bean
      */
     public static <T> T getBean(Class<T> clazz) {
@@ -46,9 +46,9 @@ public class SpringContextUtil implements ApplicationContextAware {
     /**
      * return the bean through the name and the class.
      *
-     * @param name  Bean name
+     * @param name Bean name
      * @param clazz Bean Class
-     * @param <T>   the type
+     * @param <T> the type
      * @return Bean
      */
     public static <T> T getBean(String name, Class<T> clazz) {

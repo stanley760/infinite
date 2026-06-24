@@ -5,7 +5,6 @@ import io.adana.infinite.framework.cache.core.support.java.JavaValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo.KryoValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo5.Kryo5ValueDecoder;
 import io.adana.infinite.framework.cache.core.support.spring.SpringJavaValueDecoder;
-
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -16,8 +15,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class DecoderMap {
     private static final DecoderMap INSTANCE = new DecoderMap();
-    private final ConcurrentHashMap<Integer, DecoderFactory> decoderFactories = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Integer, AbstractValueDecoder> decoderInstances = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, DecoderFactory> decoderFactories =
+            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, AbstractValueDecoder> decoderInstances =
+            new ConcurrentHashMap<>();
 
     @FunctionalInterface
     public interface DecoderFactory {
@@ -43,10 +44,12 @@ public class DecoderMap {
     }
 
     public AbstractValueDecoder getDecoder(int identityNumber) {
-        return decoderInstances.computeIfAbsent(identityNumber, key -> {
-            DecoderFactory factory = decoderFactories.get(key);
-            return factory != null ? factory.createDecoder() : null;
-        });
+        return decoderInstances.computeIfAbsent(
+                identityNumber,
+                key -> {
+                    DecoderFactory factory = decoderFactories.get(key);
+                    return factory != null ? factory.createDecoder() : null;
+                });
     }
 
     public void clearDecoders() {

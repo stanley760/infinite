@@ -10,9 +10,8 @@ import lombok.experimental.Accessors;
 
 /**
  * 角色实体类
- * <p>
- * 系统中的角色定义，支持数据权限控制和角色层级
- * </p>
+ *
+ * <p>系统中的角色定义，支持数据权限控制和角色层级
  *
  * @author sakura
  * @date 2020/8/6 17:41
@@ -36,10 +35,10 @@ public class RoleEntity extends BaseEntity<RoleEntity> {
     @Column("status")
     private Integer status;
 
-    /**
-     * 数据可见范围：0-本人可见；1-本部门及以下数据；2-本部门数据；3-自定义数据；4-所有数据
-     */
-    @Schema(description = "数据范围", allowableValues = "0: 本人可见; 1: 本部门及以下数据; 2: 本部门数据; 3: 自定义数据; 4: 所有数据;")
+    /** 数据可见范围：0-本人可见；1-本部门及以下数据；2-本部门数据；3-自定义数据；4-所有数据 */
+    @Schema(
+            description = "数据范围",
+            allowableValues = "0: 本人可见; 1: 本部门及以下数据; 2: 本部门数据; 3: 自定义数据; 4: 所有数据;")
     @Column("data_scope")
     private Integer dataScope;
 

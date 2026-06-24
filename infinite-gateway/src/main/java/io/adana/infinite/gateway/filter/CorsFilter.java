@@ -16,7 +16,7 @@ import reactor.core.publisher.Mono;
  * @version v1.0
  * @description cors-original factory
  * @date 2023/10/29 17:27
- **/
+ */
 @Component
 public class CorsFilter implements WebFilter {
 

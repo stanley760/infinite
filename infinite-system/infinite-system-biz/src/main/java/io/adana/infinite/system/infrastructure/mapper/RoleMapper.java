@@ -2,15 +2,12 @@ package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.domain.po.RoleEntity;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.util.List;
-
-/**
- * 角色 Mapper 接口
- */
+/** 角色 Mapper 接口 */
 @Mapper
 public interface RoleMapper extends BaseMapper<RoleEntity> {
 
@@ -20,13 +17,14 @@ public interface RoleMapper extends BaseMapper<RoleEntity> {
      * @param roleIds 角色ID列表
      * @return 角色实体列表
      */
-    @Select("<script>" +
-        "SELECT id, role_name, role_code FROM infinite.t_role WHERE id IN " +
-        "<foreach item='id' collection='roleIds' open='(' separator=',' close=')'>" +
-        "#{id}" +
-        "</foreach>" +
-        " AND del_flag = 0" +
-        "</script>")
+    @Select(
+            "<script>"
+                    + "SELECT id, role_name, role_code FROM infinite.t_role WHERE id IN "
+                    + "<foreach item='id' collection='roleIds' open='(' separator=',' close=')'>"
+                    + "#{id}"
+                    + "</foreach>"
+                    + " AND del_flag = 0"
+                    + "</script>")
     List<RoleEntity> selectRoleNamesByIds(@Param("roleIds") List<Long> roleIds);
 
     /**

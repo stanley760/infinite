@@ -10,14 +10,12 @@ import org.springframework.core.env.Environment;
 
 /**
  * Sentinel 急切初始化配置。
- * <p>
- * spring-cloud-alibaba-sentinel-gateway 默认懒初始化（首次请求时才初始化），
- * 导致 Dashboard 看不到已启动的 Gateway 应用。
- * 此配置在 Spring 容器启动后立即初始化 Sentinel，使心跳及时发送到 Dashboard。
- * <p>
- * 使用 {@link EnvironmentAware} + {@code environment.getProperty()} 读取配置，
- * 避免因 {@code @Value} 绑定时机问题导致 Nacos 扩展配置（如 infinite-microservice.yml）
- * 中的值无法注入。
+ *
+ * <p>spring-cloud-alibaba-sentinel-gateway 默认懒初始化（首次请求时才初始化）， 导致 Dashboard 看不到已启动的 Gateway 应用。 此配置在
+ * Spring 容器启动后立即初始化 Sentinel，使心跳及时发送到 Dashboard。
+ *
+ * <p>使用 {@link EnvironmentAware} + {@code environment.getProperty()} 读取配置， 避免因 {@code @Value}
+ * 绑定时机问题导致 Nacos 扩展配置（如 infinite-microservice.yml） 中的值无法注入。
  *
  * @author stanley
  */
@@ -53,7 +51,10 @@ public class SentinelEagerInitConfig implements EnvironmentAware {
             }
             // Trigger eager initialization of Sentinel
             InitExecutor.doInit();
-            logger.info("[Sentinel] Eager initialization completed for app: {}, dashboard: {}", appName, dashboard);
+            logger.info(
+                    "[Sentinel] Eager initialization completed for app: {}, dashboard: {}",
+                    appName,
+                    dashboard);
         } catch (Exception e) {
             logger.warn("[Sentinel] Eager initialization failed", e);
         }

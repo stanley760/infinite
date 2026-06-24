@@ -16,17 +16,20 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 public class InfiniteZkCondition implements Condition {
 
     /**
-     * notes: the parameter metadata use on conditional of getting  the special annotation's field.
+     * notes: the parameter metadata use on conditional of getting the special annotation's field.
      *
-     * @param context  the condition context
-     * @param metadata the metadata of the {@link org.springframework.core.type.AnnotationMetadata class}
-     *                 or {@link org.springframework.core.type.MethodMetadata method} being checked
+     * @param context the condition context
+     * @param metadata the metadata of the {@link org.springframework.core.type.AnnotationMetadata
+     *     class} or {@link org.springframework.core.type.MethodMetadata method} being checked
      * @return {@link java.lang.Boolean}
      */
     @Override
     public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
         Environment env = context.getEnvironment();
         // the property which is "infinite.zookeeper.nodes"
-        return env.containsProperty(CommonConfigConstant.INFINITE_ZK_PREFIX_NAME.concat(SymbolConstant.SYMBOL_DOT).concat("nodes"));
+        return env.containsProperty(
+                CommonConfigConstant.INFINITE_ZK_PREFIX_NAME
+                        .concat(SymbolConstant.SYMBOL_DOT)
+                        .concat("nodes"));
     }
 }

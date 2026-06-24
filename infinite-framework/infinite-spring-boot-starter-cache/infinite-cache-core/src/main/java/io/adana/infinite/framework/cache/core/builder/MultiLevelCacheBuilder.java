@@ -3,7 +3,6 @@ package io.adana.infinite.framework.cache.core.builder;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCacheConfig;
-
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -32,6 +31,7 @@ public class MultiLevelCacheBuilder extends AbstractCacheBuilder<MultiLevelCache
         }
         return (MultiLevelCacheConfig<K, V>) config;
     }
+
     public MultiLevelCacheBuilder addCache(Cache... caches) {
         for (Cache c : caches) {
             getConfig().getCaches().add(c);

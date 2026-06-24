@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.ProxyCache;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -108,8 +107,14 @@ public abstract class AbstractCacheDecorator<K, V> implements ProxyCache<K, V> {
     }
 
     @Override
-    public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNullWhenLoaderReturnNull, long expireAfterWrite, TimeUnit timeUnit) {
-        return delegate.computeIfAbsent(key, loader, cacheNullWhenLoaderReturnNull, expireAfterWrite, timeUnit);
+    public V computeIfAbsent(
+            K key,
+            Function<K, V> loader,
+            boolean cacheNullWhenLoaderReturnNull,
+            long expireAfterWrite,
+            TimeUnit timeUnit) {
+        return delegate.computeIfAbsent(
+                key, loader, cacheNullWhenLoaderReturnNull, expireAfterWrite, timeUnit);
     }
 
     @Override
@@ -128,7 +133,8 @@ public abstract class AbstractCacheDecorator<K, V> implements ProxyCache<K, V> {
     }
 
     @Override
-    public void putAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    public void putAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         delegate.putAll(map, expireAfterWrite, timeUnit);
     }
 
@@ -138,7 +144,8 @@ public abstract class AbstractCacheDecorator<K, V> implements ProxyCache<K, V> {
     }
 
     @Override
-    public CacheResp putAllWrapper(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    public CacheResp putAllWrapper(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         return delegate.putAllWrapper(map, expireAfterWrite, timeUnit);
     }
 

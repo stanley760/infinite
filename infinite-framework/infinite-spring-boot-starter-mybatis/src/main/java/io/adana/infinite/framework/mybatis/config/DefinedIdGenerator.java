@@ -13,9 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author sakura
- * @description: 自定义分布式 ID 生成器
- * 根据实体类的 @Table 注解中的表名动态生成 ID key
- * 如果实体类没有 @Table 注解或表名为空，则使用默认的 key
+ * @description: 自定义分布式 ID 生成器 根据实体类的 @Table 注解中的表名动态生成 ID key 如果实体类没有 @Table 注解或表名为空，则使用默认的 key
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -24,9 +22,10 @@ public class DefinedIdGenerator implements IKeyGenerator {
     private final DistributedIdApi distributedIdApi;
 
     private static final String DEFAULT_ID_KEY = "TABLE";
+
     /**
      * 生成分布式 ID
-     * 
+     *
      * @param entity 实体对象
      * @param keyColumn 主键列名
      * @return 生成的 ID
@@ -35,22 +34,22 @@ public class DefinedIdGenerator implements IKeyGenerator {
     public Object generate(Object entity, String keyColumn) {
         // 从实体类的 @Table 注解中获取表名作为 ID key
         String idKey = extractTableName(entity);
-        
+
         // 调用分布式 ID API 生成 ID
         BaseResponse<String> resp = distributedIdApi.getNextId(idKey);
         String data = Json2ObjectUtil.covert2Object(resp, String.class);
-        
+
         // 验证生成的 ID 是否有效
-        Asserts.isFalse(StringUtils.isBlank(data)).throwException(MybatisException.GET_NEXT_ID_ERROR);
-        
+        Asserts.isFalse(StringUtils.isBlank(data))
+                .throwException(MybatisException.GET_NEXT_ID_ERROR);
+
         log.debug("Generated ID for table [{}]: {}", idKey, data);
         return data;
     }
 
     /**
-     * 从实体类的 @Table 注解中提取表名
-     * 如果没有 @Table 注解或表名为空，则使用默认的 key
-     * 
+     * 从实体类的 @Table 注解中提取表名 如果没有 @Table 注解或表名为空，则使用默认的 key
+     *
      * @param entity 实体对象
      * @return 表名或默认 key
      */
@@ -64,15 +63,19 @@ public class DefinedIdGenerator implements IKeyGenerator {
         Table tableAnnotation = entityClass.getAnnotation(Table.class);
 
         if (tableAnnotation == null) {
-            log.debug("Entity [{}] has no @Table annotation, using default ID key: {}", 
-                    entityClass.getSimpleName(), DEFAULT_ID_KEY);
+            log.debug(
+                    "Entity [{}] has no @Table annotation, using default ID key: {}",
+                    entityClass.getSimpleName(),
+                    DEFAULT_ID_KEY);
             return DEFAULT_ID_KEY;
         }
 
         String tableName = tableAnnotation.value();
         if (StringUtils.isBlank(tableName)) {
-            log.debug("Entity [{}] has empty table name, using default ID key: {}", 
-                    entityClass.getSimpleName(), DEFAULT_ID_KEY);
+            log.debug(
+                    "Entity [{}] has empty table name, using default ID key: {}",
+                    entityClass.getSimpleName(),
+                    DEFAULT_ID_KEY);
             return DEFAULT_ID_KEY;
         }
 

@@ -1,8 +1,7 @@
 package io.adana.infinite.framework.web.annotation;
 
-import org.springframework.stereotype.Service;
-
 import java.lang.annotation.*;
+import org.springframework.stereotype.Service;
 
 /**
  * @author sakura

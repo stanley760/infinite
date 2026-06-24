@@ -6,11 +6,10 @@ import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.springdata.cache.RedisSpringDataCache;
 import io.adana.infinite.framework.cache.springdata.config.RedisSpringDataCacheConfig;
 import io.adana.infinite.framework.cache.springdata.manage.SpringDataBroadcastManager;
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-
-import java.util.Optional;
 
 /**
  * Created on 2019/4/21.
@@ -31,7 +30,8 @@ public class RedisSpringDataCacheBuilder extends ExternalCacheBuilder<RedisSprin
 
     @Override
     public <K, V> RedisSpringDataCacheConfig<K, V> getConfig() {
-        return Optional.ofNullable((RedisSpringDataCacheConfig<K, V>) this.config).orElseGet(RedisSpringDataCacheConfig::new);
+        return Optional.ofNullable((RedisSpringDataCacheConfig<K, V>) this.config)
+                .orElseGet(RedisSpringDataCacheConfig::new);
     }
 
     @Override
@@ -41,7 +41,8 @@ public class RedisSpringDataCacheBuilder extends ExternalCacheBuilder<RedisSprin
 
     @Override
     public <K, V> BroadcastManager<K, V> createBroadcastManager(CacheManager<K, V> cacheManager) {
-        RedisSpringDataCacheConfig<K, V> config = (RedisSpringDataCacheConfig<K, V>) getConfig().clone();
+        RedisSpringDataCacheConfig<K, V> config =
+                (RedisSpringDataCacheConfig<K, V>) getConfig().clone();
 
         return new SpringDataBroadcastManager<>(cacheManager, config);
     }
@@ -55,7 +56,8 @@ public class RedisSpringDataCacheBuilder extends ExternalCacheBuilder<RedisSprin
         getConfig().setConnectionFactory(connectionFactory);
     }
 
-    public RedisSpringDataCacheBuilder listenerContainer(RedisMessageListenerContainer listenerContainer) {
+    public RedisSpringDataCacheBuilder listenerContainer(
+            RedisMessageListenerContainer listenerContainer) {
         getConfig().setListenerContainer(listenerContainer);
         return self();
     }

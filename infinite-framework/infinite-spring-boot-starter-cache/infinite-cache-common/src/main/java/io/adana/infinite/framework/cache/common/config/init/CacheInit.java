@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.cache.common.config.init;
 
-import io.adana.infinite.framework.cache.core.support.KeyConvertor;
 import io.adana.infinite.framework.cache.core.builder.AbstractCacheBuilder;
 import io.adana.infinite.framework.cache.core.builder.CacheBuilder;
 import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
 import io.adana.infinite.framework.cache.core.function.ParserFunction;
-
+import io.adana.infinite.framework.cache.core.support.KeyConvertor;
 import java.util.List;
 
 /**
@@ -18,12 +17,14 @@ public interface CacheInit<T extends CacheBuilder<T>> {
 
     /**
      * get the cache types.
+     *
      * @return the cache types.
      */
     List<String> getCacheTypes();
 
     /**
      * initialize the cache.
+     *
      * @param property the configuration property.
      * @param prefix the configuration prefix.
      * @return the cache builder.
@@ -32,12 +33,14 @@ public interface CacheInit<T extends CacheBuilder<T>> {
 
     /**
      * parse the configuration.
+     *
      * @param builder the cache builder.
      * @param property the configuration property.
      */
-    default void parseGeneralConfig(CacheBuilder<T> builder, ConfigProperty property){
+    default void parseGeneralConfig(CacheBuilder<T> builder, ConfigProperty property) {
         AbstractCacheBuilder<T> acb = (AbstractCacheBuilder<T>) builder;
-        acb.setKeyConvertor(new ParserFunction<>(property.getProperty("keyConvertor", KeyConvertor.FASTJSON2)));
+        acb.setKeyConvertor(
+                new ParserFunction<>(property.getProperty("keyConvertor", KeyConvertor.FASTJSON2)));
 
         String expireAfterWriteInMillis = property.getProperty("expireAfterWriteInMillis");
         if (expireAfterWriteInMillis == null) {
@@ -52,6 +55,4 @@ public interface CacheInit<T extends CacheBuilder<T>> {
             acb.setExpireAfterAccessIn(Long.parseLong(expireAfterAccessInMillis));
         }
     }
-
-
 }

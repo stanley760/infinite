@@ -9,7 +9,6 @@ import io.adana.infinite.framework.cache.core.monitor.DefaultCacheMonitor;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -56,8 +55,9 @@ public class MetricsMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V
 
     private void doInit() {
         if (metricsCallback != null && interval != null) {
-            metricsManager = new DefaultMetricsManager<>((int) interval.toMinutes(),
-                    TimeUnit.MINUTES, metricsCallback);
+            metricsManager =
+                    new DefaultMetricsManager<>(
+                            (int) interval.toMinutes(), TimeUnit.MINUTES, metricsCallback);
             metricsManager.start();
         }
     }
@@ -71,7 +71,8 @@ public class MetricsMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V
     }
 
     @Override
-    public void addMonitors(CacheManager<K, V> cacheManager, Cache<K, V> cache, QuickJavaConfig javaConfig) {
+    public void addMonitors(
+            CacheManager<K, V> cacheManager, Cache<K, V> cache, QuickJavaConfig javaConfig) {
         if (metricsManager == null) {
             return;
         }
@@ -85,15 +86,18 @@ public class MetricsMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V
         addMainCacheMonitor(cache, javaConfig);
     }
 
-    private void addMultiLevelCacheMonitors(MultiLevelCache<K, V> multiLevelCache, QuickJavaConfig quickConfig) {
+    private void addMultiLevelCacheMonitors(
+            MultiLevelCache<K, V> multiLevelCache, QuickJavaConfig quickConfig) {
         if (multiLevelCache.getCaches().length == 2) {
             Cache<K, V> local = multiLevelCache.getCaches()[0];
             Cache<K, V> remote = multiLevelCache.getCaches()[1];
 
-            DefaultCacheMonitor<K, V> localMonitor = new DefaultCacheMonitor<>(quickConfig.getName() + "_local");
+            DefaultCacheMonitor<K, V> localMonitor =
+                    new DefaultCacheMonitor<>(quickConfig.getName() + "_local");
             local.config().getMonitors().add(localMonitor);
 
-            DefaultCacheMonitor<K, V> remoteMonitor = new DefaultCacheMonitor<>(quickConfig.getName() + "_remote");
+            DefaultCacheMonitor<K, V> remoteMonitor =
+                    new DefaultCacheMonitor<>(quickConfig.getName() + "_remote");
             remote.config().getMonitors().add(remoteMonitor);
 
             metricsManager.add(localMonitor, remoteMonitor);

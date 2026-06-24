@@ -12,21 +12,17 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * @author ywb
- * @description: MyBatis-Flex ID 生成器配置类
- * 该配置类负责将 infinite-spring-boot-starter-id 模块的分布式 ID 生成器注册到 MyBatis-Flex 中
- * 使得在实体类中使用 @Id(keyType = KeyType.Generator, value = "definedId") 时能够自动生成分布式 ID
- *
- * 使用示例：
- * <pre>
- * {@code
+ * @description: MyBatis-Flex ID 生成器配置类 该配置类负责将 infinite-spring-boot-starter-id 模块的分布式 ID 生成器注册到
+ *     MyBatis-Flex 中 使得在实体类中使用 @Id(keyType = KeyType.Generator, value = "definedId") 时能够自动生成分布式 ID
+ *     <p>使用示例：
+ *     <pre>{@code
  * @Table("user")
  * public class User {
  *     @Id(keyType = KeyType.Generator, value = "definedId")
  *     private Long id;
  *     // other fields...
  * }
- * }
- * </pre>
+ * }</pre>
  *
  * @date 2024-03-25 11:33
  * @version 1.0
@@ -50,8 +46,7 @@ public class MybatisFlexIdGeneratorConfig implements MyBatisFlexCustomizer {
     }
 
     /**
-     * 自定义 MyBatis-Flex 全局配置
-     * 在这里注册自定义的 ID 生成器
+     * 自定义 MyBatis-Flex 全局配置 在这里注册自定义的 ID 生成器
      *
      * @param globalConfig MyBatis-Flex 全局配置对象
      */

@@ -1,19 +1,21 @@
 package io.adana.infinite.framework.job.elastic;
 
-
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.rolling.RollingFileAppender;
 import ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy;
 import ch.qos.logback.core.util.FileSize;
-
+import java.util.Map;
+import java.util.Objects;
+import javax.sql.DataSource;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shardingsphere.elasticjob.reg.zookeeper.ZookeeperConfiguration;
 import org.apache.shardingsphere.elasticjob.reg.zookeeper.ZookeeperRegistryCenter;
 import org.apache.shardingsphere.elasticjob.simple.job.SimpleJob;
+import org.apache.shardingsphere.elasticjob.tracing.api.TracingConfiguration;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +24,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.apache.shardingsphere.elasticjob.tracing.api.TracingConfiguration;
-import javax.sql.DataSource;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * @author sakura
@@ -50,7 +48,9 @@ public class ElasticJobConfig implements InitializingBean {
 
     @Bean
     public ZookeeperRegistryCenter zookeeperRegistryCenter() {
-        ZookeeperConfiguration zkConfig = new ZookeeperConfiguration(jobProperties.getZkServerNode(), jobProperties.getZkServerNamespace());
+        ZookeeperConfiguration zkConfig =
+                new ZookeeperConfiguration(
+                        jobProperties.getZkServerNode(), jobProperties.getZkServerNamespace());
         zkConfig.setBaseSleepTimeMilliseconds(jobProperties.getBaseSleepTimeMills());
         zkConfig.setMaxRetries(jobProperties.getMaxRetries());
         zkConfig.setDigest(jobProperties.getDigest());
@@ -65,7 +65,6 @@ public class ElasticJobConfig implements InitializingBean {
     public ElasticJobService elasticJobService() {
         return new ElasticJobService(zookeeperRegistryCenter(), ctx);
     }
-
 
     @Bean
     @ConditionalOnProperty(prefix = "infinite.elastic.job", name = "type", havingValue = "log")
@@ -107,7 +106,8 @@ public class ElasticJobConfig implements InitializingBean {
         appender.start();
 
         // 配置 ElasticJob 事件追踪日志
-        Logger tracingLogger = loggerContext.getLogger("org.apache.shardingsphere.elasticjob.tracing");
+        Logger tracingLogger =
+                loggerContext.getLogger("org.apache.shardingsphere.elasticjob.tracing");
         tracingLogger.setAdditive(false);
         tracingLogger.setLevel(Level.INFO);
         tracingLogger.addAppender(appender);
@@ -121,27 +121,45 @@ public class ElasticJobConfig implements InitializingBean {
 
     @Bean
     @ConditionalOnProperty(prefix = "infinite.elastic.job", name = "type", havingValue = "rdb")
-    public TracingConfiguration<DataSource> jobEventRdbConfiguration(@Autowired DataSource dataSource) {
+    public TracingConfiguration<DataSource> jobEventRdbConfiguration(
+            @Autowired DataSource dataSource) {
         return new TracingConfiguration<>("RDB", dataSource);
     }
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        Objects.requireNonNull(jobProperties.getZkServerNode(), "ZooKeeper server IP list can not be null.");
-        Objects.requireNonNull(jobProperties.getZkServerNamespace(), "ZooKeeper namespace can not be null.");
+        Objects.requireNonNull(
+                jobProperties.getZkServerNode(), "ZooKeeper server IP list can not be null.");
+        Objects.requireNonNull(
+                jobProperties.getZkServerNamespace(), "ZooKeeper namespace can not be null.");
         Map<String, SimpleJob> simpleJobMap = ctx.getBeansOfType(SimpleJob.class);
         for (Map.Entry<String, SimpleJob> jobEntry : simpleJobMap.entrySet()) {
             SimpleJob job = jobEntry.getValue();
             InfiniteElasticJob annotation = job.getClass().getAnnotation(InfiniteElasticJob.class);
             if (Objects.nonNull(annotation)) {
-                String jobName = StringUtils.defaultIfBlank(annotation.jobName(), job.getClass().getName());
-                elasticJobService().createJob(job, jobName, annotation.cron(), annotation.shardingTotalCount(),
-                        annotation.shardingItemParameters(), annotation.misfire(), annotation.failover(),
-                        annotation.jobParameter(), annotation.description(), annotation.monitorExecution(),
-                        annotation.disabled(), annotation.overwrite(), annotation.jobShardingStrategyType(),
-                        annotation.jobExecutorServiceHandlerType(), annotation.jobErrorHandlerType(),
-                        annotation.maxTimeDiffSeconds(), annotation.reconcileIntervalMinutes(),
-                        jobProperties.getZkServerNode(), jobProperties.getZkServerNamespace());
+                String jobName =
+                        StringUtils.defaultIfBlank(annotation.jobName(), job.getClass().getName());
+                elasticJobService()
+                        .createJob(
+                                job,
+                                jobName,
+                                annotation.cron(),
+                                annotation.shardingTotalCount(),
+                                annotation.shardingItemParameters(),
+                                annotation.misfire(),
+                                annotation.failover(),
+                                annotation.jobParameter(),
+                                annotation.description(),
+                                annotation.monitorExecution(),
+                                annotation.disabled(),
+                                annotation.overwrite(),
+                                annotation.jobShardingStrategyType(),
+                                annotation.jobExecutorServiceHandlerType(),
+                                annotation.jobErrorHandlerType(),
+                                annotation.maxTimeDiffSeconds(),
+                                annotation.reconcileIntervalMinutes(),
+                                jobProperties.getZkServerNode(),
+                                jobProperties.getZkServerNamespace());
             }
         }
     }

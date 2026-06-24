@@ -1,8 +1,5 @@
-/**
- * Created on 2022/07/15.
- */
+/** Created on 2022/07/15. */
 package io.adana.infinite.framework.cache.springdata.manage;
-
 
 import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
@@ -11,6 +8,8 @@ import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.core.support.SquashedLogger;
 import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 import io.adana.infinite.framework.cache.springdata.config.RedisSpringDataCacheConfig;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.connection.Message;
@@ -19,9 +18,6 @@ import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.listener.Topic;
-
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * @author stanley
@@ -40,7 +36,8 @@ public class SpringDataBroadcastManager<K, V> extends BroadcastManager<K, V> {
 
     private final ReentrantLock reentrantLock = new ReentrantLock();
 
-    public SpringDataBroadcastManager(CacheManager<K, V> cacheManager, RedisSpringDataCacheConfig<K, V> config) {
+    public SpringDataBroadcastManager(
+            CacheManager<K, V> cacheManager, RedisSpringDataCacheConfig<K, V> config) {
         super(cacheManager);
         this.config = config;
         validateConfig(config);
@@ -95,8 +92,10 @@ public class SpringDataBroadcastManager<K, V> extends BroadcastManager<K, V> {
                 this.listenerContainer = config.getListenerContainer();
             }
             this.listenerContainer.addMessageListener(listener, topic);
-            logger.info("subscribe jetcache invalidate notification. channel={}", config.getBroadcastChannel());
-        }finally {
+            logger.info(
+                    "subscribe jetcache invalidate notification. channel={}",
+                    config.getBroadcastChannel());
+        } finally {
             reentrantLock.unlock();
         }
     }
@@ -116,7 +115,7 @@ public class SpringDataBroadcastManager<K, V> extends BroadcastManager<K, V> {
                 }
             }
             this.listenerContainer = null;
-        }finally {
+        } finally {
             reentrantLock.unlock();
         }
     }

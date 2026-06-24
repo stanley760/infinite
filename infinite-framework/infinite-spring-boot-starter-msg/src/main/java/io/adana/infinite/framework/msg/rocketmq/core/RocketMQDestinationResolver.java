@@ -14,7 +14,9 @@ public class RocketMQDestinationResolver {
 
     public String destination(String topic, String tag) {
         String resolvedTopic = topic(topic);
-        if (!StringUtils.hasText(tag) || RocketMQConstant.DEFAULT_TAG.equals(tag) || "*".equals(tag)) {
+        if (!StringUtils.hasText(tag)
+                || RocketMQConstant.DEFAULT_TAG.equals(tag)
+                || "*".equals(tag)) {
             return resolvedTopic;
         }
         return resolvedTopic + RocketMQConstant.DELIMITER + tag;

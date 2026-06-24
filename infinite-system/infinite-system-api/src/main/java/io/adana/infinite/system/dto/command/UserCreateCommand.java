@@ -4,25 +4,23 @@ import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Data;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 创建用户命令
- * <p>
- * CQRS命令端 - 用于创建新用户
- * </p>
+ *
+ * <p>CQRS命令端 - 用于创建新用户
+ *
  * @author ss
  */
 @Data
 @Schema(description = "创建用户命令")
 public class UserCreateCommand implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "zhangsan")
     @NotBlank(message = "用户名不能为空")

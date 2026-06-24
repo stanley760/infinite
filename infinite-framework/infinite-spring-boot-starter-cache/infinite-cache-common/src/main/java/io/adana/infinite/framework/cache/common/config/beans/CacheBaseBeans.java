@@ -1,18 +1,16 @@
 package io.adana.infinite.framework.cache.common.config.beans;
 
-
-import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.support.ConfigProvider;
-import io.adana.infinite.framework.cache.support.SpringConfigProvider;
-import io.adana.infinite.framework.cache.core.support.parser.KeyConvertorParser;
 import io.adana.infinite.framework.cache.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.core.manager.SimpleCacheManager;
 import io.adana.infinite.framework.cache.core.metric.StatInfo;
+import io.adana.infinite.framework.cache.core.support.parser.KeyConvertorParser;
+import io.adana.infinite.framework.cache.support.ConfigProvider;
+import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
+import io.adana.infinite.framework.cache.support.SpringConfigProvider;
+import java.util.function.Consumer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-
-import java.util.function.Consumer;
 
 /**
  * @author stanley
@@ -51,7 +49,7 @@ public class CacheBaseBeans<K, V> {
         return cp;
     }
 
-    @Bean(name = "cacheManager",destroyMethod = "close")
+    @Bean(name = "cacheManager", destroyMethod = "close")
     public SimpleCacheManager<K, V> cacheManager(@Autowired ConfigProvider<K, V> configProvider) {
         return new SimpleCacheManager<>(configProvider.getCacheBuilderTemplate());
     }

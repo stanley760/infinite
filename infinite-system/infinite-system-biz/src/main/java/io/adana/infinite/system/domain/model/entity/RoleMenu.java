@@ -1,16 +1,13 @@
 package io.adana.infinite.system.domain.model.entity;
 
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 角色菜单关联实体
- * <p>
- * 属于角色聚合内部，不能被外部直接访问
- * 只能通过聚合根Role进行操作
- * </p>
+ *
+ * <p>属于角色聚合内部，不能被外部直接访问 只能通过聚合根Role进行操作
  */
 @Getter
 public class RoleMenu {
@@ -37,8 +34,8 @@ public class RoleMenu {
     /**
      * 用于从数据库恢复角色菜单关联
      *
-     * @param roleId      角色ID
-     * @param menuId      菜单ID
+     * @param roleId 角色ID
+     * @param menuId 菜单ID
      * @param assignedTime 分配时间
      */
     public RoleMenu(Long roleId, Long menuId, LocalDateTime assignedTime) {
@@ -52,8 +49,7 @@ public class RoleMenu {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RoleMenu roleMenu = (RoleMenu) o;
-        return Objects.equals(roleId, roleMenu.roleId) &&
-            Objects.equals(menuId, roleMenu.menuId);
+        return Objects.equals(roleId, roleMenu.roleId) && Objects.equals(menuId, roleMenu.menuId);
     }
 
     @Override
@@ -63,10 +59,13 @@ public class RoleMenu {
 
     @Override
     public String toString() {
-        return "RoleMenu{" +
-            "roleId=" + roleId +
-            ", menuId=" + menuId +
-            ", assignedTime=" + assignedTime +
-            '}';
+        return "RoleMenu{"
+                + "roleId="
+                + roleId
+                + ", menuId="
+                + menuId
+                + ", assignedTime="
+                + assignedTime
+                + '}';
     }
 }

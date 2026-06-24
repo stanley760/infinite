@@ -1,16 +1,13 @@
 package io.adana.infinite.system.domain.model.entity;
 
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 用户角色关联实体
- * <p>
- * 属于用户聚合内部，不能被外部直接访问
- * 只能通过聚合根User进行操作
- * </p>
+ *
+ * <p>属于用户聚合内部，不能被外部直接访问 只能通过聚合根User进行操作
  */
 @Getter
 public class UserRole {
@@ -37,8 +34,8 @@ public class UserRole {
     /**
      * 用于从数据库恢复用户角色关联
      *
-     * @param userId       用户ID
-     * @param roleId       角色ID
+     * @param userId 用户ID
+     * @param roleId 角色ID
      * @param assignedTime 分配时间
      */
     public UserRole(Long userId, Long roleId, LocalDateTime assignedTime) {
@@ -52,8 +49,7 @@ public class UserRole {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UserRole userRole = (UserRole) o;
-        return Objects.equals(userId, userRole.userId) &&
-            Objects.equals(roleId, userRole.roleId);
+        return Objects.equals(userId, userRole.userId) && Objects.equals(roleId, userRole.roleId);
     }
 
     @Override
@@ -63,10 +59,13 @@ public class UserRole {
 
     @Override
     public String toString() {
-        return "UserRole{" +
-            "userId=" + userId +
-            ", roleId=" + roleId +
-            ", assignedTime=" + assignedTime +
-            '}';
+        return "UserRole{"
+                + "userId="
+                + userId
+                + ", roleId="
+                + roleId
+                + ", assignedTime="
+                + assignedTime
+                + '}';
     }
 }

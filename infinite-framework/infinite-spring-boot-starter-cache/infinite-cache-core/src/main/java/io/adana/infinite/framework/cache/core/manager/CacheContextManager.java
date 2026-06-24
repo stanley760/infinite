@@ -12,7 +12,6 @@ public class CacheContextManager {
 
     private static final ThreadLocal<Integer> CACHE_THREAD_LOCAL = ThreadLocal.withInitial(() -> 0);
 
-
     public static <T> T enableCache(Supplier<T> callback) {
         Integer count = CACHE_THREAD_LOCAL.get();
         try {

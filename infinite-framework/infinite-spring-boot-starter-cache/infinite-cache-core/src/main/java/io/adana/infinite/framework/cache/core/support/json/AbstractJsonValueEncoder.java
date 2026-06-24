@@ -5,10 +5,9 @@ import io.adana.infinite.framework.cache.core.domain.response.CacheValueHolder;
 import io.adana.infinite.framework.cache.core.support.encoder.AbstractValueEncoder;
 import io.adana.infinite.framework.cache.core.support.encoder.EncoderContext;
 import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
+import java.nio.charset.StandardCharsets;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.nio.charset.StandardCharsets;
 
 /**
  * @author stanley
@@ -21,9 +20,7 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
         super(useIdentityNumber, SerialPolicy.IDENTITY_NUMBER_FASTJSON2);
     }
 
-    /**
-     * 编码单个值为JSON字节数组
-     */
+    /** 编码单个值为JSON字节数组 */
     protected abstract byte[] encodeSingleValue(Object value);
 
     @Override
@@ -152,7 +149,7 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
             return result;
         }
 
-        return new JsonData[]{encodeJsonData(value)};
+        return new JsonData[] {encodeJsonData(value)};
     }
 
     private JsonData encodeJsonData(Object value) {
@@ -165,9 +162,7 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
         return jsonData;
     }
 
-    /**
-     * JSON编码器上下文实现
-     */
+    /** JSON编码器上下文实现 */
     @Getter
     @Setter
     private static class JsonEncoderContext implements EncoderContext {
@@ -195,6 +190,5 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
     private static class JsonData {
         private byte[] className;
         private byte[] data;
-
     }
 }

@@ -10,6 +10,7 @@ public interface CacheFactory<K, V> {
 
     /**
      * 创建缓存
+     *
      * @param config 缓存配置
      * @return 创建的缓存实例
      */

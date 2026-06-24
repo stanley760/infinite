@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.rpc.banner;
 
-
+import static com.taobao.text.ui.Element.label;
 
 import com.taobao.text.Color;
 import com.taobao.text.Decoration;
@@ -8,12 +8,15 @@ import com.taobao.text.ui.LabelElement;
 import com.taobao.text.ui.TableElement;
 import com.taobao.text.util.RenderUtil;
 
-import static com.taobao.text.ui.Element.label;
 /**
- * <p>Title: Nepxion Banner</p>
- * <p>Description: Nepxion Banner</p>
- * <p>Copyright: Copyright (c) 2017-2050</p>
- * <p>Company: Nepxion</p>
+ * Title: Nepxion Banner
+ *
+ * <p>Description: Nepxion Banner
+ *
+ * <p>Copyright: Copyright (c) 2017-2050
+ *
+ * <p>Company: Nepxion
+ *
  * @author Haojun Ren
  * @version 1.0
  */
@@ -30,7 +33,14 @@ public class LogoBanner extends AbstractBanner {
     // Logo字体是否发亮
     private final boolean boldOff;
 
-    public LogoBanner(Class<?> resourceClass, String resourceLocation, String defaultBanner, int elementCount, int elementLineCount, Color[] elementColors, boolean boldOff) {
+    public LogoBanner(
+            Class<?> resourceClass,
+            String resourceLocation,
+            String defaultBanner,
+            int elementCount,
+            int elementLineCount,
+            Color[] elementColors,
+            boolean boldOff) {
         super(resourceClass, resourceLocation, defaultBanner);
 
         this.elementCount = elementCount;
@@ -62,9 +72,11 @@ public class LogoBanner extends AbstractBanner {
             LabelElement[] labelElements = new LabelElement[elementCount];
             for (int k = 0; k < elementCount; k++) {
                 if (boldOff) {
-                    labelElements[k] = label(elementTexts[k]).style(Decoration.bold_off.fg(elementColors[k]));
+                    labelElements[k] =
+                            label(elementTexts[k]).style(Decoration.bold_off.fg(elementColors[k]));
                 } else {
-                    labelElements[k] = label(elementTexts[k]).style(Decoration.bold.fg(elementColors[k]));
+                    labelElements[k] =
+                            label(elementTexts[k]).style(Decoration.bold.fg(elementColors[k]));
                 }
             }
 

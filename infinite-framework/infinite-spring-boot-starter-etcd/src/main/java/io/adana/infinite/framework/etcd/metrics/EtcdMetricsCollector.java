@@ -1,22 +1,21 @@
 package io.adana.infinite.framework.etcd.metrics;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-
 /**
  * @author sakura
- * @description etcd client metrics collector for monitoring and observability
- *              Following internet company standards for production-grade metrics
+ * @description etcd client metrics collector for monitoring and observability Following internet
+ *     company standards for production-grade metrics
  * @date 2024-02-11
  */
 @Slf4j
 public class EtcdMetricsCollector {
 
     private final String clientId;
-    
+
     // Operation counters
     private final AtomicLong putCount = new AtomicLong(0);
     private final AtomicLong getCount = new AtomicLong(0);
@@ -36,8 +35,7 @@ public class EtcdMetricsCollector {
     private final AtomicLong minLatency = new AtomicLong(Long.MAX_VALUE);
 
     // Connection status
-    @Getter
-    private volatile boolean connected = false;
+    @Getter private volatile boolean connected = false;
     private volatile long lastConnectedTime = 0;
     private volatile long lastDisconnectedTime = 0;
 
@@ -53,9 +51,7 @@ public class EtcdMetricsCollector {
         this.enableLatencyTracking = enableLatencyTracking;
     }
 
-    /**
-     * Record a successful operation
-     */
+    /** Record a successful operation */
     public void recordSuccess(OperationType opType, long latencyMs) {
         incrementCounter(opType);
         if (enableLatencyTracking) {
@@ -63,25 +59,19 @@ public class EtcdMetricsCollector {
         }
     }
 
-    /**
-     * Record a failed operation
-     */
+    /** Record a failed operation */
     public void recordError(OperationType opType, String errorType) {
         errorCount.incrementAndGet();
         errorTypeCount.computeIfAbsent(errorType, k -> new AtomicLong(0)).incrementAndGet();
         log.warn("Operation {} failed with error type: {}", opType, errorType);
     }
 
-    /**
-     * Record a retry attempt
-     */
+    /** Record a retry attempt */
     public void recordRetry() {
         retryCount.incrementAndGet();
     }
 
-    /**
-     * Update connection status
-     */
+    /** Update connection status */
     public void updateConnectionStatus(boolean isConnected) {
         this.connected = isConnected;
         if (isConnected) {
@@ -93,16 +83,21 @@ public class EtcdMetricsCollector {
         }
     }
 
-    /**
-     * Get current metrics snapshot
-     */
+    /** Get current metrics snapshot */
     public EtcdMetricsSnapshot getMetricsSnapshot() {
-        long totalOps = putCount.get() + getCount.get() + deleteCount.get() + 
-                       txnCount.get() + watchCount.get() + leaseCount.get();
-        
-        double avgLatency = enableLatencyTracking && totalOps > 0 ? (double) totalLatency.get() / totalOps : 0;
+        long totalOps =
+                putCount.get()
+                        + getCount.get()
+                        + deleteCount.get()
+                        + txnCount.get()
+                        + watchCount.get()
+                        + leaseCount.get();
+
+        double avgLatency =
+                enableLatencyTracking && totalOps > 0 ? (double) totalLatency.get() / totalOps : 0;
         long maxLat = enableLatencyTracking ? maxLatency.get() : 0;
-        long minLat = enableLatencyTracking && minLatency.get() != Long.MAX_VALUE ? minLatency.get() : 0;
+        long minLat =
+                enableLatencyTracking && minLatency.get() != Long.MAX_VALUE ? minLatency.get() : 0;
 
         return EtcdMetricsSnapshot.builder()
                 .clientId(clientId)
@@ -123,9 +118,7 @@ public class EtcdMetricsCollector {
                 .build();
     }
 
-    /**
-     * Reset all metrics
-     */
+    /** Reset all metrics */
     public void reset() {
         putCount.set(0);
         getCount.set(0);
@@ -166,7 +159,7 @@ public class EtcdMetricsCollector {
 
     private void updateLatency(long latencyMs) {
         totalLatency.addAndGet(latencyMs);
-        
+
         long currentMax = maxLatency.get();
         while (latencyMs > currentMax) {
             if (maxLatency.compareAndSet(currentMax, latencyMs)) {
@@ -174,7 +167,7 @@ public class EtcdMetricsCollector {
             }
             currentMax = maxLatency.get();
         }
-        
+
         long currentMin = minLatency.get();
         while (latencyMs < currentMin) {
             if (minLatency.compareAndSet(currentMin, latencyMs)) {
@@ -186,23 +179,24 @@ public class EtcdMetricsCollector {
 
     private long calculateUptimeSeconds() {
         if (!connected) {
-            return lastDisconnectedTime > 0 && lastConnectedTime > 0 ? 
-                   (lastDisconnectedTime - lastConnectedTime) / 1000 : 0;
+            return lastDisconnectedTime > 0 && lastConnectedTime > 0
+                    ? (lastDisconnectedTime - lastConnectedTime) / 1000
+                    : 0;
         }
-        return lastConnectedTime > 0 ? 
-               (System.currentTimeMillis() - lastConnectedTime) / 1000 : 0;
+        return lastConnectedTime > 0 ? (System.currentTimeMillis() - lastConnectedTime) / 1000 : 0;
     }
 
-    /**
-     * Operation types for metrics tracking
-     */
+    /** Operation types for metrics tracking */
     public enum OperationType {
-        PUT, GET, DELETE, TXN, WATCH, LEASE
+        PUT,
+        GET,
+        DELETE,
+        TXN,
+        WATCH,
+        LEASE
     }
 
-    /**
-     * Metrics snapshot for reporting
-     */
+    /** Metrics snapshot for reporting */
     @lombok.Data
     @lombok.Builder
     @lombok.NoArgsConstructor
@@ -227,9 +221,14 @@ public class EtcdMetricsCollector {
         @Override
         public String toString() {
             return String.format(
-                "EtcdMetrics[client=%s, ops=%d, errors=%d, retries=%d, avgLatency=%.2fms, connected=%s, uptime=%ds]",
-                clientId, totalOperations, errorCount, retryCount, avgLatencyMs, connected, uptimeSeconds
-            );
+                    "EtcdMetrics[client=%s, ops=%d, errors=%d, retries=%d, avgLatency=%.2fms, connected=%s, uptime=%ds]",
+                    clientId,
+                    totalOperations,
+                    errorCount,
+                    retryCount,
+                    avgLatencyMs,
+                    connected,
+                    uptimeSeconds);
         }
     }
 }

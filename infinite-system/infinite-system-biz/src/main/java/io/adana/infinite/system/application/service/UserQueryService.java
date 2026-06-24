@@ -3,17 +3,15 @@ package io.adana.infinite.system.application.service;
 import io.adana.infinite.system.application.query.*;
 import io.adana.infinite.system.dto.query.*;
 import io.adana.infinite.system.dto.response.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 /**
  * 用户查询应用服务
- * <p>
- * CQRS查询端的应用服务门面，负责协调各个查询处理器
- * </p>
+ *
+ * <p>CQRS查询端的应用服务门面，负责协调各个查询处理器
  */
 @Slf4j
 @Service

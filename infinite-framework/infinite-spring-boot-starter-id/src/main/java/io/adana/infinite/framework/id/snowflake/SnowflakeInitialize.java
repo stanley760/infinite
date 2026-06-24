@@ -12,13 +12,6 @@ import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.domain.po.EndPoint;
 import io.adana.infinite.framework.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.concurrent.BasicThreadFactory;
-import org.springframework.core.env.Environment;
-import org.springframework.util.CollectionUtils;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -29,6 +22,12 @@ import java.util.Properties;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.concurrent.BasicThreadFactory;
+import org.springframework.core.env.Environment;
+import org.springframework.util.CollectionUtils;
 
 /**
  * @author sakura
@@ -55,9 +54,16 @@ public class SnowflakeInitialize {
         // application's name
         final String leafName = leafProperties.getName();
         // the forever node.
-        final String nodePath = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, LeafConstant.LEAF_FOREVER_PATH_PREFIX, leafName, key, LeafConstant.FOREVER_PATH);
+        final String nodePath =
+                String.join(
+                        SymbolConstant.SYMBOL_FORWARDSLASH,
+                        LeafConstant.LEAF_FOREVER_PATH_PREFIX,
+                        leafName,
+                        key,
+                        LeafConstant.FOREVER_PATH);
         // the file's path.
-        final String filePath = LeafConstant.LEAF_SYSTEM_TMP_DIR + leafName + LeafConstant.LEAF_WORKER_ID_DIR;
+        final String filePath =
+                LeafConstant.LEAF_SYSTEM_TMP_DIR + leafName + LeafConstant.LEAF_WORKER_ID_DIR;
         // the ip address of the current application
         String ip = IpUtil.getIp();
         // the application's port
@@ -66,12 +72,13 @@ public class SnowflakeInitialize {
         // otherwise, the node existed in coordinator.
         try {
             CoordinatorApi.CoordinatorStat stat = coordinator.checkExists(nodePath);
-            CurrentWorkerVO rootNode = CurrentWorkerVO.builder()
-                    .ip(ip)
-                    .port(port)
-                    .nodePath(nodePath)
-                    .filePath(filePath)
-                    .build();
+            CurrentWorkerVO rootNode =
+                    CurrentWorkerVO.builder()
+                            .ip(ip)
+                            .port(port)
+                            .nodePath(nodePath)
+                            .filePath(filePath)
+                            .build();
             if (stat == null || !stat.exists()) {
                 // coordinator startup in first time.
                 rootNode = createRootNode(ip, port, nodePath, filePath);
@@ -89,22 +96,26 @@ public class SnowflakeInitialize {
     /**
      * load workerId from the file in disk.
      *
-     * @param ip       ip address.
-     * @param port     the port
+     * @param ip ip address.
+     * @param port the port
      * @param nodePath the node's path.
      * @param filePath the file's path
      * @return {@link java.lang.Integer}
      */
-    private CurrentWorkerVO loadWorkerIdByFile(String ip, String port, String nodePath, String filePath) {
+    private CurrentWorkerVO loadWorkerIdByFile(
+            String ip, String port, String nodePath, String filePath) {
         Properties properties = new Properties();
-        try (InputStream is = Files.newInputStream(new File(filePath.replace("{ip}", ip).replace("{port}", port)).toPath())) {
+        try (InputStream is =
+                Files.newInputStream(
+                        new File(filePath.replace("{ip}", ip).replace("{port}", port)).toPath())) {
             properties.load(is);
         } catch (IOException e) {
             log.error("load file error:", e);
             throw new ServerException(e.getMessage());
         }
         String workerId = properties.getProperty("workerId");
-        Asserts.isFalse(StringUtils.isBlank(workerId)).throwException(DistributedIdException.LOAD_WORKER_ID_FROM_FILE_FAILED);
+        Asserts.isFalse(StringUtils.isBlank(workerId))
+                .throwException(DistributedIdException.LOAD_WORKER_ID_FROM_FILE_FAILED);
         return CurrentWorkerVO.builder()
                 .ip(ip)
                 .port(port)
@@ -132,7 +143,8 @@ public class SnowflakeInitialize {
         String nodePath = workerVO.getNodePath();
         // get all children nodes from the node of given path.
         List<String> childrenNode = coordinator.getChildren(nodePath);
-        Asserts.isFalse(CollectionUtils.isEmpty(childrenNode)).throwException(DistributedIdException.LOAD_CHILDREN_NODES_FAILED);
+        Asserts.isFalse(CollectionUtils.isEmpty(childrenNode))
+                .throwException(DistributedIdException.LOAD_CHILDREN_NODES_FAILED);
 
         // reclaim expired worker nodes before assigning workerId.
         // this ensures that workerIds from offline instances are recycled.
@@ -142,7 +154,8 @@ public class SnowflakeInitialize {
         childrenNode = coordinator.getChildren(nodePath);
         if (CollectionUtils.isEmpty(childrenNode)) {
             // all nodes were reclaimed, treat as first-time startup
-            CurrentWorkerVO workerVo = createSpecialNode(workerVO.getIp(), workerVO.getPort(), nodePath);
+            CurrentWorkerVO workerVo =
+                    createSpecialNode(workerVO.getIp(), workerVO.getPort(), nodePath);
             String coordinatorNodeAddress = workerVo.getZkNodeAddress();
             int newWorkerId = parseWorkerIdFromNodePath(coordinatorNodeAddress);
             workerVO.setWorkerId(newWorkerId);
@@ -153,11 +166,12 @@ public class SnowflakeInitialize {
         }
 
         // set the value into the map.
-        childrenNode.forEach(node -> {
-            String[] key = node.split(SymbolConstant.SYMBOL_DASH);
-            realMap.put(key[0], node);
-            nodeMap.put(key[0], Integer.parseInt(key[1]));
-        });
+        childrenNode.forEach(
+                node -> {
+                    String[] key = node.split(SymbolConstant.SYMBOL_DASH);
+                    realMap.put(key[0], node);
+                    nodeMap.put(key[0], Integer.parseInt(key[1]));
+                });
         // get the address of the special node.
         String url = String.join(SymbolConstant.SYMBOL_COLON, workerVO.getIp(), workerVO.getPort());
         // get the workerId matching by the struct of map.
@@ -166,8 +180,10 @@ public class SnowflakeInitialize {
         if (workerId != null) {
             // the workerId existed from the map.
             String nodeStr = realMap.get(url);
-            String coordinatorAddress = String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, nodeStr);
-            Asserts.isTrue(checkInitTimeStamp(coordinatorAddress)).throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
+            String coordinatorAddress =
+                    String.join(SymbolConstant.SYMBOL_FORWARDSLASH, nodePath, nodeStr);
+            Asserts.isTrue(checkInitTimeStamp(coordinatorAddress))
+                    .throwException(DistributedIdException.INIT_TIMESTAMP_CHECK_ERROR);
             workerVO.setWorkerId(workerId);
             // create node.
             scheduledUploadData(workerVO);
@@ -187,11 +203,10 @@ public class SnowflakeInitialize {
     }
 
     /**
-     * Reclaim expired worker nodes whose heartbeat has timed out.
-     * A node is considered expired if its last reported currentTime
-     * is older than the configured threshold.
+     * Reclaim expired worker nodes whose heartbeat has timed out. A node is considered expired if
+     * its last reported currentTime is older than the configured threshold.
      *
-     * @param nodePath     the parent node path
+     * @param nodePath the parent node path
      * @param childrenNode the list of child node names
      */
     private void reclaimExpiredNodes(String nodePath, List<String> childrenNode) {
@@ -214,20 +229,28 @@ public class SnowflakeInitialize {
                 long elapsed = now - endPoint.getCurrentTime();
                 if (elapsed > expiredThresholdMs) {
                     // the instance is considered offline, reclaim the node.
-                    log.info("reclaiming expired node: {}, ip: {}, port: {}, lastHeartbeat: {}ms ago (threshold: {}ms)",
-                            fullPath, endPoint.getIp(), endPoint.getPort(), elapsed, expiredThresholdMs);
+                    log.info(
+                            "reclaiming expired node: {}, ip: {}, port: {}, lastHeartbeat: {}ms ago (threshold: {}ms)",
+                            fullPath,
+                            endPoint.getIp(),
+                            endPoint.getPort(),
+                            elapsed,
+                            expiredThresholdMs);
                     coordinator.deleteNode(fullPath);
-                    log.info("successfully reclaimed expired node: {}, workerId will be available for reuse", fullPath);
+                    log.info(
+                            "successfully reclaimed expired node: {}, workerId will be available for reuse",
+                            fullPath);
                 }
             } catch (Exception e) {
-                log.error("failed to reclaim expired node: {}, error: {}", fullPath, e.getMessage());
+                log.error(
+                        "failed to reclaim expired node: {}, error: {}", fullPath, e.getMessage());
             }
         }
     }
 
     /**
-     * Get the expired threshold in milliseconds.
-     * Falls back to the default constant if not configured.
+     * Get the expired threshold in milliseconds. Falls back to the default constant if not
+     * configured.
      *
      * @return the threshold in milliseconds
      */
@@ -256,14 +279,15 @@ public class SnowflakeInitialize {
     /**
      * create a root node if no existed in coordinator.
      *
-     * @param ip       ip address
-     * @param port     application's port
+     * @param ip ip address
+     * @param port application's port
      * @param nodePath the path
      * @param filePath the file path
      * @return {@link CurrentWorkerVO}
      * @throws Exception errors
      */
-    private CurrentWorkerVO createRootNode(String ip, String port, String nodePath, String filePath) throws Exception {
+    private CurrentWorkerVO createRootNode(String ip, String port, String nodePath, String filePath)
+            throws Exception {
 
         // the initial value.
         int workerId = 0;
@@ -287,13 +311,14 @@ public class SnowflakeInitialize {
     /**
      * create the persistent node with the data
      *
-     * @param ip       the ip address
-     * @param port     the port
+     * @param ip the ip address
+     * @param port the port
      * @param nodePath the node of given path
      * @return {@link CurrentWorkerVO}
      * @throws Exception errors
      */
-    private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath) throws Exception {
+    private CurrentWorkerVO createSpecialNode(String ip, String port, String nodePath)
+            throws Exception {
         // the data of endpoint
         String data = buildData(ip, port);
         String coordinatorNodeAddress = coordinator.createPersistentSequential(nodePath, data);
@@ -328,14 +353,11 @@ public class SnowflakeInitialize {
     }
 
     /**
-     * Parse workerId from the coordinator node address.
-     * The full node address format is:
-     *   {nodePath}/{ip}:{port}-{workerId}
-     * e.g. /snowflake/test-app/order/forever/192.168.1.5:8080-3
-     * <p>
-     * Since the path prefix may contain dashes (e.g. "test-app"),
-     * we extract the last path segment (the child node name) first,
-     * then parse the workerId from "ip:port-workerId".
+     * Parse workerId from the coordinator node address. The full node address format is:
+     * {nodePath}/{ip}:{port}-{workerId} e.g. /snowflake/test-app/order/forever/192.168.1.5:8080-3
+     *
+     * <p>Since the path prefix may contain dashes (e.g. "test-app"), we extract the last path
+     * segment (the child node name) first, then parse the workerId from "ip:port-workerId".
      *
      * @param nodeAddress the full coordinator node address
      * @return the workerId
@@ -343,7 +365,8 @@ public class SnowflakeInitialize {
     private int parseWorkerIdFromNodePath(String nodeAddress) {
         // Extract the last segment after the final '/'
         int lastSlash = nodeAddress.lastIndexOf(SymbolConstant.SYMBOL_FORWARDSLASH);
-        String childNodeName = (lastSlash >= 0) ? nodeAddress.substring(lastSlash + 1) : nodeAddress;
+        String childNodeName =
+                (lastSlash >= 0) ? nodeAddress.substring(lastSlash + 1) : nodeAddress;
         // childNodeName format: ip:port-workerId
         String[] parts = childNodeName.split(SymbolConstant.SYMBOL_DASH);
         return Integer.parseInt(parts[1]);
@@ -367,7 +390,8 @@ public class SnowflakeInitialize {
             lastTime = System.currentTimeMillis();
             workerVo.setLastTime(lastTime);
         } catch (Exception e) {
-            log.error("update init data error path is {} and error is {}", nodePath, e.getMessage());
+            log.error(
+                    "update init data error path is {} and error is {}", nodePath, e.getMessage());
         }
     }
 
@@ -387,7 +411,8 @@ public class SnowflakeInitialize {
 
         if (!exists) {
             boolean dirFlag = file.getParentFile().mkdirs();
-            Asserts.isFalse(!dirFlag).throwException(DistributedIdException.MAKE_PARENT_DIRECTORY_ERROR);
+            Asserts.isFalse(!dirFlag)
+                    .throwException(DistributedIdException.MAKE_PARENT_DIRECTORY_ERROR);
             try {
                 boolean newFile = file.createNewFile();
                 if (newFile) {
@@ -406,7 +431,7 @@ public class SnowflakeInitialize {
      * write the Data which about workerId to local file on disk.
      *
      * @param workerId the workerId
-     * @param file     the Object of file
+     * @param file the Object of file
      */
     private void writeDataToFile(int workerId, File file) {
         try {
@@ -424,10 +449,15 @@ public class SnowflakeInitialize {
      */
     private void scheduledUploadData(CurrentWorkerVO workerVo) {
 
-        ScheduledExecutorService executorService = new ScheduledThreadPoolExecutor(1,
-                new BasicThreadFactory.Builder().namingPattern("schedule-upload-time").daemon(true).build());
-        //每3s上报数据
-        executorService.scheduleWithFixedDelay(() -> updateNewData(workerVo),
-                1L, 3L, TimeUnit.SECONDS);
+        ScheduledExecutorService executorService =
+                new ScheduledThreadPoolExecutor(
+                        1,
+                        new BasicThreadFactory.Builder()
+                                .namingPattern("schedule-upload-time")
+                                .daemon(true)
+                                .build());
+        // 每3s上报数据
+        executorService.scheduleWithFixedDelay(
+                () -> updateNewData(workerVo), 1L, 3L, TimeUnit.SECONDS);
     }
 }

@@ -8,7 +8,7 @@ package io.adana.infinite.framework.cache.core.exception;
  */
 public class CacheInvokeException extends CacheException {
 
-    final static String MESSAGE = "it errors on invoking cache";
+    static final String MESSAGE = "it errors on invoking cache";
 
     public CacheInvokeException(final String message, final Throwable error) {
         super(message == null || message.isBlank() ? message : MESSAGE, error);

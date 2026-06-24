@@ -2,16 +2,14 @@ package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.domain.po.UserEntity;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.List;
-
 /**
  * 用户Mapper接口
- * <p>
- * 使用MyBatis-Flex的BaseMapper提供基础CRUD操作
- * </p>
+ *
+ * <p>使用MyBatis-Flex的BaseMapper提供基础CRUD操作
  */
 @Mapper
 public interface UserMapper extends BaseMapper<UserEntity> {
@@ -51,11 +49,12 @@ public interface UserMapper extends BaseMapper<UserEntity> {
     /**
      * 检查用户名是否存在（排除指定用户）
      *
-     * @param userName  用户名
+     * @param userName 用户名
      * @param excludeId 排除的用户ID
      * @return 是否存在
      */
-    boolean existsByUserNameAndIdNot(@Param("userName") String userName, @Param("excludeId") Long excludeId);
+    boolean existsByUserNameAndIdNot(
+            @Param("userName") String userName, @Param("excludeId") Long excludeId);
 
     /**
      * 批量逻辑删除用户

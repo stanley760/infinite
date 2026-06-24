@@ -4,11 +4,10 @@ import io.adana.infinite.framework.cache.core.domain.response.CacheGetResp;
 import io.adana.infinite.framework.cache.core.domain.response.CacheResp;
 import io.adana.infinite.framework.cache.core.domain.response.MultiGetResp;
 import io.adana.infinite.framework.cache.core.support.Cache;
-import lombok.Getter;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import lombok.Getter;
 
 /**
  * @author stanley
@@ -22,7 +21,6 @@ public class CacheEvent<K, V> {
     private final long timestamp = System.currentTimeMillis();
     private final int sequence;
     private static final AtomicInteger SEQUENCE = new AtomicInteger(0);
-
 
     private final Cache<K, V> cache;
 
@@ -51,9 +49,7 @@ public class CacheEvent<K, V> {
         this.millis = millis;
     }
 
-    /**
-     * 创建GET事件
-     */
+    /** 创建GET事件 */
     public static <K, V> CacheEvent<K, V> createGetEvent(
             Cache<K, V> cache, long millis, K key, CacheGetResp<V> resp) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.GET, millis);
@@ -62,9 +58,7 @@ public class CacheEvent<K, V> {
         return event;
     }
 
-    /**
-     * 创建GET_ALL事件
-     */
+    /** 创建GET_ALL事件 */
     public static <K, V> CacheEvent<K, V> createGetAllEvent(
             Cache<K, V> cache, long millis, Set<? extends K> keys, MultiGetResp<K, V> result) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.GET_ALL, millis);
@@ -73,9 +67,7 @@ public class CacheEvent<K, V> {
         return event;
     }
 
-    /**
-     * 创建PUT事件
-     */
+    /** 创建PUT事件 */
     public static <K, V> CacheEvent<K, V> createPutEvent(
             Cache<K, V> cache, long millis, K key, V value, CacheResp result) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.PUT, millis);
@@ -101,14 +93,16 @@ public class CacheEvent<K, V> {
         return event;
     }
 
-    public static <K, V> CacheEvent<K, V> createEvictAllEvent(Cache<K, V> cache, long millis, Set<? extends K> keys, CacheResp resp) {
+    public static <K, V> CacheEvent<K, V> createEvictAllEvent(
+            Cache<K, V> cache, long millis, Set<? extends K> keys, CacheResp resp) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.EVICT_ALL, millis);
         event.keys = keys;
         event.resp = resp;
         return event;
     }
 
-    public static <K, V> CacheEvent<K, V> createLoadEvent(Cache<K, V> cache, long millis, K key, V value, CacheResp resp) {
+    public static <K, V> CacheEvent<K, V> createLoadEvent(
+            Cache<K, V> cache, long millis, K key, V value, CacheResp resp) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.LOAD, millis);
         event.key = key;
         event.value = value;
@@ -116,8 +110,12 @@ public class CacheEvent<K, V> {
         return event;
     }
 
-    public static <K, V> CacheEvent<K, V> createLoadAllEvent(Cache<K, V> cache, long millis, Set<? extends K> keys,
-                                                             Map<? extends K, ? extends V> map, CacheResp resp) {
+    public static <K, V> CacheEvent<K, V> createLoadAllEvent(
+            Cache<K, V> cache,
+            long millis,
+            Set<? extends K> keys,
+            Map<? extends K, ? extends V> map,
+            CacheResp resp) {
         CacheEvent<K, V> event = new CacheEvent<>(cache, EventType.LOAD_ALL, millis);
         event.keys = keys;
         event.map = map;

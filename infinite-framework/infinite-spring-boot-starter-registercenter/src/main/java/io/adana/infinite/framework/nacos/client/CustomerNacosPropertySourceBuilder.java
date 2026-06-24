@@ -6,6 +6,11 @@ import io.adana.infinite.framework.nacos.enums.ConfigFilePatternEnum;
 import io.adana.infinite.framework.nacos.repository.CustomerNacosPropertySourceRepository;
 import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
 import io.adana.infinite.framework.nacos.util.DocumentUtil;
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.*;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -16,12 +21,6 @@ import org.springframework.util.CollectionUtils;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.IOException;
-import java.io.StringReader;
-import java.util.*;
-
 /**
  * @author xiaojing
  * @author pbting
@@ -29,7 +28,8 @@ import java.util.*;
 @SuppressWarnings("unchecked")
 public class CustomerNacosPropertySourceBuilder {
 
-    private static final Logger log = LoggerFactory.getLogger(CustomerNacosPropertySourceBuilder.class);
+    private static final Logger log =
+            LoggerFactory.getLogger(CustomerNacosPropertySourceBuilder.class);
 
     private static final Map<String, Object> EMPTY_MAP = new LinkedHashMap<>();
 
@@ -37,7 +37,8 @@ public class CustomerNacosPropertySourceBuilder {
 
     private long timeout;
 
-    public CustomerNacosPropertySourceBuilder(CustomerNacosConfigService configService, long timeout) {
+    public CustomerNacosPropertySourceBuilder(
+            CustomerNacosConfigService configService, long timeout) {
         this.configService = configService;
         this.timeout = timeout;
     }
@@ -60,11 +61,17 @@ public class CustomerNacosPropertySourceBuilder {
 
     /**
      * @param dataId Nacos dataId
-     * @param group  Nacos group
+     * @param group Nacos group
      */
-    public CustomerNacosPropertySource build(String dataId, String group, String namespace, String fileExtension, boolean isRefreshable) {
+    public CustomerNacosPropertySource build(
+            String dataId,
+            String group,
+            String namespace,
+            String fileExtension,
+            boolean isRefreshable) {
         Map<String, Object> p = loadNacosData(dataId, group, namespace, fileExtension);
-        CustomerNacosPropertySource nacosPropertySource = new CustomerNacosPropertySource(group, dataId, p, new Date(), isRefreshable);
+        CustomerNacosPropertySource nacosPropertySource =
+                new CustomerNacosPropertySource(group, dataId, p, new Date(), isRefreshable);
         CustomerNacosPropertySourceRepository.collectNacosPropertySource(nacosPropertySource);
         return nacosPropertySource;
     }
@@ -72,20 +79,25 @@ public class CustomerNacosPropertySourceBuilder {
     /**
      * loading some configurations of the nacos.
      *
-     * @param dataId        the property of dataId.
-     * @param group         the property of group.
-     * @param namespace     the property of namespace.
+     * @param dataId the property of dataId.
+     * @param group the property of group.
+     * @param namespace the property of namespace.
      * @param fileExtension the property of file extension.
      * @return {@link java.util.Map}
      */
-    private Map<String, Object> loadNacosData(String dataId, String group, String namespace, String fileExtension) {
+    private Map<String, Object> loadNacosData(
+            String dataId, String group, String namespace, String fileExtension) {
         String data = null;
 
         try {
             data = configService.getConfig(dataId, group, namespace, timeout);
             Map<String, Object> dataMap = new LinkedHashMap<>(32);
             if (!StringUtils.isEmpty(data)) {
-                log.info("Loading nacos data, dataId: {}, group: {}, namespace:{}", dataId, group, namespace);
+                log.info(
+                        "Loading nacos data, dataId: {}, group: {}, namespace:{}",
+                        dataId,
+                        group,
+                        namespace);
                 // the file pattern of properties.
                 if (ConfigFilePatternEnum.PROPERTIES.getVal().equalsIgnoreCase(fileExtension)) {
                     Properties properties = new Properties();
@@ -93,10 +105,14 @@ public class CustomerNacosPropertySourceBuilder {
                     dataMap = DocumentUtil.propertiesToMap(properties);
                 }
                 // the file pattern of yaml.
-                if (ConfigFilePatternEnum.YAML.getVal().equalsIgnoreCase(fileExtension) || ConfigFilePatternEnum.YML.getVal().equalsIgnoreCase(fileExtension)) {
+                if (ConfigFilePatternEnum.YAML.getVal().equalsIgnoreCase(fileExtension)
+                        || ConfigFilePatternEnum.YML.getVal().equalsIgnoreCase(fileExtension)) {
                     YamlMapFactoryBean yamlFactory = new YamlMapFactoryBean();
                     yamlFactory.setResources(new ByteArrayResource(data.getBytes()));
-                    DocumentUtil.flattenedMap(dataMap, Objects.requireNonNull(yamlFactory.getObject()), StringUtils.EMPTY);
+                    DocumentUtil.flattenedMap(
+                            dataMap,
+                            Objects.requireNonNull(yamlFactory.getObject()),
+                            StringUtils.EMPTY);
                 }
                 // the file pattern of json
                 if (ConfigFilePatternEnum.JSON.getVal().equalsIgnoreCase(fileExtension)) {
@@ -112,7 +128,11 @@ public class CustomerNacosPropertySourceBuilder {
                     dataMap = parseXmlToMap(data);
                 }
             } else {
-                log.warn("no instance nacos data, dataId: {}, group: {}, namespace:{}", dataId, group, namespace);
+                log.warn(
+                        "no instance nacos data, dataId: {}, group: {}, namespace:{}",
+                        dataId,
+                        group,
+                        namespace);
             }
             return dataMap.isEmpty() ? EMPTY_MAP : dataMap;
         } catch (NacosException e) {
@@ -135,7 +155,8 @@ public class CustomerNacosPropertySourceBuilder {
         data = data.replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("\\t", "");
         Map<String, Object> dataMap = new HashMap<>(32);
         try {
-            DocumentBuilder documentBuilder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            DocumentBuilder documentBuilder =
+                    DocumentBuilderFactory.newInstance().newDocumentBuilder();
             Document document = documentBuilder.parse(new InputSource(new StringReader(data)));
             DocumentUtil.parseNodeList(document.getChildNodes(), dataMap, StringUtils.EMPTY);
         } catch (Exception e) {
@@ -143,6 +164,4 @@ public class CustomerNacosPropertySourceBuilder {
         }
         return dataMap;
     }
-
-
 }

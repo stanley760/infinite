@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.core.function;
 
 import io.adana.infinite.framework.cache.core.exception.CacheInvokeException;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +13,7 @@ import java.util.function.Function;
  * @version 1.0
  */
 @FunctionalInterface
-public interface CacheLoader<K, V> extends Function<K ,V> {
+public interface CacheLoader<K, V> extends Function<K, V> {
 
     V load(K key) throws Throwable;
 
@@ -30,7 +29,7 @@ public interface CacheLoader<K, V> extends Function<K ,V> {
     default V apply(K key) {
         try {
             return load(key);
-        } catch (Throwable e){
+        } catch (Throwable e) {
             throw new CacheInvokeException(e.getMessage(), e);
         }
     }

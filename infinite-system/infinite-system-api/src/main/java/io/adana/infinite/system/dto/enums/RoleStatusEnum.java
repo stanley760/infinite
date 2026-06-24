@@ -1,28 +1,20 @@
 package io.adana.infinite.system.dto.enums;
 
-import lombok.Getter;
-
 import java.util.Arrays;
-
-;
+import lombok.Getter;
 
 /**
  * 角色状态枚举
- * <p>
- * 定义角色的各种状态及其业务含义
- * </p>
+ *
+ * <p>定义角色的各种状态及其业务含义
  */
 @Getter
 public enum RoleStatusEnum {
 
-    /**
-     * 禁用状态 - 角色被禁用，不生效
-     */
+    /** 禁用状态 - 角色被禁用，不生效 */
     DISABLED(0, "禁用"),
 
-    /**
-     * 启用状态 - 角色正常，可以使用
-     */
+    /** 启用状态 - 角色正常，可以使用 */
     ENABLED(1, "启用");
 
     private final int code;
@@ -41,8 +33,9 @@ public enum RoleStatusEnum {
      */
     public static RoleStatusEnum fromCode(int code) {
         return Arrays.stream(RoleStatusEnum.values())
-            .filter(status -> status.code == code)
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Invalid role status code: " + code));
+                .filter(status -> status.code == code)
+                .findFirst()
+                .orElseThrow(
+                        () -> new IllegalArgumentException("Invalid role status code: " + code));
     }
 }

@@ -7,11 +7,10 @@ import io.adana.infinite.framework.cache.core.exception.CacheInvokeException;
 import io.adana.infinite.framework.cache.core.strategy.CacheLoadingStrategy;
 import io.adana.infinite.framework.cache.core.strategy.SimpleCacheLoadingStrategy;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-import lombok.Setter;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -24,8 +23,7 @@ public class LoadingCache<K, V> extends AbstractCacheDecorator<K, V> {
     protected Consumer<CacheEvent<K, V>> eventConsumer;
 
     protected CacheConfig<K, V> config;
-    @Setter
-    protected CacheLoadingStrategy<K, V> loadingStrategy;
+    @Setter protected CacheLoadingStrategy<K, V> loadingStrategy;
 
     public LoadingCache(Cache<K, V> cache) {
         super(cache);
@@ -43,5 +41,4 @@ public class LoadingCache<K, V> extends AbstractCacheDecorator<K, V> {
     public Map<K, V> getAll(Set<? extends K> keys) throws CacheInvokeException {
         return loadingStrategy.loadValues(keys, config.getLoader(), this);
     }
-
 }

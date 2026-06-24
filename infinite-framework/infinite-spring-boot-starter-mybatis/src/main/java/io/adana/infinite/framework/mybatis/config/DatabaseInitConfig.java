@@ -1,5 +1,10 @@
 package io.adana.infinite.framework.mybatis.config;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -13,23 +18,11 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.sql.DataSource;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-
 /**
  * @author ywb
  * @version 1.0
- * @description: 数据库初始化配置类
- * 自动扫描并执行各个模块 resources 目录下的 SQL 脚本
- * <p>
- * 核心特性：
- * - 只在第一次启动时执行 SQL 脚本
- * - 通过数据库表记录已执行的脚本，避免重复执行
- * - 支持脚本内容变更检测
- * - 不会清空已有数据
+ * @description: 数据库初始化配置类 自动扫描并执行各个模块 resources 目录下的 SQL 脚本
+ *     <p>核心特性： - 只在第一次启动时执行 SQL 脚本 - 通过数据库表记录已执行的脚本，避免重复执行 - 支持脚本内容变更检测 - 不会清空已有数据
  * @date 2024-03-25 14:00
  */
 @Slf4j
@@ -42,19 +35,14 @@ public class DatabaseInitConfig implements ApplicationListener<ApplicationReadyE
     private final DataSource dataSource;
     private final DatabaseInitializerProperties properties;
 
-    /**
-     * 创建 SQL 脚本执行器
-     */
+    /** 创建 SQL 脚本执行器 */
     @Bean
     public SqlScriptExecutor sqlScriptExecutor() {
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         return new SqlScriptExecutor(jdbcTemplate, properties);
     }
 
-    /**
-     * 应用启动完成后执行 SQL 脚本
-     * 使用 ApplicationReadyEvent 确保在所有 Bean 初始化完成后执行
-     */
+    /** 应用启动完成后执行 SQL 脚本 使用 ApplicationReadyEvent 确保在所有 Bean 初始化完成后执行 */
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         log.info("=".repeat(80));
@@ -71,8 +59,10 @@ public class DatabaseInitConfig implements ApplicationListener<ApplicationReadyE
             List<Resource> schemaScripts = loadScripts(properties.getSchemaLocations());
             List<Resource> dataScripts = loadScripts(properties.getDataLocations());
 
-            log.info("Found {} schema script(s) and {} data script(s)",
-                    schemaScripts.size(), dataScripts.size());
+            log.info(
+                    "Found {} schema script(s) and {} data script(s)",
+                    schemaScripts.size(),
+                    dataScripts.size());
 
             // 3. 执行 Schema 脚本（DDL）
             int schemaExecuted = 0;
@@ -101,7 +91,8 @@ public class DatabaseInitConfig implements ApplicationListener<ApplicationReadyE
             log.info("SQL script initialization completed!");
             log.info("Schema scripts: {} executed, {} skipped", schemaExecuted, schemaSkipped);
             log.info("Data scripts: {} executed, {} skipped", dataExecuted, dataSkipped);
-            log.info("Total: {} executed, {} skipped",
+            log.info(
+                    "Total: {} executed, {} skipped",
                     schemaExecuted + dataExecuted,
                     schemaSkipped + dataSkipped);
             log.info("=".repeat(80));
@@ -133,13 +124,15 @@ public class DatabaseInitConfig implements ApplicationListener<ApplicationReadyE
                 List<Resource> sortedResources = Arrays.asList(foundResources);
 
                 // 按文件名排序，确保执行顺序可预测
-                sortedResources.sort(Comparator.comparing(r -> {
-                    try {
-                        return r.getFilename() != null ? r.getFilename() : "";
-                    } catch (Exception e) {
-                        return "";
-                    }
-                }));
+                sortedResources.sort(
+                        Comparator.comparing(
+                                r -> {
+                                    try {
+                                        return r.getFilename() != null ? r.getFilename() : "";
+                                    } catch (Exception e) {
+                                        return "";
+                                    }
+                                }));
 
                 resources.addAll(sortedResources);
 
@@ -148,7 +141,8 @@ public class DatabaseInitConfig implements ApplicationListener<ApplicationReadyE
             } catch (Exception e) {
                 log.warn("Failed to load resources for pattern: {}", pattern, e);
                 if (!properties.isContinueOnError()) {
-                    throw new RuntimeException("Failed to load resources for pattern: " + pattern, e);
+                    throw new RuntimeException(
+                            "Failed to load resources for pattern: " + pattern, e);
                 }
             }
         }

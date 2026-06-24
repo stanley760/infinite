@@ -2,26 +2,23 @@ package io.adana.infinite.system.dto.command;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 用户角色分配命令
- * <p>
- * CQRS命令端 - 用于给用户分配角色
- * </p>
+ *
+ * <p>CQRS命令端 - 用于给用户分配角色
  */
 @Data
 @NoArgsConstructor
 @Schema(description = "用户角色分配命令")
 public class UserRoleAssignCommand implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "用户ID不能为空")

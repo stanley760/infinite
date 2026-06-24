@@ -2,7 +2,6 @@ package io.adana.infinite.framework.cache.strategy;
 
 import io.adana.infinite.framework.cache.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.context.CacheInvokeContext;
-
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,6 +17,7 @@ public interface CacheHandleStrategy<K, V> {
 
     /**
      * 执行缓存操作
+     *
      * @param context 缓存调用上下文
      * @return 执行结果
      * @throws Throwable 执行异常
@@ -26,6 +26,7 @@ public interface CacheHandleStrategy<K, V> {
 
     /**
      * 判断是否支持该配置
+     *
      * @param config 缓存调用配置
      * @return 是否支持
      */

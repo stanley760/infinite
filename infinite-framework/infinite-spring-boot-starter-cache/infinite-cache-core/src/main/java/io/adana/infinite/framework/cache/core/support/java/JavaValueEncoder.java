@@ -4,7 +4,6 @@ import io.adana.infinite.framework.cache.core.constant.SerialPolicy;
 import io.adana.infinite.framework.cache.core.support.encoder.AbstractValueEncoder;
 import io.adana.infinite.framework.cache.core.support.encoder.EncoderContext;
 import io.adana.infinite.framework.cache.core.util.ObjectPool;
-
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
 
@@ -20,17 +19,20 @@ public class JavaValueEncoder extends AbstractValueEncoder {
     private static final int INIT_BUF_SIZE = 2048;
 
     // 对象池统一管理
-    private static final ObjectPool<ByteArrayOutputStream> BOS_POOL = new ObjectPool<>(16, new ObjectPool.ObjectFactory<ByteArrayOutputStream>() {
-        @Override
-        public ByteArrayOutputStream create() {
-            return new ByteArrayOutputStream(INIT_BUF_SIZE);
-        }
+    private static final ObjectPool<ByteArrayOutputStream> BOS_POOL =
+            new ObjectPool<>(
+                    16,
+                    new ObjectPool.ObjectFactory<ByteArrayOutputStream>() {
+                        @Override
+                        public ByteArrayOutputStream create() {
+                            return new ByteArrayOutputStream(INIT_BUF_SIZE);
+                        }
 
-        @Override
-        public void reset(ByteArrayOutputStream obj) {
-            obj.reset();
-        }
-    });
+                        @Override
+                        public void reset(ByteArrayOutputStream obj) {
+                            obj.reset();
+                        }
+                    });
 
     public JavaValueEncoder(boolean useIdentityNumber) {
         super(useIdentityNumber, SerialPolicy.IDENTITY_NUMBER_JAVA);
@@ -79,9 +81,7 @@ public class JavaValueEncoder extends AbstractValueEncoder {
         return "Java";
     }
 
-    /**
-     * Java编码器上下文实现
-     */
+    /** Java编码器上下文实现 */
     private static class JavaEncoderContext implements EncoderContext {
         private ByteArrayOutputStream bos;
 

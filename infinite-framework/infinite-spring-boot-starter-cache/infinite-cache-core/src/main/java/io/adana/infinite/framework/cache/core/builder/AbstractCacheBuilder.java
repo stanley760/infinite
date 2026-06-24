@@ -8,7 +8,6 @@ import io.adana.infinite.framework.cache.core.function.CacheMonitor;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.LoadingCache;
 import io.adana.infinite.framework.cache.core.support.RefreshCache;
-
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -30,7 +29,7 @@ public abstract class AbstractCacheBuilder<T extends CacheBuilder<T>>
     public abstract <K, V> CacheConfig<K, V> getConfig();
 
     @Override
-    public final <K, V>  Cache<K, V> buildCache() {
+    public final <K, V> Cache<K, V> buildCache() {
         if (buildFunc == null) {
             throw new CacheConfigException("no buildFunc");
         }
@@ -47,8 +46,7 @@ public abstract class AbstractCacheBuilder<T extends CacheBuilder<T>>
         return cache;
     }
 
-    protected void beforeBuild() {
-    }
+    protected void beforeBuild() {}
 
     @SuppressWarnings("unchecked")
     protected T self() {
@@ -56,7 +54,7 @@ public abstract class AbstractCacheBuilder<T extends CacheBuilder<T>>
     }
 
     @Override
-    public  T buildFunc(Function<CacheConfig, Cache> buildFunc) {
+    public T buildFunc(Function<CacheConfig, Cache> buildFunc) {
         this.buildFunc = buildFunc;
         return self();
     }
@@ -105,7 +103,7 @@ public abstract class AbstractCacheBuilder<T extends CacheBuilder<T>>
         return self();
     }
 
-    public  void setMonitors(List<CacheMonitor<Object, Object>> monitors) {
+    public void setMonitors(List<CacheMonitor<Object, Object>> monitors) {
         getConfig().setMonitors(monitors);
     }
 

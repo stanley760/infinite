@@ -8,6 +8,5 @@ package io.adana.infinite.framework.web.domain.constant;
  */
 public class WebConstant {
 
-
     public static final String ID_KEY = "web";
 }

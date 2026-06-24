@@ -5,10 +5,9 @@ import io.adana.infinite.framework.lock.service.EtcdLockServiceImpl;
 import io.adana.infinite.framework.lock.service.RedisLockServiceImpl;
 import io.adana.infinite.framework.lock.service.RedissonLockServiceImpl;
 import io.adana.infinite.framework.lock.service.ZookeeperLockServiceImpl;
-import lombok.Getter;
-
 import java.util.HashMap;
 import java.util.Map;
+import lombok.Getter;
 
 /**
  * 分布式锁类型枚举，提供友好的配置名称
@@ -19,45 +18,30 @@ import java.util.Map;
 @Getter
 public enum DistributedLockType {
 
-    /**
-     * Redis 分布式锁实现
-     */
+    /** Redis 分布式锁实现 */
     REDIS("redis", RedisLockServiceImpl.class),
 
-    /**
-     * Redisson 分布式锁实现
-     */
+    /** Redisson 分布式锁实现 */
     REDISSON("redisson", RedissonLockServiceImpl.class),
 
-    /**
-     * Zookeeper 分布式锁实现
-     */
+    /** Zookeeper 分布式锁实现 */
     ZOOKEEPER("zookeeper", ZookeeperLockServiceImpl.class),
 
-    /**
-     * Etcd 分布式锁实现
-     */
+    /** Etcd 分布式锁实现 */
     ETCD("etcd", EtcdLockServiceImpl.class);
 
-    /**
-     * 配置名称，用户友好的字符串
-     */
+    /** 配置名称，用户友好的字符串 */
     private final String name;
 
-    /**
-     * 对应的锁实现类
-     */
+    /** 对应的锁实现类 */
     private final Class<? extends DistributedLockService<?>> serviceClass;
 
-    /**
-     * 类型与实现类的映射，用于快速查找
-     */
+    /** 类型与实现类的映射，用于快速查找 */
     private static final Map<String, DistributedLockType> NAME_TO_TYPE_MAP = new HashMap<>();
 
-    /**
-     * 实现类与类型的映射，用于反向查找
-     */
-    private static final Map<Class<? extends DistributedLockService<?>>, DistributedLockType> CLASS_TO_TYPE_MAP = new HashMap<>();
+    /** 实现类与类型的映射，用于反向查找 */
+    private static final Map<Class<? extends DistributedLockService<?>>, DistributedLockType>
+            CLASS_TO_TYPE_MAP = new HashMap<>();
 
     static {
         for (DistributedLockType type : values()) {
@@ -90,7 +74,8 @@ public enum DistributedLockType {
      * @param serviceClass 锁实现类
      * @return 对应的锁类型枚举，或 null 如果未找到
      */
-    public static DistributedLockType fromClass(Class<? extends DistributedLockService<?>> serviceClass) {
+    public static DistributedLockType fromClass(
+            Class<? extends DistributedLockService<?>> serviceClass) {
         return CLASS_TO_TYPE_MAP.get(serviceClass);
     }
 

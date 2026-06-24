@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.lock.annotation;
 
 import io.adana.infinite.framework.lock.service.DistributedLockService;
-
 import java.lang.annotation.*;
 
 /**
@@ -44,14 +43,13 @@ public @interface DistributedLock {
      */
     long acquireLockTimeout() default -1;
 
-
     /**
      * the result is that the configuration execute itself when the business method is finished
      *
-     * @return {@link java.lang.Boolean} the flag represents the lock which can release automatically or not.
+     * @return {@link java.lang.Boolean} the flag represents the lock which can release
+     *     automatically or not.
      */
     boolean lockReleaseAutomatically() default true;
-
 
     Class<? extends DistributedLockService> lockService() default DistributedLockService.class;
 }

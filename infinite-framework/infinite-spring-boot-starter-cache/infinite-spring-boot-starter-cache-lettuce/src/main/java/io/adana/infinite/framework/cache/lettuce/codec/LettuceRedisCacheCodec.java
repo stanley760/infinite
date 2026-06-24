@@ -1,8 +1,6 @@
 package io.adana.infinite.framework.cache.lettuce.codec;
 
-
 import io.lettuce.core.codec.RedisCodec;
-
 import java.nio.ByteBuffer;
 
 /**
@@ -39,6 +37,4 @@ public class LettuceRedisCacheCodec<K, V> implements RedisCodec<K, V> {
         bytes.get(bs);
         return bs;
     }
-
-
 }

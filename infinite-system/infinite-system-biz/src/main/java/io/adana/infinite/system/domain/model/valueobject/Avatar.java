@@ -1,14 +1,13 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
-import lombok.Getter;
-
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 头像值对象
- * <p>
- * 用户头像URL，可为空
- * </p>
+ *
+ * <p>用户头像URL，可为空
+ *
  * @author stanley
  */
 @Getter

@@ -37,6 +37,4 @@ public class DataResp {
     public Object getOriginData() {
         return data;
     }
-
-
 }

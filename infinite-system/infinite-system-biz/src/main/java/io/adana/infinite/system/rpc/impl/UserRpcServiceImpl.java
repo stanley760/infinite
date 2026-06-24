@@ -15,23 +15,19 @@ import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
 /**
  * 用户 RPC 服务实现
- * <p>
- * 使用 @DubboService 注解将服务暴露为 Dubbo 服务
- * 服务版本: 1.0.0
- * 服务分组: default
- * </p>
+ *
+ * <p>使用 @DubboService 注解将服务暴露为 Dubbo 服务 服务版本: 1.0.0 服务分组: default
  *
  * @author infinite
  * @since 1.0.0
@@ -42,8 +38,7 @@ import java.util.stream.Collectors;
         group = UserConstant.SERVICE_GROUP,
         timeout = 5000,
         retries = 2,
-        loadbalance = LoadbalanceRules.ROUND_ROBIN
-)
+        loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
 public class UserRpcServiceImpl implements UserRpcApi {
 
@@ -89,9 +84,7 @@ public class UserRpcServiceImpl implements UserRpcApi {
             return List.of();
         }
         List<User> users = userRepository.findByIds(userIds);
-        return users.stream()
-                .map(userResponseConverter::toResponse)
-                .collect(Collectors.toList());
+        return users.stream().map(userResponseConverter::toResponse).collect(Collectors.toList());
     }
 
     @Override
@@ -155,13 +148,15 @@ public class UserRpcServiceImpl implements UserRpcApi {
     @Override
     public void deleteUser(UserDeleteCommand command) {
         log.info("RPC call: deleteUser with command, userId={}", command.getUserId());
-        userCommandService.deleteUser(command.getUserId(), command.getOperatorId(), command.getOperatorName());
+        userCommandService.deleteUser(
+                command.getUserId(), command.getOperatorId(), command.getOperatorName());
     }
 
     @Override
     public int batchDeleteUsers(UserBatchDeleteCommand command) {
         log.info("RPC call: batchDeleteUsers, count={}", command.getUserIds().size());
-        userCommandService.deleteUsers(command.getUserIds(), command.getOperatorId(), command.getOperatorName());
+        userCommandService.deleteUsers(
+                command.getUserIds(), command.getOperatorId(), command.getOperatorName());
         return command.getUserIds().size();
     }
 
@@ -183,7 +178,10 @@ public class UserRpcServiceImpl implements UserRpcApi {
 
     @Override
     public void changeStatus(UserStatusChangeCommand command) {
-        log.info("RPC call: changeStatus, userId={}, operation={}", command.getUserId(), command.getOperation());
+        log.info(
+                "RPC call: changeStatus, userId={}, operation={}",
+                command.getUserId(),
+                command.getOperation());
         userCommandService.changeStatus(command);
     }
 
@@ -215,8 +213,12 @@ public class UserRpcServiceImpl implements UserRpcApi {
 
     @Override
     public void assignRole(UserRoleAssignCommand command) {
-        log.info("RPC call: assignRole, userId={}, roleIds={}", command.getUserId(), command.getRoleIds());
-        userRoleService.assignRole(command.getUserId(), command.getRoleIds(), command.getOperatorId());
+        log.info(
+                "RPC call: assignRole, userId={}, roleIds={}",
+                command.getUserId(),
+                command.getRoleIds());
+        userRoleService.assignRole(
+                command.getUserId(), command.getRoleIds(), command.getOperatorId());
     }
 
     @Override

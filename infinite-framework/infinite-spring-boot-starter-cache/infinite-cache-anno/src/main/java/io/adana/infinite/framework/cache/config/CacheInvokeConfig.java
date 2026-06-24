@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.cache.config;
 
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -16,7 +15,7 @@ import java.util.List;
 @Setter
 public class CacheInvokeConfig<K, V> {
 
-    private CacheExtendAnnotationConfig<K, V>  cacheExtendAnnotationConfig;
+    private CacheExtendAnnotationConfig<K, V> cacheExtendAnnotationConfig;
 
     private List<CacheInvalidateAnnotationConfig<K, V>> invalidateAnnoConfigs;
 
@@ -31,28 +30,23 @@ public class CacheInvokeConfig<K, V> {
     }
 
     @SuppressWarnings({"unchecked"})
-    public static <K, V> CacheInvokeConfig<K, V>  getNoCacheInvokeConfigInstance() {
+    public static <K, V> CacheInvokeConfig<K, V> getNoCacheInvokeConfigInstance() {
         return (CacheInvokeConfig<K, V>) NO_CACHE_INSTANCE;
     }
 
-    /**
-     * 判断是否有缓存配置
-     */
+    /** 判断是否有缓存配置 */
     public boolean hasCacheConfig() {
-        return cacheExtendAnnotationConfig != null || updateAnnoConfig != null ||
-                (invalidateAnnoConfigs != null && !invalidateAnnoConfigs.isEmpty());
+        return cacheExtendAnnotationConfig != null
+                || updateAnnoConfig != null
+                || (invalidateAnnoConfigs != null && !invalidateAnnoConfigs.isEmpty());
     }
 
-    /**
-     * 判断是否有失效配置
-     */
+    /** 判断是否有失效配置 */
     public boolean hasInvalidateConfig() {
         return invalidateAnnoConfigs != null && !invalidateAnnoConfigs.isEmpty();
     }
 
-    /**
-     * 添加失效配置
-     */
+    /** 添加失效配置 */
     public void addInvalidateConfig(CacheInvalidateAnnotationConfig<K, V> config) {
         if (invalidateAnnoConfigs == null) {
             invalidateAnnoConfigs = new ArrayList<>();

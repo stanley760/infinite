@@ -4,8 +4,8 @@ import java.util.List;
 
 /**
  * @author sakura
- * @description Abstract coordinator interface for distributed coordination
- * This avoids compile-time dependencies on specific implementations
+ * @description Abstract coordinator interface for distributed coordination This avoids compile-time
+ *     dependencies on specific implementations
  * @date 2024-02-11
  */
 public interface CoordinatorApi {
@@ -36,13 +36,12 @@ public interface CoordinatorApi {
     String createPersistentSequential(String path, String data) throws Exception;
 
     /**
-     * create an ephemeral sequential node
-     * (there is not an ephemeral node actually in zookeeper,
-     * it stills is a persistent node with a ttl)
+     * create an ephemeral sequential node (there is not an ephemeral node actually in zookeeper, it
+     * stills is a persistent node with a ttl)
      *
      * @param path the node path
      * @param data the data of etcd
-     * @param ttl  the milliseconds
+     * @param ttl the milliseconds
      * @return the final path.
      */
     String createEphemeralSequential(String path, String data, Long ttl) throws Exception;
@@ -71,9 +70,7 @@ public interface CoordinatorApi {
      */
     void deleteNode(String path) throws Exception;
 
-    /**
-     * Stat information for a node
-     */
+    /** Stat information for a node */
     interface CoordinatorStat {
         boolean exists();
     }

@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Conditional;
  */
 @AutoConfiguration
 @Conditional(RedisSpringDataCondition.class)
-public class RedisSpringDataCacheAutoConfiguration{
+public class RedisSpringDataCacheAutoConfiguration {
     @Bean
     public SpringDataRedisAutoInit springDataRedisAutoInit() {
         return new SpringDataRedisAutoInit();

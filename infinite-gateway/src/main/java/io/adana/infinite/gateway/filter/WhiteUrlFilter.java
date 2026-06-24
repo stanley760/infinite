@@ -1,6 +1,7 @@
 package io.adana.infinite.gateway.filter;
 
 import io.adana.infinite.gateway.config.IgnoreProperties;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -12,15 +13,12 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
-
 /**
  * 白名单过滤器。
- * <p>
- * 匹配白名单的请求，在 exchange 属性中标记为已放行，
- * 后续认证过滤器可据此跳过认证逻辑。
- * <p>
- * 执行顺序：在认证过滤器之前（order = -1000）
+ *
+ * <p>匹配白名单的请求，在 exchange 属性中标记为已放行， 后续认证过滤器可据此跳过认证逻辑。
+ *
+ * <p>执行顺序：在认证过滤器之前（order = -1000）
  *
  * @author stanley
  */
@@ -29,9 +27,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WhiteUrlFilter implements GlobalFilter, Ordered {
 
-    /**
-     * exchange 属性键：白名单放行标记
-     */
+    /** exchange 属性键：白名单放行标记 */
     public static final String WHITE_LIST_PASSED = "whiteListPassed";
 
     private final IgnoreProperties ignoreProperties;
@@ -51,9 +47,7 @@ public class WhiteUrlFilter implements GlobalFilter, Ordered {
         return chain.filter(exchange);
     }
 
-    /**
-     * 判断请求路径是否匹配白名单。
-     */
+    /** 判断请求路径是否匹配白名单。 */
     private boolean isWhiteUrl(String path) {
         List<String> whiteUrls = ignoreProperties.getWhiteUrl();
         if (whiteUrls == null || whiteUrls.isEmpty()) {
@@ -68,9 +62,7 @@ public class WhiteUrlFilter implements GlobalFilter, Ordered {
         return false;
     }
 
-    /**
-     * 高优先级，确保在认证过滤器之前执行。
-     */
+    /** 高优先级，确保在认证过滤器之前执行。 */
     @Override
     public int getOrder() {
         return -1000;

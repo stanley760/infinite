@@ -35,5 +35,4 @@ public interface CacheManager<K, V> {
     default void putBroadcastManager(BroadcastManager<K, V> broadcastManager) {
         putBroadcastManager(CacheConstant.DEFAULT_GROUP, broadcastManager);
     }
-
 }

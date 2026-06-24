@@ -19,11 +19,10 @@ import reactor.core.publisher.Mono;
 
 /**
  * Gateway 全局异常处理器。
- * <p>
- * 处理 Gateway 路由过程中所有未捕获的异常（404、超时、内部错误等），
- * 统一转换为 {@link BaseResponse} JSON 格式返回给前端。
- * <p>
- * 注意：Sentinel 限流/熔断异常由 {@link GatewayGlobalException} 处理，不在本类范围内。
+ *
+ * <p>处理 Gateway 路由过程中所有未捕获的异常（404、超时、内部错误等）， 统一转换为 {@link BaseResponse} JSON 格式返回给前端。
+ *
+ * <p>注意：Sentinel 限流/熔断异常由 {@link GatewayGlobalException} 处理，不在本类范围内。
  *
  * @author stanley
  */
@@ -53,29 +52,31 @@ public class GlobalExceptionHandler implements ErrorWebExceptionHandler {
         return writeJson(response, result);
     }
 
-    /**
-     * 根据异常类型解析为统一的 BaseResponse。
-     */
+    /** 根据异常类型解析为统一的 BaseResponse。 */
     private BaseResponse<?> resolveResult(ServerWebExchange exchange, Throwable ex) {
         ServerHttpRequest request = exchange.getRequest();
 
         // 1. ResponseStatusException — Gateway 路由异常（404、503 等）
         if (ex instanceof ResponseStatusException rse) {
-            log.error("[Gateway异常][uri({}/{}) 状态码({}) 原因({})]",
-                    request.getURI(), request.getMethod(), rse.getStatusCode(), rse.getReason(), ex);
+            log.error(
+                    "[Gateway异常][uri({}/{}) 状态码({}) 原因({})]",
+                    request.getURI(),
+                    request.getMethod(),
+                    rse.getStatusCode(),
+                    rse.getReason(),
+                    ex);
             return BaseResponse.error(rse.getStatusCode().value(), rse.getReason());
         }
 
         // 2. 兜底 — 所有其他异常
-        log.error("[Gateway异常][uri({}/{}) 未预期异常]",
-                request.getURI(), request.getMethod(), ex);
+        log.error("[Gateway异常][uri({}/{}) 未预期异常]", request.getURI(), request.getMethod(), ex);
         return BaseResponse.error(ResultCodeEnum.SYSTEM_ERROR);
     }
 
     /**
      * 将业务码映射为 HTTP 状态码。
-     * <p>
-     * 保留原始 HTTP 语义：404 → 404，503 → 503，其余统一 500。
+     *
+     * <p>保留原始 HTTP 语义：404 → 404，503 → 503，其余统一 500。
      */
     private HttpStatus mapHttpStatus(int code) {
         // ResponseStatusException 的 code 就是 HTTP 状态码
@@ -89,9 +90,7 @@ public class GlobalExceptionHandler implements ErrorWebExceptionHandler {
         return HttpStatus.INTERNAL_SERVER_ERROR;
     }
 
-    /**
-     * 将 BaseResponse 序列化为 JSON 并写入响应体。
-     */
+    /** 将 BaseResponse 序列化为 JSON 并写入响应体。 */
     private Mono<Void> writeJson(ServerHttpResponse response, BaseResponse<?> result) {
         try {
             byte[] bytes = OBJECT_MAPPER.writeValueAsBytes(result);

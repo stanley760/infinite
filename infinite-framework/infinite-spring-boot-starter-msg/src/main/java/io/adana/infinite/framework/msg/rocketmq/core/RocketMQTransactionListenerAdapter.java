@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.msg.rocketmq.core;
 
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.LocalTransactionState;
 import org.apache.rocketmq.client.producer.TransactionListener;
 import org.apache.rocketmq.common.message.Message;
 import org.apache.rocketmq.common.message.MessageExt;
-
-import java.util.List;
 
 @Slf4j
 public class RocketMQTransactionListenerAdapter implements TransactionListener {
@@ -23,7 +22,11 @@ public class RocketMQTransactionListenerAdapter implements TransactionListener {
         try {
             return executor.execute(message, arg);
         } catch (Exception e) {
-            log.error("RocketMQ local transaction execute failed, topic={}, keys={}", message.getTopic(), message.getKeys(), e);
+            log.error(
+                    "RocketMQ local transaction execute failed, topic={}, keys={}",
+                    message.getTopic(),
+                    message.getKeys(),
+                    e);
             return LocalTransactionState.ROLLBACK_MESSAGE;
         }
     }
@@ -46,6 +49,7 @@ public class RocketMQTransactionListenerAdapter implements TransactionListener {
         if (executors.size() == 1) {
             return executors.get(0);
         }
-        throw new IllegalStateException("transaction message requires transactionArg to be RocketMQLocalTransactionExecutor when multiple executors exist");
+        throw new IllegalStateException(
+                "transaction message requires transactionArg to be RocketMQLocalTransactionExecutor when multiple executors exist");
     }
 }

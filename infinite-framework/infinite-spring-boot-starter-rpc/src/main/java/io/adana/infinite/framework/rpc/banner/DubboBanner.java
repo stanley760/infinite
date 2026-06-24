@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.rpc.banner;
 
 import io.adana.infinite.framework.rpc.domain.DubboConstant;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -20,7 +19,8 @@ public class DubboBanner {
             return;
         }
 
-        String bannerShownAnsiMode = System.getProperty(DubboConstant.BANNER_SHOWN_ANSI_MODE, "false");
+        String bannerShownAnsiMode =
+                System.getProperty(DubboConstant.BANNER_SHOWN_ANSI_MODE, "false");
         if (Boolean.parseBoolean(bannerShownAnsiMode)) {
             System.out.println(logoBanner.getBanner());
         } else {
@@ -33,6 +33,4 @@ public class DubboBanner {
         DescriptionBanner descriptionBanner = new DescriptionBanner();
         System.out.println(descriptionBanner.getBanner(descriptions));
     }
-
-
 }

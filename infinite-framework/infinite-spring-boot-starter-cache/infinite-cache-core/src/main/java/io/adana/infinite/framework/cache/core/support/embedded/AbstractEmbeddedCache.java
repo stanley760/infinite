@@ -3,7 +3,6 @@ package io.adana.infinite.framework.cache.core.support.embedded;
 import io.adana.infinite.framework.cache.core.CacheConfig;
 import io.adana.infinite.framework.cache.core.domain.response.*;
 import io.adana.infinite.framework.cache.core.support.AbstractCache;
-
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -68,7 +67,7 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
             return CacheGetResp.expired();
         } else {
             lock.lock();
-            try{
+            try {
                 long accessTime = holder.getAccessTime();
                 if (config.isExpireAfterAccess()) {
                     long expireAfterAccess = config.getExpireAfterAccessIn();
@@ -77,7 +76,7 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
                     }
                 }
                 holder.setAccessTime(now);
-            }finally {
+            } finally {
                 lock.unlock();
             }
 
@@ -89,11 +88,12 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
     protected MultiGetResp<K, V> operateGetAll(Set<? extends K> keys) {
         ArrayList<K> keyList = new ArrayList<>(keys.size());
         ArrayList<Object> newKeyList = new ArrayList<>(keys.size());
-        keys.forEach((k) -> {
-            Object newKey = buildKey(k);
-            keyList.add(k);
-            newKeyList.add(newKey);
-        });
+        keys.forEach(
+                (k) -> {
+                    Object newKey = buildKey(k);
+                    keyList.add(k);
+                    newKeyList.add(newKey);
+                });
         Map<Object, CacheValueHolder<V>> innerResultMap = getValueHolders(newKeyList);
         Map<K, CacheGetResp<V>> resultMap = new HashMap<>();
         for (int i = 0; i < keyList.size(); i++) {
@@ -107,16 +107,19 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
 
     @Override
     protected CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        CacheValueHolder<V> cacheObject = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+        CacheValueHolder<V> cacheObject =
+                new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
         putValueHolder(buildKey(key), cacheObject);
         return CacheResp.SUCCESS_WITHOUT_MSG;
     }
 
     @Override
-    protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         HashMap<Object, CacheValueHolder<V>> newKeyMap = new HashMap<>();
         for (Map.Entry<? extends K, ? extends V> en : map.entrySet()) {
-            CacheValueHolder<V> cacheObject = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> cacheObject =
+                    new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
             newKeyMap.put(buildKey(en.getKey()), cacheObject);
         }
         putAllValueHolders(newKeyMap);
@@ -140,10 +143,11 @@ public abstract class AbstractEmbeddedCache<K, V> extends AbstractCache<K, V> {
         evictAllValueHolders(keys);
     }
 
-
     @Override
-    protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        CacheValueHolder<V> cacheObject = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+    protected CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        CacheValueHolder<V> cacheObject =
+                new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
         if (putIfAbsentValueHolder(buildKey(key), cacheObject)) {
             return CacheResp.SUCCESS_WITHOUT_MSG;
         } else {

@@ -5,8 +5,6 @@ import io.adana.infinite.framework.cache.core.metric.StatInfo;
 import io.adana.infinite.framework.cache.core.monitor.DefaultCacheMonitor;
 import io.adana.infinite.framework.cache.core.support.stat.CacheStat;
 import io.adana.infinite.framework.cache.core.support.stat.StatInfoLogger;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -19,21 +17,25 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/06/15 23:59
- **/
+ */
 @Slf4j
 public class DefaultMetricsManager<K, V> {
 
     private enum State {
-        CREATED, STARTED, STOPPED
+        CREATED,
+        STARTED,
+        STOPPED
     }
 
-    protected final CopyOnWriteArrayList<DefaultCacheMonitor<K, V>> monitorList = new CopyOnWriteArrayList<>();
+    protected final CopyOnWriteArrayList<DefaultCacheMonitor<K, V>> monitorList =
+            new CopyOnWriteArrayList<>();
 
     private volatile ScheduledFuture<?> future;
     private volatile State state = State.CREATED;
@@ -46,7 +48,8 @@ public class DefaultMetricsManager<K, V> {
     // 用于优雅关闭
     private final AtomicBoolean shutdownRequested = new AtomicBoolean(false);
 
-    public DefaultMetricsManager(int resetTime, TimeUnit resetTimeUnit, Consumer<StatInfo> metricsCallback) {
+    public DefaultMetricsManager(
+            int resetTime, TimeUnit resetTimeUnit, Consumer<StatInfo> metricsCallback) {
         if (resetTime <= 0) {
             throw new IllegalArgumentException("resetTime must be positive");
         }
@@ -89,9 +92,8 @@ public class DefaultMetricsManager<K, V> {
         }
 
         private void collectAndReportMetrics() {
-            List<CacheStat> stats = monitorList.stream()
-                    .map(this::collectMonitorStat)
-                    .collect(Collectors.toList());
+            List<CacheStat> stats =
+                    monitorList.stream().map(this::collectMonitorStat).collect(Collectors.toList());
 
             long currentTime = System.currentTimeMillis();
             StatInfo statInfo = createStatInfo(lastCollectionTime, currentTime, stats);
@@ -129,15 +131,19 @@ public class DefaultMetricsManager<K, V> {
             shutdownRequested.set(false);
             long delay = calculateFirstDelay();
 
-            future = CacheExecutor.defaultExecutor().scheduleAtFixedRate(
-                    new MetricsCollectionTask(),
-                    delay,
-                    resetTimeUnit.toMillis(resetTime),
-                    TimeUnit.MILLISECONDS
-            );
+            future =
+                    CacheExecutor.defaultExecutor()
+                            .scheduleAtFixedRate(
+                                    new MetricsCollectionTask(),
+                                    delay,
+                                    resetTimeUnit.toMillis(resetTime),
+                                    TimeUnit.MILLISECONDS);
 
             state = State.STARTED;
-            log.info("Cache metrics collection started with period: {} {}", resetTime, resetTimeUnit);
+            log.info(
+                    "Cache metrics collection started with period: {} {}",
+                    resetTime,
+                    resetTimeUnit);
 
         } catch (Exception e) {
             log.error("Failed to start MetricsManager", e);
@@ -183,13 +189,15 @@ public class DefaultMetricsManager<K, V> {
         }
 
         // 过滤null值
-        List<DefaultCacheMonitor<K, V>> validMonitors = Arrays.stream(monitors)
-                .filter(Objects::nonNull)
-                .toList();
+        List<DefaultCacheMonitor<K, V>> validMonitors =
+                Arrays.stream(monitors).filter(Objects::nonNull).toList();
 
         if (!validMonitors.isEmpty()) {
             monitorList.addAll(validMonitors);
-            log.debug("Added {} monitors, total monitors: {}", validMonitors.size(), monitorList.size());
+            log.debug(
+                    "Added {} monitors, total monitors: {}",
+                    validMonitors.size(),
+                    monitorList.size());
         }
     }
 
@@ -223,31 +231,37 @@ public class DefaultMetricsManager<K, V> {
 
     // 保持原有的静态方法，但改进可读性
     protected static long firstDelay(int resetTime, TimeUnit resetTimeUnit) {
-        LocalDateTime firstResetTime = computeFirstResetTime(LocalDateTime.now(), resetTime, resetTimeUnit);
+        LocalDateTime firstResetTime =
+                computeFirstResetTime(LocalDateTime.now(), resetTime, resetTimeUnit);
         long currentTimeMillis = System.currentTimeMillis();
-        long firstResetTimeMillis = firstResetTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        long firstResetTimeMillis =
+                firstResetTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         return Math.max(0, firstResetTimeMillis - currentTimeMillis);
     }
 
-    protected static LocalDateTime computeFirstResetTime(LocalDateTime baseTime, int time, TimeUnit unit) {
+    protected static LocalDateTime computeFirstResetTime(
+            LocalDateTime baseTime, int time, TimeUnit unit) {
         validateTimeUnit(unit);
 
         LocalDateTime alignedTime = baseTime;
 
-        alignedTime = switch (unit) {
-            case DAYS -> alignToNextDay(alignedTime);
-            case HOURS -> alignToNextHour(alignedTime, time);
-            case MINUTES -> alignToNextMinute(alignedTime, time);
-            case SECONDS -> alignToNextSecond(alignedTime, time);
-            default -> alignedTime;
-        };
+        alignedTime =
+                switch (unit) {
+                    case DAYS -> alignToNextDay(alignedTime);
+                    case HOURS -> alignToNextHour(alignedTime, time);
+                    case MINUTES -> alignToNextMinute(alignedTime, time);
+                    case SECONDS -> alignToNextSecond(alignedTime, time);
+                    default -> alignedTime;
+                };
 
         return alignedTime;
     }
 
     private static void validateTimeUnit(TimeUnit unit) {
-        if (unit != TimeUnit.SECONDS && unit != TimeUnit.MINUTES &&
-                unit != TimeUnit.HOURS && unit != TimeUnit.DAYS) {
+        if (unit != TimeUnit.SECONDS
+                && unit != TimeUnit.MINUTES
+                && unit != TimeUnit.HOURS
+                && unit != TimeUnit.DAYS) {
             throw new IllegalArgumentException("Unsupported time unit: " + unit);
         }
     }

@@ -2,19 +2,17 @@ package io.adana.infinite.system.dto.command;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
-import java.util.List;
-
 /**
  * 删除用户命令
- * <p>
- * CQRS命令端 - 用于删除用户
- * </p>
+ *
+ * <p>CQRS命令端 - 用于删除用户
  */
 @Data
 @NoArgsConstructor
@@ -22,8 +20,7 @@ import java.util.List;
 @Schema(description = "删除用户命令")
 public class UserDeleteCommand implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "用户ID不能为空")

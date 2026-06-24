@@ -11,18 +11,16 @@ import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.dto.command.UserUpdateCommand;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.response.UserResponse;
+import java.text.MessageFormat;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.MessageFormat;
-
 /**
  * 用户更新命令处理器
- * <p>
- * CQRS命令端 - 处理用户更新命令
- * </p>
+ *
+ * <p>CQRS命令端 - 处理用户更新命令
  */
 @Slf4j
 @Component
@@ -44,22 +42,30 @@ public class UserUpdateCommandHandler {
 
         // 1. 查找用户
         UserId userId = new UserId(command.getUserId());
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new ServerException(
-                    MessageFormat.format(UserDomainException.USER_NOT_FOUND_ERROR.getMsg(),command.getUserId()),
-                    UserDomainException.USER_NOT_FOUND_ERROR.getCode()
-            ));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () ->
+                                        new ServerException(
+                                                MessageFormat.format(
+                                                        UserDomainException.USER_NOT_FOUND_ERROR
+                                                                .getMsg(),
+                                                        command.getUserId()),
+                                                UserDomainException.USER_NOT_FOUND_ERROR
+                                                        .getCode()));
 
         // 2. 更新基本信息
         user.updateBasicInfo(
-            command.getNickName(),
+                command.getNickName(),
                 GenderEnum.fromCode(
-                command.getGender() != null ? command.getGender().getCode() : user.getGender().getCode()),
-            new Email(command.getEmail()),
-            new Phone(command.getPhone()),
-            command.getDetailAddress(),
-            command.getOperatorId()
-        );
+                        command.getGender() != null
+                                ? command.getGender().getCode()
+                                : user.getGender().getCode()),
+                new Email(command.getEmail()),
+                new Phone(command.getPhone()),
+                command.getDetailAddress(),
+                command.getOperatorId());
 
         // 3. 更新部门
         if (command.getDeptId() != null) {

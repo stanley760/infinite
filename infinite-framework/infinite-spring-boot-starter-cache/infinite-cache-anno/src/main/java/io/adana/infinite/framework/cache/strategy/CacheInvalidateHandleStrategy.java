@@ -6,10 +6,9 @@ import io.adana.infinite.framework.cache.context.CacheInvokeContext;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
 import io.adana.infinite.framework.cache.util.ExpressionUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.HashSet;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author ywb
@@ -31,14 +30,16 @@ public class CacheInvalidateHandleStrategy<K, V> implements CacheHandleStrategy<
         Object result = context.getInvoker().invoke();
         context.setResult(result);
 
-        for (CacheInvalidateAnnotationConfig<K, V> config : context.getCacheInvokeConfig().getInvalidateAnnoConfigs()) {
+        for (CacheInvalidateAnnotationConfig<K, V> config :
+                context.getCacheInvokeConfig().getInvalidateAnnoConfigs()) {
             invalidateCache(context, config);
         }
 
         return result;
     }
 
-    private void invalidateCache(CacheInvokeContext<K, V> context, CacheInvalidateAnnotationConfig<K, V> config) {
+    private void invalidateCache(
+            CacheInvokeContext<K, V> context, CacheInvalidateAnnotationConfig<K, V> config) {
         try (Cache<K, V> cache = cacheResolver.resolveCache(context, config)) {
             if (cache == null || ExpressionUtil.evaluateCondition(context, config)) {
                 return;
@@ -52,7 +53,9 @@ public class CacheInvalidateHandleStrategy<K, V> implements CacheHandleStrategy<
             if (config.isMulti()) {
                 Iterable<?> it = toIterable(key);
                 if (it == null) {
-                    log.error("cache @CacheInvalidate key is not instance of Iterable or array: {}", config.getDefineMethod());
+                    log.error(
+                            "cache @CacheInvalidate key is not instance of Iterable or array: {}",
+                            config.getDefineMethod());
                     return;
                 }
                 Set<Object> keys = new HashSet<>();
@@ -66,7 +69,8 @@ public class CacheInvalidateHandleStrategy<K, V> implements CacheHandleStrategy<
 
     @Override
     public boolean supports(CacheInvokeConfig<K, V> config) {
-        return config.getInvalidateAnnoConfigs() != null && !config.getInvalidateAnnoConfigs().isEmpty();
+        return config.getInvalidateAnnoConfigs() != null
+                && !config.getInvalidateAnnoConfigs().isEmpty();
     }
 
     @Override

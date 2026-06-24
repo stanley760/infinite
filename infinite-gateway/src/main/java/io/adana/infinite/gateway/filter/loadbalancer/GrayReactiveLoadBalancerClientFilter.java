@@ -1,5 +1,10 @@
 package io.adana.infinite.gateway.filter.loadbalancer;
 
+import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.*;
+
+import java.net.URI;
+import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.client.ServiceInstance;
@@ -17,22 +22,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.net.URI;
-import java.util.Map;
-import java.util.Set;
-
-import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.*;
-
 /**
  * 灰度负载均衡全局过滤器。
- * <p>
- * 拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer}
- * 替代默认的 RoundRobin 负载均衡策略，实现基于 header[version] 的灰度路由。
- * <p>
- * 由于 {@link ReactiveLoadBalancerClientFilter#choose} 是 private 方法，无法重写，
- * 因此复制其核心逻辑并替换 choose 实现。
- * <p>
- * 使用方式：路由 URI 使用 {@code grayLb://服务名} 代替 {@code lb://服务名}：
+ *
+ * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin
+ * 负载均衡策略，实现基于 header[version] 的灰度路由。
+ *
+ * <p>由于 {@link ReactiveLoadBalancerClientFilter#choose} 是 private 方法，无法重写， 因此复制其核心逻辑并替换 choose 实现。
+ *
+ * <p>使用方式：路由 URI 使用 {@code grayLb://服务名} 代替 {@code lb://服务名}：
+ *
  * <pre>
  *   uri: grayLb://infinite-system   # 走灰度负载均衡
  *   uri: lb://infinite-system        # 走默认负载均衡
@@ -46,18 +45,13 @@ import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.*
 @SuppressWarnings({"JavadocReference", "unchecked", "ConstantConditions"})
 public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Ordered {
 
-    /**
-     * 灰度路由的 URI scheme 标识
-     */
+    /** 灰度路由的 URI scheme 标识 */
     private static final String GRAY_SCHEME = "grayLb";
 
     private final LoadBalancerClientFactory clientFactory;
     private final GatewayLoadBalancerProperties properties;
 
-    /**
-     * 优先级高于默认的 ReactiveLoadBalancerClientFilter，
-     * 确保灰度路由先于默认负载均衡器处理。
-     */
+    /** 优先级高于默认的 ReactiveLoadBalancerClientFilter， 确保灰度路由先于默认负载均衡器处理。 */
     @Override
     public int getOrder() {
         return ReactiveLoadBalancerClientFilter.LOAD_BALANCER_CLIENT_FILTER_ORDER - 50;
@@ -84,40 +78,54 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
 
         // 选择服务实例并处理结果
         return choose(lbRequest, serviceId, lifecycleProcessors)
-                .flatMap(response -> handleResponse(exchange, chain, response, lbRequest, url, schemePrefix, lifecycleProcessors));
+                .flatMap(
+                        response ->
+                                handleResponse(
+                                        exchange,
+                                        chain,
+                                        response,
+                                        lbRequest,
+                                        url,
+                                        schemePrefix,
+                                        lifecycleProcessors));
     }
 
     // ==================== 核心逻辑 ====================
 
-    /**
-     * 使用灰度负载均衡器选择服务实例。
-     */
+    /** 使用灰度负载均衡器选择服务实例。 */
     @SuppressWarnings("rawtypes")
-    private Mono<Response<ServiceInstance>> choose(DefaultRequest<RequestDataContext> lbRequest,
-                                                   String serviceId,
-                                                   Set<LoadBalancerLifecycle> lifecycleProcessors) {
-        GrayLoadBalancer loadBalancer = new GrayLoadBalancer(
-                clientFactory.getLazyProvider(serviceId, ServiceInstanceListSupplier.class), serviceId);
+    private Mono<Response<ServiceInstance>> choose(
+            DefaultRequest<RequestDataContext> lbRequest,
+            String serviceId,
+            Set<LoadBalancerLifecycle> lifecycleProcessors) {
+        GrayLoadBalancer loadBalancer =
+                new GrayLoadBalancer(
+                        clientFactory.getLazyProvider(serviceId, ServiceInstanceListSupplier.class),
+                        serviceId);
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onStart(lbRequest));
         return loadBalancer.choose(lbRequest);
     }
 
-    /**
-     * 处理负载均衡选择结果：成功则构建新 URL 继续过滤链，失败则抛出 404。
-     */
+    /** 处理负载均衡选择结果：成功则构建新 URL 继续过滤链，失败则抛出 404。 */
     @SuppressWarnings("rawtypes")
-    private Mono<Void> handleResponse(ServerWebExchange exchange,
-                                      GatewayFilterChain chain,
-                                      Response<ServiceInstance> response,
-                                      DefaultRequest<RequestDataContext> lbRequest,
-                                      URI originalUrl,
-                                      String schemePrefix,
-                                      Set<LoadBalancerLifecycle> lifecycleProcessors) {
+    private Mono<Void> handleResponse(
+            ServerWebExchange exchange,
+            GatewayFilterChain chain,
+            Response<ServiceInstance> response,
+            DefaultRequest<RequestDataContext> lbRequest,
+            URI originalUrl,
+            String schemePrefix,
+            Set<LoadBalancerLifecycle> lifecycleProcessors) {
         if (!response.hasServer()) {
-            lifecycleProcessors.forEach(lifecycle -> lifecycle
-                    .onComplete(new CompletionContext<>(CompletionContext.Status.DISCARD, lbRequest, response)));
-            throw NotFoundException.create(properties.isUse404(),
-                    "Unable to find instance for " + originalUrl.getHost());
+            lifecycleProcessors.forEach(
+                    lifecycle ->
+                            lifecycle.onComplete(
+                                    new CompletionContext<>(
+                                            CompletionContext.Status.DISCARD,
+                                            lbRequest,
+                                            response)));
+            throw NotFoundException.create(
+                    properties.isUse404(), "Unable to find instance for " + originalUrl.getHost());
         }
 
         ServiceInstance instance = response.getServer();
@@ -129,20 +137,26 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onStartRequest(lbRequest, response));
 
         if (log.isTraceEnabled()) {
-            log.trace("[灰度路由] {} → {}:{}", originalUrl.getHost(), instance.getHost(), instance.getPort());
+            log.trace(
+                    "[灰度路由] {} → {}:{}",
+                    originalUrl.getHost(),
+                    instance.getHost(),
+                    instance.getPort());
         }
 
         // 继续过滤链 + 生命周期回调
         return chain.filter(exchange)
-                .doOnSuccess(v -> notifyComplete(lifecycleProcessors, lbRequest, exchange, response, null))
-                .doOnError(t -> notifyComplete(lifecycleProcessors, lbRequest, exchange, response, t));
+                .doOnSuccess(
+                        v ->
+                                notifyComplete(
+                                        lifecycleProcessors, lbRequest, exchange, response, null))
+                .doOnError(
+                        t -> notifyComplete(lifecycleProcessors, lbRequest, exchange, response, t));
     }
 
     // ==================== 辅助方法 ====================
 
-    /**
-     * 判断是否为灰度路由请求（URI scheme 为 grayLb）。
-     */
+    /** 判断是否为灰度路由请求（URI scheme 为 grayLb）。 */
     private boolean isGrayRequest(URI url, String schemePrefix) {
         if (url == null) {
             return false;
@@ -150,38 +164,38 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         return GRAY_SCHEME.equals(url.getScheme()) || GRAY_SCHEME.equals(schemePrefix);
     }
 
-    /**
-     * 构建负载均衡请求对象。
-     */
-    private DefaultRequest<RequestDataContext> buildLbRequest(ServerWebExchange exchange, String serviceId) {
+    /** 构建负载均衡请求对象。 */
+    private DefaultRequest<RequestDataContext> buildLbRequest(
+            ServerWebExchange exchange, String serviceId) {
         return new DefaultRequest<>(
                 new RequestDataContext(new RequestData(exchange.getRequest()), getHint(serviceId)));
     }
 
-    /**
-     * 获取支持的生命周期处理器。
-     */
+    /** 获取支持的生命周期处理器。 */
     @SuppressWarnings("rawtypes")
     private Set<LoadBalancerLifecycle> getLifecycleProcessors(String serviceId) {
         return LoadBalancerLifecycleValidator.getSupportedLifecycleProcessors(
                 clientFactory.getInstances(serviceId, LoadBalancerLifecycle.class),
-                RequestDataContext.class, ResponseData.class, ServiceInstance.class);
+                RequestDataContext.class,
+                ResponseData.class,
+                ServiceInstance.class);
     }
 
-    /**
-     * 根据选中的服务实例重建请求 URL。
-     */
-    private URI buildRequestUrl(ServerWebExchange exchange, ServiceInstance instance,
-                                URI originalUrl, String schemePrefix) {
-        String scheme = (schemePrefix != null) ? originalUrl.getScheme()
-                : (instance.isSecure() ? "https" : "http");
+    /** 根据选中的服务实例重建请求 URL。 */
+    private URI buildRequestUrl(
+            ServerWebExchange exchange,
+            ServiceInstance instance,
+            URI originalUrl,
+            String schemePrefix) {
+        String scheme =
+                (schemePrefix != null)
+                        ? originalUrl.getScheme()
+                        : (instance.isSecure() ? "https" : "http");
         DelegatingServiceInstance serviceInstance = new DelegatingServiceInstance(instance, scheme);
         return LoadBalancerUriTools.reconstructURI(serviceInstance, exchange.getRequest().getURI());
     }
 
-    /**
-     * 获取 LoadBalancer hint 配置。
-     */
+    /** 获取 LoadBalancer hint 配置。 */
     private String getHint(String serviceId) {
         LoadBalancerProperties lbProperties = clientFactory.getProperties(serviceId);
         Map<String, String> hints = lbProperties.getHint();
@@ -189,23 +203,31 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         return hint != null ? hint : hints.getOrDefault("default", "default");
     }
 
-    /**
-     * 通知生命周期处理器完成。
-     */
+    /** 通知生命周期处理器完成。 */
     @SuppressWarnings("rawtypes")
-    private void notifyComplete(Set<LoadBalancerLifecycle> lifecycleProcessors,
-                                DefaultRequest<RequestDataContext> lbRequest,
-                                ServerWebExchange exchange,
-                                Response<ServiceInstance> response,
-                                Throwable throwable) {
+    private void notifyComplete(
+            Set<LoadBalancerLifecycle> lifecycleProcessors,
+            DefaultRequest<RequestDataContext> lbRequest,
+            ServerWebExchange exchange,
+            Response<ServiceInstance> response,
+            Throwable throwable) {
         CompletionContext<ResponseData, ServiceInstance, RequestDataContext> context;
         if (throwable != null) {
-            context = new CompletionContext<>(CompletionContext.Status.FAILED, throwable, lbRequest,
-                    exchange.getAttribute(GATEWAY_LOADBALANCER_RESPONSE_ATTR));
+            context =
+                    new CompletionContext<>(
+                            CompletionContext.Status.FAILED,
+                            throwable,
+                            lbRequest,
+                            exchange.getAttribute(GATEWAY_LOADBALANCER_RESPONSE_ATTR));
         } else {
-            context = new CompletionContext<>(CompletionContext.Status.SUCCESS, lbRequest,
-                    exchange.getAttribute(GATEWAY_LOADBALANCER_RESPONSE_ATTR),
-                    new ResponseData(exchange.getResponse(), new RequestData(exchange.getRequest())));
+            context =
+                    new CompletionContext<>(
+                            CompletionContext.Status.SUCCESS,
+                            lbRequest,
+                            exchange.getAttribute(GATEWAY_LOADBALANCER_RESPONSE_ATTR),
+                            new ResponseData(
+                                    exchange.getResponse(),
+                                    new RequestData(exchange.getRequest())));
         }
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onComplete(context));
     }

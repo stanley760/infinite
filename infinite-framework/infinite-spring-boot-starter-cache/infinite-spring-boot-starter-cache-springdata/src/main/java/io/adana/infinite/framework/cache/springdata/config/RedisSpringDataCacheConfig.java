@@ -7,7 +7,6 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
 /**
- *
  * @author stanley
  */
 @Getter
@@ -16,9 +15,6 @@ public class RedisSpringDataCacheConfig<K, V> extends ExternalCacheConfig<K, V> 
 
     private RedisConnectionFactory connectionFactory;
 
-    /**
-     * optional.
-     */
+    /** optional. */
     private RedisMessageListenerContainer listenerContainer;
-
 }

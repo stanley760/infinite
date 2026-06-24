@@ -10,21 +10,16 @@ import lombok.Getter;
  * @author stanley
  * @date 2023/11/05 21:31
  * @version v1.0
- **/
+ */
 @Getter
 @AllArgsConstructor
 public enum SecurityBizException implements ResultCode {
 
-    /**
-     * 用户登陆/权限控制 --- 该用户不存在
-     */
+    /** 用户登陆/权限控制 --- 该用户不存在 */
     USER_INFO_NOT_NULL(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "该用户不存在"),
 
-    /**
-     * token验证 --- 无效token数据
-     */
+    /** token验证 --- 无效token数据 */
     TOKEN_ILLEGAL_IS_ERROR(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "无效token"),
-
     ;
 
     private final int code;

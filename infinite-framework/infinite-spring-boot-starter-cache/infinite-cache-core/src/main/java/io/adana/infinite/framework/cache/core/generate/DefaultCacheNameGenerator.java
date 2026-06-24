@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.core.generate;
 
 import io.adana.infinite.framework.cache.core.util.ClassUtil;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,8 +35,8 @@ public class DefaultCacheNameGenerator implements CacheNameGenerator {
             sb.append(method.getName());
             sb.append('(');
 
-            for(Class<?> c : method.getParameterTypes()){
-                getDescriptor(sb, c , hiddenPackages);
+            for (Class<?> c : method.getParameterTypes()) {
+                getDescriptor(sb, c, hiddenPackages);
             }
 
             sb.append(')');
@@ -66,9 +65,12 @@ public class DefaultCacheNameGenerator implements CacheNameGenerator {
         if (hiddenPackages != null && packageOrFullClassName != null) {
             for (String p : hiddenPackages) {
                 if (p != null && packageOrFullClassName.startsWith(p)) {
-                    packageOrFullClassName = Pattern.compile(p, Pattern.LITERAL).matcher(
-                            packageOrFullClassName).replaceFirst("");
-                    if (!packageOrFullClassName.isEmpty() && packageOrFullClassName.charAt(0) == '.') {
+                    packageOrFullClassName =
+                            Pattern.compile(p, Pattern.LITERAL)
+                                    .matcher(packageOrFullClassName)
+                                    .replaceFirst("");
+                    if (!packageOrFullClassName.isEmpty()
+                            && packageOrFullClassName.charAt(0) == '.') {
                         packageOrFullClassName = packageOrFullClassName.substring(1);
                     }
                     return packageOrFullClassName;
@@ -78,7 +80,8 @@ public class DefaultCacheNameGenerator implements CacheNameGenerator {
         return packageOrFullClassName;
     }
 
-    protected void getDescriptor(final StringBuilder sb, final Class<?> c, String[] hiddenPackages) {
+    protected void getDescriptor(
+            final StringBuilder sb, final Class<?> c, String[] hiddenPackages) {
         Class<?> d = c;
         while (true) {
             if (d.isPrimitive()) {
@@ -118,7 +121,7 @@ public class DefaultCacheNameGenerator implements CacheNameGenerator {
             car = 'D';
         } else if (d == Float.TYPE) {
             car = 'F';
-        } else /* if (d == Long.TYPE) */{
+        } else /* if (d == Long.TYPE) */ {
             car = 'J';
         }
         return car;

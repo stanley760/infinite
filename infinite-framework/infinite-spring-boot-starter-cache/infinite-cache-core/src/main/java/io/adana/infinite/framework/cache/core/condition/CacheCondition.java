@@ -2,13 +2,12 @@ package io.adana.infinite.framework.cache.core.condition;
 
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
+import java.util.*;
+import java.util.stream.Collectors;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.type.AnnotatedTypeMetadata;
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author stanley
@@ -31,8 +30,10 @@ public abstract class CacheCondition implements Condition {
         if (cacheTypes.length == 0) {
             throw new IllegalArgumentException("Cache type must be existed.");
         }
-        ConfigProperty ct = new ConfigProperty((ConfigurableEnvironment) context.getEnvironment(),
-                CacheConstant.PREFIX + ".");
+        ConfigProperty ct =
+                new ConfigProperty(
+                        (ConfigurableEnvironment) context.getEnvironment(),
+                        CacheConstant.PREFIX + ".");
         return match(ct, CacheConstant.LOCAL + ".") || match(ct, CacheConstant.REMOTE + ".");
     }
 
@@ -40,9 +41,10 @@ public abstract class CacheCondition implements Condition {
         List<String> cacheTypesList = Arrays.asList(cacheTypes);
 
         Map<String, Object> m = ct.subTree(prefix).getProperties();
-        Set<String> cacheAreaNames = m.keySet().stream()
-                .map(s -> s.substring(0, s.indexOf('.')))
-                .collect(Collectors.toSet());
+        Set<String> cacheAreaNames =
+                m.keySet().stream()
+                        .map(s -> s.substring(0, s.indexOf('.')))
+                        .collect(Collectors.toSet());
 
         return cacheAreaNames.stream()
                 .anyMatch(s -> cacheTypesList.contains(m.get(s + "." + CacheConstant.TYPE)));

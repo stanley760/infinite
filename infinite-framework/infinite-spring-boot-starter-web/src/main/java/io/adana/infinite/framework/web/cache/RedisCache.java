@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.web.cache;
 
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,8 +9,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
-import java.util.concurrent.TimeUnit;
 /**
  * @author sakura
  * @descprition 下个版本删除该类，统一使用infinite-spring-boot-starter-cache 管理redis缓存
@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Component
 @SuppressWarnings({"unchecked", "unused"})
-public class RedisCache<K, S,V> {
+public class RedisCache<K, S, V> {
 
     private RedisTemplate<K, V> redisTemplate;
 
@@ -50,7 +50,6 @@ public class RedisCache<K, S,V> {
     public Object hget(K key, S item) {
         return redisTemplate.opsForHash().get(key, item);
     }
-
 
     /**
      * remove the key
@@ -84,7 +83,7 @@ public class RedisCache<K, S,V> {
      * @param obj value must be not null.
      */
     public boolean set(final K key, final V obj) {
-        return set(key, obj,  60 * 60 * 24 * 30L, TimeUnit.SECONDS);
+        return set(key, obj, 60 * 60 * 24 * 30L, TimeUnit.SECONDS);
     }
 
     public boolean set(final K key, final V value, Long timeout) {
@@ -104,10 +103,10 @@ public class RedisCache<K, S,V> {
     /**
      * set key-value with time on redis.
      *
-     * @param key   key
+     * @param key key
      * @param value value
-     * @param time  the key expiration timeout.
-     * @param unit  the expired unit.
+     * @param time the key expiration timeout.
+     * @param unit the expired unit.
      */
     public boolean set(K key, V value, Long time, TimeUnit unit) {
         try {
@@ -120,13 +119,14 @@ public class RedisCache<K, S,V> {
     }
 
     /**
-     * Set {@code key} to hold the string {@code value} and expiration {@code timeout} if {@code key} is absent.
+     * Set {@code key} to hold the string {@code value} and expiration {@code timeout} if {@code
+     * key} is absent.
      *
-     * @param key   must not be {@literal null}.
+     * @param key must not be {@literal null}.
      * @param value must not be {@literal null}.
-     * @param time  the key expiration timeout.
-     * @param unit  must not be {@literal null}.
-     *              return {@literal null} when used in pipeline / transaction.
+     * @param time the key expiration timeout.
+     * @param unit must not be {@literal null}. return {@literal null} when used in pipeline /
+     *     transaction.
      */
     public boolean setIfAbsent(K key, V value, Long time, TimeUnit unit) {
         return Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(key, value, time, unit));
@@ -135,7 +135,7 @@ public class RedisCache<K, S,V> {
     /**
      * set data with a list.
      *
-     * @param key  key must be not null
+     * @param key key must be not null
      * @param data data must be not null
      * @return update count.
      */
@@ -157,7 +157,7 @@ public class RedisCache<K, S,V> {
     /**
      * set data with the struct of Map.
      *
-     * @param key  key must be not null.
+     * @param key key must be not null.
      * @param data data must be not null.
      */
     public boolean hmset(K key, Map<K, V> data) {
@@ -173,11 +173,12 @@ public class RedisCache<K, S,V> {
 
     /**
      * 向一张hash表中放入数据,如果不存在将创建
+     *
      * @param key key must be not null.
      * @param item item must be not null.
      * @param value value must be not null.
      */
-    public void hset(K key,S item, V value) {
+    public void hset(K key, S item, V value) {
         redisTemplate.opsForHash().put(key, item, value);
     }
 
@@ -190,6 +191,4 @@ public class RedisCache<K, S,V> {
     public Map<K, V> hmget(K key) {
         return (Map<K, V>) redisTemplate.opsForHash().entries(key);
     }
-
 }
-

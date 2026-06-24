@@ -18,7 +18,5 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 public class MybatisFlexConfig implements MyBatisFlexCustomizer {
 
     @Override
-    public void customize(FlexGlobalConfig flexGlobalConfig) {
-
-    }
+    public void customize(FlexGlobalConfig flexGlobalConfig) {}
 }

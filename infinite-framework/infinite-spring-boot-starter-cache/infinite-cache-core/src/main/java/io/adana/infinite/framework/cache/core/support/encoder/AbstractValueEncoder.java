@@ -44,40 +44,27 @@ public abstract class AbstractValueEncoder implements ValueEncoder {
         }
     }
 
-    /**
-     * 创建编码上下文
-     */
+    /** 创建编码上下文 */
     protected abstract EncoderContext createEncoderContext();
 
-    /**
-     * 写入身份标识号
-     */
+    /** 写入身份标识号 */
     protected abstract void writeIdentityNumber(EncoderContext context, int identityNumber);
 
-    /**
-     * 执行具体的编码逻辑
-     */
+    /** 执行具体的编码逻辑 */
     protected abstract void doEncode(Object value, EncoderContext context) throws Exception;
 
-    /**
-     * 获取编码后的字节数组
-     */
+    /** 获取编码后的字节数组 */
     protected abstract byte[] getEncodedBytes(EncoderContext context);
 
-    /**
-     * 释放资源
-     */
+    /** 释放资源 */
     protected abstract void releaseResources(EncoderContext context);
 
-    /**
-     * 包装编码异常
-     */
+    /** 包装编码异常 */
     protected CacheException wrapEncodingException(Exception e) {
-        return new CacheException(getEncoderName() + " Encode error. " + "msg=" + e.getMessage(), e);
+        return new CacheException(
+                getEncoderName() + " Encode error. " + "msg=" + e.getMessage(), e);
     }
 
-    /**
-     * 获取编码器名称，用于异常信息
-     */
+    /** 获取编码器名称，用于异常信息 */
     protected abstract String getEncoderName();
 }

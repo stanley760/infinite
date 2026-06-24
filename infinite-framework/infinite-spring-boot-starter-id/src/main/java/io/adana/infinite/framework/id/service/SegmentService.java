@@ -6,22 +6,20 @@ import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.constant.LeafConstant;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
 import io.adana.infinite.framework.id.segment.SegmentIDGen;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Segment ID Service - implements IdGenerator interface
- * Follows Meituan Leaf's segment pattern
+ * Segment ID Service - implements IdGenerator interface Follows Meituan Leaf's segment pattern
  *
  * @author stanley
  * @version v1.0
  * @description identity generator with segment.
  * @date 2025/04/18 00:18
- **/
+ */
 @Slf4j
 @RequiredArgsConstructor
 public class SegmentService implements IdGenerator {
@@ -33,7 +31,7 @@ public class SegmentService implements IdGenerator {
      * Get next ID for a key with optional prefix
      *
      * @param prefix optional prefix (e.g., "ORD")
-     * @param key    business key (e.g., "order")
+     * @param key business key (e.g., "order")
      * @return BaseResponse with generated ID
      */
     @Override
@@ -50,9 +48,7 @@ public class SegmentService implements IdGenerator {
             long id = segmentIDGen.getNextId(key);
 
             // Add prefix if provided
-            String result = StringUtils.isNotBlank(prefix)
-                    ? prefix + id
-                    : String.valueOf(id);
+            String result = StringUtils.isNotBlank(prefix) ? prefix + id : String.valueOf(id);
 
             return BaseResponse.success(result);
 
@@ -66,8 +62,8 @@ public class SegmentService implements IdGenerator {
      * Batch get next IDs
      *
      * @param prefix optional prefix
-     * @param key    business key
-     * @param count  number of IDs to generate
+     * @param key business key
+     * @param count number of IDs to generate
      * @return BaseResponse with list of generated IDs
      */
     @Override
@@ -99,9 +95,7 @@ public class SegmentService implements IdGenerator {
         }
     }
 
-    /**
-     * Validate input parameters
-     */
+    /** Validate input parameters */
     private void validateInputs(String prefix, String key) {
         Asserts.isTrue(StringUtils.isNotBlank(key))
                 .throwException(DistributedIdException.KEY_NOT_BE_EMPTY);
@@ -113,4 +107,3 @@ public class SegmentService implements IdGenerator {
         }
     }
 }
-

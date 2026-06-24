@@ -14,7 +14,7 @@ import lombok.Setter;
  * @version v1.0
  * @description
  * @date 2026/01/05 15:01
- **/
+ */
 @Getter
 @Setter
 public class LettuceRedisCacheConfig<K, V> extends ExternalCacheConfig<K, V> {
@@ -25,9 +25,8 @@ public class LettuceRedisCacheConfig<K, V> extends ExternalCacheConfig<K, V> {
 
     private StatefulRedisPubSubConnection<K, V> pubSubConnection;
 
-    private LettuceRedisConnectionManager<K, V> manager = LettuceRedisConnectionManager.defaultManager();
+    private LettuceRedisConnectionManager<K, V> manager =
+            LettuceRedisConnectionManager.defaultManager();
 
     private long asyncResultTimeoutInMillis = CacheConstant.ASYNC_RESULT_TIMEOUT.toMillis();
-
-
 }

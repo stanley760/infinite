@@ -1,6 +1,8 @@
 package io.adana.infinite.framework.msg.kafka.config;
 
 import io.adana.infinite.framework.msg.kafka.core.KafkaDestinationResolver;
+import java.lang.reflect.Field;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -9,14 +11,10 @@ import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Field;
-import java.util.Set;
-
 /**
  * Kafka 消费者监听器后置处理器
- * <p>
- * 当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
- * </p>
+ *
+ * <p>当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
  *
  * @author stanley
  */
@@ -30,13 +28,15 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
     }
 
     @Override
-    public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+    public Object postProcessBeforeInitialization(Object bean, String beanName)
+            throws BeansException {
         // 不需要在初始化前处理
         return bean;
     }
 
     @Override
-    public Object postProcessAfterInitialization(Object bean, String beanName) throws BeansException {
+    public Object postProcessAfterInitialization(Object bean, String beanName)
+            throws BeansException {
         // 拦截 MessageListenerContainer 的创建，动态修改配置
         if (bean instanceof MessageListenerContainer container) {
             try {
@@ -51,10 +51,8 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
 
     /**
      * 修改监听器容器的配置
-     * <p>
-     * 注意：Spring Kafka 的内部结构可能因版本而异
-     * 此实现尝试通过反射修改 endpoint 的配置
-     * </p>
+     *
+     * <p>注意：Spring Kafka 的内部结构可能因版本而异 此实现尝试通过反射修改 endpoint 的配置
      */
     private void modifyListenerContainer(MessageListenerContainer container, String beanName) {
         try {
@@ -70,7 +68,8 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
             Object endpoint = endpointField.get(container);
 
             if (!(endpoint instanceof MethodKafkaListenerEndpoint<?, ?> methodEndpoint)) {
-                log.debug("Endpoint is not MethodKafkaListenerEndpoint for container: {}", beanName);
+                log.debug(
+                        "Endpoint is not MethodKafkaListenerEndpoint for container: {}", beanName);
                 return;
             }
 
@@ -81,14 +80,15 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
             modifyGroupId(methodEndpoint, beanName);
 
         } catch (Exception e) {
-            log.warn("Failed to modify listener container properties for bean: {}. " +
-                    "This may be due to Spring Kafka version differences.", beanName, e);
+            log.warn(
+                    "Failed to modify listener container properties for bean: {}. "
+                            + "This may be due to Spring Kafka version differences.",
+                    beanName,
+                    e);
         }
     }
 
-    /**
-     * 查找 endpoint 字段
-     */
+    /** 查找 endpoint 字段 */
     private Field findEndpointField(Class<?> clazz) {
         // 尝试常见的字段名
         String[] possibleFieldNames = {"endpoint", "listenerEndpoint"};
@@ -111,14 +111,13 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
         return null;
     }
 
-    /**
-     * 修改 topics
-     */
+    /** 修改 topics */
     @SuppressWarnings("unchecked")
     private void modifyTopics(MethodKafkaListenerEndpoint<?, ?> endpoint, String beanName) {
         try {
-            Field topicsField = ReflectionUtils.findField(
-                    MethodKafkaListenerEndpoint.class, "topics", Set.class);
+            Field topicsField =
+                    ReflectionUtils.findField(
+                            MethodKafkaListenerEndpoint.class, "topics", Set.class);
 
             if (topicsField == null) {
                 log.debug("Could not find topics field in MethodKafkaListenerEndpoint");
@@ -139,8 +138,11 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
                 String resolved = destinationResolver.topic(topic);
                 resolvedTopics.add(resolved);
                 if (!topic.equals(resolved)) {
-                    log.info("KafkaListener [{}] topic modified: {} -> {}",
-                            beanName, topic, resolved);
+                    log.info(
+                            "KafkaListener [{}] topic modified: {} -> {}",
+                            beanName,
+                            topic,
+                            resolved);
                     modified = true;
                 }
             }
@@ -153,13 +155,12 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
         }
     }
 
-    /**
-     * 修改 groupId
-     */
+    /** 修改 groupId */
     private void modifyGroupId(MethodKafkaListenerEndpoint<?, ?> endpoint, String beanName) {
         try {
-            Field groupIdField = ReflectionUtils.findField(
-                    MethodKafkaListenerEndpoint.class, "groupId", String.class);
+            Field groupIdField =
+                    ReflectionUtils.findField(
+                            MethodKafkaListenerEndpoint.class, "groupId", String.class);
 
             if (groupIdField == null) {
                 log.debug("Could not find groupId field in MethodKafkaListenerEndpoint");
@@ -177,8 +178,11 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
 
             if (!groupId.equals(resolvedGroupId)) {
                 groupIdField.set(endpoint, resolvedGroupId);
-                log.info("KafkaListener [{}] groupId modified: {} -> {}",
-                        beanName, groupId, resolvedGroupId);
+                log.info(
+                        "KafkaListener [{}] groupId modified: {} -> {}",
+                        beanName,
+                        groupId,
+                        resolvedGroupId);
             }
         } catch (Exception e) {
             log.warn("Failed to modify groupId for bean: {}", beanName, e);

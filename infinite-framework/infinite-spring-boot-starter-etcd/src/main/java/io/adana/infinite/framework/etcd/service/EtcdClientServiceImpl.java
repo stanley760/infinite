@@ -19,8 +19,6 @@ import io.etcd.jetcd.options.WatchOption;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
-import lombok.extern.slf4j.Slf4j;
-
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -30,11 +28,12 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
- * @description etcd client service implementation with async-first design
- *              Following internet company standards: async, observable, resilient
+ * @description etcd client service implementation with async-first design Following internet
+ *     company standards: async, observable, resilient
  * @date 2026-06-02
  */
 @Slf4j
@@ -49,13 +48,14 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     // Auto-renewal management
     private final Map<String, ScheduledFuture<?>> renewalTasks = new ConcurrentHashMap<>();
-    private final ScheduledExecutorService renewalScheduler = Executors.newScheduledThreadPool(
-        2, r -> {
-            Thread t = new Thread(r, "etcd-lease-renewal");
-            t.setDaemon(true);
-            return t;
-        }
-    );
+    private final ScheduledExecutorService renewalScheduler =
+            Executors.newScheduledThreadPool(
+                    2,
+                    r -> {
+                        Thread t = new Thread(r, "etcd-lease-renewal");
+                        t.setDaemon(true);
+                        return t;
+                    });
 
     // Metrics reporting
     private ScheduledFuture<?> metricsReportingTask;
@@ -83,9 +83,11 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         // Build etcd client with configuration
-        ClientBuilder clientBuilder = Client.builder()
-                .endpoints(properties.getEndpoints().split(","))
-                .connectTimeout(java.time.Duration.ofMillis(properties.getConnectTimeout()));
+        ClientBuilder clientBuilder =
+                Client.builder()
+                        .endpoints(properties.getEndpoints().split(","))
+                        .connectTimeout(
+                                java.time.Duration.ofMillis(properties.getConnectTimeout()));
 
         // Configure SSL/TLS if enabled
         if (Boolean.TRUE.equals(properties.getSslEnabled())) {
@@ -94,10 +96,14 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         // Configure authentication if username and password are provided
-        if (!Strings.isNullOrEmpty(properties.getUsername()) && !Strings.isNullOrEmpty(properties.getPassword())) {
+        if (!Strings.isNullOrEmpty(properties.getUsername())
+                && !Strings.isNullOrEmpty(properties.getPassword())) {
             clientBuilder.user(ByteSequence.from(properties.getUsername(), StandardCharsets.UTF_8));
-            clientBuilder.password(ByteSequence.from(properties.getPassword(), StandardCharsets.UTF_8));
-            log.info("Authentication enabled for etcd connection with user: {}", properties.getUsername());
+            clientBuilder.password(
+                    ByteSequence.from(properties.getPassword(), StandardCharsets.UTF_8));
+            log.info(
+                    "Authentication enabled for etcd connection with user: {}",
+                    properties.getUsername());
         }
 
         this.client = clientBuilder.build();
@@ -105,17 +111,18 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         this.leaseClient = client.getLeaseClient();
         this.watchClient = client.getWatchClient();
 
-        log.info("etcd client initialized with endpoints: {}, connect timeout: {}ms, metrics enabled: {}",
-                properties.getEndpoints(), properties.getConnectTimeout(), metricsCollector != null);
+        log.info(
+                "etcd client initialized with endpoints: {}, connect timeout: {}ms, metrics enabled: {}",
+                properties.getEndpoints(),
+                properties.getConnectTimeout(),
+                metricsCollector != null);
 
         if (metricsCollector != null) {
             metricsCollector.updateConnectionStatus(true);
         }
     }
 
-    /**
-     * Execute operation with metrics tracking
-     */
+    /** Execute operation with metrics tracking */
     private <T> CompletableFuture<T> executeWithMetrics(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -124,11 +131,9 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             return executeWithRetry(futureSupplier, operationName, opType);
         }
         return executeWithoutRetry(futureSupplier, operationName, opType);
-
     }
-    /**
-     * Execute operation with exponential backoff retry
-     */
+
+    /** Execute operation with exponential backoff retry */
     private <T> CompletableFuture<T> executeWithRetry(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -138,12 +143,11 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         long initialBackoff = retryConfig.getInitialBackoffMs();
         long maxBackoff = retryConfig.getMaxBackoffMs();
 
-        return executeWithRetryInternal(futureSupplier, operationName, opType, 0, maxAttempts, initialBackoff, maxBackoff);
+        return executeWithRetryInternal(
+                futureSupplier, operationName, opType, 0, maxAttempts, initialBackoff, maxBackoff);
     }
 
-    /**
-     * Internal retry implementation with exponential backoff
-     */
+    /** Internal retry implementation with exponential backoff */
     private <T> CompletableFuture<T> executeWithRetryInternal(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -155,59 +159,79 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
         long startTime = System.currentTimeMillis();
 
-        return futureSupplier.get()
-            .thenApply(result -> {
-                if (metricsCollector != null) {
-                    long latency = System.currentTimeMillis() - startTime;
-                    metricsCollector.recordSuccess(opType, latency);
-                }
-                return result;
-            })
-            .handle((result, throwable) -> {
-                if (throwable == null) {
-                    return CompletableFuture.completedFuture(result);
-                }
+        return futureSupplier
+                .get()
+                .thenApply(
+                        result -> {
+                            if (metricsCollector != null) {
+                                long latency = System.currentTimeMillis() - startTime;
+                                metricsCollector.recordSuccess(opType, latency);
+                            }
+                            return result;
+                        })
+                .handle(
+                        (result, throwable) -> {
+                            if (throwable == null) {
+                                return CompletableFuture.completedFuture(result);
+                            }
 
-                if (metricsCollector != null) {
-                    metricsCollector.recordError(opType, throwable.getClass().getSimpleName());
-                }
+                            if (metricsCollector != null) {
+                                metricsCollector.recordError(
+                                        opType, throwable.getClass().getSimpleName());
+                            }
 
-                if (attempt < maxAttempts && shouldRetry(throwable)) {
-                    int nextAttempt = attempt + 1;
-                    long backoffMs = calculateBackoffMs(nextAttempt, initialBackoff, maxBackoff);
+                            if (attempt < maxAttempts && shouldRetry(throwable)) {
+                                int nextAttempt = attempt + 1;
+                                long backoffMs =
+                                        calculateBackoffMs(nextAttempt, initialBackoff, maxBackoff);
 
-                    if (metricsCollector != null) {
-                        metricsCollector.recordRetry();
-                    }
+                                if (metricsCollector != null) {
+                                    metricsCollector.recordRetry();
+                                }
 
-                    log.warn("Operation failed (attempt {}/{}), retrying in {}ms: {}",
-                        attempt, maxAttempts, backoffMs, operationName, throwable);
+                                log.warn(
+                                        "Operation failed (attempt {}/{}), retrying in {}ms: {}",
+                                        attempt,
+                                        maxAttempts,
+                                        backoffMs,
+                                        operationName,
+                                        throwable);
 
-                    return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(backoffMs, TimeUnit.MILLISECONDS))
-                        .thenCompose(v -> executeWithRetryInternal(
-                            futureSupplier, operationName, opType, nextAttempt, maxAttempts, initialBackoff, maxBackoff
-                        ));
-                }
+                                return CompletableFuture.supplyAsync(
+                                                () -> null,
+                                                CompletableFuture.delayedExecutor(
+                                                        backoffMs, TimeUnit.MILLISECONDS))
+                                        .thenCompose(
+                                                v ->
+                                                        executeWithRetryInternal(
+                                                                futureSupplier,
+                                                                operationName,
+                                                                opType,
+                                                                nextAttempt,
+                                                                maxAttempts,
+                                                                initialBackoff,
+                                                                maxBackoff));
+                            }
 
-                log.error("Operation failed after {} attempts: {}", attempt, operationName, throwable);
-                CompletableFuture<T> failedFuture = new CompletableFuture<>();
-                failedFuture.completeExceptionally(throwable);
-                return failedFuture;
-            })
-            .thenCompose(future -> future);
+                            log.error(
+                                    "Operation failed after {} attempts: {}",
+                                    attempt,
+                                    operationName,
+                                    throwable);
+                            CompletableFuture<T> failedFuture = new CompletableFuture<>();
+                            failedFuture.completeExceptionally(throwable);
+                            return failedFuture;
+                        })
+                .thenCompose(future -> future);
     }
 
-    /**
-     * Calculate exponential backoff delay
-     */
+    /** Calculate exponential backoff delay */
     private long calculateBackoffMs(int attempt, long initialBackoff, long maxBackoff) {
         long backoff = (long) (initialBackoff * Math.pow(2, attempt - 1));
         return Math.min(backoff, maxBackoff);
     }
 
-    /**
-     * Determine if the exception should trigger a retry
-     */
+    /** Determine if the exception should trigger a retry */
     private boolean shouldRetry(Throwable throwable) {
         if (throwable instanceof CompletionException) {
             throwable = throwable.getCause();
@@ -222,16 +246,16 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             message = "";
         }
 
-        return message.contains("UNAVAILABLE") ||
-               message.contains("DEADLINE_EXCEEDED") ||
-               message.contains("CANCELLED") ||
-               message.contains("ABORTED") ||
-               message.contains("INTERNAL") ||
-               message.contains("RESOURCE_EXHAUSTED") ||
-               className.contains("Timeout") ||
-               className.contains("Connection") ||
-               className.contains("Interrupted") ||
-               className.contains("ConnectException");
+        return message.contains("UNAVAILABLE")
+                || message.contains("DEADLINE_EXCEEDED")
+                || message.contains("CANCELLED")
+                || message.contains("ABORTED")
+                || message.contains("INTERNAL")
+                || message.contains("RESOURCE_EXHAUSTED")
+                || className.contains("Timeout")
+                || className.contains("Connection")
+                || className.contains("Interrupted")
+                || className.contains("ConnectException");
     }
 
     private <T> CompletableFuture<T> executeWithoutRetry(
@@ -240,21 +264,25 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             EtcdMetricsCollector.OperationType opType) {
         long startTime = System.currentTimeMillis();
 
-        return futureSupplier.get()
-                .thenApply(result -> {
-                    if (metricsCollector != null) {
-                        long latency = System.currentTimeMillis() - startTime;
-                        metricsCollector.recordSuccess(opType, latency);
-                    }
-                    return result;
-                })
-                .exceptionally(throwable -> {
-                    if (metricsCollector != null) {
-                        metricsCollector.recordError(opType, throwable.getClass().getSimpleName());
-                    }
-                    log.error("Operation failed: {}", operationName, throwable);
-                    throw new CompletionException(throwable);
-                });
+        return futureSupplier
+                .get()
+                .thenApply(
+                        result -> {
+                            if (metricsCollector != null) {
+                                long latency = System.currentTimeMillis() - startTime;
+                                metricsCollector.recordSuccess(opType, latency);
+                            }
+                            return result;
+                        })
+                .exceptionally(
+                        throwable -> {
+                            if (metricsCollector != null) {
+                                metricsCollector.recordError(
+                                        opType, throwable.getClass().getSimpleName());
+                            }
+                            log.error("Operation failed: {}", operationName, throwable);
+                            throw new CompletionException(throwable);
+                        });
     }
 
     private void validateParam(String param, String paramName) {
@@ -274,14 +302,18 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence valueBytes = ByteSequence.from(value, StandardCharsets.UTF_8);
 
         return executeWithMetrics(
-            () -> kvClient.put(keyBytes, valueBytes)
-                .thenApply(putResponse -> {
-                    log.debug("Put success: key={}", key);
-                    return convertToKeyValue(key, value, putResponse.getHeader().getRevision());
-                }),
-            "put: " + key,
-            EtcdMetricsCollector.OperationType.PUT
-        );
+                () ->
+                        kvClient.put(keyBytes, valueBytes)
+                                .thenApply(
+                                        putResponse -> {
+                                            log.debug("Put success: key={}", key);
+                                            return convertToKeyValue(
+                                                    key,
+                                                    value,
+                                                    putResponse.getHeader().getRevision());
+                                        }),
+                "put: " + key,
+                EtcdMetricsCollector.OperationType.PUT);
     }
 
     @Override
@@ -291,19 +323,24 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
         ByteSequence keyBytes = ByteSequence.from(key, StandardCharsets.UTF_8);
         ByteSequence valueBytes = ByteSequence.from(value, StandardCharsets.UTF_8);
-        PutOption putOption = PutOption.builder()
-            .withLeaseId(leaseId)
-            .build();
+        PutOption putOption = PutOption.builder().withLeaseId(leaseId).build();
 
         return executeWithMetrics(
-            () -> kvClient.put(keyBytes, valueBytes, putOption)
-                .thenApply(putResponse -> {
-                    log.debug("Put with lease success: key={}, leaseId={}", key, leaseId);
-                    return convertToKeyValue(key, value, putResponse.getHeader().getRevision());
-                }),
-            "putWithLease: " + key,
-            EtcdMetricsCollector.OperationType.PUT
-        );
+                () ->
+                        kvClient.put(keyBytes, valueBytes, putOption)
+                                .thenApply(
+                                        putResponse -> {
+                                            log.debug(
+                                                    "Put with lease success: key={}, leaseId={}",
+                                                    key,
+                                                    leaseId);
+                                            return convertToKeyValue(
+                                                    key,
+                                                    value,
+                                                    putResponse.getHeader().getRevision());
+                                        }),
+                "putWithLease: " + key,
+                EtcdMetricsCollector.OperationType.PUT);
     }
 
     @Override
@@ -313,18 +350,19 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence keyBytes = ByteSequence.from(key, StandardCharsets.UTF_8);
 
         return executeWithMetrics(
-            () -> kvClient.get(keyBytes)
-                .thenApply(getResponse -> {
-                    List<io.etcd.jetcd.KeyValue> kvs = getResponse.getKvs();
-                    if (kvs.isEmpty()) {
-                        log.debug("Key not found: {}", key);
-                        return null;
-                    }
-                    return convertToKeyValue(kvs.get(0));
-                }),
-            "get: " + key,
-            EtcdMetricsCollector.OperationType.GET
-        );
+                () ->
+                        kvClient.get(keyBytes)
+                                .thenApply(
+                                        getResponse -> {
+                                            List<io.etcd.jetcd.KeyValue> kvs = getResponse.getKvs();
+                                            if (kvs.isEmpty()) {
+                                                log.debug("Key not found: {}", key);
+                                                return null;
+                                            }
+                                            return convertToKeyValue(kvs.get(0));
+                                        }),
+                "get: " + key,
+                EtcdMetricsCollector.OperationType.GET);
     }
 
     @Override
@@ -334,14 +372,15 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence keyBytes = ByteSequence.from(key, StandardCharsets.UTF_8);
 
         return executeWithMetrics(
-            () -> kvClient.delete(keyBytes)
-                .thenApply(deleteResponse -> {
-                    log.debug("Delete success: key={}", key);
-                    return null;
-                }),
-            "delete: " + key,
-            EtcdMetricsCollector.OperationType.DELETE
-        );
+                () ->
+                        kvClient.delete(keyBytes)
+                                .thenApply(
+                                        deleteResponse -> {
+                                            log.debug("Delete success: key={}", key);
+                                            return null;
+                                        }),
+                "delete: " + key,
+                EtcdMetricsCollector.OperationType.DELETE);
     }
 
     @Override
@@ -360,15 +399,15 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         GetOption getOption = GetOption.builder().isPrefix(true).build();
 
         return executeWithMetrics(
-            () -> kvClient.get(prefixBytes, getOption)
-                .thenApply(getResponse ->
-                    getResponse.getKvs().stream()
-                        .map(this::convertToKeyValue)
-                        .collect(Collectors.toList())
-                ),
-            "getPrefix: " + prefix,
-            EtcdMetricsCollector.OperationType.GET
-        );
+                () ->
+                        kvClient.get(prefixBytes, getOption)
+                                .thenApply(
+                                        getResponse ->
+                                                getResponse.getKvs().stream()
+                                                        .map(this::convertToKeyValue)
+                                                        .collect(Collectors.toList())),
+                "getPrefix: " + prefix,
+                EtcdMetricsCollector.OperationType.GET);
     }
 
     @Override
@@ -376,21 +415,23 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         validateParam(prefix, "prefix");
 
         ByteSequence prefixBytes = ByteSequence.from(prefix, StandardCharsets.UTF_8);
-        GetOption getOption = GetOption.builder()
-            .isPrefix(true)
-            .withKeysOnly(true)
-            .build();
+        GetOption getOption = GetOption.builder().isPrefix(true).withKeysOnly(true).build();
 
         return executeWithMetrics(
-            () -> kvClient.get(prefixBytes, getOption)
-                .thenApply(getResponse ->
-                    getResponse.getKvs().stream()
-                        .map(kv -> kv.getKey().toString(StandardCharsets.UTF_8))
-                        .collect(Collectors.toList())
-                ),
-            "getKeysByPrefix: " + prefix,
-            EtcdMetricsCollector.OperationType.GET
-        );
+                () ->
+                        kvClient.get(prefixBytes, getOption)
+                                .thenApply(
+                                        getResponse ->
+                                                getResponse.getKvs().stream()
+                                                        .map(
+                                                                kv ->
+                                                                        kv.getKey()
+                                                                                .toString(
+                                                                                        StandardCharsets
+                                                                                                .UTF_8))
+                                                        .collect(Collectors.toList())),
+                "getKeysByPrefix: " + prefix,
+                EtcdMetricsCollector.OperationType.GET);
     }
 
     @Override
@@ -400,17 +441,19 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence prefixBytes = ByteSequence.from(prefix, StandardCharsets.UTF_8);
 
         return executeWithMetrics(
-            () -> kvClient.delete(prefixBytes, DeleteOption.builder()
-                .isPrefix(true)
-                .build())
-                .thenApply(deleteResponse -> {
-                    long deletedCount = deleteResponse.getDeleted();
-                    log.debug("Delete prefix success: prefix={}, deleted={}", prefix, deletedCount);
-                    return deletedCount;
-                }),
-            "deletePrefix: " + prefix,
-            EtcdMetricsCollector.OperationType.DELETE
-        );
+                () ->
+                        kvClient.delete(prefixBytes, DeleteOption.builder().isPrefix(true).build())
+                                .thenApply(
+                                        deleteResponse -> {
+                                            long deletedCount = deleteResponse.getDeleted();
+                                            log.debug(
+                                                    "Delete prefix success: prefix={}, deleted={}",
+                                                    prefix,
+                                                    deletedCount);
+                                            return deletedCount;
+                                        }),
+                "deletePrefix: " + prefix,
+                EtcdMetricsCollector.OperationType.DELETE);
     }
 
     // ==================== Sequential Node Operations ====================
@@ -420,18 +463,22 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         validateParam(basePath, "basePath");
         validateParam(data, "data");
 
-        String sequence = System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8);
-        String actualPath = basePath.endsWith("/") ? basePath + sequence : basePath + "-" + sequence;
+        String sequence =
+                System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8);
+        String actualPath =
+                basePath.endsWith("/") ? basePath + sequence : basePath + "-" + sequence;
 
         return put(actualPath, data)
-            .thenApply(kv -> {
-                log.info("Created sequential node: {}", actualPath);
-                return actualPath;
-            });
+                .thenApply(
+                        kv -> {
+                            log.info("Created sequential node: {}", actualPath);
+                            return actualPath;
+                        });
     }
 
     @Override
-    public CompletableFuture<String> createEphemeralSequentialNode(String basePath, String data, long ttlSeconds) {
+    public CompletableFuture<String> createEphemeralSequentialNode(
+            String basePath, String data, long ttlSeconds) {
         validateParam(basePath, "basePath");
         validateParam(data, "data");
 
@@ -440,24 +487,36 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         return grantLease(ttlSeconds)
-            .thenCompose(leaseId -> {
-                long leaseIdPrim = leaseId; // Unbox Long to long
-                String sequence = System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 8);
-                String actualPath = basePath.endsWith("/") ? basePath + sequence : basePath + "-" + sequence;
+                .thenCompose(
+                        leaseId -> {
+                            long leaseIdPrim = leaseId; // Unbox Long to long
+                            String sequence =
+                                    System.currentTimeMillis()
+                                            + "-"
+                                            + UUID.randomUUID().toString().substring(0, 8);
+                            String actualPath =
+                                    basePath.endsWith("/")
+                                            ? basePath + sequence
+                                            : basePath + "-" + sequence;
 
-                if (Boolean.TRUE.equals(properties.getAutoRenewalEnabled())) {
-                    return startAutoRenewal(leaseIdPrim)
-                        .thenCompose(taskId -> putWithLease(actualPath, data, leaseIdPrim)
-                            .thenApply(kv -> actualPath)
-                            .exceptionally(ex -> {
-                                stopAutoRenewal(taskId).join();
-                                throw new CompletionException(ex);
-                            }));
-                } else {
-                    return putWithLease(actualPath, data, leaseIdPrim)
-                        .thenApply(kv -> actualPath);
-                }
-            });
+                            if (Boolean.TRUE.equals(properties.getAutoRenewalEnabled())) {
+                                return startAutoRenewal(leaseIdPrim)
+                                        .thenCompose(
+                                                taskId ->
+                                                        putWithLease(actualPath, data, leaseIdPrim)
+                                                                .thenApply(kv -> actualPath)
+                                                                .exceptionally(
+                                                                        ex -> {
+                                                                            stopAutoRenewal(taskId)
+                                                                                    .join();
+                                                                            throw new CompletionException(
+                                                                                    ex);
+                                                                        }));
+                            } else {
+                                return putWithLease(actualPath, data, leaseIdPrim)
+                                        .thenApply(kv -> actualPath);
+                            }
+                        });
     }
 
     // ==================== Lease Management ====================
@@ -469,39 +528,47 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         return executeWithMetrics(
-            () -> leaseClient.grant(ttlSeconds)
-                .thenApply(LeaseGrantResponse::getID)
-                .thenApply(leaseId -> {
-                    activeLeases.incrementAndGet();
-                    log.info("Granted lease: {} with TTL: {}s", leaseId, ttlSeconds);
-                    return leaseId;
-                }),
-            "grantLease: " + ttlSeconds + "s",
-            EtcdMetricsCollector.OperationType.LEASE
-        );
+                () ->
+                        leaseClient
+                                .grant(ttlSeconds)
+                                .thenApply(LeaseGrantResponse::getID)
+                                .thenApply(
+                                        leaseId -> {
+                                            activeLeases.incrementAndGet();
+                                            log.info(
+                                                    "Granted lease: {} with TTL: {}s",
+                                                    leaseId,
+                                                    ttlSeconds);
+                                            return leaseId;
+                                        }),
+                "grantLease: " + ttlSeconds + "s",
+                EtcdMetricsCollector.OperationType.LEASE);
     }
 
     @Override
     public CompletableFuture<Void> revokeLease(long leaseId) {
         return executeWithMetrics(
-            () -> leaseClient.revoke(leaseId)
-                .thenRun(() -> {
-                    activeLeases.decrementAndGet();
-                    log.info("Revoked lease: {}", leaseId);
-                }),
-            "revokeLease: " + leaseId,
-            EtcdMetricsCollector.OperationType.LEASE
-        );
+                () ->
+                        leaseClient
+                                .revoke(leaseId)
+                                .thenRun(
+                                        () -> {
+                                            activeLeases.decrementAndGet();
+                                            log.info("Revoked lease: {}", leaseId);
+                                        }),
+                "revokeLease: " + leaseId,
+                EtcdMetricsCollector.OperationType.LEASE);
     }
 
     @Override
     public CompletableFuture<Void> keepAliveOnce(long leaseId) {
         return executeWithMetrics(
-            () -> leaseClient.keepAliveOnce(leaseId)
-                .thenRun(() -> log.debug("Keep-alive once for lease: {}", leaseId)),
-            "keepAliveOnce: " + leaseId,
-            EtcdMetricsCollector.OperationType.LEASE
-        );
+                () ->
+                        leaseClient
+                                .keepAliveOnce(leaseId)
+                                .thenRun(() -> log.debug("Keep-alive once for lease: {}", leaseId)),
+                "keepAliveOnce: " + leaseId,
+                EtcdMetricsCollector.OperationType.LEASE);
     }
 
     @Override
@@ -509,13 +576,18 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         String taskId = UUID.randomUUID().toString();
         int interval = properties.getAutoRenewalInterval();
 
-        ScheduledFuture<?> future = renewalScheduler.scheduleAtFixedRate(() -> {
-            try {
-                keepAliveOnce(leaseId).join();
-            } catch (Exception e) {
-                log.error("Auto-renewal failed for lease: {}", leaseId, e);
-            }
-        }, interval, interval, TimeUnit.SECONDS);
+        ScheduledFuture<?> future =
+                renewalScheduler.scheduleAtFixedRate(
+                        () -> {
+                            try {
+                                keepAliveOnce(leaseId).join();
+                            } catch (Exception e) {
+                                log.error("Auto-renewal failed for lease: {}", leaseId, e);
+                            }
+                        },
+                        interval,
+                        interval,
+                        TimeUnit.SECONDS);
 
         renewalTasks.put(taskId, future);
         log.info("Started auto-renewal for lease: {} with task ID: {}", leaseId, taskId);
@@ -542,10 +614,16 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         String watchId = UUID.randomUUID().toString();
         ByteSequence keyBytes = ByteSequence.from(key, StandardCharsets.UTF_8);
 
-        watchClient.watch(keyBytes, watchResponse -> watchResponse.getEvents().forEach(event -> {
-            WatchEvent watchEvent = convertToWatchEvent(event);
-            listener.accept(watchEvent);
-        }));
+        watchClient.watch(
+                keyBytes,
+                watchResponse ->
+                        watchResponse
+                                .getEvents()
+                                .forEach(
+                                        event -> {
+                                            WatchEvent watchEvent = convertToWatchEvent(event);
+                                            listener.accept(watchEvent);
+                                        }));
 
         log.info("Created watch for key: {} with ID: {}", key, watchId);
         return CompletableFuture.completedFuture(watchId);
@@ -559,12 +637,17 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         ByteSequence prefixBytes = ByteSequence.from(prefix, StandardCharsets.UTF_8);
         WatchOption watchOption = WatchOption.builder().isPrefix(true).build();
 
-        watchClient.watch(prefixBytes, watchOption, watchResponse ->
-            watchResponse.getEvents().forEach(event -> {
-                WatchEvent watchEvent = convertToWatchEvent(event);
-                listener.accept(watchEvent);
-            })
-        );
+        watchClient.watch(
+                prefixBytes,
+                watchOption,
+                watchResponse ->
+                        watchResponse
+                                .getEvents()
+                                .forEach(
+                                        event -> {
+                                            WatchEvent watchEvent = convertToWatchEvent(event);
+                                            listener.accept(watchEvent);
+                                        }));
 
         log.info("Created watch for prefix: {} with ID: {}", prefix, watchId);
         return CompletableFuture.completedFuture(watchId);
@@ -586,58 +669,63 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
 
         return executeWithMetrics(
-            () -> {
-                try {
-                    // Build transaction using jetcd 0.8+ Txn API
-                    Txn txnOp = kvClient.txn();
+                () -> {
+                    try {
+                        // Build transaction using jetcd 0.8+ Txn API
+                        Txn txnOp = kvClient.txn();
 
-                    // Build conditions (If clause)
-                    Cmp[] cmps = txn.getConditions().stream()
-                        .map(this::buildCompare)
-                        .toArray(Cmp[]::new);
+                        // Build conditions (If clause)
+                        Cmp[] cmps =
+                                txn.getConditions().stream()
+                                        .map(this::buildCompare)
+                                        .toArray(Cmp[]::new);
 
-                    // Build success operations (Then clause)
-                    Op[] successOps = txn.getSuccessOps() != null && !txn.getSuccessOps().isEmpty()
-                        ? txn.getSuccessOps().stream()
-                            .map(this::buildTxnOp)
-                            .toArray(Op[]::new)
-                        : new Op[0];
+                        // Build success operations (Then clause)
+                        Op[] successOps =
+                                txn.getSuccessOps() != null && !txn.getSuccessOps().isEmpty()
+                                        ? txn.getSuccessOps().stream()
+                                                .map(this::buildTxnOp)
+                                                .toArray(Op[]::new)
+                                        : new Op[0];
 
-                    // Build failure operations (Else clause)
-                    Op[] failureOps = txn.getFailureOps() != null && !txn.getFailureOps().isEmpty()
-                        ? txn.getFailureOps().stream()
-                            .map(this::buildTxnOp)
-                            .toArray(Op[]::new)
-                        : new Op[0];
+                        // Build failure operations (Else clause)
+                        Op[] failureOps =
+                                txn.getFailureOps() != null && !txn.getFailureOps().isEmpty()
+                                        ? txn.getFailureOps().stream()
+                                                .map(this::buildTxnOp)
+                                                .toArray(Op[]::new)
+                                        : new Op[0];
 
-                    // Execute transaction atomically
-                    log.debug("Executing transaction with {} conditions, {} success ops, {} failure ops",
-                        cmps.length, successOps.length, failureOps.length);
+                        // Execute transaction atomically
+                        log.debug(
+                                "Executing transaction with {} conditions, {} success ops, {} failure ops",
+                                cmps.length,
+                                successOps.length,
+                                failureOps.length);
 
-                    return txnOp.If(cmps)
-                        .Then(successOps)
-                        .Else(failureOps)
-                        .commit()
-                        .thenApply(response -> {
-                            boolean succeeded = response.isSucceeded();
-                            log.info("Transaction {} - revision: {}",
-                                succeeded ? "succeeded" : "failed",
-                                response.getHeader().getRevision());
-                            return succeeded;
-                        });
-                } catch (Exception e) {
-                    log.error("Failed to build transaction", e);
-                    return CompletableFuture.failedFuture(e);
-                }
-            },
-            "executeTransaction",
-            EtcdMetricsCollector.OperationType.TXN
-        );
+                        return txnOp.If(cmps)
+                                .Then(successOps)
+                                .Else(failureOps)
+                                .commit()
+                                .thenApply(
+                                        response -> {
+                                            boolean succeeded = response.isSucceeded();
+                                            log.info(
+                                                    "Transaction {} - revision: {}",
+                                                    succeeded ? "succeeded" : "failed",
+                                                    response.getHeader().getRevision());
+                                            return succeeded;
+                                        });
+                    } catch (Exception e) {
+                        log.error("Failed to build transaction", e);
+                        return CompletableFuture.failedFuture(e);
+                    }
+                },
+                "executeTransaction",
+                EtcdMetricsCollector.OperationType.TXN);
     }
 
-    /**
-     * Build etcd comparison operation from domain condition
-     */
+    /** Build etcd comparison operation from domain condition */
     private Cmp buildCompare(EtcdTransaction.TxnCondition cond) {
         ByteSequence keyBytes = ByteSequence.from(cond.getKey(), StandardCharsets.UTF_8);
 
@@ -645,27 +733,29 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         switch (cond.getTarget()) {
             case VALUE:
                 if (cond.getCompareValue() == null) {
-                    throw new IllegalArgumentException("compareValue is required for VALUE comparison");
+                    throw new IllegalArgumentException(
+                            "compareValue is required for VALUE comparison");
                 }
-                ByteSequence valueBytes = ByteSequence.from(cond.getCompareValue(), StandardCharsets.UTF_8);
+                ByteSequence valueBytes =
+                        ByteSequence.from(cond.getCompareValue(), StandardCharsets.UTF_8);
                 return convertToCompare(keyBytes, cond.getResult(), valueBytes);
 
             case VERSION:
             case MOD_REVISION:
             case CREATE_REVISION:
                 if (cond.getCompareRevision() == null) {
-                    throw new IllegalArgumentException("compareRevision is required for revision comparison");
+                    throw new IllegalArgumentException(
+                            "compareRevision is required for revision comparison");
                 }
                 return convertToCompare(keyBytes, cond.getResult(), cond.getCompareRevision());
 
             default:
-                throw new IllegalArgumentException("Unsupported compare target: " + cond.getTarget());
+                throw new IllegalArgumentException(
+                        "Unsupported compare target: " + cond.getTarget());
         }
     }
 
-    /**
-     * Convert domain comparison result to jetcd Compare.Op
-     */
+    /** Convert domain comparison result to jetcd Compare.Op */
     private Cmp.Op convertToCompareOp(EtcdTransaction.TxnCondition.CompareResult result) {
         return switch (result) {
             case EQUAL -> Cmp.Op.EQUAL;
@@ -675,25 +765,23 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         };
     }
 
-    /**
-     * Build value-based comparison
-     */
-    private Cmp convertToCompare(ByteSequence key, EtcdTransaction.TxnCondition.CompareResult result, ByteSequence value) {
+    /** Build value-based comparison */
+    private Cmp convertToCompare(
+            ByteSequence key,
+            EtcdTransaction.TxnCondition.CompareResult result,
+            ByteSequence value) {
         Cmp.Op op = convertToCompareOp(result);
-        return new Cmp(key, op,  CmpTarget.value(value));
+        return new Cmp(key, op, CmpTarget.value(value));
     }
 
-    /**
-     * Build revision-based comparison
-     */
-    private Cmp convertToCompare(ByteSequence key, EtcdTransaction.TxnCondition.CompareResult result, long revision) {
+    /** Build revision-based comparison */
+    private Cmp convertToCompare(
+            ByteSequence key, EtcdTransaction.TxnCondition.CompareResult result, long revision) {
         Cmp.Op op = convertToCompareOp(result);
         return new Cmp(key, op, CmpTarget.version(revision));
     }
 
-    /**
-     * Build etcd operation from domain operation
-     */
+    /** Build etcd operation from domain operation */
     private Op buildTxnOp(EtcdTransaction.TxnOperation op) {
         ByteSequence keyBytes = ByteSequence.from(op.getKey(), StandardCharsets.UTF_8);
 
@@ -721,12 +809,12 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     private KeyValue convertToKeyValue(String key, String value, long revision) {
         return KeyValue.builder()
-            .key(key)
-            .value(value)
-            .revision(revision)
-            .modRevision(revision)
-            .version(1L)
-            .build();
+                .key(key)
+                .value(value)
+                .revision(revision)
+                .modRevision(revision)
+                .version(1L)
+                .build();
     }
 
     private KeyValue convertToKeyValue(io.etcd.jetcd.KeyValue kv) {
@@ -734,56 +822,58 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             return null;
         }
         return KeyValue.builder()
-            .key(kv.getKey().toString(StandardCharsets.UTF_8))
-            .value(kv.getValue().toString(StandardCharsets.UTF_8))
-            .revision(kv.getModRevision())
-            .createRevision(kv.getCreateRevision())
-            .modRevision(kv.getModRevision())
-            .version(kv.getVersion())
-            .lease(kv.getLease())
-            .build();
+                .key(kv.getKey().toString(StandardCharsets.UTF_8))
+                .value(kv.getValue().toString(StandardCharsets.UTF_8))
+                .revision(kv.getModRevision())
+                .createRevision(kv.getCreateRevision())
+                .modRevision(kv.getModRevision())
+                .version(kv.getVersion())
+                .lease(kv.getLease())
+                .build();
     }
 
     private WatchEvent convertToWatchEvent(io.etcd.jetcd.watch.WatchEvent event) {
         io.etcd.jetcd.watch.WatchEvent.EventType eventType = event.getEventType();
-        WatchEvent.EventType type = eventType == io.etcd.jetcd.watch.WatchEvent.EventType.PUT
-            ? WatchEvent.EventType.PUT
-            : WatchEvent.EventType.DELETE;
+        WatchEvent.EventType type =
+                eventType == io.etcd.jetcd.watch.WatchEvent.EventType.PUT
+                        ? WatchEvent.EventType.PUT
+                        : WatchEvent.EventType.DELETE;
 
         return WatchEvent.builder()
-            .eventType(type)
-            .key(event.getKeyValue().getKey().toString(StandardCharsets.UTF_8))
-            .value(event.getKeyValue().getValue().toString(StandardCharsets.UTF_8))
-            .revision(event.getKeyValue().getModRevision())
-            .build();
+                .eventType(type)
+                .key(event.getKeyValue().getKey().toString(StandardCharsets.UTF_8))
+                .value(event.getKeyValue().getValue().toString(StandardCharsets.UTF_8))
+                .revision(event.getKeyValue().getModRevision())
+                .build();
     }
 
-
-
-    /**
-     * Start periodic metrics reporting
-     */
+    /** Start periodic metrics reporting */
     private void startMetricsReporting(int intervalSeconds) {
         if (metricsCollector == null || intervalSeconds <= 0) {
             return;
         }
 
-        metricsReportingTask = renewalScheduler.scheduleAtFixedRate(() -> {
-            try {
-                EtcdMetricsCollector.EtcdMetricsSnapshot snapshot = metricsCollector.getMetricsSnapshot();
-                log.info("etcd metrics: {}", snapshot);
-            } catch (Exception e) {
-                log.error("Failed to report metrics", e);
-            }
-        }, intervalSeconds, intervalSeconds, TimeUnit.SECONDS);
+        metricsReportingTask =
+                renewalScheduler.scheduleAtFixedRate(
+                        () -> {
+                            try {
+                                EtcdMetricsCollector.EtcdMetricsSnapshot snapshot =
+                                        metricsCollector.getMetricsSnapshot();
+                                log.info("etcd metrics: {}", snapshot);
+                            } catch (Exception e) {
+                                log.error("Failed to report metrics", e);
+                            }
+                        },
+                        intervalSeconds,
+                        intervalSeconds,
+                        TimeUnit.SECONDS);
 
         log.info("Started metrics reporting with interval: {}s", intervalSeconds);
     }
 
     /**
-     * Build SSLContext for TLS connections
-     * This method creates a basic SSLContext that trusts all certificates.
-     * For production use, you should configure proper certificate validation.
+     * Build SSLContext for TLS connections This method creates a basic SSLContext that trusts all
+     * certificates. For production use, you should configure proper certificate validation.
      */
     private SslContext buildSslContext() {
         try {

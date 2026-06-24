@@ -3,24 +3,21 @@ package io.adana.infinite.system.dto.command;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 更新用户命令
- * <p>
- * CQRS命令端 - 用于更新用户信息
- * </p>
+ *
+ * <p>CQRS命令端 - 用于更新用户信息
  */
 @Data
 @Schema(description = "更新用户命令")
 public class UserUpdateCommand implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "用户ID不能为空")

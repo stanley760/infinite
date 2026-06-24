@@ -12,23 +12,22 @@ import java.util.function.Supplier;
  */
 public class CacheExecutor {
 
-    private static final int DEFAULT_CORE_SIZE = Math.min(4, Runtime.getRuntime().availableProcessors());
+    private static final int DEFAULT_CORE_SIZE =
+            Math.min(4, Runtime.getRuntime().availableProcessors());
 
     private static final int HEAVY_IO_POOL_SIZE = 10;
 
-    protected volatile static ScheduledExecutorService defaultExecutor;
-    protected volatile static ScheduledExecutorService heavyIOExecutor;
-
+    protected static volatile ScheduledExecutorService defaultExecutor;
+    protected static volatile ScheduledExecutorService heavyIOExecutor;
 
     private static final AtomicInteger THREAD_COUNT = new AtomicInteger(0);
 
     static {
-        Runtime.getRuntime().addShutdownHook(new Thread(CacheExecutor::shutdownExecutors, "CacheShutdownHook"));
+        Runtime.getRuntime()
+                .addShutdownHook(new Thread(CacheExecutor::shutdownExecutors, "CacheShutdownHook"));
     }
 
-    /**
-     * 关闭所有执行器
-     */
+    /** 关闭所有执行器 */
     public static void shutdownExecutors() {
         shutdownExecutor(defaultExecutor);
         shutdownExecutor(heavyIOExecutor);
@@ -46,12 +45,16 @@ public class CacheExecutor {
     }
 
     public static ScheduledExecutorService defaultExecutor() {
-        return initExecutorIfNeeded(() -> defaultExecutor, () -> {
-            ThreadFactory tf = createThreadFactory("InfCacheDefaultExecutor", false);
-            ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(DEFAULT_CORE_SIZE, tf);
-            configureExecutor(executor);
-            return executor;
-        }, e -> defaultExecutor = e);
+        return initExecutorIfNeeded(
+                () -> defaultExecutor,
+                () -> {
+                    ThreadFactory tf = createThreadFactory("InfCacheDefaultExecutor", false);
+                    ScheduledThreadPoolExecutor executor =
+                            new ScheduledThreadPoolExecutor(DEFAULT_CORE_SIZE, tf);
+                    configureExecutor(executor);
+                    return executor;
+                },
+                e -> defaultExecutor = e);
     }
 
     /**
@@ -60,13 +63,17 @@ public class CacheExecutor {
      * @return 重IO线程池执行器
      */
     public static ScheduledExecutorService heavyIOExecutor() {
-        return initExecutorIfNeeded(() -> heavyIOExecutor, () -> {
-            ThreadFactory tf = createThreadFactory("InfCacheHeavyIOExecutor", true);
-            ScheduledThreadPoolExecutor executor = new ScheduledThreadPoolExecutor(
-                    HEAVY_IO_POOL_SIZE, tf, new ThreadPoolExecutor.DiscardPolicy());
-            configureExecutor(executor);
-            return executor;
-        }, e -> heavyIOExecutor = e);
+        return initExecutorIfNeeded(
+                () -> heavyIOExecutor,
+                () -> {
+                    ThreadFactory tf = createThreadFactory("InfCacheHeavyIOExecutor", true);
+                    ScheduledThreadPoolExecutor executor =
+                            new ScheduledThreadPoolExecutor(
+                                    HEAVY_IO_POOL_SIZE, tf, new ThreadPoolExecutor.DiscardPolicy());
+                    configureExecutor(executor);
+                    return executor;
+                },
+                e -> heavyIOExecutor = e);
     }
 
     public static void setDefaultExecutor(ScheduledExecutorService executor) {
@@ -78,9 +85,7 @@ public class CacheExecutor {
     }
 
     private static <T extends ScheduledExecutorService> T initExecutorIfNeeded(
-            Supplier<T> currentGetter,
-            Supplier<T> creator,
-            java.util.function.Consumer<T> setter) {
+            Supplier<T> currentGetter, Supplier<T> creator, java.util.function.Consumer<T> setter) {
 
         T current = currentGetter.get();
         if (current != null) {
@@ -99,9 +104,8 @@ public class CacheExecutor {
 
     private static ThreadFactory createThreadFactory(String namePrefix, boolean useCounter) {
         return r -> {
-            String threadName = useCounter ?
-                    namePrefix + THREAD_COUNT.getAndIncrement() :
-                    namePrefix;
+            String threadName =
+                    useCounter ? namePrefix + THREAD_COUNT.getAndIncrement() : namePrefix;
 
             Thread t = new Thread(r, threadName);
             t.setDaemon(true);

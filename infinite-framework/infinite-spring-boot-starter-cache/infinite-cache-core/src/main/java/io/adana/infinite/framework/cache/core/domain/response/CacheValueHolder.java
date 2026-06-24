@@ -1,11 +1,10 @@
 package io.adana.infinite.framework.cache.core.domain.response;
 
+import java.io.Serial;
+import java.io.Serializable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.io.Serial;
-import java.io.Serializable;
 
 /**
  * @author stanley
@@ -17,13 +16,11 @@ import java.io.Serializable;
 @Setter
 @NoArgsConstructor
 public final class CacheValueHolder<V> implements Serializable {
-    @Serial
-    private static final long serialVersionUID = -7973743507831565203L;
+    @Serial private static final long serialVersionUID = -7973743507831565203L;
     // Getter和Setter
     private V value;
     private long expireTime;
     private long accessTime;
-
 
     public CacheValueHolder(V value, long expireAfterWrite) {
         this.value = value;

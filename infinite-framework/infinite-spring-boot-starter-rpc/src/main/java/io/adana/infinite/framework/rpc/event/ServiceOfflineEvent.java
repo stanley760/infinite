@@ -18,5 +18,4 @@ public class ServiceOfflineEvent extends ApplicationEvent {
         super(source);
         this.serviceInfo = serviceInfo;
     }
-
 }

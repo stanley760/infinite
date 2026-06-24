@@ -2,6 +2,8 @@ package io.adana.infinite.framework.nacos.config;
 
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.framework.nacos.enums.EnvironmentEnum;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
@@ -9,22 +11,17 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.core.env.CompositePropertySource;
 import org.springframework.core.env.ConfigurableEnvironment;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * 自动加载 Nacos 共享/扩展配置的监听器。
- * <p>
- * 监听 {@link ApplicationEnvironmentPreparedEvent}，此时所有配置文件
- * （包括 profile-specific 的 application-dev.yml）和 spring.config.import
- * 均已加载完毕，可以正常读取 Nacos 地址等信息。
- * <p>
- * 自动加载 {@link EnvironmentEnum} 中定义的 {@code infinite-common.yml} 和
- * {@code infinite-microservice.yaml}，无需在每个微服务的 spring.config.import 中手动声明。
- * <p>
- * <b>为什么用 ApplicationListener 而不是 EnvironmentPostProcessor</b>：
- * EnvironmentPostProcessor 执行时 application-dev.yml 尚未加载，读不到 Nacos 地址；
- * ApplicationEnvironmentPreparedEvent 在所有配置文件加载后触发，正好满足需求。
+ *
+ * <p>监听 {@link ApplicationEnvironmentPreparedEvent}，此时所有配置文件 （包括 profile-specific 的
+ * application-dev.yml）和 spring.config.import 均已加载完毕，可以正常读取 Nacos 地址等信息。
+ *
+ * <p>自动加载 {@link EnvironmentEnum} 中定义的 {@code infinite-common.yml} 和 {@code
+ * infinite-microservice.yaml}，无需在每个微服务的 spring.config.import 中手动声明。
+ *
+ * <p><b>为什么用 ApplicationListener 而不是 EnvironmentPostProcessor</b>： EnvironmentPostProcessor 执行时
+ * application-dev.yml 尚未加载，读不到 Nacos 地址； ApplicationEnvironmentPreparedEvent 在所有配置文件加载后触发，正好满足需求。
  *
  * @author sakura
  */
@@ -48,26 +45,40 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         String serverAddr = environment.getProperty("spring.cloud.nacos.config.server-addr");
 
         if (StringUtils.isBlank(serverAddr)) {
-            log.warn("[NacosExtraConfig] Nacos server-addr not configured, skip loading extra configs");
+            log.warn(
+                    "[NacosExtraConfig] Nacos server-addr not configured, skip loading extra configs");
             return;
         }
-        String username = environment.getProperty("spring.cloud.nacos.config.username",
-                environment.getProperty("spring.cloud.nacos.username"));
-        String password = environment.getProperty("spring.cloud.nacos.config.password",
-                environment.getProperty("spring.cloud.nacos.password"));
-        String contextPath = environment.getProperty("spring.cloud.nacos.config.context-path",
-                environment.getProperty("spring.cloud.nacos.context-path"));
+        String username =
+                environment.getProperty(
+                        "spring.cloud.nacos.config.username",
+                        environment.getProperty("spring.cloud.nacos.username"));
+        String password =
+                environment.getProperty(
+                        "spring.cloud.nacos.config.password",
+                        environment.getProperty("spring.cloud.nacos.password"));
+        String contextPath =
+                environment.getProperty(
+                        "spring.cloud.nacos.config.context-path",
+                        environment.getProperty("spring.cloud.nacos.context-path"));
         String namespace = environment.getProperty("spring.cloud.nacos.config.namespace");
         String group = environment.getProperty("spring.cloud.nacos.config.group", "DEFAULT_GROUP");
 
-        log.info("[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}, contextPath={}", serverAddr, namespace, username, contextPath);
+        log.info(
+                "[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}, contextPath={}",
+                serverAddr,
+                namespace,
+                username,
+                contextPath);
 
         // 3. 解析环境枚举
         EnvironmentEnum envEnum;
         try {
             envEnum = EnvironmentEnum.valueOf(activeProfile);
         } catch (IllegalArgumentException e) {
-            log.warn("[NacosExtraConfig] Unknown profile '{}', skip loading extra configs", activeProfile);
+            log.warn(
+                    "[NacosExtraConfig] Unknown profile '{}', skip loading extra configs",
+                    activeProfile);
             return;
         }
 
@@ -85,10 +96,13 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         // 5. 加载配置
         NacosExtraConfigLoader loader = new NacosExtraConfigLoader(properties, null);
         try {
-            org.springframework.core.env.CompositePropertySource composite = loader.loadExtraConfigs();
+            org.springframework.core.env.CompositePropertySource composite =
+                    loader.loadExtraConfigs();
             if (composite != null && composite.getPropertySources().iterator().hasNext()) {
                 addPropertySourceToEnvironment(environment, composite);
-                log.info("[NacosExtraConfig] Extra configs added to environment for profile: {}", activeProfile);
+                log.info(
+                        "[NacosExtraConfig] Extra configs added to environment for profile: {}",
+                        activeProfile);
             }
         } catch (Exception e) {
             log.warn("[NacosExtraConfig] Failed to load extra configs: {}", e.getMessage());
@@ -97,15 +111,15 @@ public class NacosExtraConfigEnvironmentPreparedEvent
 
     /**
      * 将额外配置的 PropertySource 添加到 Environment 中合适的位置。
-     * <p>
-     * Spring Boot 2.x bootstrap 上下文中 PropertySource 名称为 "applicationConfig"；
-     * Spring Boot 3.x spring.config.import 机制下名称不同（如 "nacos:dataId"）。
-     * 按优先级从高到低尝试查找锚点，找到后插入其后；全部找不到则兜底添加。
+     *
+     * <p>Spring Boot 2.x bootstrap 上下文中 PropertySource 名称为 "applicationConfig"； Spring Boot 3.x
+     * spring.config.import 机制下名称不同（如 "nacos:dataId"）。 按优先级从高到低尝试查找锚点，找到后插入其后；全部找不到则兜底添加。
      */
-    private void addPropertySourceToEnvironment(ConfigurableEnvironment environment,
-                                                CompositePropertySource composite) {
+    private void addPropertySourceToEnvironment(
+            ConfigurableEnvironment environment, CompositePropertySource composite) {
         // 打印当前所有 PropertySource 名称，便于排查
-        log.info("[NacosExtraConfig] Current PropertySource names: {}",
+        log.info(
+                "[NacosExtraConfig] Current PropertySource names: {}",
                 environment.getPropertySources().stream()
                         .map(org.springframework.core.env.PropertySource::getName)
                         .toList());
@@ -123,9 +137,7 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         log.info("[NacosExtraConfig] Added extra configs at last position (fallback)");
     }
 
-    /**
-     * 生成候选锚点列表：先尝试已知名称，再动态查找 nacos 相关 PropertySource。
-     */
+    /** 生成候选锚点列表：先尝试已知名称，再动态查找 nacos 相关 PropertySource。 */
     private List<String> findAnchors(ConfigurableEnvironment environment) {
         List<String> anchors = new ArrayList<>();
         // 1. Spring Boot 2.x bootstrap 上下文名称

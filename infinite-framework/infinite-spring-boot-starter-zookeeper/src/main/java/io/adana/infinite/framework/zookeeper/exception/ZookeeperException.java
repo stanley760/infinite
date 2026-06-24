@@ -11,21 +11,14 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ZookeeperException implements ResultCode {
-    /**
-     * path not be empty.
-     */
+    /** path not be empty. */
     NODE_PATH_NOT_BE_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "path must not be empty."),
 
-    /**
-     * data not be null
-     */
+    /** data not be null */
     DATA_NOT_BE_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "data must not be null"),
 
-    /**
-     *
-     */
-    ;
-
+/** */
+;
 
     private final int code;
 

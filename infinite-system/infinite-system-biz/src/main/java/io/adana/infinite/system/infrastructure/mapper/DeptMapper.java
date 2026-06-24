@@ -2,15 +2,12 @@ package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.domain.po.DepartmentEntity;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-import java.util.List;
-
-/**
- * 部门 Mapper 接口
- */
+/** 部门 Mapper 接口 */
 @Mapper
 public interface DeptMapper extends BaseMapper<DepartmentEntity> {
 
@@ -29,12 +26,13 @@ public interface DeptMapper extends BaseMapper<DepartmentEntity> {
      * @param deptIds 部门ID列表
      * @return 部门实体列表
      */
-    @Select("<script>" +
-        "SELECT id, dept_name FROM infinite.t_dept WHERE id IN " +
-        "<foreach item='id' collection='deptIds' open='(' separator=',' close=')'>" +
-        "#{id}" +
-        "</foreach>" +
-        " AND del_flag = 0" +
-        "</script>")
+    @Select(
+            "<script>"
+                    + "SELECT id, dept_name FROM infinite.t_dept WHERE id IN "
+                    + "<foreach item='id' collection='deptIds' open='(' separator=',' close=')'>"
+                    + "#{id}"
+                    + "</foreach>"
+                    + " AND del_flag = 0"
+                    + "</script>")
     List<DepartmentEntity> selectDeptNamesByIds(@Param("deptIds") List<Long> deptIds);
 }

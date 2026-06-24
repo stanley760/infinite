@@ -3,7 +3,6 @@ package io.adana.infinite.framework.cache.core.builder;
 import io.adana.infinite.framework.cache.core.manager.BroadcastManager;
 import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.core.support.external.ExternalCacheConfig;
-
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -13,7 +12,8 @@ import java.util.function.Supplier;
  * @date 2025-05-28 15:43
  * @version 1.0
  */
-public class ExternalCacheBuilder<T extends ExternalCacheBuilder<T>> extends AbstractCacheBuilder<T> {
+public class ExternalCacheBuilder<T extends ExternalCacheBuilder<T>>
+        extends AbstractCacheBuilder<T> {
 
     @Override
     @SuppressWarnings("unchecked")

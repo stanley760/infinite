@@ -2,10 +2,9 @@ package io.adana.infinite.framework.id.coordinator;
 
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.KeyValue;
-import lombok.RequiredArgsConstructor;
-
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 
 /**
  * @author sakura
@@ -20,9 +19,11 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
     @Override
     public CoordinatorStat checkExists(String path) throws Exception {
         // Call new async API and block for result
-        KeyValue kv = etcdClient.exists(path)
-                .thenApply(exists -> exists ? etcdClient.get(path).join() : null)
-                .get();
+        KeyValue kv =
+                etcdClient
+                        .exists(path)
+                        .thenApply(exists -> exists ? etcdClient.get(path).join() : null)
+                        .get();
         return new EtcdStat(kv);
     }
 
@@ -49,7 +50,9 @@ public class EtcdCoordinatorAdapter implements CoordinatorApi {
     public byte[] getData(String path) throws Exception {
         // Call new async API and block for result
         KeyValue kv = etcdClient.get(path).get();
-        return kv != null && kv.getValue() != null ? kv.getValue().getBytes(StandardCharsets.UTF_8) : null;
+        return kv != null && kv.getValue() != null
+                ? kv.getValue().getBytes(StandardCharsets.UTF_8)
+                : null;
     }
 
     @Override

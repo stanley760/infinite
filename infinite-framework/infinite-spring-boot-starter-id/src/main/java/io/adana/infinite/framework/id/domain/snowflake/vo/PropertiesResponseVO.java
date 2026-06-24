@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.id.domain.snowflake.vo;
 
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,12 +16,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description ="加载zk配置初始化返回对象")
+@Schema(description = "加载zk配置初始化返回对象")
 public class PropertiesResponseVO {
 
-    @Schema(description ="默认初始化时间戳")
+    @Schema(description = "默认初始化时间戳")
     private Long twepoch;
 
-    @Schema(description ="工作机器id")
+    @Schema(description = "工作机器id")
     private Long workerId;
 }

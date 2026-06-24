@@ -17,11 +17,10 @@
 package io.adana.infinite.framework.nacos.client;
 
 import com.alibaba.cloud.nacos.NacosConfigProperties;
-import lombok.EqualsAndHashCode;
-import org.springframework.core.env.MapPropertySource;
-
 import java.util.Date;
 import java.util.Map;
+import lombok.EqualsAndHashCode;
+import org.springframework.core.env.MapPropertySource;
 
 /**
  * @author xiaojing
@@ -30,49 +29,44 @@ import java.util.Map;
 @EqualsAndHashCode(callSuper = true)
 public class CustomerNacosPropertySource extends MapPropertySource {
 
-	/**
-	 * Nacos Group.
-	 */
-	private final String group;
+    /** Nacos Group. */
+    private final String group;
 
-	/**
-	 * Nacos dataID.
-	 */
-	private final String dataId;
+    /** Nacos dataID. */
+    private final String dataId;
 
-	/**
-	 * timestamp the property get.
-	 */
-	private final Date timestamp;
+    /** timestamp the property get. */
+    private final Date timestamp;
 
-	/**
-	 * Whether to support dynamic refresh for this Property Source.
-	 */
-	private final boolean isRefreshable;
+    /** Whether to support dynamic refresh for this Property Source. */
+    private final boolean isRefreshable;
 
-	CustomerNacosPropertySource(String group, String dataId, Map<String, Object> source,
-								Date timestamp, boolean isRefreshable) {
-		super(String.join(NacosConfigProperties.COMMAS, dataId, group), source);
-		this.group = group;
-		this.dataId = dataId;
-		this.timestamp = timestamp;
-		this.isRefreshable = isRefreshable;
-	}
+    CustomerNacosPropertySource(
+            String group,
+            String dataId,
+            Map<String, Object> source,
+            Date timestamp,
+            boolean isRefreshable) {
+        super(String.join(NacosConfigProperties.COMMAS, dataId, group), source);
+        this.group = group;
+        this.dataId = dataId;
+        this.timestamp = timestamp;
+        this.isRefreshable = isRefreshable;
+    }
 
-	public String getGroup() {
-		return this.group;
-	}
+    public String getGroup() {
+        return this.group;
+    }
 
-	public String getDataId() {
-		return dataId;
-	}
+    public String getDataId() {
+        return dataId;
+    }
 
-	public Date getTimestamp() {
-		return timestamp;
-	}
+    public Date getTimestamp() {
+        return timestamp;
+    }
 
-	public boolean isRefreshable() {
-		return isRefreshable;
-	}
-
+    public boolean isRefreshable() {
+        return isRefreshable;
+    }
 }

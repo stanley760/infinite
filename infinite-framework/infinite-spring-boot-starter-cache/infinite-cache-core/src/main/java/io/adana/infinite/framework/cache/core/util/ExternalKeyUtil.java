@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.core.util;
 
 import io.adana.infinite.framework.cache.core.exception.CacheException;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -18,21 +17,23 @@ import java.util.Date;
  */
 public class ExternalKeyUtil {
 
-    private static final ThreadLocal<SimpleDateFormat> DATE_FORMAT = ThreadLocal.withInitial(() ->
-            new SimpleDateFormat("yyyyMMddHHmmss,SSS"));
+    private static final ThreadLocal<SimpleDateFormat> DATE_FORMAT =
+            ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyyMMddHHmmss,SSS"));
 
-    private static final ObjectPool<ByteArrayOutputStream> BOS_POOL = new ObjectPool<>(
-            Runtime.getRuntime().availableProcessors() * 2, new ObjectPool.ObjectFactory<ByteArrayOutputStream>() {
-        @Override
-        public ByteArrayOutputStream create() {
-            return new ByteArrayOutputStream();
-        }
+    private static final ObjectPool<ByteArrayOutputStream> BOS_POOL =
+            new ObjectPool<>(
+                    Runtime.getRuntime().availableProcessors() * 2,
+                    new ObjectPool.ObjectFactory<ByteArrayOutputStream>() {
+                        @Override
+                        public ByteArrayOutputStream create() {
+                            return new ByteArrayOutputStream();
+                        }
 
-        @Override
-        public void reset(ByteArrayOutputStream obj) {
-            obj.reset();
-        }
-    });
+                        @Override
+                        public void reset(ByteArrayOutputStream obj) {
+                            obj.reset();
+                        }
+                    });
 
     public static byte[] buildKeyAfterConvert(Object newKey, String prefix) throws IOException {
         if (newKey == null) {
@@ -57,7 +58,8 @@ public class ExternalKeyUtil {
         }
 
         if (key instanceof Date) {
-            return (key.getClass().getSimpleName() + DATE_FORMAT.get().format(key)).getBytes(StandardCharsets.UTF_8);
+            return (key.getClass().getSimpleName() + DATE_FORMAT.get().format(key))
+                    .getBytes(StandardCharsets.UTF_8);
         }
 
         if (key instanceof Serializable) {

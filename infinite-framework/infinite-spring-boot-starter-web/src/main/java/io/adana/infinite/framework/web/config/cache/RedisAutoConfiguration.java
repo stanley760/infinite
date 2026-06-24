@@ -18,7 +18,6 @@ import org.springframework.data.redis.serializer.RedisSerializer;
 @AutoConfiguration
 public class RedisAutoConfiguration {
 
-
     public static RedisSerializer<?> buildRedisSerializer() {
         RedisSerializer<Object> json = RedisSerializer.json();
         // 解决 LocalDateTime 的序列化
@@ -27,7 +26,6 @@ public class RedisAutoConfiguration {
         objectMapper.registerModules(new JavaTimeModule());
         return json;
     }
-
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
@@ -51,7 +49,8 @@ public class RedisAutoConfiguration {
      * @return {@link HashOperations}
      */
     @Bean
-    public HashOperations<String, String, Object> hashOperations(RedisTemplate<String, Object> redisTemplate) {
+    public HashOperations<String, String, Object> hashOperations(
+            RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForHash();
     }
 
@@ -62,7 +61,8 @@ public class RedisAutoConfiguration {
      * @return {@link ValueOperations}
      */
     @Bean
-    public ValueOperations<String, Object> valueOperations(RedisTemplate<String, Object> redisTemplate) {
+    public ValueOperations<String, Object> valueOperations(
+            RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForValue();
     }
 
@@ -73,7 +73,8 @@ public class RedisAutoConfiguration {
      * @return {@link ListOperations}
      */
     @Bean
-    public ListOperations<String, Object> listOperations(RedisTemplate<String, Object> redisTemplate) {
+    public ListOperations<String, Object> listOperations(
+            RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForList();
     }
 
@@ -84,7 +85,8 @@ public class RedisAutoConfiguration {
      * @return {@link SetOperations}
      */
     @Bean
-    public SetOperations<String, Object> setOperations(RedisTemplate<String, Object> redisTemplate) {
+    public SetOperations<String, Object> setOperations(
+            RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForSet();
     }
 
@@ -95,8 +97,8 @@ public class RedisAutoConfiguration {
      * @return {@link ZSetOperations}
      */
     @Bean
-    public ZSetOperations<String, Object> zSetOperations(RedisTemplate<String, Object> redisTemplate) {
+    public ZSetOperations<String, Object> zSetOperations(
+            RedisTemplate<String, Object> redisTemplate) {
         return redisTemplate.opsForZSet();
     }
 }
-

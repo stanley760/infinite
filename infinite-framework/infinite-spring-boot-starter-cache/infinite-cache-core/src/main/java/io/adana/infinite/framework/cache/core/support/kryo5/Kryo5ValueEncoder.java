@@ -20,31 +20,34 @@ public class Kryo5ValueEncoder extends AbstractValueEncoder {
 
     private static final int INIT_BUFFER_SIZE = 2048;
 
-    //Default size = 32K
-    static ObjectPool<Kryo5Cache> kryoCacheObjectPool = new ObjectPool<>(16, new ObjectPool.ObjectFactory<>() {
-        @Override
-        public Kryo5Cache create() {
-            return new Kryo5Cache();
-        }
+    // Default size = 32K
+    static ObjectPool<Kryo5Cache> kryoCacheObjectPool =
+            new ObjectPool<>(
+                    16,
+                    new ObjectPool.ObjectFactory<>() {
+                        @Override
+                        public Kryo5Cache create() {
+                            return new Kryo5Cache();
+                        }
 
-        @Override
-        public void reset(Kryo5Cache obj) {
-            obj.getKryo().reset();
-            obj.getOutput().reset();
-        }
-    });
+                        @Override
+                        public void reset(Kryo5Cache obj) {
+                            obj.getKryo().reset();
+                            obj.getOutput().reset();
+                        }
+                    });
 
     @Getter
     public static class Kryo5Cache {
         final Output output;
         final Kryo kryo;
-        public Kryo5Cache(){
+
+        public Kryo5Cache() {
             kryo = new Kryo();
             kryo.setDefaultSerializer(CompatibleFieldSerializer.class);
             kryo.setRegistrationRequired(false);
             output = new Output(INIT_BUFFER_SIZE, -1);
         }
-
     }
 
     public Kryo5ValueEncoder(boolean useIdentityNumber) {
@@ -94,9 +97,7 @@ public class Kryo5ValueEncoder extends AbstractValueEncoder {
         return "Kryo5";
     }
 
-    /**
-     * Kryo编码器上下文实现
-     */
+    /** Kryo编码器上下文实现 */
     private static class Kryo5EncoderContext implements EncoderContext {
         private Kryo5Cache kryoCache;
 

@@ -4,16 +4,13 @@ import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.po.UserRoleEntity;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.mapper.UserRoleMapper;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-/**
- * 用户角色仓储实现
- */
+/** 用户角色仓储实现 */
 @Slf4j
 @Repository
 @RequiredArgsConstructor
@@ -23,8 +20,10 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
 
     @Override
     public void save(UserRole userRole) {
-        log.info("Saving user role association: userId={}, roleId={}",
-            userRole.getUserId(), userRole.getRoleId());
+        log.info(
+                "Saving user role association: userId={}, roleId={}",
+                userRole.getUserId(),
+                userRole.getRoleId());
 
         UserRoleEntity entity = new UserRoleEntity();
         entity.setUserId(userRole.getUserId());
@@ -38,15 +37,17 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     public void saveBatch(List<UserRole> userRoles) {
         log.info("Batch saving user role associations, count: {}", userRoles.size());
 
-        List<UserRoleEntity> entities = userRoles.stream()
-            .map(ur -> {
-                UserRoleEntity entity = new UserRoleEntity();
-                entity.setUserId(ur.getUserId());
-                entity.setRoleId(ur.getRoleId());
-                entity.setCreateTime(ur.getAssignedTime());
-                return entity;
-            })
-            .collect(Collectors.toList());
+        List<UserRoleEntity> entities =
+                userRoles.stream()
+                        .map(
+                                ur -> {
+                                    UserRoleEntity entity = new UserRoleEntity();
+                                    entity.setUserId(ur.getUserId());
+                                    entity.setRoleId(ur.getRoleId());
+                                    entity.setCreateTime(ur.getAssignedTime());
+                                    return entity;
+                                })
+                        .collect(Collectors.toList());
 
         userRoleMapper.insertBatch(entities);
     }

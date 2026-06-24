@@ -1,19 +1,19 @@
 package io.adana.infinite.framework.cache.parser;
 
 import io.adana.infinite.framework.cache.core.support.parser.DefaultKeyConvertorParser;
+import java.util.function.Function;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-
-import java.util.function.Function;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/06/15 23:44
- **/
-public class DefaultSpringKeyConvertorParser extends DefaultKeyConvertorParser implements ApplicationContextAware {
+ */
+public class DefaultSpringKeyConvertorParser extends DefaultKeyConvertorParser
+        implements ApplicationContextAware {
 
     private ApplicationContext applicationContext;
 

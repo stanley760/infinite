@@ -12,19 +12,17 @@ import io.adana.infinite.system.dto.query.UserDetailQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.infrastructure.mapper.DeptMapper;
 import io.adana.infinite.system.infrastructure.mapper.RoleMapper;
+import java.text.MessageFormat;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.text.MessageFormat;
-import java.util.Collections;
-import java.util.List;
-
 /**
  * 用户详情查询处理器
- * <p>
- * CQRS查询端 - 处理用户详情查询
- * </p>
+ *
+ * <p>CQRS查询端 - 处理用户详情查询
  */
 @Slf4j
 @Component
@@ -46,11 +44,18 @@ public class UserDetailQueryHandler {
         log.info("Querying user detail with query: {}", query);
 
         UserId userId = new UserId(query.getUserId());
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ServerException(
-                        MessageFormat.format(UserDomainException.USER_NOT_FOUND_ERROR.getMsg(),query.getUserId()),
-                        UserDomainException.USER_NOT_FOUND_ERROR.getCode()
-                ));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () ->
+                                        new ServerException(
+                                                MessageFormat.format(
+                                                        UserDomainException.USER_NOT_FOUND_ERROR
+                                                                .getMsg(),
+                                                        query.getUserId()),
+                                                UserDomainException.USER_NOT_FOUND_ERROR
+                                                        .getCode()));
 
         // 转换基础信息
         UserDetailResponse response = userResponseConverter.toDetailResponse(user);
@@ -74,9 +79,7 @@ public class UserDetailQueryHandler {
         return handle(new UserDetailQuery(userId));
     }
 
-    /**
-     * 填充部门名称
-     */
+    /** 填充部门名称 */
     private void fillDeptName(UserDetailResponse response, User user) {
         Long deptId = user.getPrimaryDeptId();
         if (deptId != null) {
@@ -85,13 +88,9 @@ public class UserDetailQueryHandler {
         }
     }
 
-    /**
-     * 填充角色名称列表
-     */
+    /** 填充角色名称列表 */
     private void fillRoleNames(UserDetailResponse response, User user) {
-        List<Long> roleIds = user.getRoles().stream()
-            .map(UserRole::getRoleId)
-            .toList();
+        List<Long> roleIds = user.getRoles().stream().map(UserRole::getRoleId).toList();
 
         if (roleIds.isEmpty()) {
             response.setRoleNames(Collections.emptyList());
@@ -99,9 +98,7 @@ public class UserDetailQueryHandler {
         }
 
         List<RoleEntity> roles = roleMapper.selectRoleNamesByIds(roleIds);
-        List<String> roleNames = roles.stream()
-            .map(RoleEntity::getRoleName)
-            .toList();
+        List<String> roleNames = roles.stream().map(RoleEntity::getRoleName).toList();
 
         response.setRoleNames(roleNames);
     }

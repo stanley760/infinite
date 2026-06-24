@@ -32,7 +32,8 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
 
     @Override
     public Object execute(CacheInvokeContext<K, V> context) throws Throwable {
-        CacheExtendAnnotationConfig<K, V> config = context.getCacheInvokeConfig().getCacheExtendAnnotationConfig();
+        CacheExtendAnnotationConfig<K, V> config =
+                context.getCacheInvokeConfig().getCacheExtendAnnotationConfig();
         try (Cache<K, V> cache = cacheResolver.resolveCache(context, config)) {
 
             if (cache == null) {
@@ -46,19 +47,20 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
             }
 
             try {
-                CacheLoader<K, V> loader = new CacheLoader<>() {
-                    @Override
-                    public V load(Object k) throws Throwable {
-                        Object result = invokeOriginal(context);
-                        context.setResult(result);
-                        return (V) result;
-                    }
+                CacheLoader<K, V> loader =
+                        new CacheLoader<>() {
+                            @Override
+                            public V load(Object k) throws Throwable {
+                                Object result = invokeOriginal(context);
+                                context.setResult(result);
+                                return (V) result;
+                            }
 
-                    @Override
-                    public boolean banCacheUpdate() {
-                        return !ExpressionUtil.evaluatePostCondition(context, config);
-                    }
-                };
+                            @Override
+                            public boolean banCacheUpdate() {
+                                return !ExpressionUtil.evaluatePostCondition(context, config);
+                            }
+                        };
                 return cache.computeIfAbsent((K) key, loader);
             } catch (CacheInvokeException e) {
                 throw e.getCause();
@@ -66,7 +68,8 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         }
     }
 
-    private Object loadAndCount(CacheInvokeContext<K, V> context, Cache<K, V> cache, K key) throws Throwable {
+    private Object loadAndCount(CacheInvokeContext<K, V> context, Cache<K, V> cache, K key)
+            throws Throwable {
         long startTime = System.currentTimeMillis();
         Object value = null;
         boolean success = false;
@@ -76,7 +79,8 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
         } finally {
             long duration = System.currentTimeMillis() - startTime;
             CacheResp resp = success ? CacheResp.SUCCESS_WITHOUT_MSG : CacheResp.FAIL_WITHOUT_MSG;
-            CacheEvent<K, V> event = CacheEvent.createPutEvent(cache, duration, key, (V) value, resp);
+            CacheEvent<K, V> event =
+                    CacheEvent.createPutEvent(cache, duration, key, (V) value, resp);
             // 发布事件逻辑
             while (cache instanceof ProxyCache) {
                 cache = ((ProxyCache) cache).getTargetCache();
@@ -95,7 +99,8 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
     @Override
     public boolean supports(CacheInvokeConfig<K, V> config) {
         CacheExtendAnnotationConfig<K, V> cachedConfig = config.getCacheExtendAnnotationConfig();
-        return cachedConfig != null && (cachedConfig.isEnabled() || CacheContextManager.isEnabled());
+        return cachedConfig != null
+                && (cachedConfig.isEnabled() || CacheContextManager.isEnabled());
     }
 
     @Override

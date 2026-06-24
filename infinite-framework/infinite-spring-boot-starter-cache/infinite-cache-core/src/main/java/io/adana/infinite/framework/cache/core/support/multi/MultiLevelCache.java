@@ -5,11 +5,10 @@ import io.adana.infinite.framework.cache.core.domain.response.*;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.support.AbstractCache;
 import io.adana.infinite.framework.cache.core.support.Cache;
-import lombok.Getter;
-
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import lombok.Getter;
 
 /**
  * @author stanley
@@ -17,18 +16,16 @@ import java.util.concurrent.TimeUnit;
  * @date 2025-05-28 15:51
  * @version 1.0
  */
-
 @SuppressWarnings({"rawtypes", "unchecked"})
 public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
 
-    @Getter
-    private final Cache[] caches;
+    @Getter private final Cache[] caches;
 
     private final MultiLevelCacheConfig<K, V> config;
 
     public MultiLevelCache(MultiLevelCacheConfig<K, V> cacheConfig) throws CacheConfigException {
         this.config = cacheConfig;
-        this.caches = cacheConfig.getCaches().toArray(new Cache[]{});
+        this.caches = cacheConfig.getCaches().toArray(new Cache[] {});
         checkCaches();
     }
 
@@ -38,7 +35,8 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
         }
         for (Cache c : caches) {
             if (c.config().getLoader() != null) {
-                throw new CacheConfigException("Loader on sub cache is not allowed, set the loader into MultiLevelCache.");
+                throw new CacheConfigException(
+                        "Loader on sub cache is not allowed, set the loader into MultiLevelCache.");
             }
         }
     }
@@ -59,7 +57,8 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
 
     private CacheValueHolder<V> unwrapHolder(CacheValueHolder<V> h) {
         // if @Cached or @CacheCache change type from REMOTE to BOTH (or from BOTH to REMOTE),
-        // during the dev/publish process, the value type which different application server put into cache server will be different
+        // during the dev/publish process, the value type which different application server put
+        // into cache server will be different
         // (CacheValueHolder<V> and CacheValueHolder<CacheValueHolder<V>>, respectively).
         // So we need correct the problem at here and in CacheGetResult.
         Objects.requireNonNull(h);
@@ -75,7 +74,7 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
         long currentExpire = h.getExpireTime();
         long now = System.currentTimeMillis();
         if (now <= currentExpire) {
-            if(config.isUseExpireOfSubCache()){
+            if (config.isUseExpireOfSubCache()) {
                 operatePutBatch(i, key, h.getValue(), 0, null);
             } else {
                 long restTtl = currentExpire - now;
@@ -100,16 +99,19 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
         }
     }
 
-    private CompletableFuture<DataResp> combine(CompletableFuture<DataResp> future, CacheResp result) {
-        return future.thenCombine(result.future(), (d1, d2) -> {
-            if (d1 == null) {
-                return d2;
-            }
-            if (d1.getResultCode() != d2.getResultCode()) {
-                return new DataResp(CacheRespCode.PART_SUCCESS, null, null);
-            }
-            return d1;
-        });
+    private CompletableFuture<DataResp> combine(
+            CompletableFuture<DataResp> future, CacheResp result) {
+        return future.thenCombine(
+                result.future(),
+                (d1, d2) -> {
+                    if (d1 == null) {
+                        return d2;
+                    }
+                    if (d1.getResultCode() != d2.getResultCode()) {
+                        return new DataResp(CacheRespCode.PART_SUCCESS, null, null);
+                    }
+                    return d1;
+                });
     }
 
     @Override
@@ -123,7 +125,8 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
             Cache<K, CacheValueHolder<V>> c = caches[i];
             MultiGetResp<K, CacheValueHolder<V>> allResult = c.getAllWrapper(restKeys);
             if (allResult.isSuccess() && allResult.getValues() != null) {
-                for (Map.Entry<K, CacheGetResp<CacheValueHolder<V>>> en : allResult.getValues().entrySet()) {
+                for (Map.Entry<K, CacheGetResp<CacheValueHolder<V>>> en :
+                        allResult.getValues().entrySet()) {
                     K key = en.getKey();
                     CacheGetResp result = en.getValue();
                     if (result.isSuccess()) {
@@ -146,7 +149,8 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
         if (config.isUseExpireOfSubCache()) {
             return super.putWrapper(key, value, 0, null);
         } else {
-            return super.putWrapper(key, value, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
+            return super.putWrapper(
+                    key, value, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
         }
     }
 
@@ -155,7 +159,8 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
         if (config.isUseExpireOfSubCache()) {
             return super.putAllWrapper(map, 0, null);
         } else {
-            return super.putAllWrapper(map, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
+            return super.putAllWrapper(
+                    map, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
         }
     }
 
@@ -169,8 +174,10 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        throw new UnsupportedOperationException("operatePutIfAbsent is not supported by MultiLevelCache");
+    protected CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+        throw new UnsupportedOperationException(
+                "operatePutIfAbsent is not supported by MultiLevelCache");
     }
 
     @Override
@@ -184,11 +191,12 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         CompletableFuture<DataResp> future = CompletableFuture.completedFuture(null);
         for (Cache c : caches) {
             CacheResp r;
-            if(timeUnit == null) {
+            if (timeUnit == null) {
                 r = c.putAllWrapper(map);
             } else {
                 r = c.putAllWrapper(map, expireAfterWrite, timeUnit);

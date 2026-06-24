@@ -2,17 +2,16 @@ package io.adana.infinite.framework.cache.aop;
 
 import io.adana.infinite.framework.cache.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.config.ConfigMap;
-import io.adana.infinite.framework.cache.util.CacheConfigUtil;
 import io.adana.infinite.framework.cache.core.util.ClassUtil;
+import io.adana.infinite.framework.cache.util.CacheConfigUtil;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import lombok.Setter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.aop.ClassFilter;
 import org.springframework.aop.support.StaticMethodMatcherPointcut;
 import org.springframework.asm.Type;
-
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 
 /**
  * @author stanley
@@ -24,8 +23,7 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
 
     private static final Logger logger = LoggerFactory.getLogger(CachePointcut.class);
 
-    @Setter
-    private ConfigMap<K, V> configMap;
+    @Setter private ConfigMap<K, V> configMap;
     private final String[] basePackages;
 
     public CachePointcut(String[] basePackages) {
@@ -94,17 +92,23 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
         boolean b = matchesImpl(method, targetClass);
         if (b) {
             if (logger.isDebugEnabled()) {
-                logger.debug("check method match true: method={}, declaringClass={}, targetClass={}",
+                logger.debug(
+                        "check method match true: method={}, declaringClass={}, targetClass={}",
                         method.getName(),
                         ClassUtil.getShortClassName(method.getDeclaringClass().getName()),
-                        targetClass == null ? null : ClassUtil.getShortClassName(targetClass.getName()));
+                        targetClass == null
+                                ? null
+                                : ClassUtil.getShortClassName(targetClass.getName()));
             }
         } else {
             if (logger.isTraceEnabled()) {
-                logger.trace("check method match false: method={}, declaringClass={}, targetClass={}",
+                logger.trace(
+                        "check method match false: method={}, declaringClass={}, targetClass={}",
                         method.getName(),
                         ClassUtil.getShortClassName(method.getDeclaringClass().getName()),
-                        targetClass == null ? null : ClassUtil.getShortClassName(targetClass.getName()));
+                        targetClass == null
+                                ? null
+                                : ClassUtil.getShortClassName(targetClass.getName()));
             }
         }
         return b;
@@ -132,9 +136,12 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
             Class<?>[] paramTypes = method.getParameterTypes();
             parseByTargetClass(cac, targetClass, name, paramTypes);
 
-            if (!cac.isEnableCacheContext() && cac.getCacheExtendAnnotationConfig() == null &&
-                    cac.getInvalidateAnnoConfigs() == null && cac.getUpdateAnnoConfig() == null) {
-                CacheInvokeConfig<K, V> configInstance = CacheInvokeConfig.getNoCacheInvokeConfigInstance();
+            if (!cac.isEnableCacheContext()
+                    && cac.getCacheExtendAnnotationConfig() == null
+                    && cac.getInvalidateAnnoConfigs() == null
+                    && cac.getUpdateAnnoConfig() == null) {
+                CacheInvokeConfig<K, V> configInstance =
+                        CacheInvokeConfig.getNoCacheInvokeConfigInstance();
                 configMap.putByMethodInfo(key, configInstance);
                 return false;
             } else {
@@ -157,7 +164,8 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
         return sb.toString();
     }
 
-    private void parseByTargetClass(CacheInvokeConfig<K, V> cac, Class<?> clazz, String name, Class<?>[] paramTypes) {
+    private void parseByTargetClass(
+            CacheInvokeConfig<K, V> cac, Class<?> clazz, String name, Class<?>[] paramTypes) {
         if (!clazz.isInterface() && clazz.getSuperclass() != null) {
             parseByTargetClass(cac, clazz.getSuperclass(), name, paramTypes);
         }
@@ -196,6 +204,4 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
         }
         return true;
     }
-
-
 }

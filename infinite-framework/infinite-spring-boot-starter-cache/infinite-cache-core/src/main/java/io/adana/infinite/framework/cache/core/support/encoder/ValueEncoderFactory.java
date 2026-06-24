@@ -4,7 +4,6 @@ import io.adana.infinite.framework.cache.core.constant.SerialPolicy;
 import io.adana.infinite.framework.cache.core.support.java.JavaValueEncoder;
 import io.adana.infinite.framework.cache.core.support.kryo.KryoValueEncoder;
 import io.adana.infinite.framework.cache.core.support.kryo5.Kryo5ValueEncoder;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -18,7 +17,8 @@ import java.util.function.Function;
 public class ValueEncoderFactory {
     private static final ValueEncoderFactory INSTANCE = new ValueEncoderFactory();
 
-    private final Map<String, Function<Boolean, AbstractValueEncoder>> encoderCreators = new HashMap<>();
+    private final Map<String, Function<Boolean, AbstractValueEncoder>> encoderCreators =
+            new HashMap<>();
 
     private ValueEncoderFactory() {
         // 注册默认的编码器创建函数
@@ -31,16 +31,12 @@ public class ValueEncoderFactory {
         return INSTANCE;
     }
 
-    /**
-     * 注册编码器创建函数
-     */
+    /** 注册编码器创建函数 */
     public void registerEncoder(String type, Function<Boolean, AbstractValueEncoder> creator) {
         encoderCreators.put(type, creator);
     }
 
-    /**
-     * 创建编码器
-     */
+    /** 创建编码器 */
     public AbstractValueEncoder createEncoder(String type, boolean useIdentityNumber) {
         Function<Boolean, AbstractValueEncoder> creator = encoderCreators.get(type);
         if (creator == null) {
@@ -49,23 +45,17 @@ public class ValueEncoderFactory {
         return creator.apply(useIdentityNumber);
     }
 
-    /**
-     * 获取默认的Java编码器实例
-     */
+    /** 获取默认的Java编码器实例 */
     public JavaValueEncoder getJavaEncoder(boolean useIdentityNumber) {
         return (JavaValueEncoder) createEncoder(SerialPolicy.JAVA, useIdentityNumber);
     }
 
-    /**
-     * 获取默认的Kryo编码器实例
-     */
+    /** 获取默认的Kryo编码器实例 */
     public KryoValueEncoder getKryoEncoder(boolean useIdentityNumber) {
         return (KryoValueEncoder) createEncoder(SerialPolicy.KRYO, useIdentityNumber);
     }
 
-    /**
-     * 获取默认的Kryo5编码器实例
-     */
+    /** 获取默认的Kryo5编码器实例 */
     public Kryo5ValueEncoder getKryo5Encoder(boolean useIdentityNumber) {
         return (Kryo5ValueEncoder) createEncoder(SerialPolicy.KRYO5, useIdentityNumber);
     }

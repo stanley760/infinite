@@ -3,7 +3,6 @@ package io.adana.infinite.framework.cache.core.support.embedded;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
 import io.adana.infinite.framework.cache.core.domain.response.CacheValueHolder;
-
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -28,33 +27,41 @@ public class CaffeineCache<K, V> extends AbstractEmbeddedCache<K, V> {
         builder.maximumSize(config.getLimit());
         final boolean isExpireAfterAccess = config.isExpireAfterAccess();
         final long expireAfterAccess = config.getExpireAfterAccessIn();
-        builder.expireAfter(new Expiry<Object, CacheValueHolder<?>>() {
-            private long getRestTimeInNanos(CacheValueHolder<?> value) {
-                long now = System.currentTimeMillis();
-                long ttl = value.getExpireTime() - now;
-                if(isExpireAfterAccess){
-                    ttl = Math.min(ttl, expireAfterAccess);
-                }
-                return TimeUnit.MILLISECONDS.toNanos(ttl);
-            }
+        builder.expireAfter(
+                new Expiry<Object, CacheValueHolder<?>>() {
+                    private long getRestTimeInNanos(CacheValueHolder<?> value) {
+                        long now = System.currentTimeMillis();
+                        long ttl = value.getExpireTime() - now;
+                        if (isExpireAfterAccess) {
+                            ttl = Math.min(ttl, expireAfterAccess);
+                        }
+                        return TimeUnit.MILLISECONDS.toNanos(ttl);
+                    }
 
-            @Override
-            public long expireAfterCreate(Object key, CacheValueHolder value, long currentTime) {
-                return getRestTimeInNanos(value);
-            }
+                    @Override
+                    public long expireAfterCreate(
+                            Object key, CacheValueHolder value, long currentTime) {
+                        return getRestTimeInNanos(value);
+                    }
 
-            @Override
-            public long expireAfterUpdate(Object key, CacheValueHolder value,
-                                          long currentTime, long currentDuration) {
-                return currentDuration;
-            }
+                    @Override
+                    public long expireAfterUpdate(
+                            Object key,
+                            CacheValueHolder value,
+                            long currentTime,
+                            long currentDuration) {
+                        return currentDuration;
+                    }
 
-            @Override
-            public long expireAfterRead(Object key, CacheValueHolder value,
-                                        long currentTime, long currentDuration) {
-                return getRestTimeInNanos(value);
-            }
-        });
+                    @Override
+                    public long expireAfterRead(
+                            Object key,
+                            CacheValueHolder value,
+                            long currentTime,
+                            long currentDuration) {
+                        return getRestTimeInNanos(value);
+                    }
+                });
 
         cache = builder.build();
     }

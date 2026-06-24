@@ -6,21 +6,14 @@ import lombok.Getter;
  * @author sakura
  * @date 2022-08-24 22:00
  */
-
 @Getter
 public enum ConfigFilePatternEnum {
 
-    /**
-     * properties
-     */
+    /** properties */
     PROPERTIES("properties"),
-    /**
-     * xml
-     */
+    /** xml */
     XML("xml"),
-    /**
-     * json
-     */
+    /** json */
     JSON("json"),
 
     YML("yml"),

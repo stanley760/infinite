@@ -7,6 +7,10 @@ import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.jedis.builder.JedisCacheBuilder;
 import io.adana.infinite.framework.cache.jedis.condition.JedisCondition;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.util.*;
+import java.util.stream.Collectors;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.springframework.beans.PropertyValues;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -17,11 +21,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 import redis.clients.jedis.*;
 import redis.clients.jedis.util.Pool;
-
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * @author stanley
@@ -43,10 +42,10 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
     @Override
     public CacheBuilder<JedisCacheBuilder> initCache(ConfigProperty property, String prefix) {
         Object jedisObj = parsePool(property);
-        boolean readFromSlave = Boolean.parseBoolean(property.getProperty("readFromSlave", "False"));
+        boolean readFromSlave =
+                Boolean.parseBoolean(property.getProperty("readFromSlave", "False"));
 
-        JedisCacheBuilder builder = JedisCacheBuilder.newBuilder()
-                .readFromSlave(readFromSlave);
+        JedisCacheBuilder builder = JedisCacheBuilder.newBuilder().readFromSlave(readFromSlave);
         if (jedisObj instanceof Pool) {
             builder.setJedisPool((Pool<Jedis>) jedisObj);
         } else {
@@ -59,10 +58,10 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
             List<Object> slavesObjects = new ArrayList<>();
             int[] slavesWeights = new int[slaveNames.size()];
             int i = 0;
-            for (String slaveName: slaveNames) {
+            for (String slaveName : slaveNames) {
                 ConfigProperty slaveConfig = slaves.subTree(slaveName + ".");
                 slavesObjects.add(parsePool(slaveConfig));
-                slavesWeights[i] = Integer.parseInt(slaveConfig.getProperty("weight","100"));
+                slavesWeights[i] = Integer.parseInt(slaveConfig.getProperty("weight", "100"));
                 i++;
             }
 
@@ -91,15 +90,22 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
         Map<String, Object> cluster = property.subTree("cluster").getProperties();
         String host = property.getProperty("host", (String) null);
         int port = Integer.parseInt(property.getProperty("port", "0"));
-        int timeout = Integer.parseInt(property.getProperty("timeout", String.valueOf(Protocol.DEFAULT_TIMEOUT)));
-        int connectionTimeout = Integer.parseInt(property.getProperty("connectionTimeout", String.valueOf(timeout)));
-        int soTimeout = Integer.parseInt(property.getProperty("soTimeout", String.valueOf(timeout)));
+        int timeout =
+                Integer.parseInt(
+                        property.getProperty("timeout", String.valueOf(Protocol.DEFAULT_TIMEOUT)));
+        int connectionTimeout =
+                Integer.parseInt(
+                        property.getProperty("connectionTimeout", String.valueOf(timeout)));
+        int soTimeout =
+                Integer.parseInt(property.getProperty("soTimeout", String.valueOf(timeout)));
         String user = property.getProperty("user", (String) null);
         String password = property.getProperty("password", (String) null);
-        int database = Integer.parseInt(property.getProperty("database", String.valueOf(Protocol.DEFAULT_DATABASE)));
+        int database =
+                Integer.parseInt(
+                        property.getProperty(
+                                "database", String.valueOf(Protocol.DEFAULT_DATABASE)));
         String clientName = property.getProperty("clientName", (String) null);
         boolean ssl = Boolean.parseBoolean(property.getProperty("ssl", "false"));
-
 
         String sentinels = property.getProperty("sentinels", (String) null);
 
@@ -109,22 +115,49 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
                 if (port == 0) {
                     throw new IllegalStateException("port is required");
                 }
-                return new JedisPool(poolConfig, host, port, connectionTimeout, soTimeout, user, password,
-                        database, clientName, ssl);
+                return new JedisPool(
+                        poolConfig,
+                        host,
+                        port,
+                        connectionTimeout,
+                        soTimeout,
+                        user,
+                        password,
+                        database,
+                        clientName,
+                        ssl);
             } else {
                 int maxAttempt = Integer.parseInt(property.getProperty("maxAttempt", "5"));
-                Set<HostAndPort> hostAndPortSet = cluster.values().stream()
-                        .map(uri -> uri.toString().split(":"))
-                        .map(hostAndPort -> new HostAndPort(hostAndPort[0], Integer.parseInt(hostAndPort[1])))
-                        .collect(Collectors.toSet());
-                return new JedisCluster(hostAndPortSet, connectionTimeout, soTimeout, maxAttempt, user, password,
-                        clientName, poolConfig, ssl);
+                Set<HostAndPort> hostAndPortSet =
+                        cluster.values().stream()
+                                .map(uri -> uri.toString().split(":"))
+                                .map(
+                                        hostAndPort ->
+                                                new HostAndPort(
+                                                        hostAndPort[0],
+                                                        Integer.parseInt(hostAndPort[1])))
+                                .collect(Collectors.toSet());
+                return new JedisCluster(
+                        hostAndPortSet,
+                        connectionTimeout,
+                        soTimeout,
+                        maxAttempt,
+                        user,
+                        password,
+                        clientName,
+                        poolConfig,
+                        ssl);
             }
         } else {
             String masterName = property.getProperty("masterName", (String) null);
             Objects.requireNonNull(masterName, "masterName is required");
-            int sentinelConnectionTimeout = Integer.parseInt(property.getProperty("sentinelConnectionTimeout", String.valueOf(2000)));
-            int sentinelSoTimeout = Integer.parseInt(property.getProperty("sentinelSoTimeout", String.valueOf(2000)));
+            int sentinelConnectionTimeout =
+                    Integer.parseInt(
+                            property.getProperty(
+                                    "sentinelConnectionTimeout", String.valueOf(2000)));
+            int sentinelSoTimeout =
+                    Integer.parseInt(
+                            property.getProperty("sentinelSoTimeout", String.valueOf(2000)));
             String sentinelUser = property.getProperty("sentinelUser");
             String sentinelPassword = property.getProperty("sentinelPassword");
             String sentinelClientName = property.getProperty("sentinelClientName");
@@ -135,23 +168,40 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
                     sentinelsSet.add(s.trim());
                 }
             }
-            return new JedisSentinelPool(masterName, sentinelsSet, poolConfig, connectionTimeout, soTimeout,
-                    user, password, database, clientName, sentinelConnectionTimeout, sentinelSoTimeout,
-                    sentinelUser, sentinelPassword, sentinelClientName);
+            return new JedisSentinelPool(
+                    masterName,
+                    sentinelsSet,
+                    poolConfig,
+                    connectionTimeout,
+                    soTimeout,
+                    user,
+                    password,
+                    database,
+                    clientName,
+                    sentinelConnectionTimeout,
+                    sentinelSoTimeout,
+                    sentinelUser,
+                    sentinelPassword,
+                    sentinelClientName);
         }
     }
 
     private GenericObjectPoolConfig parsePoolConfig(ConfigProperty property) {
         try {
             // Spring Boot 2.0 removed RelaxedDataBinder class. Binder class not exists in 1.X
-            if (ClassUtils.isPresent("org.springframework.boot.context.properties.bind.Binder",
+            if (ClassUtils.isPresent(
+                    "org.springframework.boot.context.properties.bind.Binder",
                     this.getClass().getClassLoader())) {
                 // Spring Boot 2.0+
                 String prefix = property.subTree("poolConfig").getPrefix().toLowerCase();
 
-                Class<?> binderClass = Class.forName("org.springframework.boot.context.properties.bind.Binder");
-                Class<?> bindableClass = Class.forName("org.springframework.boot.context.properties.bind.Bindable");
-                Class<?> bindResultClass = Class.forName("org.springframework.boot.context.properties.bind.BindResult");
+                Class<?> binderClass =
+                        Class.forName("org.springframework.boot.context.properties.bind.Binder");
+                Class<?> bindableClass =
+                        Class.forName("org.springframework.boot.context.properties.bind.Bindable");
+                Class<?> bindResultClass =
+                        Class.forName(
+                                "org.springframework.boot.context.properties.bind.BindResult");
                 Method getMethodOnBinder = binderClass.getMethod("get", Environment.class);
                 Method getMethodOnBindResult = bindResultClass.getMethod("get");
                 Method bindMethod = binderClass.getMethod("bind", String.class, bindableClass);
@@ -165,8 +215,10 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
                 GenericObjectPoolConfig poolConfig = new GenericObjectPoolConfig();
                 Map<String, Object> props = property.subTree("poolConfig.").getProperties();
 
-                Class<?> relaxedDataBinderClass = Class.forName("org.springframework.boot.bind.RelaxedDataBinder");
-                Class<?> mutablePropertyValuesClass = Class.forName("org.springframework.beans.MutablePropertyValues");
+                Class<?> relaxedDataBinderClass =
+                        Class.forName("org.springframework.boot.bind.RelaxedDataBinder");
+                Class<?> mutablePropertyValuesClass =
+                        Class.forName("org.springframework.beans.MutablePropertyValues");
                 Constructor<?> c1 = relaxedDataBinderClass.getConstructor(Object.class);
                 Constructor<?> c2 = mutablePropertyValuesClass.getConstructor(Map.class);
                 Method bindMethod = relaxedDataBinderClass.getMethod("bind", PropertyValues.class);
@@ -177,6 +229,5 @@ public class JedisCacheAutoConfiguration extends ExternalCacheAutoInitialize<Jed
         } catch (Throwable ex) {
             throw new CacheConfigException("parse poolConfig fail", ex);
         }
-
     }
 }

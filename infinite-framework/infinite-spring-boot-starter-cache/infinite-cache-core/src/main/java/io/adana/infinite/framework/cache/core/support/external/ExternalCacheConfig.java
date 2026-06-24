@@ -3,11 +3,10 @@ package io.adana.infinite.framework.cache.core.support.external;
 import io.adana.infinite.framework.cache.core.CacheConfig;
 import io.adana.infinite.framework.cache.core.support.decoder.DecoderMap;
 import io.adana.infinite.framework.cache.core.support.java.JavaValueEncoder;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.util.function.Function;
 import java.util.function.Supplier;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * @author ywb
@@ -68,6 +67,7 @@ public class ExternalCacheConfig<K, V> extends CacheConfig<K, V> {
             return config;
         }
     }
+
     public static <K, V> Builder<K, V> builder() {
         return new Builder<>();
     }

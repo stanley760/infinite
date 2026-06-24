@@ -4,17 +4,15 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.io.Serializable;
-
 /**
  * 角色权限关联实体类
- * <p>
- * 角色与权限的多对多关联关系
- * </p>
+ *
+ * <p>角色与权限的多对多关联关系
  *
  * @author sakura
  */

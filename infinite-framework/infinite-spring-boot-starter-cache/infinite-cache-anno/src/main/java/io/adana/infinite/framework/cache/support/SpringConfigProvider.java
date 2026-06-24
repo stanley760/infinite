@@ -1,25 +1,24 @@
 package io.adana.infinite.framework.cache.support;
 
-import io.adana.infinite.framework.cache.core.lifecycle.Lifecycle;
-import io.adana.infinite.framework.cache.parser.DefaultSpringEncoderParser;
-import io.adana.infinite.framework.cache.parser.DefaultSpringKeyConvertorParser;
-import io.adana.infinite.framework.cache.core.function.EncoderParser;
-import io.adana.infinite.framework.cache.core.manager.CacheManager;
-import io.adana.infinite.framework.cache.core.metric.StatInfo;
 import io.adana.infinite.framework.cache.context.CacheContext;
 import io.adana.infinite.framework.cache.context.SpringCacheContextFactory;
+import io.adana.infinite.framework.cache.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.core.generate.CacheNameGenerator;
+import io.adana.infinite.framework.cache.core.lifecycle.Lifecycle;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.metric.StatInfo;
 import io.adana.infinite.framework.cache.core.support.parser.KeyConvertorParser;
-import io.adana.infinite.framework.cache.resolver.DefaultCacheResolver;
 import io.adana.infinite.framework.cache.core.template.CacheBuilderTemplate;
+import io.adana.infinite.framework.cache.parser.DefaultSpringEncoderParser;
+import io.adana.infinite.framework.cache.parser.DefaultSpringKeyConvertorParser;
+import io.adana.infinite.framework.cache.resolver.DefaultCacheResolver;
+import java.util.function.Consumer;
 import lombok.Getter;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.function.Consumer;
 
 /**
  * @author stanley
@@ -30,8 +29,7 @@ import java.util.function.Consumer;
 @Configuration
 public class SpringConfigProvider<K, V> implements ApplicationContextAware, Lifecycle {
 
-    @Getter
-    private final ConfigProvider<K, V> delegate;
+    @Getter private final ConfigProvider<K, V> delegate;
     private ApplicationContext applicationContext;
 
     public SpringConfigProvider() {
@@ -49,10 +47,12 @@ public class SpringConfigProvider<K, V> implements ApplicationContextAware, Life
     public void init() {
         // 让解析器感知Spring上下文
         if (delegate.encoderParser instanceof ApplicationContextAware) {
-            ((ApplicationContextAware) delegate.encoderParser).setApplicationContext(applicationContext);
+            ((ApplicationContextAware) delegate.encoderParser)
+                    .setApplicationContext(applicationContext);
         }
         if (delegate.keyConvertorParser instanceof ApplicationContextAware) {
-            ((ApplicationContextAware) delegate.keyConvertorParser).setApplicationContext(applicationContext);
+            ((ApplicationContextAware) delegate.keyConvertorParser)
+                    .setApplicationContext(applicationContext);
         }
         delegate.init();
     }
@@ -95,13 +95,13 @@ public class SpringConfigProvider<K, V> implements ApplicationContextAware, Life
         delegate.setGlobalCacheConfig(globalCacheConfig);
     }
 
-
     public CacheBuilderTemplate<K, V> getCacheBuilderTemplate() {
         return delegate.getCacheBuilderTemplate();
     }
 
     public CacheContext<K, V> newContext(CacheManager<K, V> cacheManager) {
-        return new CacheContext<>(new DefaultCacheResolver<>(cacheManager, delegate),
+        return new CacheContext<>(
+                new DefaultCacheResolver<>(cacheManager, delegate),
                 new SpringCacheContextFactory<>(applicationContext));
     }
 

@@ -16,11 +16,11 @@ public class ConfigSelector extends AdviceModeImportSelector<EnableMethodCache> 
     @Override
     protected String[] selectImports(AdviceMode adviceMode) {
         return switch (adviceMode) {
-            case PROXY -> new String[] {
-                    AutoProxyRegistrar.class.getName(),
-                    CacheProxyConfiguration.class.getName()
-            };
-            case ASPECTJ ->  new String[]{CacheAspectConfiguration.class.getName()};
+            case PROXY ->
+                    new String[] {
+                        AutoProxyRegistrar.class.getName(), CacheProxyConfiguration.class.getName()
+                    };
+            case ASPECTJ -> new String[] {CacheAspectConfiguration.class.getName()};
         };
     }
 }

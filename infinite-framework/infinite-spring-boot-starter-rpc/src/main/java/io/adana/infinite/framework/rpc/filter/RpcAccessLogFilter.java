@@ -7,18 +7,17 @@ import org.apache.dubbo.rpc.*;
 
 /**
  * RPC 访问日志 Filter
- * <p>
- * 记录每次 Dubbo 调用的接口、方法、耗时、结果状态。
- * 通过 {@code infinite.rpc.access-log.enabled=true}（默认开启）控制。
- * </p>
- * <p>
- * 日志格式：{@code [RpcAccess] service.method | side=xxx | elapsed=xxms | success=true}
- * </p>
+ *
+ * <p>记录每次 Dubbo 调用的接口、方法、耗时、结果状态。 通过 {@code infinite.rpc.access-log.enabled=true}（默认开启）控制。
+ *
+ * <p>日志格式：{@code [RpcAccess] service.method | side=xxx | elapsed=xxms | success=true}
  *
  * @author stanley
  */
 @Slf4j
-@Activate(group = {CommonConstants.PROVIDER, CommonConstants.CONSUMER}, order = -8000,
+@Activate(
+        group = {CommonConstants.PROVIDER, CommonConstants.CONSUMER},
+        order = -8000,
         value = "infinite.access.log.enabled")
 public class RpcAccessLogFilter implements Filter, BaseFilter.Listener {
 
@@ -42,11 +41,19 @@ public class RpcAccessLogFilter implements Filter, BaseFilter.Listener {
         boolean hasException = result.hasException();
 
         if (elapsed > SLOW_THRESHOLD_MS) {
-            log.warn("[RpcAccess] {} | side={} | elapsed={}ms | slow=true | success={}",
-                    serviceMethod, side, elapsed, !hasException);
+            log.warn(
+                    "[RpcAccess] {} | side={} | elapsed={}ms | slow=true | success={}",
+                    serviceMethod,
+                    side,
+                    elapsed,
+                    !hasException);
         } else {
-            log.info("[RpcAccess] {} | side={} | elapsed={}ms | success={}",
-                    serviceMethod, side, elapsed, !hasException);
+            log.info(
+                    "[RpcAccess] {} | side={} | elapsed={}ms | success={}",
+                    serviceMethod,
+                    side,
+                    elapsed,
+                    !hasException);
         }
     }
 
@@ -56,8 +63,12 @@ public class RpcAccessLogFilter implements Filter, BaseFilter.Listener {
         String serviceMethod = buildServiceMethod(invocation);
         String side = invoker.getUrl().getParameter(CommonConstants.SIDE_KEY, "unknown");
 
-        log.error("[RpcAccess] {} | side={} | elapsed={}ms | error={}",
-                serviceMethod, side, elapsed, t.getMessage());
+        log.error(
+                "[RpcAccess] {} | side={} | elapsed={}ms | error={}",
+                serviceMethod,
+                side,
+                elapsed,
+                t.getMessage());
     }
 
     private long computeElapsed(Invocation invocation) {

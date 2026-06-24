@@ -7,5 +7,7 @@ package io.adana.infinite.framework.cache.support.expression;
  * @version 1.0
  */
 enum EL {
-    BUILD_IN, MVEL, SPRING_EL
+    BUILD_IN,
+    MVEL,
+    SPRING_EL
 }

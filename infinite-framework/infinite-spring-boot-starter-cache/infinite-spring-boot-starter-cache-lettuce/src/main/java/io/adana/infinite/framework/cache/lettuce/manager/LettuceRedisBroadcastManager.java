@@ -15,18 +15,17 @@ import io.lettuce.core.api.async.BaseRedisAsyncCommands;
 import io.lettuce.core.pubsub.RedisPubSubAdapter;
 import io.lettuce.core.pubsub.RedisPubSubListener;
 import io.lettuce.core.pubsub.api.async.RedisPubSubAsyncCommands;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.locks.ReentrantLock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2026/01/05 16:02
- **/
+ */
 @SuppressWarnings("unchecked")
 public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
     private final Logger log = LoggerFactory.getLogger(this.getClass().getName());
@@ -39,7 +38,9 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
     private volatile boolean subscribeThreadStarted;
     private volatile RedisPubSubAdapter<byte[], byte[]> redisPubSubAdapter;
     private final ReentrantLock reentrantLock = new ReentrantLock();
-    public LettuceRedisBroadcastManager(CacheManager<K, V> cacheManager, LettuceRedisCacheConfig<K, V> config) {
+
+    public LettuceRedisBroadcastManager(
+            CacheManager<K, V> cacheManager, LettuceRedisCacheConfig<K, V> config) {
         super(cacheManager);
         checkConfig(config);
         if (config.getPubSubConnection() == null) {
@@ -49,7 +50,9 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
         this.channel = config.getBroadcastChannel().getBytes(StandardCharsets.UTF_8);
         this.connectionManager = config.getManager();
         this.connectionManager.init(config.getRedisClient(), config.getConnection());
-        this.asyncCommands = (BaseRedisAsyncCommands<K, V>) connectionManager.asyncCommands(config.getRedisClient());
+        this.asyncCommands =
+                (BaseRedisAsyncCommands<K, V>)
+                        connectionManager.asyncCommands(config.getRedisClient());
     }
 
     @Override
@@ -57,15 +60,22 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
         try {
             byte[] value = config.getValueEncoder().apply(cacheMessage);
             RedisFuture<Long> future = asyncCommands.publish((K) channel, (V) value);
-            return new CacheResp(future.handle((rt, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() ->
-                            SquashedLogger.getLogger(log).error("cache publish error", ex));
-                    return new DataResp(ex);
-                } else {
-                    return new DataResp(CacheRespCode.SUCCESS, null, null);
-                }
-            }));
+            return new CacheResp(
+                    future.handle(
+                            (rt, ex) -> {
+                                if (ex != null) {
+                                    CacheExecutor.defaultExecutor()
+                                            .execute(
+                                                    () ->
+                                                            SquashedLogger.getLogger(log)
+                                                                    .error(
+                                                                            "cache publish error",
+                                                                            ex));
+                                    return new DataResp(ex);
+                                } else {
+                                    return new DataResp(CacheRespCode.SUCCESS, null, null);
+                                }
+                            }));
         } catch (Exception ex) {
             SquashedLogger.getLogger(log).error("jetcache publish error", ex);
             return new CacheResp(ex);
@@ -79,24 +89,31 @@ public class LettuceRedisBroadcastManager<K, V> extends BroadcastManager<K, V> {
             if (subscribeThreadStarted) {
                 throw new IllegalStateException("startSubscribe has invoked");
             }
-            this.redisPubSubAdapter = new RedisPubSubAdapter<>() {
-                @Override
-                public void message(byte[] channel, byte[] message) {
-                    CacheExecutor.defaultExecutor().execute(() -> processNotification(message, config.getValueDecoder()));
-                }
-            };
-            config.getPubSubConnection().addListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
+            this.redisPubSubAdapter =
+                    new RedisPubSubAdapter<>() {
+                        @Override
+                        public void message(byte[] channel, byte[] message) {
+                            CacheExecutor.defaultExecutor()
+                                    .execute(
+                                            () ->
+                                                    processNotification(
+                                                            message, config.getValueDecoder()));
+                        }
+                    };
+            config.getPubSubConnection()
+                    .addListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
             RedisPubSubAsyncCommands<K, V> asyncCommands = config.getPubSubConnection().async();
-            asyncCommands.subscribe((K)channel);
+            asyncCommands.subscribe((K) channel);
             this.subscribeThreadStarted = true;
-        }finally {
+        } finally {
             reentrantLock.unlock();
         }
     }
 
     @Override
     public void close() throws Exception {
-        config.getPubSubConnection().removeListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
+        config.getPubSubConnection()
+                .removeListener((RedisPubSubListener<K, V>) this.redisPubSubAdapter);
         config.getPubSubConnection().close();
     }
 }

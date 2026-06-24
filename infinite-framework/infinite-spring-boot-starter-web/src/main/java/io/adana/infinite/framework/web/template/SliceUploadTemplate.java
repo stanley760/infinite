@@ -1,23 +1,22 @@
 package io.adana.infinite.framework.web.template;
 
-import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.utils.DateUtil;
+import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.service.strategy.StrategyBizHandleService;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
 import io.adana.infinite.framework.web.utils.SpringContextUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 
 /**
  * @author ywb
@@ -26,7 +25,8 @@ import java.util.Map;
  * @version 1.0
  */
 @Slf4j
-public abstract class SliceUploadTemplate implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {
+public abstract class SliceUploadTemplate
+        implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {
 
     public abstract boolean upload(FileUploadRequestDTO param);
 
@@ -76,7 +76,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
     /**
      * 检查并修改文件上传进度
      *
-     * @param param         文件上传请求参数
+     * @param param 文件上传请求参数
      * @param uploadDirPath 上传目录路径
      * @return 是否上传完成
      */
@@ -88,18 +88,18 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         RandomAccessFile accessConfFile = null;
         try {
             accessConfFile = new RandomAccessFile(confFile, "rw");
-            //把该分段标记为 true 表示完成
+            // 把该分段标记为 true 表示完成
             log.info("set part {} complete", param.getChunk());
-            //创建conf文件文件长度为总分片数，每上传一个分块即向conf文件中写入一个127，那么没上传的位置就是默认0,已上传的就是Byte.MAX_VALUE 127
+            // 创建conf文件文件长度为总分片数，每上传一个分块即向conf文件中写入一个127，那么没上传的位置就是默认0,已上传的就是Byte.MAX_VALUE 127
             accessConfFile.setLength(param.getChunks());
             accessConfFile.seek(param.getChunk());
             accessConfFile.write(Byte.MAX_VALUE);
 
-            //completeList 检查是否全部完成,如果数组里是否全部都是127(全部分片都成功上传)
+            // completeList 检查是否全部完成,如果数组里是否全部都是127(全部分片都成功上传)
             byte[] completeList = FileUtils.readFileToByteArray(confFile);
             isComplete = Byte.MAX_VALUE;
             for (int i = 0; i < completeList.length && isComplete == Byte.MAX_VALUE; i++) {
-                //与运算, 如果有部分没有完成则 isComplete 不是 Byte.MAX_VALUE
+                // 与运算, 如果有部分没有完成则 isComplete 不是 Byte.MAX_VALUE
                 isComplete = (byte) (isComplete & completeList[i]);
                 log.info("check part {} complete?:{}", i, completeList[i]);
             }
@@ -112,13 +112,15 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         return setUploadProgress2Redis(param, uploadDirPath, fileName, confFile, isComplete);
     }
 
-    /**
-     * 把上传进度信息存进redis
-     */
+    /** 把上传进度信息存进redis */
     @SuppressWarnings("unchecked")
-    private boolean setUploadProgress2Redis(FileUploadRequestDTO param, String uploadDirPath,
-                                            String fileName, File confFile, byte isComplete) {
-        //todo 考虑改用infinite-spring-boot-starter-cache
+    private boolean setUploadProgress2Redis(
+            FileUploadRequestDTO param,
+            String uploadDirPath,
+            String fileName,
+            File confFile,
+            byte isComplete) {
+        // todo 考虑改用infinite-spring-boot-starter-cache
         RedisCache<String, String, String> redisCache = SpringContextUtil.getBean(RedisCache.class);
         if (isComplete == Byte.MAX_VALUE) {
             redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "true");
@@ -129,7 +131,8 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         } else {
             if (!redisCache.hHasKey(FileConstant.FILE_UPLOAD_STATUS, param.getMd5())) {
                 redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "false");
-                redisCache.set(FileConstant.FILE_MD5_KEY + param.getMd5(),
+                redisCache.set(
+                        FileConstant.FILE_MD5_KEY + param.getMd5(),
                         uploadDirPath + SymbolConstant.SYMBOL_FORWARDSLASH + fileName + ".conf");
             }
 
@@ -137,9 +140,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         }
     }
 
-    /**
-     * 保存文件操作
-     */
+    /** 保存文件操作 */
     public FileUploadDTO saveAndFileUploadDTO(String fileName, File tmpFile) {
 
         FileUploadDTO fileUploadDTO = null;
@@ -157,15 +158,14 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         return fileUploadDTO;
     }
 
-
     /**
      * 文件重命名
      *
-     * @param toBeRenamed   将要修改名字的文件
+     * @param toBeRenamed 将要修改名字的文件
      * @param toFileNewName 新的名字
      */
     private FileUploadDTO renameFile(File toBeRenamed, String toFileNewName) {
-        //检查要重命名的文件是否存在，是否是文件
+        // 检查要重命名的文件是否存在，是否是文件
         FileUploadDTO fileUploadDTO = new FileUploadDTO();
         if (!toBeRenamed.exists() || toBeRenamed.isDirectory()) {
             log.info("File does not exist: {}", toBeRenamed.getName());
@@ -176,7 +176,7 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
         String p = toBeRenamed.getParent();
         String filePath = p + SymbolConstant.SYMBOL_FORWARDSLASH + toFileNewName;
         File newFile = new File(filePath);
-        //修改文件名
+        // 修改文件名
         boolean uploadFlag = toBeRenamed.renameTo(newFile);
 
         fileUploadDTO.setCurrentTime(DateUtil.getCurrentTimeStamp());
@@ -188,5 +188,4 @@ public abstract class SliceUploadTemplate implements StrategyBizHandleService<Fi
 
         return fileUploadDTO;
     }
-
 }

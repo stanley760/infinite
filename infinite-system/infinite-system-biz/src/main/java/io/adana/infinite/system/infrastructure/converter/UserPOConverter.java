@@ -7,17 +7,16 @@ import io.adana.infinite.system.domain.model.valueobject.*;
 import io.adana.infinite.system.domain.po.UserEntity;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
-import org.springframework.stereotype.Component;
-
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 /**
  * 用户PO转换器
- * <p>
- * 负责领域模型（User聚合根）与持久化对象（UserEntity）之间的转换
- * </p>
+ *
+ * <p>负责领域模型（User聚合根）与持久化对象（UserEntity）之间的转换
+ *
  * @author stanley
  */
 @Component
@@ -56,9 +55,8 @@ public class UserPOConverter {
 
         // 角色ID列表
         if (user.getRoles() != null && !user.getRoles().isEmpty()) {
-            entity.setRoleIds(user.getRoles().stream()
-                .map(UserRole::getRoleId)
-                .collect(Collectors.toList()));
+            entity.setRoleIds(
+                    user.getRoles().stream().map(UserRole::getRoleId).collect(Collectors.toList()));
         }
 
         // 部门ID
@@ -88,8 +86,15 @@ public class UserPOConverter {
         UserStatusEnum status = UserStatusEnum.fromCode(entity.getStatus());
 
         // 创建用户聚合根
-        User user = User.create(userId, entity.getUserNo(), username, password,
-            nickName, entity.getCreatorId() != null ? 0L : null, entity.getCreatorName());
+        User user =
+                User.create(
+                        userId,
+                        entity.getUserNo(),
+                        username,
+                        password,
+                        nickName,
+                        entity.getCreatorId() != null ? 0L : null,
+                        entity.getCreatorName());
 
         // 设置其他属性
         user.setGender(GenderEnum.fromCode(entity.getGender()));
@@ -107,9 +112,10 @@ public class UserPOConverter {
 
         // 恢复角色关联
         if (entity.getRoleIds() != null && !entity.getRoleIds().isEmpty()) {
-            Set<UserRole> roles = entity.getRoleIds().stream()
-                .map(roleId -> new UserRole(entity.getId(), roleId))
-                .collect(Collectors.toSet());
+            Set<UserRole> roles =
+                    entity.getRoleIds().stream()
+                            .map(roleId -> new UserRole(entity.getId(), roleId))
+                            .collect(Collectors.toSet());
             user.setRoles(roles);
         } else {
             user.setRoles(new HashSet<>());

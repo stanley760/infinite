@@ -1,18 +1,13 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
 import io.adana.infinite.system.domain.service.PasswordEncryptionService;
-import lombok.Getter;
-
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 密码值对象
- * <p>
- * 密码安全规则：
- * - 使用BCrypt加密存储
- * - 最少6位字符
- * - 加密后的哈希值不可逆
- * </p>
+ *
+ * <p>密码安全规则： - 使用BCrypt加密存储 - 最少6位字符 - 加密后的哈希值不可逆
  */
 @Getter
 public class Password {
@@ -22,11 +17,10 @@ public class Password {
 
     /**
      * 创建新密码（加密）
-     * <p>
-     * 用于用户创建或修改密码时，将明文密码加密存储
-     * </p>
      *
-     * @param plainPassword       明文密码
+     * <p>用于用户创建或修改密码时，将明文密码加密存储
+     *
+     * @param plainPassword 明文密码
      * @param encryptionService 密码加密服务
      */
     public Password(String plainPassword, PasswordEncryptionService encryptionService) {
@@ -42,9 +36,8 @@ public class Password {
 
     /**
      * 从数据库加载已加密的密码
-     * <p>
-     * 用于从数据库恢复用户密码时使用，不进行加密操作
-     * </p>
+     *
+     * <p>用于从数据库恢复用户密码时使用，不进行加密操作
      *
      * @param hashedValue 已加密的密码哈希值
      */
@@ -59,7 +52,7 @@ public class Password {
     /**
      * 验证密码是否匹配
      *
-     * @param plainPassword       明文密码
+     * @param plainPassword 明文密码
      * @param encryptionService 密码加密服务
      * @return 是否匹配
      */
@@ -70,11 +63,12 @@ public class Password {
     /**
      * 修改密码
      *
-     * @param newPassword         新密码
+     * @param newPassword 新密码
      * @param encryptionService 密码加密服务
      * @return 新的密码值对象
      */
-    public Password changePassword(String newPassword, PasswordEncryptionService encryptionService) {
+    public Password changePassword(
+            String newPassword, PasswordEncryptionService encryptionService) {
         return new Password(newPassword, encryptionService);
     }
 

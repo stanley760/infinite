@@ -1,23 +1,19 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
-import lombok.Getter;
-
 import java.util.Objects;
 import java.util.regex.Pattern;
+import lombok.Getter;
 
 /**
  * 邮箱值对象
- * <p>
- * 邮箱验证规则：
- * - 符合RFC 5322标准格式
- * - 可为空（可选字段）
- * </p>
+ *
+ * <p>邮箱验证规则： - 符合RFC 5322标准格式 - 可为空（可选字段）
  */
 @Getter
 public class Email {
 
     private static final Pattern EMAIL_PATTERN =
-        Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+            Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final String value;
 

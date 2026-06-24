@@ -20,18 +20,21 @@ public class KryoValueEncoder extends AbstractValueEncoder {
     private static final int INIT_BUFFER_SIZE = 2048;
 
     // 对象池统一管理
-    static final ObjectPool<KryoCache> kryoCacheObjectPool = new ObjectPool<>(16, new ObjectPool.ObjectFactory<KryoCache>() {
-        @Override
-        public KryoCache create() {
-            return new KryoCache();
-        }
+    static final ObjectPool<KryoCache> kryoCacheObjectPool =
+            new ObjectPool<>(
+                    16,
+                    new ObjectPool.ObjectFactory<KryoCache>() {
+                        @Override
+                        public KryoCache create() {
+                            return new KryoCache();
+                        }
 
-        @Override
-        public void reset(KryoCache obj) {
-            obj.getKryo().reset();
-            obj.getOutput().clear();
-        }
-    });
+                        @Override
+                        public void reset(KryoCache obj) {
+                            obj.getKryo().reset();
+                            obj.getOutput().clear();
+                        }
+                    });
 
     @Getter
     public static class KryoCache {
@@ -44,7 +47,6 @@ public class KryoValueEncoder extends AbstractValueEncoder {
             byte[] buffer = new byte[INIT_BUFFER_SIZE];
             output = new Output(buffer, -1);
         }
-
     }
 
     public KryoValueEncoder(boolean useIdentityNumber) {
@@ -94,9 +96,7 @@ public class KryoValueEncoder extends AbstractValueEncoder {
         return "Kryo";
     }
 
-    /**
-     * Kryo编码器上下文实现
-     */
+    /** Kryo编码器上下文实现 */
     private static class KryoEncoderContext implements EncoderContext {
         private KryoCache kryoCache;
 

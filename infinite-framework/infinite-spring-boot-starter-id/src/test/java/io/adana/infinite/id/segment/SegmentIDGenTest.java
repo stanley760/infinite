@@ -1,9 +1,18 @@
 package io.adana.infinite.id.segment;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import io.adana.infinite.framework.id.domain.segment.SegmentAlloc;
 import io.adana.infinite.framework.id.exception.SegmentOverflowException;
 import io.adana.infinite.framework.id.repository.SegmentRepository;
 import io.adana.infinite.framework.id.segment.SegmentIDGen;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,40 +21,19 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.stubbing.Answer;
 
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-
 /**
  * SegmentIDGen 单元测试
- * <p>
- * 测试内容包括：
- * 1. ID 生成的唯一性
- * 2. ID 生成的递增性
- * 3. 高并发场景下的正确性
- * 4. 批量生成 ID 的正确性
- * 5. 双 buffer 切换机制
- * 6. 号段溢出异常处理
- * </p>
+ *
+ * <p>测试内容包括： 1. ID 生成的唯一性 2. ID 生成的递增性 3. 高并发场景下的正确性 4. 批量生成 ID 的正确性 5. 双 buffer 切换机制 6. 号段溢出异常处理
  */
 @DisplayName("SegmentIDGen Test")
 class SegmentIDGenTest {
 
-    @Mock
-    private SegmentRepository segmentRepository;
+    @Mock private SegmentRepository segmentRepository;
 
     private SegmentIDGen segmentIDGen;
 
-    /**
-     * 模拟数据库中每个 key 的 max_id 自增计数器
-     * key -> AtomicLong
-     */
+    /** 模拟数据库中每个 key 的 max_id 自增计数器 key -> AtomicLong */
     private final Map<String, AtomicLong> dbCounters = new ConcurrentHashMap<>();
 
     private AutoCloseable mocks;
@@ -56,18 +44,22 @@ class SegmentIDGenTest {
         dbCounters.clear();
 
         // Mock allocateSegment：模拟数据库 UPDATE max_id = max_id + step 的行为
-        when(segmentRepository.allocateSegment(anyString(), anyInt())).thenAnswer((Answer<SegmentAlloc>) invocation -> {
-            String key = invocation.getArgument(0);
-            int step = invocation.getArgument(1);
-            AtomicLong counter = dbCounters.computeIfAbsent(key, k -> new AtomicLong(0));
-            long maxId = counter.addAndGet(step);
-            return SegmentAlloc.builder()
-                    .key(key)
-                    .maxId(maxId)
-                    .step(step)
-                    .updateTime(System.currentTimeMillis())
-                    .build();
-        });
+        when(segmentRepository.allocateSegment(anyString(), anyInt()))
+                .thenAnswer(
+                        (Answer<SegmentAlloc>)
+                                invocation -> {
+                                    String key = invocation.getArgument(0);
+                                    int step = invocation.getArgument(1);
+                                    AtomicLong counter =
+                                            dbCounters.computeIfAbsent(key, k -> new AtomicLong(0));
+                                    long maxId = counter.addAndGet(step);
+                                    return SegmentAlloc.builder()
+                                            .key(key)
+                                            .maxId(maxId)
+                                            .step(step)
+                                            .updateTime(System.currentTimeMillis())
+                                            .build();
+                                });
 
         segmentIDGen = new SegmentIDGen(segmentRepository);
     }
@@ -109,7 +101,9 @@ class SegmentIDGenTest {
         long prevId = -1;
         for (int i = 0; i < 100; i++) {
             long id = segmentIDGen.getNextId("test_monotonicity");
-            assertTrue(id > prevId, "ID should be monotonically increasing: prev=" + prevId + ", curr=" + id);
+            assertTrue(
+                    id > prevId,
+                    "ID should be monotonically increasing: prev=" + prevId + ", curr=" + id);
             prevId = id;
         }
     }
@@ -130,26 +124,31 @@ class SegmentIDGenTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
+            executor.submit(
+                    () -> {
                         try {
-                            long id = segmentIDGen.getNextId("key_concurrent");
-                            Boolean existing = idMap.putIfAbsent(id, Boolean.TRUE);
-                            if (existing != null) {
-                                failCount.incrementAndGet();
+                            for (int j = 0; j < idsPerThread; j++) {
+                                try {
+                                    long id = segmentIDGen.getNextId("key_concurrent");
+                                    Boolean existing = idMap.putIfAbsent(id, Boolean.TRUE);
+                                    if (existing != null) {
+                                        failCount.incrementAndGet();
+                                    }
+                                } catch (Exception e) {
+                                    errorCount.incrementAndGet();
+                                    System.err.println(
+                                            "Thread error: "
+                                                    + e.getClass().getSimpleName()
+                                                    + " - "
+                                                    + e.getMessage());
+                                    throw e; // re-throw to exit the loop
+                                }
                             }
-                        } catch (Exception e) {
-                            errorCount.incrementAndGet();
-                            System.err.println("Thread error: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-                            throw e; // re-throw to exit the loop
+                            successCount.incrementAndGet();
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                    successCount.incrementAndGet();
-                } finally {
-                    latch.countDown();
-                }
-            });
+                    });
         }
 
         boolean completed = latch.await(30, TimeUnit.SECONDS);
@@ -157,8 +156,13 @@ class SegmentIDGenTest {
         assertTrue(completed, "All threads should complete within timeout");
 
         if (errorCount.get() > 0) {
-            fail("Errors occurred during concurrent ID generation: errorCount=" + errorCount.get()
-                    + ", successCount=" + successCount.get() + ", idMap.size=" + idMap.size());
+            fail(
+                    "Errors occurred during concurrent ID generation: errorCount="
+                            + errorCount.get()
+                            + ", successCount="
+                            + successCount.get()
+                            + ", idMap.size="
+                            + idMap.size());
         }
 
         assertEquals(threadCount, successCount.get(), "All threads should complete successfully");
@@ -178,16 +182,17 @@ class SegmentIDGenTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        long id = segmentIDGen.getNextId("key_monotonicity");
-                        idMap.put(id, Boolean.TRUE);
-                    }
-                } finally {
-                    latch.countDown();
-                }
-            });
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                long id = segmentIDGen.getNextId("key_monotonicity");
+                                idMap.put(id, Boolean.TRUE);
+                            }
+                        } finally {
+                            latch.countDown();
+                        }
+                    });
         }
 
         boolean completed = latch.await(30, TimeUnit.SECONDS);
@@ -209,8 +214,12 @@ class SegmentIDGenTest {
         }
 
         // 由于并发，极端情况下可能有极少量乱序，但不应超过 1%
-        assertTrue(violations < ids.size() * 0.01,
-                "Monotonicity violations should be less than 1%: violations=" + violations + ", total=" + ids.size());
+        assertTrue(
+                violations < ids.size() * 0.01,
+                "Monotonicity violations should be less than 1%: violations="
+                        + violations
+                        + ", total="
+                        + ids.size());
     }
 
     @Test
@@ -225,24 +234,28 @@ class SegmentIDGenTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < batchSize; j++) {
-                        long id = segmentIDGen.getNextId("key_batch");
-                        Boolean existing = idMap.putIfAbsent(id, Boolean.TRUE);
-                        assertNull(existing, "Duplicate ID detected: " + id);
-                    }
-                } finally {
-                    latch.countDown();
-                }
-            });
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < batchSize; j++) {
+                                long id = segmentIDGen.getNextId("key_batch");
+                                Boolean existing = idMap.putIfAbsent(id, Boolean.TRUE);
+                                assertNull(existing, "Duplicate ID detected: " + id);
+                            }
+                        } finally {
+                            latch.countDown();
+                        }
+                    });
         }
 
         boolean completed = latch.await(30, TimeUnit.SECONDS);
         executor.shutdown();
         assertTrue(completed, "All threads should complete within timeout");
 
-        assertEquals(threadCount * batchSize, idMap.size(), "Total unique IDs should match expected count");
+        assertEquals(
+                threadCount * batchSize,
+                idMap.size(),
+                "Total unique IDs should match expected count");
     }
 
     @Test
@@ -253,27 +266,31 @@ class SegmentIDGenTest {
 
         CountDownLatch latch = new CountDownLatch(2);
 
-        Thread t1 = new Thread(() -> {
-            try {
-                for (int i = 0; i < 100; i++) {
-                    long id = segmentIDGen.getNextId("key_alpha");
-                    idSet1.add(id);
-                }
-            } finally {
-                latch.countDown();
-            }
-        });
+        Thread t1 =
+                new Thread(
+                        () -> {
+                            try {
+                                for (int i = 0; i < 100; i++) {
+                                    long id = segmentIDGen.getNextId("key_alpha");
+                                    idSet1.add(id);
+                                }
+                            } finally {
+                                latch.countDown();
+                            }
+                        });
 
-        Thread t2 = new Thread(() -> {
-            try {
-                for (int i = 0; i < 100; i++) {
-                    long id = segmentIDGen.getNextId("key_beta");
-                    idSet2.add(id);
-                }
-            } finally {
-                latch.countDown();
-            }
-        });
+        Thread t2 =
+                new Thread(
+                        () -> {
+                            try {
+                                for (int i = 0; i < 100; i++) {
+                                    long id = segmentIDGen.getNextId("key_beta");
+                                    idSet2.add(id);
+                                }
+                            } finally {
+                                latch.countDown();
+                            }
+                        });
 
         t1.start();
         t2.start();
@@ -291,10 +308,14 @@ class SegmentIDGenTest {
 
         // 验证各自号段内 ID 递增
         for (int i = 1; i < list1.size(); i++) {
-            assertTrue(list1.get(i) > list1.get(i - 1), "key_alpha IDs should be monotonically increasing");
+            assertTrue(
+                    list1.get(i) > list1.get(i - 1),
+                    "key_alpha IDs should be monotonically increasing");
         }
         for (int i = 1; i < list2.size(); i++) {
-            assertTrue(list2.get(i) > list2.get(i - 1), "key_beta IDs should be monotonically increasing");
+            assertTrue(
+                    list2.get(i) > list2.get(i - 1),
+                    "key_beta IDs should be monotonically increasing");
         }
     }
 
@@ -329,28 +350,34 @@ class SegmentIDGenTest {
         SegmentIDGen overflowGen = new SegmentIDGen(segmentRepository);
         AtomicLong callCount = new AtomicLong(0);
 
-        when(segmentRepository.allocateSegment(anyString(), anyInt())).thenAnswer((Answer<SegmentAlloc>) invocation -> {
-            long count = callCount.incrementAndGet();
-            if (count > 1) {
-                // 第 2 次及以后模拟数据库故障，next segment 无法就绪
-                throw new RuntimeException("Database unavailable");
-            }
-            String key = invocation.getArgument(0);
-            int step = invocation.getArgument(1);
-            return SegmentAlloc.builder()
-                    .key(key)
-                    .maxId((long) step)
-                    .step(step)
-                    .updateTime(System.currentTimeMillis())
-                    .build();
-        });
+        when(segmentRepository.allocateSegment(anyString(), anyInt()))
+                .thenAnswer(
+                        (Answer<SegmentAlloc>)
+                                invocation -> {
+                                    long count = callCount.incrementAndGet();
+                                    if (count > 1) {
+                                        // 第 2 次及以后模拟数据库故障，next segment 无法就绪
+                                        throw new RuntimeException("Database unavailable");
+                                    }
+                                    String key = invocation.getArgument(0);
+                                    int step = invocation.getArgument(1);
+                                    return SegmentAlloc.builder()
+                                            .key(key)
+                                            .maxId((long) step)
+                                            .step(step)
+                                            .updateTime(System.currentTimeMillis())
+                                            .build();
+                                });
 
         // 生成 ID 直到号段耗尽（step=1000，所以需要 >1000 个 ID）
-        assertThrows(SegmentOverflowException.class, () -> {
-            for (int i = 0; i < 2000; i++) {
-                overflowGen.getNextId("key_overflow");
-            }
-        }, "Should throw SegmentOverflowException when segment is exhausted and next is not ready");
+        assertThrows(
+                SegmentOverflowException.class,
+                () -> {
+                    for (int i = 0; i < 2000; i++) {
+                        overflowGen.getNextId("key_overflow");
+                    }
+                },
+                "Should throw SegmentOverflowException when segment is exhausted and next is not ready");
 
         overflowGen.shutdown();
     }
@@ -371,17 +398,18 @@ class SegmentIDGenTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        long id = segmentIDGen.getNextId("key_highpressure");
-                        idMap.putIfAbsent(id, Boolean.TRUE);
-                    }
-                    successCount.incrementAndGet();
-                } finally {
-                    latch.countDown();
-                }
-            });
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                long id = segmentIDGen.getNextId("key_highpressure");
+                                idMap.putIfAbsent(id, Boolean.TRUE);
+                            }
+                            successCount.incrementAndGet();
+                        } finally {
+                            latch.countDown();
+                        }
+                    });
         }
 
         boolean completed = latch.await(60, TimeUnit.SECONDS);
@@ -404,6 +432,8 @@ class SegmentIDGenTest {
         System.out.println("  Throughput: " + throughput + " IDs/sec");
 
         // 验证吞吐量满足基本要求（应该远高于每秒 10 万）
-        assertTrue(throughput > 100000, "Throughput should exceed 100,000 IDs/sec, actual: " + throughput);
+        assertTrue(
+                throughput > 100000,
+                "Throughput should exceed 100,000 IDs/sec, actual: " + throughput);
     }
 }

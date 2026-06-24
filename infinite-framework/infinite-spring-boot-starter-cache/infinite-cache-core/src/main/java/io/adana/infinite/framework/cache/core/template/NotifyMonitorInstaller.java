@@ -9,7 +9,6 @@ import io.adana.infinite.framework.cache.core.monitor.CacheNotifyMonitor;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-
 import java.util.function.Function;
 
 /**
@@ -27,7 +26,8 @@ public class NotifyMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V>
     }
 
     @Override
-    public void addMonitors(CacheManager<K, V> cacheManager, Cache<K, V> cache, QuickJavaConfig quickConfig) {
+    public void addMonitors(
+            CacheManager<K, V> cacheManager, Cache<K, V> cache, QuickJavaConfig quickConfig) {
         if (quickConfig.getSyncLocal() == null || !quickConfig.getSyncLocal()) {
             return;
         }
@@ -35,8 +35,10 @@ public class NotifyMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V>
             return;
         }
         String group = quickConfig.getGroupName();
-        final ExternalCacheBuilder<?> cacheBuilder = (ExternalCacheBuilder<?>) remoteBuilderTemplate.apply(group);
-        if (cacheBuilder == null || !cacheBuilder.supportBroadcast()
+        final ExternalCacheBuilder<?> cacheBuilder =
+                (ExternalCacheBuilder<?>) remoteBuilderTemplate.apply(group);
+        if (cacheBuilder == null
+                || !cacheBuilder.supportBroadcast()
                 || cacheBuilder.getConfig().getBroadcastChannel() == null) {
             return;
         }
@@ -49,7 +51,8 @@ public class NotifyMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V>
             }
         }
 
-        CacheMonitor<K, V> monitor = new CacheNotifyMonitor<>(cacheManager, group, quickConfig.getName());
+        CacheMonitor<K, V> monitor =
+                new CacheNotifyMonitor<>(cacheManager, group, quickConfig.getName());
         cache.config().getMonitors().add(monitor);
     }
 }

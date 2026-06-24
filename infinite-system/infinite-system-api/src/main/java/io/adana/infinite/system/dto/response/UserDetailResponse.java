@@ -1,21 +1,19 @@
 package io.adana.infinite.system.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
-import java.util.List;
-
 /**
  * 用户详情响应对象
- * <p>
- * 用于返回用户详细信息，包含更多字段
- * </p>
+ *
+ * <p>用于返回用户详细信息，包含更多字段
  */
 @Data
 @Builder
@@ -24,8 +22,7 @@ import java.util.List;
 @Schema(description = "用户详情响应对象")
 public class UserDetailResponse implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户ID")
     private Long userId;

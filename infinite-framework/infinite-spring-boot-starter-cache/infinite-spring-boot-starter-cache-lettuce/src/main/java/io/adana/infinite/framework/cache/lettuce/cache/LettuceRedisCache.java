@@ -18,14 +18,13 @@ import io.lettuce.core.api.sync.RedisStringCommands;
 import io.lettuce.core.cluster.api.async.RedisClusterAsyncCommands;
 import io.lettuce.core.cluster.api.reactive.RedisClusterReactiveCommands;
 import io.lettuce.core.cluster.api.sync.RedisClusterCommands;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -69,12 +68,16 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
         redisClient = config.getRedisClient();
         connectionManager = (LettuceRedisConnectionManager) config.getConnection();
         connectionManager.init(redisClient, config.getConnection());
-        stringCommands = (RedisStringCommands<byte[], byte[]>) connectionManager.commands(redisClient);
-        stringAsyncCommands = (RedisStringAsyncCommands<byte[], byte[]>) connectionManager.asyncCommands(redisClient);
-        scriptingAsyncCommands = (RedisScriptingAsyncCommands<byte[], byte[]>) connectionManager.asyncCommands(redisClient);
+        stringCommands =
+                (RedisStringCommands<byte[], byte[]>) connectionManager.commands(redisClient);
+        stringAsyncCommands =
+                (RedisStringAsyncCommands<byte[], byte[]>)
+                        connectionManager.asyncCommands(redisClient);
+        scriptingAsyncCommands =
+                (RedisScriptingAsyncCommands<byte[], byte[]>)
+                        connectionManager.asyncCommands(redisClient);
         keyAsyncCommands = (RedisKeyAsyncCommands<byte[], byte[]>) stringAsyncCommands;
     }
-
 
     @Override
     public <T> T unwrap(Class<T> clazz) {
@@ -112,19 +115,24 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
                 }
             }
 
-
             // 执行 Lua 脚本
-            // eval 方法签名: RedisFuture<T> eval(String script, ScriptOutputType type, K[] keys, V... values)
+            // eval 方法签名: RedisFuture<T> eval(String script, ScriptOutputType type, K[] keys, V...
+            // values)
             // 对于 byte[] 类型: eval(script, type, byte[][] keys, byte[]... values)
-            byte[][] keys = new byte[][] { keyBytes };
+            byte[][] keys = new byte[][] {keyBytes};
             byte[][] values = params.toArray(new byte[0][]);
-            RedisFuture<Object> future = scriptingAsyncCommands.eval(script, ScriptOutputType.INTEGER, keys, values);
+            RedisFuture<Object> future =
+                    scriptingAsyncCommands.eval(script, ScriptOutputType.INTEGER, keys, values);
 
             // 同步等待结果
             return future.get();
 
         } catch (Exception e) {
-            log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
+            log.error(
+                    "[evalLuaScript] Failed to execute Lua script. Key={}, error={}",
+                    key,
+                    e.getMessage(),
+                    e);
             return null;
         }
     }
@@ -144,28 +152,40 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
         try {
             byte[] newKey = buildKey(key);
             RedisFuture<byte[]> future = stringAsyncCommands.get(newKey);
-            CacheGetResp<V> result = new CacheGetResp<>(future.handleAsync((valueBytes, ex) -> {
-                if (ex != null) {
-                    log.error("GET key: {} , error:", key, ex);
-                    return new DataResp(ex);
-                } else {
-                    try {
-                        if (valueBytes != null) {
-                            CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply(valueBytes);
-                            if (System.currentTimeMillis() >= holder.getExpireTime()) {
-                                return new DataResp(CacheRespCode.EXPIRED, null, null);
-                            } else {
-                                return new DataResp(CacheRespCode.SUCCESS, null, holder);
-                            }
-                        } else {
-                            return new DataResp(CacheRespCode.NOT_EXISTS, null, null);
-                        }
-                    } catch (Exception exception) {
-                        log.error("GET key: {} , error:", key, exception);
-                        return new DataResp(exception);
-                    }
-                }
-            }, CacheExecutor.defaultExecutor()));
+            CacheGetResp<V> result =
+                    new CacheGetResp<>(
+                            future.handleAsync(
+                                    (valueBytes, ex) -> {
+                                        if (ex != null) {
+                                            log.error("GET key: {} , error:", key, ex);
+                                            return new DataResp(ex);
+                                        } else {
+                                            try {
+                                                if (valueBytes != null) {
+                                                    CacheValueHolder<V> holder =
+                                                            (CacheValueHolder<V>)
+                                                                    valueDecoder.apply(valueBytes);
+                                                    if (System.currentTimeMillis()
+                                                            >= holder.getExpireTime()) {
+                                                        return new DataResp(
+                                                                CacheRespCode.EXPIRED, null, null);
+                                                    } else {
+                                                        return new DataResp(
+                                                                CacheRespCode.SUCCESS,
+                                                                null,
+                                                                holder);
+                                                    }
+                                                } else {
+                                                    return new DataResp(
+                                                            CacheRespCode.NOT_EXISTS, null, null);
+                                                }
+                                            } catch (Exception exception) {
+                                                log.error("GET key: {} , error:", key, exception);
+                                                return new DataResp(exception);
+                                            }
+                                        }
+                                    },
+                                    CacheExecutor.defaultExecutor()));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -184,35 +204,59 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
             if (newKeys.length == 0) {
                 return new MultiGetResp<>(CacheRespCode.SUCCESS, null, resultMap);
             }
-            RedisFuture<List<KeyValue<byte[],byte[]>>> mgetResults = stringAsyncCommands.mget(newKeys);
-            MultiGetResp<K, V> result = new MultiGetResp<>(mgetResults.handleAsync((list, ex) -> {
-                if (ex != null) {
-                    log.error("GET_ALL key:{}, error:", "keys(" + keys.size() + ")", ex);
-                    return new DataResp(ex);
-                } else {
-                    try {
-                        for (int i = 0; i < list.size(); i++) {
-                            KeyValue kv = list.get(i);
-                            K key = keyList.get(i);
-                            if (kv != null && kv.hasValue()) {
-                                CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply((byte[]) kv.getValue());
-                                if (System.currentTimeMillis() >= holder.getExpireTime()) {
-                                    resultMap.put(key, CacheGetResp.expired());
-                                } else {
-                                    CacheGetResp<V> r = new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
-                                    resultMap.put(key, r);
-                                }
-                            } else {
-                                resultMap.put(key, CacheGetResp.notExists());
-                            }
-                        }
-                        return new DataResp(CacheRespCode.SUCCESS, null, resultMap);
-                    } catch (Exception exception) {
-                        log.error("GET_ALL key:{}, error:", "keys(" + keys.size() + ")", exception);
-                        return new DataResp(exception);
-                    }
-                }
-            }, CacheExecutor.defaultExecutor()));
+            RedisFuture<List<KeyValue<byte[], byte[]>>> mgetResults =
+                    stringAsyncCommands.mget(newKeys);
+            MultiGetResp<K, V> result =
+                    new MultiGetResp<>(
+                            mgetResults.handleAsync(
+                                    (list, ex) -> {
+                                        if (ex != null) {
+                                            log.error(
+                                                    "GET_ALL key:{}, error:",
+                                                    "keys(" + keys.size() + ")",
+                                                    ex);
+                                            return new DataResp(ex);
+                                        } else {
+                                            try {
+                                                for (int i = 0; i < list.size(); i++) {
+                                                    KeyValue kv = list.get(i);
+                                                    K key = keyList.get(i);
+                                                    if (kv != null && kv.hasValue()) {
+                                                        CacheValueHolder<V> holder =
+                                                                (CacheValueHolder<V>)
+                                                                        valueDecoder.apply(
+                                                                                (byte[])
+                                                                                        kv
+                                                                                                .getValue());
+                                                        if (System.currentTimeMillis()
+                                                                >= holder.getExpireTime()) {
+                                                            resultMap.put(
+                                                                    key, CacheGetResp.expired());
+                                                        } else {
+                                                            CacheGetResp<V> r =
+                                                                    new CacheGetResp<>(
+                                                                            CacheRespCode.SUCCESS,
+                                                                            null,
+                                                                            holder);
+                                                            resultMap.put(key, r);
+                                                        }
+                                                    } else {
+                                                        resultMap.put(
+                                                                key, CacheGetResp.notExists());
+                                                    }
+                                                }
+                                                return new DataResp(
+                                                        CacheRespCode.SUCCESS, null, resultMap);
+                                            } catch (Exception exception) {
+                                                log.error(
+                                                        "GET_ALL key:{}, error:",
+                                                        "keys(" + keys.size() + ")",
+                                                        exception);
+                                                return new DataResp(exception);
+                                            }
+                                        }
+                                    },
+                                    CacheExecutor.defaultExecutor()));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -224,21 +268,36 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
     @Override
     protected CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
         try {
-            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
             byte[] newKey = buildKey(key);
-            RedisFuture<String> future = stringAsyncCommands.psetex(newKey, timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
-            CacheResp result = new CacheResp(future.handle((rt, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() -> log.error("PUT the key:{}, error:", key, ex));
-                    return new DataResp(ex);
-                } else {
-                    if ("OK".equals(rt)) {
-                        return new DataResp(CacheRespCode.SUCCESS, null, null);
-                    } else {
-                        return new DataResp(CacheRespCode.FAIL, rt, null);
-                    }
-                }
-            }));
+            RedisFuture<String> future =
+                    stringAsyncCommands.psetex(
+                            newKey,
+                            timeUnit.toMillis(expireAfterWrite),
+                            valueEncoder.apply(holder));
+            CacheResp result =
+                    new CacheResp(
+                            future.handle(
+                                    (rt, ex) -> {
+                                        if (ex != null) {
+                                            CacheExecutor.defaultExecutor()
+                                                    .execute(
+                                                            () ->
+                                                                    log.error(
+                                                                            "PUT the key:{}, error:",
+                                                                            key,
+                                                                            ex));
+                                            return new DataResp(ex);
+                                        } else {
+                                            if ("OK".equals(rt)) {
+                                                return new DataResp(
+                                                        CacheRespCode.SUCCESS, null, null);
+                                            } else {
+                                                return new DataResp(CacheRespCode.FAIL, rt, null);
+                                            }
+                                        }
+                                    }));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -248,27 +307,43 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
         try {
-            CacheValueHolder<V> holder = new CacheValueHolder(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder(value, timeUnit.toMillis(expireAfterWrite));
             byte[] newKey = buildKey(key);
-            RedisFuture<String> future = stringAsyncCommands.set(newKey, valueEncoder.apply(holder),
-                    SetArgs.Builder.nx().px(timeUnit.toMillis(expireAfterWrite)));
+            RedisFuture<String> future =
+                    stringAsyncCommands.set(
+                            newKey,
+                            valueEncoder.apply(holder),
+                            SetArgs.Builder.nx().px(timeUnit.toMillis(expireAfterWrite)));
 
-            CacheResp result = new CacheResp(future.handle((rt, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() -> log.error("PUT_IF_ABSENT key : {} , error: ", key, ex));
-                    return new DataResp(ex);
-                } else {
-                    if ("OK".equals(rt)) {
-                        return new DataResp(CacheRespCode.SUCCESS, null, null);
-                    } else if (rt == null) {
-                        return new DataResp(CacheRespCode.EXISTS, null, null);
-                    } else {
-                        return new DataResp(CacheRespCode.FAIL, rt , null);
-                    }
-                }
-            }));
+            CacheResp result =
+                    new CacheResp(
+                            future.handle(
+                                    (rt, ex) -> {
+                                        if (ex != null) {
+                                            CacheExecutor.defaultExecutor()
+                                                    .execute(
+                                                            () ->
+                                                                    log.error(
+                                                                            "PUT_IF_ABSENT key : {} , error: ",
+                                                                            key,
+                                                                            ex));
+                                            return new DataResp(ex);
+                                        } else {
+                                            if ("OK".equals(rt)) {
+                                                return new DataResp(
+                                                        CacheRespCode.SUCCESS, null, null);
+                                            } else if (rt == null) {
+                                                return new DataResp(
+                                                        CacheRespCode.EXISTS, null, null);
+                                            } else {
+                                                return new DataResp(CacheRespCode.FAIL, rt, null);
+                                            }
+                                        }
+                                    }));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -278,28 +353,51 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         try {
             CompletionStage<Integer> future = CompletableFuture.completedFuture(0);
             for (Map.Entry<? extends K, ? extends V> en : map.entrySet()) {
-                CacheValueHolder<V> holder = new CacheValueHolder(en.getValue(), timeUnit.toMillis(expireAfterWrite));
-                RedisFuture<String> resp = stringAsyncCommands.psetex(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
-                future = future.thenCombine(resp, (failCount, respStr) -> "OK".equals(respStr) ? failCount : failCount + 1);
+                CacheValueHolder<V> holder =
+                        new CacheValueHolder(en.getValue(), timeUnit.toMillis(expireAfterWrite));
+                RedisFuture<String> resp =
+                        stringAsyncCommands.psetex(
+                                buildKey(en.getKey()),
+                                timeUnit.toMillis(expireAfterWrite),
+                                valueEncoder.apply(holder));
+                future =
+                        future.thenCombine(
+                                resp,
+                                (failCount, respStr) ->
+                                        "OK".equals(respStr) ? failCount : failCount + 1);
             }
-            CacheResp result = new CacheResp(future.handle((failCount, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() -> log.error("PUT_ALL key:{}, error:", "map(" + map.size() + ")", ex));
-                    return new DataResp(ex);
-                } else {
-                    if (failCount == 0) {
-                        return new DataResp(CacheRespCode.SUCCESS, null, null);
-                    } else if (failCount == map.size()) {
-                        return new DataResp(CacheRespCode.FAIL, null, null);
-                    } else {
-                        return new DataResp(CacheRespCode.PART_SUCCESS, null, null);
-                    }
-                }
-            }));
+            CacheResp result =
+                    new CacheResp(
+                            future.handle(
+                                    (failCount, ex) -> {
+                                        if (ex != null) {
+                                            CacheExecutor.defaultExecutor()
+                                                    .execute(
+                                                            () ->
+                                                                    log.error(
+                                                                            "PUT_ALL key:{}, error:",
+                                                                            "map("
+                                                                                    + map.size()
+                                                                                    + ")",
+                                                                            ex));
+                                            return new DataResp(ex);
+                                        } else {
+                                            if (failCount == 0) {
+                                                return new DataResp(
+                                                        CacheRespCode.SUCCESS, null, null);
+                                            } else if (failCount == map.size()) {
+                                                return new DataResp(CacheRespCode.FAIL, null, null);
+                                            } else {
+                                                return new DataResp(
+                                                        CacheRespCode.PART_SUCCESS, null, null);
+                                            }
+                                        }
+                                    }));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -312,22 +410,33 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
     protected CacheResp operateEvict(K key) {
         try {
             RedisFuture<Long> future = keyAsyncCommands.del(buildKey(key));
-            CacheResp result = new CacheResp(future.handle((rt, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() -> log.error("REMOVE the key:{}, error:", key, ex));
-                    return new DataResp(ex);
-                } else {
-                    if (rt == null) {
-                        return new DataResp(CacheRespCode.FAIL, null, null);
-                    } else if (rt == 1) {
-                        return new DataResp(CacheRespCode.SUCCESS, null, null);
-                    } else if (rt == 0) {
-                        return new DataResp(CacheRespCode.NOT_EXISTS, null, null);
-                    } else {
-                        return new DataResp(CacheRespCode.FAIL, null, null);
-                    }
-                }
-            }));
+            CacheResp result =
+                    new CacheResp(
+                            future.handle(
+                                    (rt, ex) -> {
+                                        if (ex != null) {
+                                            CacheExecutor.defaultExecutor()
+                                                    .execute(
+                                                            () ->
+                                                                    log.error(
+                                                                            "REMOVE the key:{}, error:",
+                                                                            key,
+                                                                            ex));
+                                            return new DataResp(ex);
+                                        } else {
+                                            if (rt == null) {
+                                                return new DataResp(CacheRespCode.FAIL, null, null);
+                                            } else if (rt == 1) {
+                                                return new DataResp(
+                                                        CacheRespCode.SUCCESS, null, null);
+                                            } else if (rt == 0) {
+                                                return new DataResp(
+                                                        CacheRespCode.NOT_EXISTS, null, null);
+                                            } else {
+                                                return new DataResp(CacheRespCode.FAIL, null, null);
+                                            }
+                                        }
+                                    }));
             setTimeout(result);
             return result;
         } catch (Exception ex) {
@@ -339,16 +448,28 @@ public class LettuceRedisCache<K, V> extends AbstractExternalCache<K, V> {
     @Override
     protected CacheResp operateEvictAll(Set<? extends K> keys) {
         try {
-            byte[][] newKeys = keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
+            byte[][] newKeys =
+                    keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
             RedisFuture<Long> future = keyAsyncCommands.del(newKeys);
-            CacheResp result = new CacheResp(future.handle((v, ex) -> {
-                if (ex != null) {
-                    CacheExecutor.defaultExecutor().execute(() -> log.error("REMOVE_ALL key:{}, error:", "keys(" + keys.size() + ")", ex));
-                    return new DataResp(ex);
-                } else {
-                    return new DataResp(CacheRespCode.SUCCESS, null, null);
-                }
-            }));
+            CacheResp result =
+                    new CacheResp(
+                            future.handle(
+                                    (v, ex) -> {
+                                        if (ex != null) {
+                                            CacheExecutor.defaultExecutor()
+                                                    .execute(
+                                                            () ->
+                                                                    log.error(
+                                                                            "REMOVE_ALL key:{}, error:",
+                                                                            "keys("
+                                                                                    + keys.size()
+                                                                                    + ")",
+                                                                            ex));
+                                            return new DataResp(ex);
+                                        } else {
+                                            return new DataResp(CacheRespCode.SUCCESS, null, null);
+                                        }
+                                    }));
             setTimeout(result);
             return result;
         } catch (Exception ex) {

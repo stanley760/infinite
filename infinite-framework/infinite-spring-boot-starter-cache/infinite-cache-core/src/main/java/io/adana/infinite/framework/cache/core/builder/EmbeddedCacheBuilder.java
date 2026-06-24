@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.cache.core.builder;
 
-
 import io.adana.infinite.framework.cache.core.support.embedded.CaffeineCache;
 import io.adana.infinite.framework.cache.core.support.embedded.EmbeddedCacheConfig;
 import io.adana.infinite.framework.cache.core.support.embedded.LinkedHashMapCache;
@@ -11,8 +10,8 @@ import io.adana.infinite.framework.cache.core.support.embedded.LinkedHashMapCach
  * @date 2025-05-21 9:45
  * @version 1.0
  */
-@SuppressWarnings({"rawtypes", "unchecked" })
-public class EmbeddedCacheBuilder extends AbstractCacheBuilder<EmbeddedCacheBuilder>{
+@SuppressWarnings({"rawtypes", "unchecked"})
+public class EmbeddedCacheBuilder extends AbstractCacheBuilder<EmbeddedCacheBuilder> {
     @Override
     public <K, V> EmbeddedCacheConfig<K, V> getConfig() {
         if (config == null) {
@@ -26,7 +25,7 @@ public class EmbeddedCacheBuilder extends AbstractCacheBuilder<EmbeddedCacheBuil
         return self();
     }
 
-    public void setLimit(int limit){
+    public void setLimit(int limit) {
         getConfig().setLimit(limit);
     }
 

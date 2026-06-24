@@ -17,9 +17,7 @@ public enum FileException implements ResultCode {
     FILE_NOT_EMPTY(ResultCodeEnum.FILE_UPLOAD_NOT_EMPTY.getCode(), "the file is not empty"),
 
     FILE_UPLOADING_ERROR(ResultCodeEnum.FILE_UPLOAD_ERROR.getCode(), "the file is not exist"),
-
     ;
-
 
     private final int code;
 

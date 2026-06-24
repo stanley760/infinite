@@ -1,14 +1,12 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
-import lombok.Getter;
-
 import java.util.Objects;
+import lombok.Getter;
 
 /**
  * 用户ID值对象
- * <p>
- * 用户唯一标识，由分布式ID生成器生成，不可变
- * </p>
+ *
+ * <p>用户唯一标识，由分布式ID生成器生成，不可变
  */
 @Getter
 public class UserId {

@@ -4,11 +4,10 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.web.domain.BaseEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-
-import java.io.Serializable;
 
 /**
  * @author ywb
@@ -32,5 +31,4 @@ public class RoleMenuEntity extends BaseEntity<RoleMenuEntity> implements Serial
     @Schema(description = "菜单主键id")
     @Column("menu_id")
     private Long menuId;
-
 }

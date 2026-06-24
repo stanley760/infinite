@@ -1,15 +1,13 @@
 package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.model.entity.UserDepartment;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 用户部门仓储接口
- * <p>
- * 定义用户部门关联的持久化操作
- * </p>
+ *
+ * <p>定义用户部门关联的持久化操作
  */
 public interface UserDepartmentRepository {
 

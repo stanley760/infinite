@@ -1,11 +1,18 @@
 package io.adana.infinite.id.snowflake;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.id.domain.LeafProperties;
 import io.adana.infinite.framework.id.domain.snowflake.vo.CurrentWorkerVO;
 import io.adana.infinite.framework.id.snowflake.SnowflakeIdGenerator;
 import io.adana.infinite.framework.id.snowflake.SnowflakeInitialize;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,33 +20,17 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.stubbing.Answer;
 
-import java.util.*;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
-
 /**
  * SnowflakeIdGenerator 单元测试
- * <p>
- * 测试内容包括：
- * 1. ID 生成的唯一性
- * 2. ID 生成的递增性
- * 3. 高并发场景下的正确性
- * 4. 批量生成 ID 的正确性
- * 5. 时钟回拨处理
- * </p>
+ *
+ * <p>测试内容包括： 1. ID 生成的唯一性 2. ID 生成的递增性 3. 高并发场景下的正确性 4. 批量生成 ID 的正确性 5. 时钟回拨处理
  */
 @DisplayName("SnowflakeIdGenerator Test")
 class SnowflakeIdGeneratorTest {
 
-    @Mock
-    private LeafProperties leafProperties;
+    @Mock private LeafProperties leafProperties;
 
-    @Mock
-    private SnowflakeInitialize initialize;
+    @Mock private SnowflakeInitialize initialize;
 
     private SnowflakeIdGenerator generator;
 
@@ -49,16 +40,19 @@ class SnowflakeIdGeneratorTest {
         when(leafProperties.getSnowflakeEnable()).thenReturn(true);
 
         // Mock SnowflakeInitialize - 根据不同的 key 返回不同的 workerId
-        when(initialize.process(anyString())).thenAnswer((Answer<CurrentWorkerVO>) invocation -> {
-            String key = invocation.getArgument(0);
-            // 使用 key 的 hash code 作为 workerId，保证相同 key 返回相同 workerId
-            int workerId = Math.abs(key.hashCode()) % 1024;
-            return CurrentWorkerVO.builder()
-                    .workerId(workerId)
-                    .ip("127.0.0.1")
-                    .port("8080")
-                    .build();
-        });
+        when(initialize.process(anyString()))
+                .thenAnswer(
+                        (Answer<CurrentWorkerVO>)
+                                invocation -> {
+                                    String key = invocation.getArgument(0);
+                                    // 使用 key 的 hash code 作为 workerId，保证相同 key 返回相同 workerId
+                                    int workerId = Math.abs(key.hashCode()) % 1024;
+                                    return CurrentWorkerVO.builder()
+                                            .workerId(workerId)
+                                            .ip("127.0.0.1")
+                                            .port("8080")
+                                            .build();
+                                });
 
         generator = new SnowflakeIdGenerator(leafProperties, initialize);
     }
@@ -101,23 +95,26 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        BaseResponse<String> response = generator.getNextId(null, "key2.concurrent");
-                        if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode() && response.getData() != null) {
-                            String id = response.getData();
-                            boolean isNew = idMap.putIfAbsent(id, Boolean.TRUE) == null;
-                            if (!isNew) {
-                                failCount.incrementAndGet();
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                BaseResponse<String> response =
+                                        generator.getNextId(null, "key2.concurrent");
+                                if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()
+                                        && response.getData() != null) {
+                                    String id = response.getData();
+                                    boolean isNew = idMap.putIfAbsent(id, Boolean.TRUE) == null;
+                                    if (!isNew) {
+                                        failCount.incrementAndGet();
+                                    }
+                                }
                             }
+                            successCount.incrementAndGet();
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                    successCount.incrementAndGet();
-                } finally {
-                    latch.countDown();
-                }
-            });
+                    });
         }
 
         latch.await(30, TimeUnit.SECONDS);
@@ -143,20 +140,23 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        BaseResponse<String> response = generator.getNextId(null, "key3.monotonicity");
-                        if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode() && response.getData() != null) {
-                            String idStr = response.getData();
-                            long id = Long.parseLong(idStr);
-                            idMap.put(id, Boolean.TRUE);
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                BaseResponse<String> response =
+                                        generator.getNextId(null, "key3.monotonicity");
+                                if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()
+                                        && response.getData() != null) {
+                                    String idStr = response.getData();
+                                    long id = Long.parseLong(idStr);
+                                    idMap.put(id, Boolean.TRUE);
+                                }
+                            }
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                } finally {
-                    latch.countDown();
-                }
-            });
+                    });
         }
 
         latch.await(30, TimeUnit.SECONDS);
@@ -180,8 +180,12 @@ class SnowflakeIdGeneratorTest {
             long currTimestamp = currId >> 22;
 
             // 时间戳应该递增或相同（允许时钟同步误差）
-            assertTrue(currTimestamp >= prevTimestamp - 1,
-                    "Timestamp should not move backward significantly: prev=" + prevTimestamp + ", curr=" + currTimestamp);
+            assertTrue(
+                    currTimestamp >= prevTimestamp - 1,
+                    "Timestamp should not move backward significantly: prev="
+                            + prevTimestamp
+                            + ", curr="
+                            + currTimestamp);
         }
     }
 
@@ -197,21 +201,24 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    BaseResponse<List<String>> response = generator.getNextId(null, "key4.batch", batchSize);
-                    if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode() && response.getData() != null) {
-                        for (String id : response.getData()) {
-                            if (id != null) {
-                                boolean isNew = idMap.putIfAbsent(id, Boolean.TRUE) == null;
-                                assertTrue(isNew, "Duplicate ID detected: " + id);
+            executor.submit(
+                    () -> {
+                        try {
+                            BaseResponse<List<String>> response =
+                                    generator.getNextId(null, "key4.batch", batchSize);
+                            if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()
+                                    && response.getData() != null) {
+                                for (String id : response.getData()) {
+                                    if (id != null) {
+                                        boolean isNew = idMap.putIfAbsent(id, Boolean.TRUE) == null;
+                                        assertTrue(isNew, "Duplicate ID detected: " + id);
+                                    }
+                                }
                             }
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                } finally {
-                    latch.countDown();
-                }
-            });
+                    });
         }
 
         latch.await(30, TimeUnit.SECONDS);
@@ -230,31 +237,37 @@ class SnowflakeIdGeneratorTest {
 
         CountDownLatch latch = new CountDownLatch(2);
 
-        Thread t1 = new Thread(() -> {
-            try {
-                for (int i = 0; i < 100; i++) {
-                    BaseResponse<String> response = generator.getNextId(null, "worker.aaa1");
-                    if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()) {
-                        idSet1.add(response.getData());
-                    }
-                }
-            } finally {
-                latch.countDown();
-            }
-        });
+        Thread t1 =
+                new Thread(
+                        () -> {
+                            try {
+                                for (int i = 0; i < 100; i++) {
+                                    BaseResponse<String> response =
+                                            generator.getNextId(null, "worker.aaa1");
+                                    if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()) {
+                                        idSet1.add(response.getData());
+                                    }
+                                }
+                            } finally {
+                                latch.countDown();
+                            }
+                        });
 
-        Thread t2 = new Thread(() -> {
-            try {
-                for (int i = 0; i < 100; i++) {
-                    BaseResponse<String> response = generator.getNextId(null, "worker.bbb2");
-                    if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()) {
-                        idSet2.add(response.getData());
-                    }
-                }
-            } finally {
-                latch.countDown();
-            }
-        });
+        Thread t2 =
+                new Thread(
+                        () -> {
+                            try {
+                                for (int i = 0; i < 100; i++) {
+                                    BaseResponse<String> response =
+                                            generator.getNextId(null, "worker.bbb2");
+                                    if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()) {
+                                        idSet2.add(response.getData());
+                                    }
+                                }
+                            } finally {
+                                latch.countDown();
+                            }
+                        });
 
         t1.start();
         t2.start();
@@ -297,7 +310,8 @@ class SnowflakeIdGeneratorTest {
         long timestampMillis = timestamp + twepoch;
 
         // 时间戳应该在合理范围内（允许一定的时钟误差）
-        assertTrue(Math.abs(timestampMillis - currentTime) < 10000,
+        assertTrue(
+                Math.abs(timestampMillis - currentTime) < 10000,
                 "Generated timestamp should be close to current time");
     }
 
@@ -317,19 +331,22 @@ class SnowflakeIdGeneratorTest {
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
 
         for (int i = 0; i < threadCount; i++) {
-            executor.submit(() -> {
-                try {
-                    for (int j = 0; j < idsPerThread; j++) {
-                        BaseResponse<String> response = generator.getNextId(null, "key6.highpressure");
-                        if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode() && response.getData() != null) {
-                            idMap.putIfAbsent(response.getData(), Boolean.TRUE);
+            executor.submit(
+                    () -> {
+                        try {
+                            for (int j = 0; j < idsPerThread; j++) {
+                                BaseResponse<String> response =
+                                        generator.getNextId(null, "key6.highpressure");
+                                if (response.getCode() == ResultCodeEnum.RESULT_OK.getCode()
+                                        && response.getData() != null) {
+                                    idMap.putIfAbsent(response.getData(), Boolean.TRUE);
+                                }
+                            }
+                            successCount.incrementAndGet();
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                    successCount.incrementAndGet();
-                } finally {
-                    latch.countDown();
-                }
-    });
+                    });
         }
 
         latch.await(60, TimeUnit.SECONDS);

@@ -1,20 +1,18 @@
 package io.adana.infinite.system.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
-import java.util.List;
-
 /**
  * 用户分页响应对象
- * <p>
- * 用于返回分页查询结果
- * </p>
+ *
+ * <p>用于返回分页查询结果
  */
 @Data
 @Builder
@@ -23,8 +21,7 @@ import java.util.List;
 @Schema(description = "用户分页响应对象")
 public class UserPageResponse implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     @Schema(description = "页码")
     private Integer pageNum;

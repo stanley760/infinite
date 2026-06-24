@@ -1,5 +1,16 @@
 package io.adana.infinite.framework.rpc.factory.dubbo;
 
+import static org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBeanNameBuilder.create;
+import static org.springframework.beans.factory.support.BeanDefinitionBuilder.rootBeanDefinition;
+import static org.springframework.context.annotation.AnnotationConfigUtils.CONFIGURATION_BEAN_NAME_GENERATOR;
+import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
+import static org.springframework.core.annotation.AnnotationUtils.getAnnotationAttributes;
+import static org.springframework.util.ClassUtils.getAllInterfacesForClass;
+import static org.springframework.util.ClassUtils.resolveClassName;
+import static org.springframework.util.StringUtils.hasText;
+
+import java.lang.annotation.Annotation;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.utils.ArrayUtils;
 import org.apache.dubbo.config.MethodConfig;
@@ -30,32 +41,23 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.stereotype.Component;
 import org.springframework.util.*;
 
-import java.lang.annotation.Annotation;
-import java.util.*;
-
-import static org.apache.dubbo.config.spring.beans.factory.annotation.ServiceBeanNameBuilder.create;
-import static org.springframework.beans.factory.support.BeanDefinitionBuilder.rootBeanDefinition;
-import static org.springframework.context.annotation.AnnotationConfigUtils.CONFIGURATION_BEAN_NAME_GENERATOR;
-import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
-import static org.springframework.core.annotation.AnnotationUtils.getAnnotationAttributes;
-import static org.springframework.util.ClassUtils.getAllInterfacesForClass;
-import static org.springframework.util.ClassUtils.resolveClassName;
-import static org.springframework.util.StringUtils.hasText;
-
-
 /**
  * @author stanley
  */
 @Slf4j
 @Component
 @SuppressWarnings("deprecation")
-public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegistryPostProcessor, EnvironmentAware,
-        ResourceLoaderAware, BeanClassLoaderAware {
+public class DubboFeignProviderBeanPostProcessor
+        implements BeanDefinitionRegistryPostProcessor,
+                EnvironmentAware,
+                ResourceLoaderAware,
+                BeanClassLoaderAware {
 
-    private final static List<Class<? extends Annotation>> SERVICE_ANNOTATION_TYPES = List.of(
-            // @since 2.7.7 Add the @DubboService , the issue : https://github.com/apache/dubbo/issues/6007
-            DubboService.class
-    );
+    private static final List<Class<? extends Annotation>> SERVICE_ANNOTATION_TYPES =
+            List.of(
+                    // @since 2.7.7 Add the @DubboService , the issue :
+                    // https://github.com/apache/dubbo/issues/6007
+                    DubboService.class);
 
     private final Set<String> packagesToScan;
 
@@ -83,19 +85,22 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
     public DubboFeignProviderBeanPostProcessor(Set<String> packagesToScan) {
         this.packagesToScan = packagesToScan;
         @DubboService
-        final class DefaultServiceClass {
-        }
+        final class DefaultServiceClass {}
         this.defaultService = DefaultServiceClass.class.getAnnotation(DubboService.class);
     }
 
     @Override
-    public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) throws BeansException {
+    public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry)
+            throws BeansException {
 
         // @since 2.7.5 — registerInfrastructureBean removed in Dubbo 3.3.0,
         // replaced with direct BeanDefinition registration
-        BeanDefinitionBuilder infrastructureBuilder = rootBeanDefinition(DubboBootstrapApplicationListener.class);
+        BeanDefinitionBuilder infrastructureBuilder =
+                rootBeanDefinition(DubboBootstrapApplicationListener.class);
         infrastructureBuilder.setRole(BeanDefinition.ROLE_INFRASTRUCTURE);
-        registry.registerBeanDefinition(DubboBootstrapApplicationListener.BEAN_NAME, infrastructureBuilder.getBeanDefinition());
+        registry.registerBeanDefinition(
+                DubboBootstrapApplicationListener.BEAN_NAME,
+                infrastructureBuilder.getBeanDefinition());
 
         Set<String> resolvedPackagesToScan = resolvePackagesToScan(packagesToScan);
 
@@ -110,7 +115,7 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
      * Registers Beans whose classes was annotated {@link FeignClient}
      *
      * @param packagesToScan The base packages to scan
-     * @param registry       {@link BeanDefinitionRegistry}
+     * @param registry {@link BeanDefinitionRegistry}
      */
     private void registerServiceBeans(Set<String> packagesToScan, BeanDefinitionRegistry registry) {
 
@@ -122,7 +127,9 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         scanner.setBeanNameGenerator(beanNameGenerator);
 
         // refactor @since 2.7.7
-        SERVICE_ANNOTATION_TYPES.forEach(annotationType -> scanner.addIncludeFilter(new AnnotationTypeFilter(annotationType)));
+        SERVICE_ANNOTATION_TYPES.forEach(
+                annotationType ->
+                        scanner.addIncludeFilter(new AnnotationTypeFilter(annotationType)));
 
         for (String packageToScan : packagesToScan) {
 
@@ -131,27 +138,30 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
             // Finds all BeanDefinitionHolders of @DubboService whether @ComponentScan scans or not.
             Set<BeanDefinitionHolder> beanDefinitionHolders =
-                    findServiceBeanDefinitionHolders(scanner, packageToScan, registry, beanNameGenerator);
+                    findServiceBeanDefinitionHolders(
+                            scanner, packageToScan, registry, beanNameGenerator);
 
             if (!CollectionUtils.isEmpty(beanDefinitionHolders)) {
 
                 for (BeanDefinitionHolder beanDefinitionHolder : beanDefinitionHolders) {
                     registerServiceBean(beanDefinitionHolder, registry);
                 }
-                log.info("{} annotated Dubbo's @DubboService Components { {} } were scanned under package[{}]",
-                        beanDefinitionHolders.size(), beanDefinitionHolders, packageToScan);
+                log.info(
+                        "{} annotated Dubbo's @DubboService Components { {} } were scanned under package[{}]",
+                        beanDefinitionHolders.size(),
+                        beanDefinitionHolders,
+                        packageToScan);
             } else {
-                log.warn("No Spring Bean annotating Dubbo's @DubboService was found under package[{}]", packageToScan);
+                log.warn(
+                        "No Spring Bean annotating Dubbo's @DubboService was found under package[{}]",
+                        packageToScan);
             }
-
         }
-
     }
 
     /**
-     * It'd better to use BeanNameGenerator instance that should reference
-     * {@link ConfigurationClassPostProcessor},
-     * thus it maybe a potential problem on bean name generation.
+     * It'd better to use BeanNameGenerator instance that should reference {@link
+     * ConfigurationClassPostProcessor}, thus it maybe a potential problem on bean name generation.
      *
      * @param registry {@link BeanDefinitionRegistry}
      * @return {@link BeanNameGenerator} instance
@@ -165,69 +175,84 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         BeanNameGenerator beanNameGenerator = null;
 
         if (registry instanceof SingletonBeanRegistry singletonBeanRegistry) {
-            beanNameGenerator = (BeanNameGenerator) singletonBeanRegistry.getSingleton(CONFIGURATION_BEAN_NAME_GENERATOR);
+            beanNameGenerator =
+                    (BeanNameGenerator)
+                            singletonBeanRegistry.getSingleton(CONFIGURATION_BEAN_NAME_GENERATOR);
         }
 
         if (beanNameGenerator == null) {
-            log.info("BeanNameGenerator bean can't be found in BeanFactory with name ["
-                    + CONFIGURATION_BEAN_NAME_GENERATOR + "]");
-            log.info("BeanNameGenerator will be a instance of {} , it maybe a potential problem on bean name generation.",
+            log.info(
+                    "BeanNameGenerator bean can't be found in BeanFactory with name ["
+                            + CONFIGURATION_BEAN_NAME_GENERATOR
+                            + "]");
+            log.info(
+                    "BeanNameGenerator will be a instance of {} , it maybe a potential problem on bean name generation.",
                     AnnotationBeanNameGenerator.class.getName());
             beanNameGenerator = new AnnotationBeanNameGenerator();
         }
         return beanNameGenerator;
     }
+
     /**
-     * Finds a {@link Set} of {@link BeanDefinitionHolder BeanDefinitionHolders} whose bean type annotated
-     * {@link DubboService} Annotation.
+     * Finds a {@link Set} of {@link BeanDefinitionHolder BeanDefinitionHolders} whose bean type
+     * annotated {@link DubboService} Annotation.
      *
-     * @param scanner       {@link ClassPathBeanDefinitionScanner}
+     * @param scanner {@link ClassPathBeanDefinitionScanner}
      * @param packageToScan pachage to scan
-     * @param registry      {@link BeanDefinitionRegistry}
+     * @param registry {@link BeanDefinitionRegistry}
      * @return non-null
      * @since 2.5.8
      */
     private Set<BeanDefinitionHolder> findServiceBeanDefinitionHolders(
-            ClassPathBeanDefinitionScanner scanner, String packageToScan, BeanDefinitionRegistry registry,
+            ClassPathBeanDefinitionScanner scanner,
+            String packageToScan,
+            BeanDefinitionRegistry registry,
             BeanNameGenerator beanNameGenerator) {
 
         Set<BeanDefinition> beanDefinitions = scanner.findCandidateComponents(packageToScan);
 
-        Set<BeanDefinitionHolder> beanDefinitionHolders = new LinkedHashSet<>(beanDefinitions.size());
+        Set<BeanDefinitionHolder> beanDefinitionHolders =
+                new LinkedHashSet<>(beanDefinitions.size());
 
         for (BeanDefinition beanDefinition : beanDefinitions) {
 
             String beanName = beanNameGenerator.generateBeanName(beanDefinition, registry);
-            BeanDefinitionHolder beanDefinitionHolder = new BeanDefinitionHolder(beanDefinition, beanName);
+            BeanDefinitionHolder beanDefinitionHolder =
+                    new BeanDefinitionHolder(beanDefinition, beanName);
             beanDefinitionHolders.add(beanDefinitionHolder);
-
         }
         return beanDefinitionHolders;
-
     }
 
     /**
      * Registers {@link ServiceBean} from new annotated {@link DubboService} {@link BeanDefinition}
      *
      * @param beanDefinitionHolder {@link BeanDefinitionHolder}
-     * @param registry            {@link BeanDefinitionRegistry}
+     * @param registry {@link BeanDefinitionRegistry}
      * @see ServiceBean
      * @see BeanDefinition
      */
-    private void registerServiceBean(BeanDefinitionHolder beanDefinitionHolder, BeanDefinitionRegistry registry) {
+    private void registerServiceBean(
+            BeanDefinitionHolder beanDefinitionHolder, BeanDefinitionRegistry registry) {
 
         Class<?> beanClass = resolveClass(beanDefinitionHolder);
 
         Annotation service = findServiceAnnotation(beanClass);
 
-        AnnotationAttributes serviceAnnotationAttributes = getAnnotationAttributes(service, false, false);
+        AnnotationAttributes serviceAnnotationAttributes =
+                getAnnotationAttributes(service, false, false);
 
-        Class<?> interfaceClass = resolveServiceInterfaceClass(serviceAnnotationAttributes, beanClass);
+        Class<?> interfaceClass =
+                resolveServiceInterfaceClass(serviceAnnotationAttributes, beanClass);
 
         String annotatedServiceBeanName = beanDefinitionHolder.getBeanName();
 
         AbstractBeanDefinition serviceBeanDefinition =
-                buildServiceBeanDefinition(service, serviceAnnotationAttributes, interfaceClass, annotatedServiceBeanName);
+                buildServiceBeanDefinition(
+                        service,
+                        serviceAnnotationAttributes,
+                        interfaceClass,
+                        annotatedServiceBeanName);
 
         // ServiceBean Bean name
         String beanName = generateServiceBeanName(serviceAnnotationAttributes, interfaceClass);
@@ -239,22 +264,27 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
      * Generates the bean name of {@link ServiceBean}
      *
      * @param serviceAnnotationAttributes the attributes of {@link Annotation}
-     * @param interfaceClass              the class of interface annotated
+     * @param interfaceClass the class of interface annotated
      * @return ServiceBean@interfaceClassName#annotatedServiceBeanName
      * @since 2.7.3
      */
-    private String generateServiceBeanName(AnnotationAttributes serviceAnnotationAttributes, Class<?> interfaceClass) {
-        ServiceBeanNameBuilder builder = create(interfaceClass, environment)
-                .group(serviceAnnotationAttributes.getString("group"))
-                .version(serviceAnnotationAttributes.getString("version"));
+    private String generateServiceBeanName(
+            AnnotationAttributes serviceAnnotationAttributes, Class<?> interfaceClass) {
+        ServiceBeanNameBuilder builder =
+                create(interfaceClass, environment)
+                        .group(serviceAnnotationAttributes.getString("group"))
+                        .version(serviceAnnotationAttributes.getString("version"));
         return builder.build();
     }
 
-    private Class<?> resolveServiceInterfaceClass(AnnotationAttributes attributes, Class<?> defaultInterfaceClass)
+    private Class<?> resolveServiceInterfaceClass(
+            AnnotationAttributes attributes, Class<?> defaultInterfaceClass)
             throws IllegalArgumentException {
 
-        ClassLoader classLoader = defaultInterfaceClass != null ? defaultInterfaceClass.getClassLoader() :
-                Thread.currentThread().getContextClassLoader();
+        ClassLoader classLoader =
+                defaultInterfaceClass != null
+                        ? defaultInterfaceClass.getClassLoader()
+                        : Thread.currentThread().getContextClassLoader();
         Class<?> interfaceClass = (Class<?>) attributes.get("interfaceClass");
 
         if (void.class.equals(interfaceClass)) {
@@ -278,13 +308,12 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
             if (allInterfaces.length > 0) {
                 interfaceClass = allInterfaces[0];
             }
-
         }
-        Assert.notNull(interfaceClass,
+        Assert.notNull(
+                interfaceClass,
                 "@Service interfaceClass() or interfaceName() or interface class must be present!");
 
-        Assert.isTrue(interfaceClass.isInterface(),
-                "The annotated type must be an interface!");
+        Assert.isTrue(interfaceClass.isInterface(), "The annotated type must be an interface!");
 
         return interfaceClass;
     }
@@ -293,7 +322,6 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
         BeanDefinition beanDefinition = beanDefinitionHolder.getBeanDefinition();
         return resolveClass(beanDefinition);
-
     }
 
     private Class<?> resolveClass(BeanDefinition beanDefinition) {
@@ -301,9 +329,7 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         String beanClassName = beanDefinition.getBeanClassName();
         assert beanClassName != null;
         return resolveClassName(beanClassName, classLoader);
-
     }
-
 
     /**
      * Find the {@link Annotation annotation} of @Service
@@ -313,8 +339,7 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
      * @since 2.7.3
      */
     private Annotation findServiceAnnotation(Class<?> beanClass) {
-        return SERVICE_ANNOTATION_TYPES
-                .stream()
+        return SERVICE_ANNOTATION_TYPES.stream()
                 .map(annotationType -> findMergedAnnotation(beanClass, annotationType))
                 .filter(Objects::nonNull)
                 .findFirst()
@@ -325,7 +350,8 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         Set<String> resolvedPackagesToScan = new LinkedHashSet<>(packagesToScan.size());
         for (String packageToScan : packagesToScan) {
             if (StringUtils.hasText(packageToScan)) {
-                String resolvedPackageToScan = environment.resolvePlaceholders(packageToScan.trim());
+                String resolvedPackageToScan =
+                        environment.resolvePlaceholders(packageToScan.trim());
                 resolvedPackagesToScan.add(resolvedPackageToScan);
             }
         }
@@ -335,17 +361,18 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
     /**
      * Build the {@link AbstractBeanDefinition Bean Definition}
      *
-     * @param serviceAnnotation        the {@link Annotation} of @Service
-     * @param serviceAnnotationAttributes    the attributes of {@link Annotation}
-     * @param interfaceClass            the class of interface annotated
-     * @param annotatedServiceBeanName        the class of interface annotated
-     * @return      the class of interface annotated
+     * @param serviceAnnotation the {@link Annotation} of @Service
+     * @param serviceAnnotationAttributes the attributes of {@link Annotation}
+     * @param interfaceClass the class of interface annotated
+     * @param annotatedServiceBeanName the class of interface annotated
+     * @return the class of interface annotated
      * @since 2.7.3
      */
-    private AbstractBeanDefinition buildServiceBeanDefinition(Annotation serviceAnnotation,
-                                                              AnnotationAttributes serviceAnnotationAttributes,
-                                                              Class<?> interfaceClass,
-                                                              String annotatedServiceBeanName) {
+    private AbstractBeanDefinition buildServiceBeanDefinition(
+            Annotation serviceAnnotation,
+            AnnotationAttributes serviceAnnotationAttributes,
+            Class<?> interfaceClass,
+            String annotatedServiceBeanName) {
 
         BeanDefinitionBuilder builder = rootBeanDefinition(ServiceBean.class);
 
@@ -353,30 +380,45 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
         MutablePropertyValues propertyValues = beanDefinition.getPropertyValues();
 
-        String[] ignoreAttributeNames = new String[]{"provider", "monitor", "application", "module", "registry", "protocol",
-                "interface", "interfaceName", "parameters"};
+        String[] ignoreAttributeNames =
+                new String[] {
+                    "provider",
+                    "monitor",
+                    "application",
+                    "module",
+                    "registry",
+                    "protocol",
+                    "interface",
+                    "interfaceName",
+                    "parameters"
+                };
 
-        propertyValues.addPropertyValues(new AnnotationPropertyValuesAdapter(serviceAnnotation, environment, ignoreAttributeNames));
+        propertyValues.addPropertyValues(
+                new AnnotationPropertyValuesAdapter(
+                        serviceAnnotation, environment, ignoreAttributeNames));
 
         // References "ref" property to annotated-@Service Bean
         addPropertyReference(builder, "ref", annotatedServiceBeanName);
         // Set interface
         builder.addPropertyValue("interface", interfaceClass.getName());
         // Convert parameters into map
-        builder.addPropertyValue("parameters", convertParameters(serviceAnnotationAttributes.getStringArray("parameters")));
+        builder.addPropertyValue(
+                "parameters",
+                convertParameters(serviceAnnotationAttributes.getStringArray("parameters")));
         // Add methods parameters
-        List<MethodConfig> methodConfigs = convertMethodConfigs(serviceAnnotationAttributes.get("methods"));
+        List<MethodConfig> methodConfigs =
+                convertMethodConfigs(serviceAnnotationAttributes.get("methods"));
         if (!methodConfigs.isEmpty()) {
             builder.addPropertyValue("methods", methodConfigs);
         }
 
-        //Add {@link org.apache.dubbo.config.ProviderConfig} Bean reference
+        // Add {@link org.apache.dubbo.config.ProviderConfig} Bean reference
         String providerConfigBeanName = serviceAnnotationAttributes.getString("provider");
         if (StringUtils.hasText(providerConfigBeanName)) {
             addPropertyReference(builder, "provider", providerConfigBeanName);
         }
 
-        //Add {@link org.apache.dubbo.config.MonitorConfig} Bean reference
+        // Add {@link org.apache.dubbo.config.MonitorConfig} Bean reference
         String monitorConfigBeanName = serviceAnnotationAttributes.getString("monitor");
         if (StringUtils.hasText(monitorConfigBeanName)) {
             addPropertyReference(builder, "monitor", monitorConfigBeanName);
@@ -395,33 +437,33 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
             addPropertyReference(builder, "module", moduleConfigBeanName);
         }
 
-
-        //Add {@link org.apache.dubbo.config.RegistryConfig} Bean reference
+        // Add {@link org.apache.dubbo.config.RegistryConfig} Bean reference
         String[] registryConfigBeanNames = serviceAnnotationAttributes.getStringArray("registry");
 
-        List<RuntimeBeanReference> registryRuntimeBeanReferences = toRuntimeBeanReferences(registryConfigBeanNames);
+        List<RuntimeBeanReference> registryRuntimeBeanReferences =
+                toRuntimeBeanReferences(registryConfigBeanNames);
 
         if (!registryRuntimeBeanReferences.isEmpty()) {
             builder.addPropertyValue("registries", registryRuntimeBeanReferences);
         }
 
-        //Add {@link org.apache.dubbo.config.ProtocolConfig} Bean reference
+        // Add {@link org.apache.dubbo.config.ProtocolConfig} Bean reference
         String[] protocolConfigBeanNames = serviceAnnotationAttributes.getStringArray("protocol");
 
-        List<RuntimeBeanReference> protocolRuntimeBeanReferences = toRuntimeBeanReferences(protocolConfigBeanNames);
+        List<RuntimeBeanReference> protocolRuntimeBeanReferences =
+                toRuntimeBeanReferences(protocolConfigBeanNames);
 
         if (!protocolRuntimeBeanReferences.isEmpty()) {
             builder.addPropertyValue("protocols", protocolRuntimeBeanReferences);
         }
 
         return builder.getBeanDefinition();
-
     }
-
 
     private ManagedList<RuntimeBeanReference> toRuntimeBeanReferences(String... beanNames) {
 
-        ManagedList<RuntimeBeanReference> runtimeBeanReferences = new ManagedList<RuntimeBeanReference>();
+        ManagedList<RuntimeBeanReference> runtimeBeanReferences =
+                new ManagedList<RuntimeBeanReference>();
 
         if (!ObjectUtils.isEmpty(beanNames)) {
 
@@ -431,21 +473,20 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
 
                 runtimeBeanReferences.add(new RuntimeBeanReference(resolvedBeanName));
             }
-
         }
 
         return runtimeBeanReferences;
-
     }
 
-    private void addPropertyReference(BeanDefinitionBuilder builder, String propertyName, String beanName) {
+    private void addPropertyReference(
+            BeanDefinitionBuilder builder, String propertyName, String beanName) {
         String resolvedBeanName = environment.resolvePlaceholders(beanName);
         builder.addPropertyReference(propertyName, resolvedBeanName);
     }
 
-
     @Override
-    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory)
+            throws BeansException {
         // Do nothing
     }
 
@@ -477,7 +518,8 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         }
 
         if (parameters.length % 2 != 0) {
-            throw new IllegalArgumentException("parameter attribute must be paired with key followed by value");
+            throw new IllegalArgumentException(
+                    "parameter attribute must be paired with key followed by value");
         }
 
         Map<String, String> map = new HashMap<>();
@@ -486,6 +528,4 @@ public class DubboFeignProviderBeanPostProcessor implements BeanDefinitionRegist
         }
         return map;
     }
-
-
 }

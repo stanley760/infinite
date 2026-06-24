@@ -6,6 +6,8 @@ import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.lock.condition.InfiniteZkCondition;
 import io.adana.infinite.framework.lock.domain.constant.DistributedLockConstant;
 import io.adana.infinite.framework.lock.exception.DistributedLockException;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
@@ -13,9 +15,6 @@ import org.apache.curator.framework.imps.CuratorFrameworkState;
 import org.apache.curator.framework.recipes.locks.InterProcessMutex;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Service;
-
-import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author sakura
@@ -32,17 +31,24 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
     /**
      * acquire the special lock
      *
-     * @param key                the key
-     * @param value              the value
-     * @param expireTime         expiration date.
+     * @param key the key
+     * @param value the value
+     * @param expireTime expiration date.
      * @param acquireLockTimeout the max time that allow to acquire the lock.
      * @return {@link InterProcessMutex}
      */
     @Override
-    public InterProcessMutex acquire(String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
+    public InterProcessMutex acquire(
+            String key, String value, long expireTime, long acquireLockTimeout) throws Exception {
         CuratorFrameworkState state = curatorFramework.getState();
-        Asserts.isFalse(!CuratorFrameworkState.STARTED.equals(state)).throwException(DistributedLockException.CURATOR_INSTANCE_NOT_STARTED);
-        final String path = DistributedLockConstant.ZOOKEEPER_LOCK_NODE_PATH.concat(SymbolConstant.SYMBOL_FORWARDSLASH).concat(key).concat(SymbolConstant.SYMBOL_FORWARDSLASH).concat(value);
+        Asserts.isFalse(!CuratorFrameworkState.STARTED.equals(state))
+                .throwException(DistributedLockException.CURATOR_INSTANCE_NOT_STARTED);
+        final String path =
+                DistributedLockConstant.ZOOKEEPER_LOCK_NODE_PATH
+                        .concat(SymbolConstant.SYMBOL_FORWARDSLASH)
+                        .concat(key)
+                        .concat(SymbolConstant.SYMBOL_FORWARDSLASH)
+                        .concat(value);
         // create a shared reentrant lock
         InterProcessMutex mutex = new InterProcessMutex(curatorFramework, path);
         try {
@@ -58,8 +64,8 @@ public class ZookeeperLockServiceImpl implements DistributedLockService<InterPro
     /**
      * unlock the special lock.
      *
-     * @param key      the key.
-     * @param value    the value
+     * @param key the key.
+     * @param value the value
      * @param instance the lock instance.
      * @return {@link java.lang.Boolean}
      */

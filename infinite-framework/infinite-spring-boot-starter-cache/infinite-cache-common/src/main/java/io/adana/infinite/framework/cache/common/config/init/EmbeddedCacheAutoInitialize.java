@@ -10,13 +10,16 @@ import io.adana.infinite.framework.cache.core.domain.ConfigProperty;
  * @date 2026-02-10 11:30
  * @version 1.0
  */
-public abstract class EmbeddedCacheAutoInitialize extends AbstractCacheInitialize<EmbeddedCacheBuilder> {
+public abstract class EmbeddedCacheAutoInitialize
+        extends AbstractCacheInitialize<EmbeddedCacheBuilder> {
 
     public void parseGeneralConfig(EmbeddedCacheBuilder cacheBuilder, ConfigProperty property) {
 
         super.parseGeneralConfig(cacheBuilder, property);
 
-        cacheBuilder.limit(Integer.parseInt(property.getProperty("limit",
-                String.valueOf(CacheConstant.DEFAULT_LOCAL_LIMIT))));
+        cacheBuilder.limit(
+                Integer.parseInt(
+                        property.getProperty(
+                                "limit", String.valueOf(CacheConstant.DEFAULT_LOCAL_LIMIT))));
     }
 }

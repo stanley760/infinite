@@ -10,7 +10,6 @@ public interface ProxyCache<K, V> extends Cache<K, V> {
 
     Cache<K, V> getTargetCache();
 
-
     @Override
     public default <T> T unwrap(Class<T> clazz) {
         return getTargetCache().unwrap(clazz);

@@ -2,7 +2,6 @@ package io.adana.infinite.framework.cache.core.builder;
 
 import io.adana.infinite.framework.cache.core.CacheConfig;
 import io.adana.infinite.framework.cache.core.support.Cache;
-
 import java.util.function.Function;
 
 /**

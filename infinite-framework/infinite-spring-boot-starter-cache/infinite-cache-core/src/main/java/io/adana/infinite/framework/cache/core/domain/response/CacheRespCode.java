@@ -7,6 +7,10 @@ package io.adana.infinite.framework.cache.core.domain.response;
  * @version 1.0
  */
 public enum CacheRespCode {
-
-    SUCCESS, PART_SUCCESS, FAIL, NOT_EXISTS, EXISTS, EXPIRED
+    SUCCESS,
+    PART_SUCCESS,
+    FAIL,
+    NOT_EXISTS,
+    EXISTS,
+    EXPIRED
 }

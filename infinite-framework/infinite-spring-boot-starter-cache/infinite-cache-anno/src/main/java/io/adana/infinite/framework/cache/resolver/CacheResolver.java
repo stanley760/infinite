@@ -12,5 +12,6 @@ import io.adana.infinite.framework.cache.core.support.Cache;
  */
 public interface CacheResolver<K, V> {
 
-    Cache<K, V> resolveCache(CacheInvokeContext<K, V> invokeContext, CacheAnnotationConfig<K, V> annoConfig);
+    Cache<K, V> resolveCache(
+            CacheInvokeContext<K, V> invokeContext, CacheAnnotationConfig<K, V> annoConfig);
 }

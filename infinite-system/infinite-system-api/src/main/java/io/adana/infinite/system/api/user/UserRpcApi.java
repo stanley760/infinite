@@ -7,18 +7,15 @@ import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
-
 import java.util.List;
 
 /**
  * 用户 RPC 服务接口
- * <p>
- * 基于 infinite-spring-boot-starter-rpc 实现，使用 Dubbo + Feign 混合调用方式
- * </p>
- * <p>
- * 服务提供方在 infinite-system-biz 模块中使用 @DubboService 注解实现此接口
- * 服务消费方使用 @DubboReference 注解或 Feign 客户端调用此服务
- * </p>
+ *
+ * <p>基于 infinite-spring-boot-starter-rpc 实现，使用 Dubbo + Feign 混合调用方式
+ *
+ * <p>服务提供方在 infinite-system-biz 模块中使用 @DubboService 注解实现此接口 服务消费方使用 @DubboReference 注解或 Feign
+ * 客户端调用此服务
  *
  * @author infinite
  * @since 1.0.0
@@ -166,7 +163,7 @@ public interface UserRpcApi {
     /**
      * 重置用户密码
      *
-     * @param userId      用户ID
+     * @param userId 用户ID
      * @param newPassword 新密码
      */
     void resetPassword(Long userId, String newPassword);
@@ -220,7 +217,7 @@ public interface UserRpcApi {
     /**
      * 为用户分配角色列表
      *
-     * @param userId  用户ID
+     * @param userId 用户ID
      * @param roleIds 角色ID列表
      */
     void assignRoles(Long userId, List<Long> roleIds);

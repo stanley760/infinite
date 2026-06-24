@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Conditional;
  * @version v1.0
  * @description cache initializing autoConfiguration class.
  * @date 2025/05/07 10:28
- **/
+ */
 @AutoConfiguration
 @Conditional(RedissonCondition.class)
 public class RedissonCacheAutoConfiguration {

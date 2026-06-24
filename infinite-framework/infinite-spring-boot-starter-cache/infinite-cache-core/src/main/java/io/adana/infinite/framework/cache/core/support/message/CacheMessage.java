@@ -28,8 +28,6 @@ public class CacheMessage {
 
     private Object[] keys;
 
-    /**
-     * this field is reserved.
-     */
+    /** this field is reserved. */
     private Object[] values;
 }

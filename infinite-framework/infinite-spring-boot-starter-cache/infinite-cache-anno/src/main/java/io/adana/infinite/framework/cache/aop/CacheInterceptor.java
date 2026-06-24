@@ -1,11 +1,8 @@
 package io.adana.infinite.framework.cache.aop;
 
-import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
-import io.adana.infinite.framework.cache.support.ConfigProvider;
 import io.adana.infinite.framework.cache.config.CacheInvokeConfig;
 import io.adana.infinite.framework.cache.config.ConfigMap;
 import io.adana.infinite.framework.cache.context.CacheInvokeContext;
-import io.adana.infinite.framework.cache.support.CacheHandleExecutor;
 import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.resolver.CacheResolver;
 import io.adana.infinite.framework.cache.resolver.DefaultCacheResolver;
@@ -13,6 +10,11 @@ import io.adana.infinite.framework.cache.strategy.CacheHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheInvalidateHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheInvokeHandleStrategy;
 import io.adana.infinite.framework.cache.strategy.CacheUpdateHandleStrategy;
+import io.adana.infinite.framework.cache.support.CacheHandleExecutor;
+import io.adana.infinite.framework.cache.support.ConfigProvider;
+import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
+import java.lang.reflect.Method;
+import java.util.List;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.intercept.MethodInterceptor;
@@ -20,9 +22,6 @@ import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-
-import java.lang.reflect.Method;
-import java.util.List;
 
 /**
  * @author stanley
@@ -33,9 +32,7 @@ import java.util.List;
 @Slf4j
 public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationContextAware {
 
-
-    @Setter
-    private ConfigMap<K, V> configMap;
+    @Setter private ConfigMap<K, V> configMap;
 
     private ApplicationContext applicationContext;
 
@@ -69,13 +66,14 @@ public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationCon
             }
         }
         if (cacheHandleExecutor == null) {
-            CacheResolver<K, V> cacheResolver = new DefaultCacheResolver<>(cacheManager, configProvider);
+            CacheResolver<K, V> cacheResolver =
+                    new DefaultCacheResolver<>(cacheManager, configProvider);
 
-            List<CacheHandleStrategy<K, V>> strategies = List.of(
-                    new CacheInvalidateHandleStrategy<>(cacheResolver),
-                    new CacheUpdateHandleStrategy<>(cacheResolver),
-                    new CacheInvokeHandleStrategy<>(cacheResolver)
-                    );
+            List<CacheHandleStrategy<K, V>> strategies =
+                    List.of(
+                            new CacheInvalidateHandleStrategy<>(cacheResolver),
+                            new CacheUpdateHandleStrategy<>(cacheResolver),
+                            new CacheInvokeHandleStrategy<>(cacheResolver));
 
             // 初始化缓存操作执行器
             cacheHandleExecutor = new CacheHandleExecutor<>(strategies);
@@ -85,14 +83,15 @@ public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationCon
         CacheInvokeConfig<K, V> cac = null;
         if (obj != null) {
             String key = CachePointcut.getKey(method, obj.getClass());
-            cac  = configMap.getByMethodInfo(key);
+            cac = configMap.getByMethodInfo(key);
         }
 
         if (cac == null || cac == CacheInvokeConfig.getNoCacheInvokeConfigInstance()) {
             return invocation.proceed();
         }
 
-        CacheInvokeContext<K, V> context = configProvider.newContext(cacheManager).createCacheInvokeContext(configMap);
+        CacheInvokeContext<K, V> context =
+                configProvider.newContext(cacheManager).createCacheInvokeContext(configMap);
         context.setTargetObject(invocation.getThis());
         context.setInvoker(invocation::proceed);
         context.setMethod(method);
@@ -106,5 +105,4 @@ public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationCon
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         this.applicationContext = applicationContext;
     }
-
 }

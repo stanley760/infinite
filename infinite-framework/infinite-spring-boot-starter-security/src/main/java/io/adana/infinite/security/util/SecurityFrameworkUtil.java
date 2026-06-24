@@ -1,10 +1,10 @@
 package io.adana.infinite.security.util;
 
-
 import io.adana.infinite.framework.common.utils.MapUtil;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import io.adana.infinite.security.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Collections;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.lang.Nullable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,30 +14,25 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 
-import java.util.Collections;
-
 public class SecurityFrameworkUtil {
 
-    /**
-     * HEADER 认证头 value 的前缀
-     */
+    /** HEADER 认证头 value 的前缀 */
     public static final String AUTHORIZATION_BEARER = "Bearer";
 
     public static final String LOGIN_USER_HEADER = "login-user";
 
-    private SecurityFrameworkUtil() {
-    }
+    private SecurityFrameworkUtil() {}
 
     /**
      * 从请求中，获得认证 Token
      *
-     * @param request       请求
-     * @param headerName    认证 Token 对应的 Header 名字
+     * @param request 请求
+     * @param headerName 认证 Token 对应的 Header 名字
      * @param parameterName 认证 Token 对应的 Parameter 名字
      * @return 认证 Token
      */
-    public static String obtainAuthorization(HttpServletRequest request,
-                                             String headerName, String parameterName) {
+    public static String obtainAuthorization(
+            HttpServletRequest request, String headerName, String parameterName) {
         // 1. 获得 Token。优先级：Header > Parameter
         String token = request.getHeader(headerName);
         if (StringUtils.hasLength(token)) {
@@ -75,7 +70,9 @@ public class SecurityFrameworkUtil {
         if (authentication == null) {
             return null;
         }
-        return authentication.getPrincipal() instanceof LoginUser ? (LoginUser) authentication.getPrincipal() : null;
+        return authentication.getPrincipal() instanceof LoginUser
+                ? (LoginUser) authentication.getPrincipal()
+                : null;
     }
 
     /**
@@ -97,7 +94,9 @@ public class SecurityFrameworkUtil {
     @Nullable
     public static String getLoginUserNickname() {
         LoginUser loginUser = getLoginUser();
-        return loginUser != null ? MapUtil.getStr(loginUser.getInfo(), LoginUser.INFO_KEY_NICKNAME) : null;
+        return loginUser != null
+                ? MapUtil.getStr(loginUser.getInfo(), LoginUser.INFO_KEY_NICKNAME)
+                : null;
     }
 
     /**
@@ -108,14 +107,16 @@ public class SecurityFrameworkUtil {
     @Nullable
     public static Long getLoginUserDeptId() {
         LoginUser loginUser = getLoginUser();
-        return loginUser != null ? MapUtil.getLong(loginUser.getInfo(), LoginUser.INFO_KEY_DEPT_ID) : null;
+        return loginUser != null
+                ? MapUtil.getLong(loginUser.getInfo(), LoginUser.INFO_KEY_DEPT_ID)
+                : null;
     }
 
     /**
      * 设置当前用户
      *
      * @param loginUser 登录用户
-     * @param request   请求
+     * @param request 请求
      */
     public static void setLoginUser(LoginUser loginUser, HttpServletRequest request) {
         // 创建 Authentication，并设置到上下文
@@ -130,10 +131,11 @@ public class SecurityFrameworkUtil {
         }
     }
 
-    private static Authentication buildAuthentication(LoginUser loginUser, HttpServletRequest request) {
+    private static Authentication buildAuthentication(
+            LoginUser loginUser, HttpServletRequest request) {
         // 创建 UsernamePasswordAuthenticationToken 对象
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                loginUser, null, Collections.emptyList());
+        UsernamePasswordAuthenticationToken authenticationToken =
+                new UsernamePasswordAuthenticationToken(loginUser, null, Collections.emptyList());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         return authenticationToken;
     }
@@ -154,5 +156,4 @@ public class SecurityFrameworkUtil {
         // 重点：跨租户访问时，无法进行权限校验
         return ObjectUtils.notEqual(loginUser.getVisitTenantId(), loginUser.getTenantId());
     }
-
 }

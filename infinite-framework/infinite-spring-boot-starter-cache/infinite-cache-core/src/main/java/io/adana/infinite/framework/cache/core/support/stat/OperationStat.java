@@ -1,9 +1,8 @@
 package io.adana.infinite.framework.cache.core.support.stat;
 
-import lombok.Getter;
-
 import java.io.Serial;
 import java.io.Serializable;
+import lombok.Getter;
 
 /**
  * @author stanley
@@ -13,8 +12,7 @@ import java.io.Serializable;
  */
 @Getter
 public class OperationStat implements Serializable {
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     private long count;
     private long timeSum;
@@ -42,5 +40,4 @@ public class OperationStat implements Serializable {
     public long getMinTime() {
         return minTime == Long.MAX_VALUE ? 0 : minTime;
     }
-
 }

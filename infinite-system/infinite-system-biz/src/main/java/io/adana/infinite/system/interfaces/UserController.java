@@ -16,18 +16,16 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
  * 用户控制器
- * <p>
- * 提供用户管理的RESTful API接口
- * </p>
+ *
+ * <p>提供用户管理的RESTful API接口
  */
 @Slf4j
 @RestController
@@ -41,9 +39,7 @@ public class UserController {
 
     // ==================== 用户 CRUD ====================
 
-    /**
-     * 创建用户
-     */
+    /** 创建用户 */
     @PostMapping
     @Operation(summary = "创建用户")
     @PreAuthorize("@ss.hasPermission('system::user:create')")
@@ -52,9 +48,7 @@ public class UserController {
         return userCommandService.createUser(command);
     }
 
-    /**
-     * 更新用户
-     */
+    /** 更新用户 */
     @PutMapping("/{userId}")
     @Operation(summary = "更新用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
@@ -66,21 +60,16 @@ public class UserController {
         return userCommandService.updateUser(command);
     }
 
-    /**
-     * 删除用户
-     */
+    /** 删除用户 */
     @DeleteMapping("/{userId}")
     @Operation(summary = "删除用户")
     @PreAuthorize("@ss.hasPermission('system::user:delete')")
-    public void deleteUser(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+    public void deleteUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to delete user: {}", userId);
         userCommandService.deleteUser(userId, null, null);
     }
 
-    /**
-     * 批量删除用户
-     */
+    /** 批量删除用户 */
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除用户")
     @PreAuthorize("@ss.hasPermission('system::user:delete')")
@@ -91,9 +80,7 @@ public class UserController {
 
     // ==================== 用户查询 ====================
 
-    /**
-     * 分页查询用户
-     */
+    /** 分页查询用户 */
     @PostMapping("/page")
     @Operation(summary = "分页查询用户")
     @PreAuthorize("@ss.hasPermission('system::user:query')")
@@ -102,9 +89,7 @@ public class UserController {
         return userQueryService.queryUserPage(query);
     }
 
-    /**
-     * 查询用户详情
-     */
+    /** 查询用户详情 */
     @GetMapping("/{userId}")
     @Operation(summary = "查询用户详情")
     @PreAuthorize("@ss.hasPermission('system::user:query')")
@@ -114,9 +99,7 @@ public class UserController {
         return userQueryService.queryUserDetail(userId);
     }
 
-    /**
-     * 获取简单用户列表（用于下拉选项）
-     */
+    /** 获取简单用户列表（用于下拉选项） */
     @GetMapping("/simple")
     @Operation(summary = "获取简单用户列表", description = "只包含启用状态的用户，主要用于前端的下拉选项")
     public List<UserSimpleResponse> getSimpleUserList(UserSimpleQuery query) {
@@ -124,9 +107,7 @@ public class UserController {
         return userQueryService.querySimpleUserList(query);
     }
 
-    /**
-     * 获取所有启用的用户（用于下拉选项）
-     */
+    /** 获取所有启用的用户（用于下拉选项） */
     @GetMapping("/enabled")
     @Operation(summary = "获取所有启用的用户")
     public List<UserSimpleResponse> getAllEnabledUsers() {
@@ -136,9 +117,7 @@ public class UserController {
 
     // ==================== 密码管理 ====================
 
-    /**
-     * 修改密码
-     */
+    /** 修改密码 */
     @PutMapping("/{userId}/password")
     @Operation(summary = "修改密码")
     public void changePassword(
@@ -149,9 +128,7 @@ public class UserController {
         userCommandService.changePassword(command);
     }
 
-    /**
-     * 重置密码
-     */
+    /** 重置密码 */
     @PutMapping("/{userId}/password/reset")
     @Operation(summary = "重置密码")
     @PreAuthorize("@ss.hasPermission('system::user:update-pwd')")
@@ -164,9 +141,7 @@ public class UserController {
 
     // ==================== 用户状态管理 ====================
 
-    /**
-     * 变更用户状态（通用接口）
-     */
+    /** 变更用户状态（通用接口） */
     @PutMapping("/{userId}/status")
     @Operation(summary = "变更用户状态")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
@@ -178,53 +153,39 @@ public class UserController {
         userCommandService.changeStatus(command);
     }
 
-    /**
-     * 启用用户
-     */
+    /** 启用用户 */
     @PutMapping("/{userId}/enable")
     @Operation(summary = "启用用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
-    public void enableUser(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+    public void enableUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to enable user: {}", userId);
         userCommandService.enableUser(userId);
     }
 
-    /**
-     * 禁用用户
-     */
+    /** 禁用用户 */
     @PutMapping("/{userId}/disable")
     @Operation(summary = "禁用用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
-    public void disableUser(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+    public void disableUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to disable user: {}", userId);
         userCommandService.disableUser(userId);
     }
 
-    /**
-     * 锁定用户
-     */
+    /** 锁定用户 */
     @PutMapping("/{userId}/lock")
     @Operation(summary = "锁定用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
-    public void lockUser(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+    public void lockUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to lock user: {}", userId);
         userCommandService.lockUser(userId);
     }
 
-    /**
-     * 解锁用户
-     */
+    /** 解锁用户 */
     @PutMapping("/{userId}/unlock")
     @Operation(summary = "解锁用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
-    public void unlockUser(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+    public void unlockUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
         log.info("REST request to unlock user: {}", userId);
         userCommandService.unlockUser(userId);
     }
-
-
 }

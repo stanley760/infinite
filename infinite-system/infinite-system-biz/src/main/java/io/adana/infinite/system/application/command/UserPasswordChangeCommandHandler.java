@@ -7,18 +7,17 @@ import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.domain.service.PasswordEncryptionService;
 import io.adana.infinite.system.dto.command.UserPasswordChangeCommand;
+import java.text.MessageFormat;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.MessageFormat;
-
 /**
  * 用户密码修改命令处理器
- * <p>
- * CQRS命令端 - 处理用户密码修改命令
- * </p>
+ *
+ * <p>CQRS命令端 - 处理用户密码修改命令
+ *
  * @author stanley
  */
 @Slf4j
@@ -40,14 +39,22 @@ public class UserPasswordChangeCommandHandler {
 
         // 1. 查找用户
         UserId userId = new UserId(command.getUserId());
-        User user = userRepository.findById(userId)
-            .orElseThrow(() -> new ServerException(
-                MessageFormat.format(UserDomainException.USER_NOT_FOUND_ERROR.getMsg(),command.getUserId()),
-                UserDomainException.USER_NOT_FOUND_ERROR.getCode()
-        ));
+        User user =
+                userRepository
+                        .findById(userId)
+                        .orElseThrow(
+                                () ->
+                                        new ServerException(
+                                                MessageFormat.format(
+                                                        UserDomainException.USER_NOT_FOUND_ERROR
+                                                                .getMsg(),
+                                                        command.getUserId()),
+                                                UserDomainException.USER_NOT_FOUND_ERROR
+                                                        .getCode()));
 
         // 2. 修改密码
-        user.changePassword(command.getOldPassword(), command.getNewPassword(), passwordEncryptionService);
+        user.changePassword(
+                command.getOldPassword(), command.getNewPassword(), passwordEncryptionService);
 
         // 3. 保存用户
         userRepository.save(user);
@@ -58,20 +65,27 @@ public class UserPasswordChangeCommandHandler {
     /**
      * 重置密码（管理员操作）
      *
-     * @param userId      用户ID
+     * @param userId 用户ID
      * @param newPassword 新密码
-     * @param operatorId  操作者ID
+     * @param operatorId 操作者ID
      */
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(Long userId, String newPassword, Long operatorId) {
         log.info("Resetting password for user ID: {}", userId);
 
         UserId uid = new UserId(userId);
-        User user = userRepository.findById(uid)
-            .orElseThrow(() -> new ServerException(
-                    MessageFormat.format(UserDomainException.USER_NOT_FOUND_ERROR.getMsg(), userId),
-                    UserDomainException.USER_NOT_FOUND_ERROR.getCode()
-            ));
+        User user =
+                userRepository
+                        .findById(uid)
+                        .orElseThrow(
+                                () ->
+                                        new ServerException(
+                                                MessageFormat.format(
+                                                        UserDomainException.USER_NOT_FOUND_ERROR
+                                                                .getMsg(),
+                                                        userId),
+                                                UserDomainException.USER_NOT_FOUND_ERROR
+                                                        .getCode()));
 
         // 重置密码
         user.resetPassword(newPassword, passwordEncryptionService);

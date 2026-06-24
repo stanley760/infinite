@@ -2,14 +2,13 @@ package io.adana.infinite.framework.rpc.factory.dubbo;
 
 import feign.Feign;
 import feign.Target;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.apache.dubbo.config.spring.reference.ReferenceBeanBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ReflectionUtils;
-
-import java.util.Objects;
 
 /**
  * Dubbo、Feign整合类
@@ -31,9 +30,11 @@ public class DubboFeignBuilder extends Feign.Builder {
     }
 
     public DubboFeignBuilder() {
-        this.defaultReference = Objects.requireNonNull(ReflectionUtils.findField(DefaultReferenceClass.class, "field")).getAnnotation(DubboReference.class);
+        this.defaultReference =
+                Objects.requireNonNull(
+                                ReflectionUtils.findField(DefaultReferenceClass.class, "field"))
+                        .getAnnotation(DubboReference.class);
     }
-
 
     @Override
     @SuppressWarnings("unchecked")
@@ -47,4 +48,3 @@ public class DubboFeignBuilder extends Feign.Builder {
         }
     }
 }
-

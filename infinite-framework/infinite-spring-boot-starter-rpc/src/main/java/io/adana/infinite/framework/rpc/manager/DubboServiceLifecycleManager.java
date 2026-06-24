@@ -4,6 +4,9 @@ import io.adana.infinite.framework.rpc.endpoint.ServiceBeanInfo;
 import io.adana.infinite.framework.rpc.endpoint.ServiceBeanInfo.ServiceStatus;
 import io.adana.infinite.framework.rpc.event.ServiceOfflineEvent;
 import io.adana.infinite.framework.rpc.event.ServiceOnlineEvent;
+import jakarta.annotation.PostConstruct;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.ServiceBean;
 import org.apache.dubbo.metrics.collector.MetricsCollector;
@@ -11,18 +14,13 @@ import org.apache.dubbo.metrics.model.sample.CounterMetricSample;
 import org.apache.dubbo.metrics.model.sample.GaugeMetricSample;
 import org.apache.dubbo.metrics.model.sample.MetricSample;
 import org.apache.dubbo.rpc.model.ApplicationModel;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationContext;
-
-import jakarta.annotation.PostConstruct;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * Dubbo 服务生命周期管理器
- * <p>
- * 负责管理 Dubbo ServiceBean 的上线、下线、状态查询等操作，
- * 并从 Dubbo MetricsCollector 获取运行时指标（QPS/RT/错误率等）。
+ *
+ * <p>负责管理 Dubbo ServiceBean 的上线、下线、状态查询等操作， 并从 Dubbo MetricsCollector 获取运行时指标（QPS/RT/错误率等）。
  *
  * @author infinite
  */
@@ -32,42 +30,34 @@ public class DubboServiceLifecycleManager {
     private final ApplicationContext applicationContext;
     private final ApplicationEventPublisher eventPublisher;
 
-    /**
-     * 服务状态缓存
-     * key: serviceKey (interface:version:group)
-     * value: 服务状态
-     */
+    /** 服务状态缓存 key: serviceKey (interface:version:group) value: 服务状态 */
     private final Map<String, ServiceStatus> serviceStatusCache = new ConcurrentHashMap<>();
 
-    /**
-     * 服务 Bean 缓存
-     */
+    /** 服务 Bean 缓存 */
     private final Map<String, ServiceBean<?>> serviceBeanCache = new ConcurrentHashMap<>();
 
-    /**
-     * Dubbo ApplicationModel，用于获取 MetricsCollector
-     */
+    /** Dubbo ApplicationModel，用于获取 MetricsCollector */
     private volatile ApplicationModel applicationModel;
 
-    public DubboServiceLifecycleManager(ApplicationContext applicationContext,
-                                        ApplicationEventPublisher eventPublisher) {
+    public DubboServiceLifecycleManager(
+            ApplicationContext applicationContext, ApplicationEventPublisher eventPublisher) {
         this.applicationContext = applicationContext;
         this.eventPublisher = eventPublisher;
     }
 
-    /**
-     * 初始化服务缓存
-     */
+    /** 初始化服务缓存 */
     @PostConstruct
     @SuppressWarnings("rawtypes")
     public void initServiceCache() {
-        Map<String, ServiceBean> serviceBeans = applicationContext.getBeansOfType(ServiceBean.class);
+        Map<String, ServiceBean> serviceBeans =
+                applicationContext.getBeansOfType(ServiceBean.class);
         for (Map.Entry<String, ServiceBean> entry : serviceBeans.entrySet()) {
             ServiceBean<?> serviceBean = entry.getValue();
             String serviceKey = buildServiceKey(serviceBean);
             serviceBeanCache.put(serviceKey, serviceBean);
             // 初始化状态，如果已导出则为在线，否则为离线
-            ServiceStatus status = serviceBean.isExported() ? ServiceStatus.ONLINE : ServiceStatus.OFFLINE;
+            ServiceStatus status =
+                    serviceBean.isExported() ? ServiceStatus.ONLINE : ServiceStatus.OFFLINE;
             serviceStatusCache.put(serviceKey, status);
 
             // 尝试获取 ApplicationModel
@@ -79,7 +69,9 @@ public class DubboServiceLifecycleManager {
                 }
             }
         }
-        log.info("DubboServiceLifecycleManager initialized with {} services", serviceBeanCache.size());
+        log.info(
+                "DubboServiceLifecycleManager initialized with {} services",
+                serviceBeanCache.size());
     }
 
     /**
@@ -165,9 +157,7 @@ public class DubboServiceLifecycleManager {
         }
     }
 
-    /**
-     * 上线所有服务
-     */
+    /** 上线所有服务 */
     public void onlineAllServices() {
         for (String serviceKey : serviceBeanCache.keySet()) {
             try {
@@ -178,9 +168,7 @@ public class DubboServiceLifecycleManager {
         }
     }
 
-    /**
-     * 下线所有服务
-     */
+    /** 下线所有服务 */
     public void offlineAllServices() {
         for (String serviceKey : serviceBeanCache.keySet()) {
             try {
@@ -191,9 +179,7 @@ public class DubboServiceLifecycleManager {
         }
     }
 
-    /**
-     * 构建服务唯一标识
-     */
+    /** 构建服务唯一标识 */
     private String buildServiceKey(ServiceBean<?> serviceBean) {
         String interfaceName = serviceBean.getInterface();
         String version = serviceBean.getVersion() != null ? serviceBean.getVersion() : "0.0.0";
@@ -201,25 +187,30 @@ public class DubboServiceLifecycleManager {
         return interfaceName + ":" + version + ":" + group;
     }
 
-    /**
-     * 构建服务信息（含运行时指标）
-     */
+    /** 构建服务信息（含运行时指标） */
     private ServiceBeanInfo buildServiceInfo(String serviceKey, ServiceBean<?> serviceBean) {
         Map<String, String> parameters = new HashMap<>();
         if (serviceBean.getParameters() != null) {
             parameters.putAll(serviceBean.getParameters());
         }
 
-        ServiceBeanInfo.ServiceBeanInfoBuilder builder = ServiceBeanInfo.builder()
-                .serviceKey(serviceKey)
-                .interfaceName(serviceBean.getInterface())
-                .version(serviceBean.getVersion())
-                .group(serviceBean.getGroup())
-                .status(getServiceStatus(serviceKey))
-                .exported(serviceBean.isExported())
-                .protocol(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getName() : null)
-                .port(serviceBean.getProtocol() != null ? serviceBean.getProtocol().getPort() : null)
-                .parameters(parameters);
+        ServiceBeanInfo.ServiceBeanInfoBuilder builder =
+                ServiceBeanInfo.builder()
+                        .serviceKey(serviceKey)
+                        .interfaceName(serviceBean.getInterface())
+                        .version(serviceBean.getVersion())
+                        .group(serviceBean.getGroup())
+                        .status(getServiceStatus(serviceKey))
+                        .exported(serviceBean.isExported())
+                        .protocol(
+                                serviceBean.getProtocol() != null
+                                        ? serviceBean.getProtocol().getName()
+                                        : null)
+                        .port(
+                                serviceBean.getProtocol() != null
+                                        ? serviceBean.getProtocol().getPort()
+                                        : null)
+                        .parameters(parameters);
 
         // 尝试从 Dubbo MetricsCollector 获取运行时指标
         enrichMetrics(builder, serviceBean.getInterface());
@@ -229,30 +220,33 @@ public class DubboServiceLifecycleManager {
 
     /**
      * 从 Dubbo MetricsCollector 获取运行时指标并填充到 ServiceBeanInfo
-     * <p>
-     * Dubbo 3.3.x 的 dubbo-metrics-default 模块通过 SPI 自动注册 DefaultMetricsCollector，
-     * 收集每个服务的请求数、QPS、RT、错误数等指标。
-     * <p>
-     * MetricsCollector.collect() 返回 List&lt;MetricSample&gt;，每个 MetricSample 包含：
-     * <ul>
-     *   <li>name — 指标名称（如 dubbo.provider.requests.total）</li>
-     *   <li>tags — 标签 Map（含 interface=接口名, version, group 等）</li>
-     *   <li>子类 CounterMetricSample / GaugeMetricSample 提供 getValue() 取数值</li>
-     * </ul>
-     * <p>
-     * 如果 dubbo-metrics-default 未引入或 MetricsCollector 不可用，指标字段保持 null（优雅降级）。
      *
-     * @param builder       ServiceBeanInfo 构建器
+     * <p>Dubbo 3.3.x 的 dubbo-metrics-default 模块通过 SPI 自动注册 DefaultMetricsCollector，
+     * 收集每个服务的请求数、QPS、RT、错误数等指标。
+     *
+     * <p>MetricsCollector.collect() 返回 List&lt;MetricSample&gt;，每个 MetricSample 包含：
+     *
+     * <ul>
+     *   <li>name — 指标名称（如 dubbo.provider.requests.total）
+     *   <li>tags — 标签 Map（含 interface=接口名, version, group 等）
+     *   <li>子类 CounterMetricSample / GaugeMetricSample 提供 getValue() 取数值
+     * </ul>
+     *
+     * <p>如果 dubbo-metrics-default 未引入或 MetricsCollector 不可用，指标字段保持 null（优雅降级）。
+     *
+     * @param builder ServiceBeanInfo 构建器
      * @param interfaceName 服务接口全限定名
      */
-    private void enrichMetrics(ServiceBeanInfo.ServiceBeanInfoBuilder builder, String interfaceName) {
+    private void enrichMetrics(
+            ServiceBeanInfo.ServiceBeanInfoBuilder builder, String interfaceName) {
         if (applicationModel == null) {
             return;
         }
 
         try {
             // 通过 ApplicationModel 获取 MetricsCollector
-            MetricsCollector<?> collector = applicationModel.getBeanFactory().getBean(MetricsCollector.class);
+            MetricsCollector<?> collector =
+                    applicationModel.getBeanFactory().getBean(MetricsCollector.class);
             if (collector == null) {
                 return;
             }

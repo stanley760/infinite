@@ -1,11 +1,9 @@
 package io.adana.infinite.framework.cache.core.support;
 
-import org.slf4j.Logger;
-
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-
+import org.slf4j.Logger;
 
 public class SquashedLogger {
     private static final int DEFAULT_INTERVAL_SECONDS = 10;

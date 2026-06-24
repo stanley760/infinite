@@ -50,11 +50,12 @@ public class MultiGetResp<K, V> extends CacheResp {
             return null;
         }
         Map<K, V> m = new HashMap<>();
-        values.forEach((key, value) -> {
-            if (value.isSuccess()) {
-                m.put(key, value.getValue());
-            }
-        });
+        values.forEach(
+                (key, value) -> {
+                    if (value.isSuccess()) {
+                        m.put(key, value.getValue());
+                    }
+                });
         return m;
     }
 }

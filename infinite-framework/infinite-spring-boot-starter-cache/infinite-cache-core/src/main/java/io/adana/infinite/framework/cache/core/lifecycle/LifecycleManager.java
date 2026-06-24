@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.cache.core.lifecycle;
 
-import lombok.Getter;
-
 import java.util.concurrent.locks.ReentrantLock;
+import lombok.Getter;
 
 /**
  * @author stanley
  * @version v1.0
  * @description
  * @date 2025/06/14 13:39
- **/
+ */
 public class LifecycleManager {
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -17,10 +16,8 @@ public class LifecycleManager {
 
     private final Runnable shutdownAction;
 
-    @Getter
-    private boolean initialized;
-    @Getter
-    private boolean shutdown;
+    @Getter private boolean initialized;
+    @Getter private boolean shutdown;
 
     public LifecycleManager(Runnable initAction, Runnable shutdownAction) {
         this.initAction = initAction != null ? initAction : () -> {};
@@ -51,5 +48,4 @@ public class LifecycleManager {
             lock.unlock();
         }
     }
-
 }

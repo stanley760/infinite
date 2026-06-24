@@ -48,7 +48,7 @@ public class AlogriTest {
 
     public int removeDuplicatesTwice(int[] nums) {
         int start = 2;
-        for(int i = 2; i < nums.length; i++) {
+        for (int i = 2; i < nums.length; i++) {
             if (nums[i] != nums[start - 2]) {
                 nums[start++] = nums[i];
             }
@@ -60,12 +60,10 @@ public class AlogriTest {
     /**
      * 示例 1：
      *
-     * 输入：nums = [3,2,3]
-     * 输出：3
-     * 示例 2：
+     * <p>输入：nums = [3,2,3] 输出：3 示例 2：
      *
-     * 输入：nums = [2,2,1,1,1,2,2]
-     * 输出：2
+     * <p>输入：nums = [2,2,1,1,1,2,2] 输出：2
+     *
      * @param nums the input data
      * @return the majority element
      */
@@ -86,9 +84,9 @@ public class AlogriTest {
     public void rotate(int[] nums, int k) {
         k = k % nums.length;
         reverse(nums, 0, nums.length - 1);
-        //System.out.println("nums:" + Arrays.toString(nums));
+        // System.out.println("nums:" + Arrays.toString(nums));
         reverse(nums, 0, k - 1);
-        //System.out.println("nums:" + Arrays.toString(nums));
+        // System.out.println("nums:" + Arrays.toString(nums));
         reverse(nums, k, nums.length - 1);
         System.out.println("nums:" + Arrays.toString(nums));
     }
@@ -101,10 +99,7 @@ public class AlogriTest {
         }
     }
 
-    /**
-     * 只能交易一次的最大利润
-     * 时间复杂度: O(n), 空间复杂度: O(1)
-     */
+    /** 只能交易一次的最大利润 时间复杂度: O(n), 空间复杂度: O(1) */
     public int maxProfit(int[] prices) {
         if (prices == null || prices.length < 2) {
             return 0;
@@ -120,11 +115,7 @@ public class AlogriTest {
         return maxProfit;
     }
 
-    /**
-     * 可以交易多次的最大利润（贪心算法）
-     * 只要明天价格比今天高就交易
-     * 时间复杂度: O(n), 空间复杂度: O(1)
-     */
+    /** 可以交易多次的最大利润（贪心算法） 只要明天价格比今天高就交易 时间复杂度: O(n), 空间复杂度: O(1) */
     public int maxProfitMultiple(int[] prices) {
         if (prices == null || prices.length < 2) {
             return 0;
@@ -172,38 +163,37 @@ public class AlogriTest {
         new AlogriTest().merge(nums1, 0, nums2, 1);
         System.out.print("nums:" + Arrays.toString(nums1));
         System.out.println();
-        int[] nums = {3,2,2,3};
+        int[] nums = {3, 2, 2, 3};
         int i = new AlogriTest().removeElement(nums, 3);
         System.out.println(i);
 
-        int[] nums3 = {1,1,2};
+        int[] nums3 = {1, 1, 2};
         int j = new AlogriTest().removeDuplicates(nums3);
         System.out.println(j);
-        int[] nums4 = {1,1,1,2,2,3};
+        int[] nums4 = {1, 1, 1, 2, 2, 3};
         int k = new AlogriTest().removeDuplicatesTwice(nums4);
         System.out.println("k:" + k + ", nums4:" + Arrays.toString(nums4));
         int[] nums5 = {1};
         int l = new AlogriTest().removeDuplicatesTwice(nums5);
         System.out.println("l:" + l + ", nums5:" + Arrays.toString(nums5));
 
-
-//        int[] nums6 = {3,2,3};
-//        int m = new AlogriTest().majorityElement(nums6);
-//        System.out.println("m:" + m);
-        int[] nums7 = {2,2,1,1,1,2,2};
+        //        int[] nums6 = {3,2,3};
+        //        int m = new AlogriTest().majorityElement(nums6);
+        //        System.out.println("m:" + m);
+        int[] nums7 = {2, 2, 1, 1, 1, 2, 2};
         int n = new AlogriTest().majorityElement(nums7);
         System.out.println("majority element:" + n);
 
-        int[] nums8 = {1,2,3,4,5,6,7,8,9,10};
+        int[] nums8 = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         new AlogriTest().rotate(nums8, 13);
 
-        int[] nums9 = {7,1,5,3,6,4};
+        int[] nums9 = {7, 1, 5, 3, 6, 4};
         int profit = new AlogriTest().maxProfit(nums9);
         System.out.println("max profit:" + profit);
         int mulprofit = new AlogriTest().maxProfitMultiple(nums9);
         System.out.println("max profit multiple:" + mulprofit);
 
-        int[] nums10 = {2,3,1,1,4};
+        int[] nums10 = {2, 3, 1, 1, 4};
         boolean canJump = new AlogriTest().canJump(nums10);
         System.out.println("can jump:" + canJump);
         int jump = new AlogriTest().jump(nums10);

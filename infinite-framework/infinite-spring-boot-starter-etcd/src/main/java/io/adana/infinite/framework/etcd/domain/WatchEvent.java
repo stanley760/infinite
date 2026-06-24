@@ -16,48 +16,30 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class WatchEvent {
 
-    /**
-     * Event type
-     */
+    /** Event type */
     private EventType eventType;
 
-    /**
-     * The key that changed
-     */
+    /** The key that changed */
     private String key;
 
-    /**
-     * The new value (null for DELETE events)
-     */
+    /** The new value (null for DELETE events) */
     private String value;
 
-    /**
-     * The previous value (null for PUT events on new keys)
-     */
+    /** The previous value (null for PUT events on new keys) */
     private String prevValue;
 
-    /**
-     * The revision of this change
-     */
+    /** The revision of this change */
     private Long revision;
 
-    /**
-     * Whether this is a stale event
-     */
+    /** Whether this is a stale event */
     private boolean stale;
 
-    /**
-     * Event types
-     */
+    /** Event types */
     public enum EventType {
-        /**
-         * Key was created or updated
-         */
+        /** Key was created or updated */
         PUT,
 
-        /**
-         * Key was deleted
-         */
+        /** Key was deleted */
         DELETE
     }
 }

@@ -8,13 +8,10 @@ import lombok.Getter;
 /**
  * @author sakura
  */
-
 @Getter
 @AllArgsConstructor
 public enum CommonWebException implements ResultCode {
-    /**
-     * the bean name must not be empty.
-     */
+    /** the bean name must not be empty. */
     GET_BEAN_NAME_ERROR(ResultCodeEnum.SYSTEM_ERROR.getCode(), "the bean name must not be empty.");
 
     private final int code;

@@ -2,7 +2,6 @@ package io.adana.infinite.framework.cache.jedis.executor;
 
 import io.adana.infinite.framework.cache.jedis.cache.JedisCache;
 import io.adana.infinite.framework.cache.jedis.enums.CommandType;
-
 import java.util.Arrays;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -11,9 +10,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * @version v1.0
  * @description
  * @date 2025/06/09 22:48
- **/
+ */
 public class JedisCommandExecutor implements JedisCacheCommand {
-    
+
     @Override
     public Object getCommands(JedisCache<?, ?> cache, CommandType type) {
         if (type == CommandType.READ && cache.config.isReadFromSlave()) {
@@ -26,9 +25,9 @@ public class JedisCommandExecutor implements JedisCacheCommand {
                 return cache.config.getJedisSlavePools()[index].getResource();
             }
         }
-        return cache.config.getJedis() != null ?
-                cache.config.getJedis() :
-                cache.config.getJedisPool().getResource();
+        return cache.config.getJedis() != null
+                ? cache.config.getJedis()
+                : cache.config.getJedisPool().getResource();
     }
 
     private static class WeightedRandom {

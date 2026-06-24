@@ -17,8 +17,7 @@ public class CacheAdvisor<K, V> extends AbstractBeanFactoryPointcutAdvisor {
 
     public static final String CACHE_ADVISOR_BEAN_NAME = "cache2.internalCacheAdvisor";
 
-    @Autowired
-    private ConfigMap<K, V> configMap;
+    @Autowired private ConfigMap<K, V> configMap;
 
     private String[] basePackages;
 
@@ -28,5 +27,4 @@ public class CacheAdvisor<K, V> extends AbstractBeanFactoryPointcutAdvisor {
         pointcut.setConfigMap(configMap);
         return pointcut;
     }
-
 }

@@ -1,9 +1,7 @@
-package io.adana.infinite.framework.cache.annotation; /**
- * Created on 2018/2/1.
- */
+package io.adana.infinite.framework.cache.annotation;
 
+/** Created on 2018/2/1. */
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
-
 import java.lang.annotation.*;
 import java.util.concurrent.TimeUnit;
 
@@ -22,5 +20,4 @@ public @interface CacheRefresh {
     int refreshLockTimeout() default CacheConstant.UNDEFINED_INT;
 
     TimeUnit timeUnit() default TimeUnit.SECONDS;
-
 }

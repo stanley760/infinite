@@ -6,27 +6,19 @@ import io.adana.infinite.framework.nacos.util.NacosUtil;
 import lombok.Getter;
 
 /**
- * @author sakura
- * @
+ * @author sakura @
  */
-
 @Getter
 public enum EnvironmentEnum {
 
-    /**
-     * development
-     */
-    dev(new ConfigEnv[]{CommonExtConfigEnum.dev, CommonSharedConfigEnum.dev}),
+    /** development */
+    dev(new ConfigEnv[] {CommonExtConfigEnum.dev, CommonSharedConfigEnum.dev}),
 
-    /**
-     * testing
-     */
-    test(new ConfigEnv[]{CommonExtConfigEnum.test, CommonSharedConfigEnum.test}),
+    /** testing */
+    test(new ConfigEnv[] {CommonExtConfigEnum.test, CommonSharedConfigEnum.test}),
 
-    /**
-     * production
-     */
-    prod(new ConfigEnv[]{CommonExtConfigEnum.prod, CommonSharedConfigEnum.prod}),
+    /** production */
+    prod(new ConfigEnv[] {CommonExtConfigEnum.prod, CommonSharedConfigEnum.prod}),
     ;
 
     private final ConfigEnv[] configs;
@@ -35,25 +27,28 @@ public enum EnvironmentEnum {
         this.configs = configs;
     }
 
-    /**
-     * the Enumeration Class about Extend Configurations.
-     */
+    /** the Enumeration Class about Extend Configurations. */
     public enum CommonExtConfigEnum implements ConfigEnv {
 
+        /** the environment of development. */
+        dev(
+                NacosUtil.create(
+                        NacosConstant.COMMON_EXT_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_DEV)),
+        /** the environment of testing. */
+        test(
+                NacosUtil.create(
+                        NacosConstant.COMMON_EXT_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_TEST)),
 
-        /**
-         * the environment of development.
-         */
-        dev(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_DEV)),
-        /**
-         * the environment of testing.
-         */
-        test(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_TEST)),
-
-        /**
-         * the environment of production.
-         */
-        prod(NacosUtil.create(NacosConstant.COMMON_EXT_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_PROD)),
+        /** the environment of production. */
+        prod(
+                NacosUtil.create(
+                        NacosConstant.COMMON_EXT_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_PROD)),
         ;
 
         private final CustomerNacosConfigProperties.Config extendConfig;
@@ -68,8 +63,8 @@ public enum EnvironmentEnum {
         }
 
         /**
-         * Notice: there is which about some extend Configurations,
-         * So we just do new Object of Config and do nothing else.
+         * Notice: there is which about some extend Configurations, So we just do new Object of
+         * Config and do nothing else.
          *
          * @return {@link CustomerNacosConfigProperties.Config}
          */
@@ -79,24 +74,28 @@ public enum EnvironmentEnum {
         }
     }
 
-    /**
-     * the Enumeration Class about Shared Configurations.
-     */
+    /** the Enumeration Class about Shared Configurations. */
     public enum CommonSharedConfigEnum implements ConfigEnv {
 
-        /**
-         * the environment of development.
-         */
-        dev(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_DEV)),
-        /**
-         * the environment of testing.
-         */
-        test(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_TEST)),
+        /** the environment of development. */
+        dev(
+                NacosUtil.create(
+                        NacosConstant.COMMON_SHARED_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_DEV)),
+        /** the environment of testing. */
+        test(
+                NacosUtil.create(
+                        NacosConstant.COMMON_SHARED_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_TEST)),
 
-        /**
-         * the environment of production.
-         */
-        prod(NacosUtil.create(NacosConstant.COMMON_SHARED_CONFIG_NAME, NacosConstant.DEFAULT_GROUP, NacosConstant.ENV_PROD)),
+        /** the environment of production. */
+        prod(
+                NacosUtil.create(
+                        NacosConstant.COMMON_SHARED_CONFIG_NAME,
+                        NacosConstant.DEFAULT_GROUP,
+                        NacosConstant.ENV_PROD)),
         ;
 
         private final CustomerNacosConfigProperties.Config sharedConfig;

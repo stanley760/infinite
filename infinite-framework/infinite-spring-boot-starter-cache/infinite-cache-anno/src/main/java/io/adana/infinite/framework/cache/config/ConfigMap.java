@@ -1,8 +1,6 @@
 package io.adana.infinite.framework.cache.config;
 
-
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
-
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -13,8 +11,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ConfigMap<K, V> {
 
-    private final ConcurrentHashMap<String, CacheInvokeConfig<K, V>> methodInfoMap = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, CacheExtendAnnotationConfig<K, V>> cacheNameMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, CacheInvokeConfig<K, V>> methodInfoMap =
+            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, CacheExtendAnnotationConfig<K, V>> cacheNameMap =
+            new ConcurrentHashMap<>();
 
     public void putByMethodInfo(String key, CacheInvokeConfig<K, V> config) {
         methodInfoMap.put(key, config);

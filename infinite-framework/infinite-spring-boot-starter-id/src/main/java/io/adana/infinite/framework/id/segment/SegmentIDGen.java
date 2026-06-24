@@ -7,23 +7,23 @@ import io.adana.infinite.framework.id.domain.segment.SegmentBuffer;
 import io.adana.infinite.framework.id.exception.DistributedIdException;
 import io.adana.infinite.framework.id.exception.SegmentOverflowException;
 import io.adana.infinite.framework.id.repository.SegmentRepository;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * Segment ID Generator - manages multiple segment buffers
- * Follows Meituan Leaf's double-buffer pattern
+ * Segment ID Generator - manages multiple segment buffers Follows Meituan Leaf's double-buffer
+ * pattern
  *
  * <p>Key features:
+ *
  * <ul>
- * <li>Caches segment buffers per key for performance</li>
- * <li>Pre-fetches next segment when current reaches 90% threshold</li>
- * <li>Thread-safe ID generation with synchronized per-key locking</li>
- * <li>Background async segment updates</li>
+ *   <li>Caches segment buffers per key for performance
+ *   <li>Pre-fetches next segment when current reaches 90% threshold
+ *   <li>Thread-safe ID generation with synchronized per-key locking
+ *   <li>Background async segment updates
  * </ul>
  *
  * @author stanley
@@ -43,9 +43,8 @@ public class SegmentIDGen {
     private final Map<String, SegmentBuffer> cache = new ConcurrentHashMap<>();
 
     // Executor for async segment pre-fetch
-    private final ExecutorService executor = Executors.newFixedThreadPool(
-            Runtime.getRuntime().availableProcessors()
-    );
+    private final ExecutorService executor =
+            Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
 
     public SegmentIDGen(SegmentRepository segmentRepository) {
         this.segmentRepository = segmentRepository;
@@ -82,12 +81,15 @@ public class SegmentIDGen {
                     } else {
                         // Next segment not ready - load synchronously (blocking)
                         // This is the fallback when async pre-fetch didn't complete in time
-                        log.info("Segment exhausted for key: {}, loading next segment synchronously", key);
+                        log.info(
+                                "Segment exhausted for key: {}, loading next segment synchronously",
+                                key);
                         boolean success = loadNextSegmentSync(buffer);
                         if (!success) {
                             throw new SegmentOverflowException(
-                                    "Segment buffer exhausted for key: " + key + ", failed to load next segment"
-                            );
+                                    "Segment buffer exhausted for key: "
+                                            + key
+                                            + ", failed to load next segment");
                         }
                         buffer.switchToNextSegment();
                         log.info("Switched to next segment (sync loaded) for key: {}", key);
@@ -125,14 +127,16 @@ public class SegmentIDGen {
      * @return segment buffer
      */
     private SegmentBuffer getSegmentBuffer(String key) {
-        return cache.computeIfAbsent(key, k -> {
-            SegmentBuffer buffer = new SegmentBuffer();
-            buffer.setKey(k);
-            buffer.setStep(defaultStepSize);
-            buffer.setThreshold(threshold);
-            initializeSegment(buffer);
-            return buffer;
-        });
+        return cache.computeIfAbsent(
+                key,
+                k -> {
+                    SegmentBuffer buffer = new SegmentBuffer();
+                    buffer.setKey(k);
+                    buffer.setStep(defaultStepSize);
+                    buffer.setThreshold(threshold);
+                    initializeSegment(buffer);
+                    return buffer;
+                });
     }
 
     /**
@@ -168,8 +172,7 @@ public class SegmentIDGen {
                 log.error("Failed to initialize segment buffer for key: {}", key, e);
                 throw new ServerException(
                         "Failed to initialize segment: " + e.getMessage(),
-                        DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode()
-                );
+                        DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
             }
         }
     }
@@ -201,7 +204,7 @@ public class SegmentIDGen {
                 buffer.getThreadRunning().set(false);
 
             } catch (Exception e) {
-                log.error("Failed to update next segment for key: {}",key, e);
+                log.error("Failed to update next segment for key: {}", key, e);
                 buffer.getThreadRunning().set(false);
             }
         }
@@ -222,9 +225,7 @@ public class SegmentIDGen {
         log.info("Updated next segment for key: {}, maxId: {}", key, maxId);
     }
 
-    /**
-     * Shutdown executor service
-     */
+    /** Shutdown executor service */
     public void shutdown() {
         executor.shutdown();
     }

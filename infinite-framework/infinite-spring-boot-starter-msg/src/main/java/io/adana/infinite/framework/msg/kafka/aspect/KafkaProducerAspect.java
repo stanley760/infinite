@@ -1,8 +1,14 @@
 package io.adana.infinite.framework.msg.kafka.aspect;
 
+import io.adana.infinite.framework.msg.common.EvaluationData;
 import io.adana.infinite.framework.msg.kafka.annotation.KafkaSend;
 import io.adana.infinite.framework.msg.kafka.core.*;
-import io.adana.infinite.framework.msg.common.EvaluationData;
+import java.lang.reflect.Method;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -20,12 +26,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 
-import java.lang.reflect.Method;
-import java.time.Duration;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BiConsumer;
 /**
  * @author stanley
  */
@@ -35,7 +35,8 @@ public class KafkaProducerAspect implements BeanFactoryAware {
 
     private final KafkaOperations kafkaOperations;
     private final ExpressionParser expressionParser = new SpelExpressionParser();
-    private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
+    private final ParameterNameDiscoverer parameterNameDiscoverer =
+            new DefaultParameterNameDiscoverer();
     private final Map<String, Expression> expressionCache = new ConcurrentHashMap<>();
     private BeanFactory beanFactory;
 
@@ -51,12 +52,18 @@ public class KafkaProducerAspect implements BeanFactoryAware {
     @Around("@annotation(send)")
     public Object handleProducer(ProceedingJoinPoint joinPoint, KafkaSend send) throws Throwable {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
-        EvaluationData before = EvaluationData.before(method, joinPoint.getArgs(),
-                parameterNameDiscoverer.getParameterNames(method), beanFactory);
+        EvaluationData before =
+                EvaluationData.before(
+                        method,
+                        joinPoint.getArgs(),
+                        parameterNameDiscoverer.getParameterNames(method),
+                        beanFactory);
 
         // 检查条件过滤
-        if (StringUtils.hasText(send.condition()) && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
-            log.debug("Kafka message sending skipped due to condition: method={}", method.getName());
+        if (StringUtils.hasText(send.condition())
+                && !Boolean.TRUE.equals(evaluate(send.condition(), before, Boolean.class))) {
+            log.debug(
+                    "Kafka message sending skipped due to condition: method={}", method.getName());
             return joinPoint.proceed();
         }
 
@@ -74,21 +81,26 @@ public class KafkaProducerAspect implements BeanFactoryAware {
 
         // 记录发送结果
         if (send.mode() == KafkaSendMode.SYNC || send.mode() == KafkaSendMode.TRANSACTIONAL) {
-            log.debug("Kafka message sent successfully: topic={}, mode={}, elapsed={}ms",
-                    request.getTopic(), send.mode(), elapsed);
+            log.debug(
+                    "Kafka message sent successfully: topic={}, mode={}, elapsed={}ms",
+                    request.getTopic(),
+                    send.mode(),
+                    elapsed);
         }
 
         return send.returnResult() ? sendResult : result;
     }
 
     private Object executeByTiming(KafkaSend send, KafkaSendRequest request) {
-        if (send.timing() == KafkaSendTiming.AFTER_COMMIT && TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    executeSend(request, send.exceptionPolicy());
-                }
-            });
+        if (send.timing() == KafkaSendTiming.AFTER_COMMIT
+                && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            executeSend(request, send.exceptionPolicy());
+                        }
+                    });
             return null;
         }
         return executeSend(request, send.exceptionPolicy());
@@ -99,7 +111,11 @@ public class KafkaProducerAspect implements BeanFactoryAware {
             return kafkaOperations.send(request);
         } catch (RuntimeException e) {
             if (exceptionPolicy == KafkaExceptionPolicy.LOG) {
-                log.error("Kafka send failed, topic={}, mode={}", request.getTopic(), request.getMode(), e);
+                log.error(
+                        "Kafka send failed, topic={}, mode={}",
+                        request.getTopic(),
+                        request.getMode(),
+                        e);
                 return null;
             }
             if (exceptionPolicy == KafkaExceptionPolicy.IGNORE) {
@@ -114,7 +130,8 @@ public class KafkaProducerAspect implements BeanFactoryAware {
         List<?> payloads = null;
         if (send.mode() == KafkaSendMode.BATCH) {
             if (!(payload instanceof List<?> list)) {
-                throw new IllegalArgumentException("@KafkaSend batch mode requires payload expression to return List");
+                throw new IllegalArgumentException(
+                        "@KafkaSend batch mode requires payload expression to return List");
             }
             payloads = list;
             payload = null;
@@ -170,13 +187,12 @@ public class KafkaProducerAspect implements BeanFactoryAware {
         if (!isExpression(expression)) {
             return type.cast(expression);
         }
-        Expression parsed = expressionCache.computeIfAbsent(expression, expressionParser::parseExpression);
+        Expression parsed =
+                expressionCache.computeIfAbsent(expression, expressionParser::parseExpression);
         return parsed.getValue(data.context(), type);
     }
 
     private boolean isExpression(String expression) {
         return expression.contains("#") || expression.contains("@") || expression.contains("T(");
     }
-
-
 }

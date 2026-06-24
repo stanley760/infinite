@@ -49,7 +49,6 @@ public abstract class AbstractJsonValueDecoder extends AbstractValueDecoder {
         }
 
         return obj;
-
     }
 
     private Object readObject(DecoderContext context) throws Exception {

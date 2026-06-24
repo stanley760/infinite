@@ -39,8 +39,10 @@ public class XxlJobConfiguration {
         // 如果在多网卡环境下，可以使用spring-cloud-common InetUtils获取IP地址
         // 配置文件，或者容器启动变量
         //    spring.cloud.inetutils.preferred-networks: 'xxx.xxx.xxx.'
-        String ip = IpUtil.isMultiNetworkInterface() || SystemUtil.isContainerEnvironment() ?
-                inetUtils.findFirstNonLoopbackHostInfo().getIpAddress() : properties.getIp();
+        String ip =
+                IpUtil.isMultiNetworkInterface() || SystemUtil.isContainerEnvironment()
+                        ? inetUtils.findFirstNonLoopbackHostInfo().getIpAddress()
+                        : properties.getIp();
         executor.setIp(ip);
 
         executor.setPort(properties.getPort());

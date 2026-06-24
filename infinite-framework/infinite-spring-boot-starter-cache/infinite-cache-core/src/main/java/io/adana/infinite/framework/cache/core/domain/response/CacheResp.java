@@ -1,10 +1,9 @@
 package io.adana.infinite.framework.cache.core.domain.response;
 
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
-import lombok.Setter;
-
 import java.time.Duration;
 import java.util.concurrent.*;
+import lombok.Setter;
 
 /**
  * @author stanley
@@ -19,17 +18,18 @@ public class CacheResp {
 
     // 常用结果对象，避免重复创建
     public static final CacheResp SUCCESS_WITHOUT_MSG = new CacheResp(CacheRespCode.SUCCESS, null);
-    public static final CacheResp PART_SUCCESS_WITHOUT_MSG = new CacheResp(CacheRespCode.PART_SUCCESS, null);
+    public static final CacheResp PART_SUCCESS_WITHOUT_MSG =
+            new CacheResp(CacheRespCode.PART_SUCCESS, null);
     public static final CacheResp FAIL_WITHOUT_MSG = new CacheResp(CacheRespCode.FAIL, null);
-    public static final CacheResp FAIL_ILLEGAL_ARGUMENT = new CacheResp(CacheRespCode.FAIL, MSG_ILLEGAL_ARGUMENT);
+    public static final CacheResp FAIL_ILLEGAL_ARGUMENT =
+            new CacheResp(CacheRespCode.FAIL, MSG_ILLEGAL_ARGUMENT);
     public static final CacheResp EXISTS_WITHOUT_MSG = new CacheResp(CacheRespCode.EXISTS, null);
 
     private volatile CacheRespCode resultCode;
     private volatile String message;
     private final CompletionStage<DataResp> future;
 
-    @Setter
-    private volatile Duration timeout = DEFAULT_TIMEOUT;
+    @Setter private volatile Duration timeout = DEFAULT_TIMEOUT;
 
     public CacheResp(CompletionStage<DataResp> future) {
         this.future = future;
@@ -56,8 +56,8 @@ public class CacheResp {
             return;
         }
         try {
-            DataResp dataResp = future.toCompletableFuture().get(
-                    timeout.toMillis(), TimeUnit.MILLISECONDS);
+            DataResp dataResp =
+                    future.toCompletableFuture().get(timeout.toMillis(), TimeUnit.MILLISECONDS);
             fetchResultSuccess(dataResp);
         } catch (TimeoutException | InterruptedException | ExecutionException e) {
             fetchResultFail(e);
@@ -91,5 +91,4 @@ public class CacheResp {
     public static void setDefaultTimeout(Duration defaultTimeout) {
         DEFAULT_TIMEOUT = defaultTimeout;
     }
-
 }

@@ -9,8 +9,6 @@ import java.util.function.Function;
  * @version 1.0
  */
 public interface ValueEncoder extends Function<Object, byte[]> {
-    /**
-     * 是否使用唯一标识号
-     */
+    /** 是否使用唯一标识号 */
     boolean useIdentityNumber();
 }

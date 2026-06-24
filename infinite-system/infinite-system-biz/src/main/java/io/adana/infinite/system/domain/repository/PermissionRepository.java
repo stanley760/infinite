@@ -1,15 +1,13 @@
 package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.po.PermissionEntity;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 权限仓储接口
- * <p>
- * 定义权限的持久化操作
- * </p>
+ *
+ * <p>定义权限的持久化操作
  */
 public interface PermissionRepository {
 
@@ -40,8 +38,7 @@ public interface PermissionRepository {
     /**
      * 根据权限类型查找权限
      *
-     * @param permissionType 权限类型
-     * * @return 权限列表
+     * @param permissionType 权限类型 * @return 权限列表
      */
     List<PermissionEntity> findByPermissionType(Integer permissionType);
 
@@ -57,7 +54,7 @@ public interface PermissionRepository {
      * 检查权限编码是否存在（排除指定权限）
      *
      * @param permissionCode 权限编码
-     * @param excludeId     排除的权限ID
+     * @param excludeId 排除的权限ID
      * @return 是否存在
      */
     boolean existsByPermissionCodeAndIdNot(String permissionCode, Long excludeId);
@@ -98,7 +95,7 @@ public interface PermissionRepository {
      * 根据资源路径和HTTP方法查询权限
      *
      * @param resourcePath 资源路径
-     * @param httpMethod   HTTP方法
+     * @param httpMethod HTTP方法
      * @return 权限列表
      */
     List<PermissionEntity> findByResourcePathAndHttpMethod(String resourcePath, String httpMethod);
@@ -106,7 +103,7 @@ public interface PermissionRepository {
     /**
      * 检查用户是否拥有指定权限
      *
-     * @param userId        用户ID
+     * @param userId 用户ID
      * @param permissionCode 权限编码
      * @return 是否拥有权限
      */
@@ -115,7 +112,7 @@ public interface PermissionRepository {
     /**
      * 检查用户是否拥有任意指定权限
      *
-     * @param userId         用户ID
+     * @param userId 用户ID
      * @param permissionCodes 权限编码列表
      * @return 是否拥有任意权限
      */
@@ -124,7 +121,7 @@ public interface PermissionRepository {
     /**
      * 检查用户是否拥有所有指定权限
      *
-     * @param userId         用户ID
+     * @param userId 用户ID
      * @param permissionCodes 权限编码列表
      * @return 是否拥有所有权限
      */

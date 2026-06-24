@@ -1,7 +1,6 @@
 package io.adana.infinite.framework.cache.core.support.decoder;
 
 import io.adana.infinite.framework.cache.core.exception.CacheException;
-
 import java.io.ByteArrayInputStream;
 import java.util.Objects;
 
@@ -11,7 +10,7 @@ import java.util.Objects;
  * @date 2025-05-27 11:37
  * @version 1.0
  */
-public abstract class AbstractValueDecoder implements ValueDecoder  {
+public abstract class AbstractValueDecoder implements ValueDecoder {
 
     private final boolean useIdentityNumber;
 
@@ -21,21 +20,15 @@ public abstract class AbstractValueDecoder implements ValueDecoder  {
         this.useIdentityNumber = useIdentityNumber;
     }
 
-    /**
-     * 创建解码上下文
-     */
+    /** 创建解码上下文 */
     protected DecoderContext createContext(byte[] buffer) {
         return new DecoderContext(buffer, useIdentityNumber, decoderMap);
     }
 
-    /**
-     * 模板方法：执行解码操作
-     */
+    /** 模板方法：执行解码操作 */
     protected abstract Object doDecode(DecoderContext context) throws Exception;
 
-    /**
-     * 兼容旧的接口方法
-     */
+    /** 兼容旧的接口方法 */
     protected Object doApply(byte[] buffer) throws Exception {
         DecoderContext context = createContext(buffer);
         return doDecode(context);

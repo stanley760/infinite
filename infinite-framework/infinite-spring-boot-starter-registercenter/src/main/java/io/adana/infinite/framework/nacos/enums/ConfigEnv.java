@@ -9,16 +9,15 @@ import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 public interface ConfigEnv {
 
     /**
-     * get a extend configuration file with the pattern of which is
-     * yaml, property etc.
+     * get a extend configuration file with the pattern of which is yaml, property etc.
      *
      * @return {@link CustomerNacosConfigProperties.Config}
      */
     CustomerNacosConfigProperties.Config getExtendConfig();
 
     /**
-     * get a shared config file such as the description of the method
-     * which names getExtendConfig {@see getExtendConfig()}
+     * get a shared config file such as the description of the method which names getExtendConfig
+     * {@see getExtendConfig()}
      *
      * @return {@link CustomerNacosConfigProperties.Config}
      */

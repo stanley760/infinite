@@ -2,15 +2,13 @@ package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
-
 import java.util.List;
 import java.util.Optional;
 
 /**
  * 菜单仓储接口
- * <p>
- * 定义菜单聚合根的持久化操作
- * </p>
+ *
+ * <p>定义菜单聚合根的持久化操作
  */
 public interface MenuRepository {
 

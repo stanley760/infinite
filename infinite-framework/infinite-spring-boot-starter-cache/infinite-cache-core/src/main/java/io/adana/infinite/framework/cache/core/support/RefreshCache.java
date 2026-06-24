@@ -15,9 +15,6 @@ import io.adana.infinite.framework.cache.core.support.embedded.AbstractEmbeddedC
 import io.adana.infinite.framework.cache.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.core.support.multi.MultiLevelCache;
 import io.adana.infinite.framework.cache.core.util.CacheUtil;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Map;
@@ -27,6 +24,8 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
@@ -42,10 +41,10 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
     public static final byte[] TIMESTAMP_KEY_SUFFIX = "_#TS#".getBytes();
     private final ConcurrentHashMap<Object, ScheduledFuture<?>> taskMap = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Object, Long> lastAccessTimeMap = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<Object, ScheduledFuture<?>> delayedTaskMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Object, ScheduledFuture<?>> delayedTaskMap =
+            new ConcurrentHashMap<>();
     private final boolean multiLevelCache;
-    @Setter
-    protected CacheLoadingStrategy<K, V> loadingStrategy;
+    @Setter protected CacheLoadingStrategy<K, V> loadingStrategy;
     protected CacheConfig<K, V> config;
     protected Consumer<CacheEvent<K, V>> eventConsumer;
 
@@ -101,23 +100,30 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         long refreshMillis = refreshPolicy.getRefreshTime();
         if (refreshMillis > 0) {
             Object taskId = getTaskId(key);
-            taskMap.computeIfAbsent(taskId, tid -> {
-                log.debug("add refresh task. interval={}, key={}", refreshMillis, key);
-                CacheLoader<K, V> l = loader == null ? config.getLoader() : loader;
-                Runnable refreshTask = () -> refreshAsync(key, l, taskId);
-                return CacheExecutor.heavyIOExecutor().scheduleWithFixedDelay(
-                        refreshTask, refreshMillis, refreshMillis, TimeUnit.MILLISECONDS);
-            });
+            taskMap.computeIfAbsent(
+                    taskId,
+                    tid -> {
+                        log.debug("add refresh task. interval={}, key={}", refreshMillis, key);
+                        CacheLoader<K, V> l = loader == null ? config.getLoader() : loader;
+                        Runnable refreshTask = () -> refreshAsync(key, l, taskId);
+                        return CacheExecutor.heavyIOExecutor()
+                                .scheduleWithFixedDelay(
+                                        refreshTask,
+                                        refreshMillis,
+                                        refreshMillis,
+                                        TimeUnit.MILLISECONDS);
+                    });
             assert taskId != null;
             lastAccessTimeMap.put(taskId, System.currentTimeMillis());
         }
     }
 
     protected void stopRefresh() {
-        taskMap.forEach((key, future) -> {
-            log.debug("stop refresh: {}", key);
-            future.cancel(false);
-        });
+        taskMap.forEach(
+                (key, future) -> {
+                    log.debug("stop refresh: {}", key);
+                    future.cancel(false);
+                });
         taskMap.clear();
         lastAccessTimeMap.clear();
     }
@@ -155,14 +161,18 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
 
     @Override
     public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNull) {
-        return AbstractCache.computeIfAbsentImpl(key, loader, cacheNull,
-                0, null, this);
+        return AbstractCache.computeIfAbsentImpl(key, loader, cacheNull, 0, null, this);
     }
 
     @Override
-    public V computeIfAbsent(K key, Function<K, V> loader, boolean cacheNull, long expireAfterWrite, TimeUnit timeUnit) {
-        return AbstractCache.computeIfAbsentImpl(key, loader, cacheNull,
-                expireAfterWrite, timeUnit, this);
+    public V computeIfAbsent(
+            K key,
+            Function<K, V> loader,
+            boolean cacheNull,
+            long expireAfterWrite,
+            TimeUnit timeUnit) {
+        return AbstractCache.computeIfAbsentImpl(
+                key, loader, cacheNull, expireAfterWrite, timeUnit, this);
     }
 
     protected void refreshAsync(K key, CacheLoader<K, V> loader, Object taskId) {
@@ -178,7 +188,8 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
 
             if (stopRefreshAfterLastAccessMillis > 0) {
                 Long lastAccessTime = lastAccessTimeMap.get(taskId);
-                if (lastAccessTime != null && lastAccessTime + stopRefreshAfterLastAccessMillis < now) {
+                if (lastAccessTime != null
+                        && lastAccessTime + stopRefreshAfterLastAccessMillis < now) {
                     log.debug("cancel refresh: {}", key);
                     cancelTask(taskId);
                     return;
@@ -199,10 +210,12 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
     }
 
     private void cancelTask(Object taskId) {
-        taskMap.computeIfPresent(taskId, (k, future) -> {
-            future.cancel(false);
-            return null;
-        });
+        taskMap.computeIfPresent(
+                taskId,
+                (k, future) -> {
+                    future.cancel(false);
+                    return null;
+                });
         lastAccessTimeMap.remove(taskId);
     }
 
@@ -214,7 +227,11 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         }
     }
 
-    private void externalLoad(K key, CacheLoader<K, V> loader, Cache<byte[], String> concreteCache, long currentTime) {
+    private void externalLoad(
+            K key,
+            CacheLoader<K, V> loader,
+            Cache<byte[], String> concreteCache,
+            long currentTime) {
         AbstractExternalCache externalCache = (AbstractExternalCache) concreteCache;
         byte[] newKey = externalCache.buildKey(key);
         byte[] lockKey = combine(newKey, LOCK_KEY_SUFFIX);
@@ -226,7 +243,8 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
         CacheGetResp<String> refreshTimeResult = concreteCache.getWrapper(timestampKey);
         boolean shouldLoad = false;
         if (refreshTimeResult.isSuccess()) {
-            shouldLoad = currentTime >= Long.parseLong(refreshTimeResult.getValue()) + refreshMillis;
+            shouldLoad =
+                    currentTime >= Long.parseLong(refreshTimeResult.getValue()) + refreshMillis;
         } else if (refreshTimeResult.getResultCode() == CacheRespCode.NOT_EXISTS) {
             shouldLoad = true;
         }
@@ -238,20 +256,26 @@ public class RefreshCache<K, V> extends AbstractCacheDecorator<K, V> {
             return;
         }
 
-        Runnable loadTask = () -> {
-            try {
-                load(key, loader);
-                // Update timestamp
-                concreteCache.put(timestampKey, String.valueOf(System.currentTimeMillis()));
-            } catch (Throwable e) {
-                throw new CacheException("refresh error", e);
-            }
-        };
-        boolean lockSuccess = concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
+        Runnable loadTask =
+                () -> {
+                    try {
+                        load(key, loader);
+                        // Update timestamp
+                        concreteCache.put(timestampKey, String.valueOf(System.currentTimeMillis()));
+                    } catch (Throwable e) {
+                        throw new CacheException("refresh error", e);
+                    }
+                };
+        boolean lockSuccess =
+                concreteCache.tryLockAndRun(lockKey, loadTimeOut, TimeUnit.MILLISECONDS, loadTask);
         if (!lockSuccess && multiLevelCache) {
             Object taskId = getTaskId(key);
-            ScheduledFuture<?> delayedFuture = CacheExecutor.heavyIOExecutor().schedule(
-                    () -> refreshUpperCaches(key), (long) (0.2 * refreshMillis), TimeUnit.MILLISECONDS);
+            ScheduledFuture<?> delayedFuture =
+                    CacheExecutor.heavyIOExecutor()
+                            .schedule(
+                                    () -> refreshUpperCaches(key),
+                                    (long) (0.2 * refreshMillis),
+                                    TimeUnit.MILLISECONDS);
             assert taskId != null;
             delayedTaskMap.put(taskId, delayedFuture);
         }

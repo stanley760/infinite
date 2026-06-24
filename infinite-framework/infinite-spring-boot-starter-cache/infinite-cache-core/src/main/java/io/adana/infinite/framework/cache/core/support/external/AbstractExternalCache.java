@@ -6,14 +6,13 @@ import io.adana.infinite.framework.cache.core.support.AbstractCache;
 import io.adana.infinite.framework.cache.core.support.KeyConvertor;
 import io.adana.infinite.framework.cache.core.support.RefreshCache;
 import io.adana.infinite.framework.cache.core.util.ExternalKeyUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.IOException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
- * @description: The abstract external cache provides some common functionality for external cache implementations,
- * such as jedis, lettuce, redisson, etc.
+ * @description: The abstract external cache provides some common functionality for external cache
+ *     implementations, such as jedis, lettuce, redisson, etc.
  * @date 2025-05-26 17:17
  * @version 1.0
  */
@@ -42,7 +41,9 @@ public abstract class AbstractExternalCache<K, V> extends AbstractCache<K, V> {
     public byte[] buildKey(K key) {
         try {
             Object newKey = key;
-            if (config.getKeyConvertor() != null && config.getKeyConvertor() instanceof KeyConvertor && !isPreservedKey(key)) {
+            if (config.getKeyConvertor() != null
+                    && config.getKeyConvertor() instanceof KeyConvertor
+                    && !isPreservedKey(key)) {
                 newKey = config.getKeyConvertor().apply(key);
             }
             return ExternalKeyUtil.buildKeyAfterConvert(newKey, config.getKeyPrefix());
@@ -73,10 +74,7 @@ public abstract class AbstractExternalCache<K, V> extends AbstractCache<K, V> {
         return true;
     }
 
-    /**
-     * 默认实现：不支持 Lua 脚本
-     * 子类（如 JedisCache、RedissonCache）可以覆盖此方法以提供 Lua 脚本支持
-     */
+    /** 默认实现：不支持 Lua 脚本 子类（如 JedisCache、RedissonCache）可以覆盖此方法以提供 Lua 脚本支持 */
     @Override
     public abstract Object evalLuaScript(String script, K key, Object... args);
 }

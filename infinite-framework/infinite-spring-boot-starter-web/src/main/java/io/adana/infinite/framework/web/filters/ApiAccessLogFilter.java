@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.web.filters;
 
-import org.apache.commons.lang3.ArrayUtils;
+import static io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD;
+
 import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.dto.ApiAccessLogCreateReqDTO;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
@@ -18,7 +19,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -27,32 +36,25 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 import tools.jackson.databind.JsonNode;
 
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.Arrays;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Objects;
-
-import static io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD;
-
 /**
- * API 访问日志 Filter
- * 目的：记录 API 访问日志到数据库中
+ * API 访问日志 Filter 目的：记录 API 访问日志到数据库中
  *
  * @author ss
  */
 @Slf4j
 public class ApiAccessLogFilter extends ApiRequestFilter {
 
-    private static final String[] SANITIZE_KEYS = new String[]{"password", "token", "accessToken", "refreshToken"};
+    private static final String[] SANITIZE_KEYS =
+            new String[] {"password", "token", "accessToken", "refreshToken"};
 
     private final String applicationName;
 
     private final ApiAccessLogCommonApi apiAccessLogApi;
 
-    public ApiAccessLogFilter(WebProperties webProperties, String applicationName, ApiAccessLogCommonApi apiAccessLogApi) {
+    public ApiAccessLogFilter(
+            WebProperties webProperties,
+            String applicationName,
+            ApiAccessLogCommonApi apiAccessLogApi) {
         super(webProperties);
         this.applicationName = applicationName;
         this.apiAccessLogApi = apiAccessLogApi;
@@ -60,12 +62,15 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
 
     @Override
     @SuppressWarnings("NullableProblems")
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         // 获得开始时间
         LocalDateTime beginTime = LocalDateTime.now();
         // 提前获得参数，避免 XssFilter 过滤处理
         Map<String, String> queryString = ServletUtil.getParamMap(request);
-        String requestBody = ServletUtil.isJsonRequest(request) ? ServletUtil.getBody(request) : null;
+        String requestBody =
+                ServletUtil.isJsonRequest(request) ? ServletUtil.getBody(request) : null;
 
         try {
             // 继续过滤器
@@ -79,22 +84,39 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
-    private void createApiAccessLog(HttpServletRequest request, LocalDateTime beginTime, Map<String, String> queryString, String requestBody, Exception ex) {
+    private void createApiAccessLog(
+            HttpServletRequest request,
+            LocalDateTime beginTime,
+            Map<String, String> queryString,
+            String requestBody,
+            Exception ex) {
         ApiAccessLogCreateReqDTO accessLog = new ApiAccessLogCreateReqDTO();
         try {
-            boolean enable = buildApiAccessLog(accessLog, request, beginTime, queryString, requestBody, ex);
+            boolean enable =
+                    buildApiAccessLog(accessLog, request, beginTime, queryString, requestBody, ex);
             if (!enable) {
                 return;
             }
             apiAccessLogApi.createApiAccessLogAsync(accessLog);
         } catch (Throwable th) {
-            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), JacksonUtil.toJsonString(accessLog), th);
+            log.error(
+                    "[createApiAccessLog][url({}) log({}) 发生异常]",
+                    request.getRequestURI(),
+                    JacksonUtil.toJsonString(accessLog),
+                    th);
         }
     }
 
-    private boolean buildApiAccessLog(ApiAccessLogCreateReqDTO accessLog, HttpServletRequest request, LocalDateTime beginTime, Map<String, String> queryString, String requestBody, Exception ex) {
+    private boolean buildApiAccessLog(
+            ApiAccessLogCreateReqDTO accessLog,
+            HttpServletRequest request,
+            LocalDateTime beginTime,
+            Map<String, String> queryString,
+            String requestBody,
+            Exception ex) {
         // 判断：是否要记录操作日志
-        HandlerMethod handlerMethod = (HandlerMethod) request.getAttribute(ATTRIBUTE_HANDLER_METHOD);
+        HandlerMethod handlerMethod =
+                (HandlerMethod) request.getAttribute(ATTRIBUTE_HANDLER_METHOD);
         ApiAccessLog accessLogAnnotation = null;
         if (handlerMethod != null) {
             accessLogAnnotation = handlerMethod.getMethodAnnotation(ApiAccessLog.class);
@@ -104,48 +126,81 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
 
         // 处理用户信息
-        accessLog.setUserId(WebFrameworkUtil.getLoginUserId(request)).setUserType(WebFrameworkUtil.getLoginUserType(request));
+        accessLog
+                .setUserId(WebFrameworkUtil.getLoginUserId(request))
+                .setUserType(WebFrameworkUtil.getLoginUserType(request));
         // 设置访问结果
         BaseResponse<?> result = WebFrameworkUtil.getBaseResponse(request);
         if (result != null) {
             accessLog.setResultCode(result.getCode()).setResultMsg(result.getMsg());
         } else if (ex != null) {
-            accessLog.setResultCode(CommonBizConstant.SERVER_ERROR_CODE).setResultMsg(ExceptionUtils.getRootCauseMessage(ex));
+            accessLog
+                    .setResultCode(CommonBizConstant.SERVER_ERROR_CODE)
+                    .setResultMsg(ExceptionUtils.getRootCauseMessage(ex));
         } else {
             accessLog.setResultCode(CommonBizConstant.SERVER_SUCCESS_CODE).setResultMsg("");
         }
         // 设置请求字段
-        accessLog.setTraceId(TraceUtils.getTraceId()).setApplicationName(applicationName).setRequestUrl(request.getRequestURI()).setRequestMethod(request.getMethod()).setUserAgent(ServletUtil.getUserAgent(request)).setUserIp(ServletUtil.getClientIP(request));
-        String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
-        Boolean requestEnable = accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
+        accessLog
+                .setTraceId(TraceUtils.getTraceId())
+                .setApplicationName(applicationName)
+                .setRequestUrl(request.getRequestURI())
+                .setRequestMethod(request.getMethod())
+                .setUserAgent(ServletUtil.getUserAgent(request))
+                .setUserIp(ServletUtil.getClientIP(request));
+        String[] sanitizeKeys =
+                accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
+        Boolean requestEnable =
+                accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
         // 默认记录，所以判断 !false
         if (!BooleanUtils.isFalse(requestEnable)) {
             String query = sanitizeMap(queryString, sanitizeKeys);
             String reqBody = sanitizeJson(requestBody, sanitizeKeys);
 
-            Map<String, Object> requestParams = Map.of("query", StringUtils.defaultString(query),
-                    "body", StringUtils.defaultString(reqBody));
+            Map<String, Object> requestParams =
+                    Map.of(
+                            "query",
+                            StringUtils.defaultString(query),
+                            "body",
+                            StringUtils.defaultString(reqBody));
             accessLog.setRequestParams(JacksonUtil.toJsonString(requestParams));
         }
-        Boolean responseEnable = accessLogAnnotation != null ? accessLogAnnotation.responseEnable() : Boolean.FALSE;
+        Boolean responseEnable =
+                accessLogAnnotation != null ? accessLogAnnotation.responseEnable() : Boolean.FALSE;
         // 默认不记录，默认强制要求 true
         if (BooleanUtils.isTrue(responseEnable)) {
             accessLog.setResponseBody(sanitizeJson(result, sanitizeKeys));
         }
         // 持续时间
-        int duration = (int) ChronoUnit.MILLIS.between(accessLog.getBeginTime(), accessLog.getEndTime());
-        accessLog.setBeginTime(beginTime)
-                .setEndTime(LocalDateTime.now())
-                .setDuration(duration);
+        int duration =
+                (int) ChronoUnit.MILLIS.between(accessLog.getBeginTime(), accessLog.getEndTime());
+        accessLog.setBeginTime(beginTime).setEndTime(LocalDateTime.now()).setDuration(duration);
 
         // 操作模块
         if (handlerMethod != null) {
             Tag tagAnnotation = handlerMethod.getBeanType().getAnnotation(Tag.class);
             Operation operationAnnotation = handlerMethod.getMethodAnnotation(Operation.class);
-            String operateModule = accessLogAnnotation != null && StringUtils.isNotBlank(accessLogAnnotation.operateModule()) ? accessLogAnnotation.operateModule() : tagAnnotation != null ? Objects.requireNonNullElse(tagAnnotation.name(), tagAnnotation.description()) : null;
-            String operateName = accessLogAnnotation != null && StringUtils.isNotBlank(accessLogAnnotation.operateName()) ? accessLogAnnotation.operateName() : operationAnnotation != null ? operationAnnotation.summary() : null;
-            OperateTypeEnum operateType = accessLogAnnotation != null && accessLogAnnotation.operateType().length > 0 ? accessLogAnnotation.operateType()[0] : parseOperateLogType(request);
-            accessLog.setOperateModule(operateModule).setOperateName(operateName).setOperateType(operateType.getType());
+            String operateModule =
+                    accessLogAnnotation != null
+                                    && StringUtils.isNotBlank(accessLogAnnotation.operateModule())
+                            ? accessLogAnnotation.operateModule()
+                            : tagAnnotation != null
+                                    ? Objects.requireNonNullElse(
+                                            tagAnnotation.name(), tagAnnotation.description())
+                                    : null;
+            String operateName =
+                    accessLogAnnotation != null
+                                    && StringUtils.isNotBlank(accessLogAnnotation.operateName())
+                            ? accessLogAnnotation.operateName()
+                            : operationAnnotation != null ? operationAnnotation.summary() : null;
+            OperateTypeEnum operateType =
+                    accessLogAnnotation != null && accessLogAnnotation.operateType().length > 0
+                            ? accessLogAnnotation.operateType()[0]
+                            : parseOperateLogType(request);
+            accessLog
+                    .setOperateModule(operateModule)
+                    .setOperateName(operateName)
+                    .setOperateType(operateType.getType());
         }
         return true;
     }
@@ -227,12 +282,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         Iterator<Map.Entry<String, JsonNode>> iterator = node.properties().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, JsonNode> entry = iterator.next();
-            if (ArrayUtils.contains(sanitizeKeys, entry.getKey()) || ArrayUtils.contains(SANITIZE_KEYS, entry.getKey())) {
+            if (ArrayUtils.contains(sanitizeKeys, entry.getKey())
+                    || ArrayUtils.contains(SANITIZE_KEYS, entry.getKey())) {
                 iterator.remove();
                 continue;
             }
             sanitizeJson(entry.getValue(), sanitizeKeys);
         }
     }
-
 }

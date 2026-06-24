@@ -18,20 +18,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class DistributedLockInfo<T> {
 
-    /**
-     * the prefix name of the lock.
-     */
+    /** the prefix name of the lock. */
     private String key;
 
-    /**
-     * the data is the
-     */
+    /** the data is the */
     private String value;
 
-
-    /**
-     * the expiration date, the unit is a millisecond and the default is 30 sec.
-     */
+    /** the expiration date, the unit is a millisecond and the default is 30 sec. */
     private Long expire;
 
     /**
@@ -40,13 +33,9 @@ public class DistributedLockInfo<T> {
      */
     private Long acquireLockTimeout;
 
-    /**
-     * lock's implementation.
-     */
+    /** lock's implementation. */
     private T instance;
 
-    /**
-     * configure one or more implementations, and load the method order by item location.
-     */
+    /** configure one or more implementations, and load the method order by item location. */
     private DistributedLockService<?> lockService;
 }

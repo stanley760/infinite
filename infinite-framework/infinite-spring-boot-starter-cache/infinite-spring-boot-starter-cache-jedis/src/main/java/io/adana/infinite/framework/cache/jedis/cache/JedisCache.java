@@ -7,13 +7,6 @@ import io.adana.infinite.framework.cache.core.support.external.AbstractExternalC
 import io.adana.infinite.framework.cache.jedis.enums.CommandType;
 import io.adana.infinite.framework.cache.jedis.executor.JedisCacheCommand;
 import io.adana.infinite.framework.cache.jedis.executor.JedisCommandExecutor;
-import lombok.extern.slf4j.Slf4j;
-import redis.clients.jedis.*;
-import redis.clients.jedis.commands.*;
-import redis.clients.jedis.params.SetParams;
-import redis.clients.jedis.providers.ClusterConnectionProvider;
-import redis.clients.jedis.util.Pool;
-
 import java.io.Closeable;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -21,6 +14,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.extern.slf4j.Slf4j;
+import redis.clients.jedis.*;
+import redis.clients.jedis.commands.*;
+import redis.clients.jedis.params.SetParams;
+import redis.clients.jedis.providers.ClusterConnectionProvider;
+import redis.clients.jedis.util.Pool;
 
 /**
  * @author stanley
@@ -76,7 +75,8 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             throw new CacheConfigException("'jedis' and 'jedisPool' can't set simultaneously");
         }
         if (config.getJedis() != null && config.getJedisSlavePools() != null) {
-            throw new CacheConfigException("'jedisSlavePools' should work with 'jedisPool' in RedisCacheConfig");
+            throw new CacheConfigException(
+                    "'jedisSlavePools' should work with 'jedisPool' in RedisCacheConfig");
         }
         if (config.getJedisPool() != null && config.getSlaves() != null) {
             throw new CacheConfigException("'slaves' should work with 'jedis' in RedisCacheConfig");
@@ -94,7 +94,8 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             if (config.getSlaveReadWeights() == null) {
                 initDefaultWeights();
             } else if (config.getSlaveReadWeights().length != slaveCount()) {
-                log.error("length of slaveReadWeights and jedisSlavePools not equals, using default weights");
+                log.error(
+                        "length of slaveReadWeights and jedisSlavePools not equals, using default weights");
                 initDefaultWeights();
             }
         }
@@ -162,30 +163,60 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             ArrayList<K> keyList = new ArrayList<>(keys);
             byte[][] newKeys = keyList.stream().map(this::buildKey).toArray(byte[][]::new);
             StringBinaryCommands readCommands = (StringBinaryCommands) commands;
-            return this.<StringBinaryCommands, StringPipelineBinaryCommands, MultiGetResp<K, V>>doWithPipeline(
-                    readCommands, false, (pipeline) -> {
-                        List<byte[]> results = Optional.ofNullable(pipeline).map(p -> {
-                            List<Response<byte[]>> responseList = Arrays.stream(newKeys).map(p::get).toList();
-                            sync(p);
-                            return responseList.stream().map(Response::get).collect(Collectors.toList());
-                        }).orElseGet(() -> readCommands.mget(newKeys));
+            return this
+                    .<StringBinaryCommands, StringPipelineBinaryCommands, MultiGetResp<K, V>>
+                            doWithPipeline(
+                                    readCommands,
+                                    false,
+                                    (pipeline) -> {
+                                        List<byte[]> results =
+                                                Optional.ofNullable(pipeline)
+                                                        .map(
+                                                                p -> {
+                                                                    List<Response<byte[]>>
+                                                                            responseList =
+                                                                                    Arrays.stream(
+                                                                                                    newKeys)
+                                                                                            .map(
+                                                                                                    p
+                                                                                                            ::get)
+                                                                                            .toList();
+                                                                    sync(p);
+                                                                    return responseList.stream()
+                                                                            .map(Response::get)
+                                                                            .collect(
+                                                                                    Collectors
+                                                                                            .toList());
+                                                                })
+                                                        .orElseGet(
+                                                                () -> readCommands.mget(newKeys));
 
-
-                        Map<K, CacheGetResp<V>> resultMap = IntStream.range(0, results.size())
-                                .collect(HashMap::new, (map, i) -> {
-                                    byte[] value = results.get(i);
-                                    K key = keyList.get(i);
-                                    map.put(key, value != null ? parseCacheResult(value)
-                                            : CacheGetResp.notExists());
-                                }, HashMap::putAll);
-                        result.putAll(resultMap);
-                        return new MultiGetResp<>(CacheRespCode.SUCCESS, null, resultMap);
-                    });
+                                        Map<K, CacheGetResp<V>> resultMap =
+                                                IntStream.range(0, results.size())
+                                                        .collect(
+                                                                HashMap::new,
+                                                                (map, i) -> {
+                                                                    byte[] value = results.get(i);
+                                                                    K key = keyList.get(i);
+                                                                    map.put(
+                                                                            key,
+                                                                            value != null
+                                                                                    ? parseCacheResult(
+                                                                                            value)
+                                                                                    : CacheGetResp
+                                                                                            .notExists());
+                                                                },
+                                                                HashMap::putAll);
+                                        result.putAll(resultMap);
+                                        return new MultiGetResp<>(
+                                                CacheRespCode.SUCCESS, null, resultMap);
+                                    });
 
         } catch (Exception ex) {
             log.error("getAll keys({})", keys.size(), ex);
-            return !result.isEmpty() ? new MultiGetResp<>(CacheRespCode.PART_SUCCESS, ex.toString(), result) :
-                    new MultiGetResp<>(ex);
+            return !result.isEmpty()
+                    ? new MultiGetResp<>(CacheRespCode.PART_SUCCESS, ex.toString(), result)
+                    : new MultiGetResp<>(ex);
         }
     }
 
@@ -208,7 +239,6 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
                 ClusterPipeline clusterPipeline = new ClusterPipeline(provider);
                 closeable = clusterPipeline;
                 pipeline = (P) clusterPipeline;
-
             }
             if (pipelineFirst && commands instanceof JedisPooled) {
                 Connection connection = ((JedisPooled) commands).getPool().getResource();
@@ -223,7 +253,6 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
             closeJedis(commands);
             close(closeable);
         }
-
     }
 
     private <T> void sync(T pipeline) {
@@ -240,11 +269,18 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     protected CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
         StringBinaryCommands commands = null;
         try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
-            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
             byte[] newKey = buildKey(key);
             commands = (StringBinaryCommands) writeCommands;
-            String rt = commands.psetex(newKey, timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
-            return "OK".equals(rt) ? CacheResp.SUCCESS_WITHOUT_MSG : new CacheResp(CacheRespCode.FAIL, rt);
+            String rt =
+                    commands.psetex(
+                            newKey,
+                            timeUnit.toMillis(expireAfterWrite),
+                            valueEncoder.apply(holder));
+            return "OK".equals(rt)
+                    ? CacheResp.SUCCESS_WITHOUT_MSG
+                    : new CacheResp(CacheRespCode.FAIL, rt);
         } catch (Exception ex) {
             log.error("put the key: {}, errors: ", key, ex);
             return new CacheResp(ex);
@@ -254,14 +290,15 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
         StringBinaryCommands commands = null;
         try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
-            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
             byte[] newKey = buildKey(key);
             SetParams params = new SetParams();
-            params.nx()
-                    .px(timeUnit.toMillis(expireAfterWrite));
+            params.nx().px(timeUnit.toMillis(expireAfterWrite));
             commands = (StringBinaryCommands) writeCommands;
             String rt = commands.set(newKey, valueEncoder.apply(holder), params);
             if ("OK".equals(rt)) {
@@ -280,32 +317,54 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         if (map == null || map.isEmpty()) {
             return CacheResp.SUCCESS_WITHOUT_MSG;
         }
         try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
             StringBinaryCommands commands = (StringBinaryCommands) writeCommands;
-            return this.<StringBinaryCommands, StringPipelineBinaryCommands, CacheResp>doWithPipeline(commands,
-                    true, pipeline -> {
-                        AtomicInteger failCount = new AtomicInteger(0);
-                        List<Response<String>> responses = map.entrySet().stream().map(en -> {
-                            CacheValueHolder<V> holder = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
-                            return pipeline.psetex(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
-                        }).toList();
+            return this
+                    .<StringBinaryCommands, StringPipelineBinaryCommands, CacheResp>doWithPipeline(
+                            commands,
+                            true,
+                            pipeline -> {
+                                AtomicInteger failCount = new AtomicInteger(0);
+                                List<Response<String>> responses =
+                                        map.entrySet().stream()
+                                                .map(
+                                                        en -> {
+                                                            CacheValueHolder<V> holder =
+                                                                    new CacheValueHolder<>(
+                                                                            en.getValue(),
+                                                                            timeUnit.toMillis(
+                                                                                    expireAfterWrite));
+                                                            return pipeline.psetex(
+                                                                    buildKey(en.getKey()),
+                                                                    timeUnit.toMillis(
+                                                                            expireAfterWrite),
+                                                                    valueEncoder.apply(holder));
+                                                        })
+                                                .toList();
 
-                        sync(pipeline);
-                        responses.forEach(resp -> {
-                            if (!"OK".equals(resp.get())) {
-                                failCount.getAndIncrement();
-                            }
-                        });
-                        return failCount.get() == 0 ? CacheResp.SUCCESS_WITHOUT_MSG :
-                                failCount.get() == map.size() ?
-                                        CacheResp.FAIL_WITHOUT_MSG : CacheResp.PART_SUCCESS_WITHOUT_MSG;
-                    });
+                                sync(pipeline);
+                                responses.forEach(
+                                        resp -> {
+                                            if (!"OK".equals(resp.get())) {
+                                                failCount.getAndIncrement();
+                                            }
+                                        });
+                                return failCount.get() == 0
+                                        ? CacheResp.SUCCESS_WITHOUT_MSG
+                                        : failCount.get() == map.size()
+                                                ? CacheResp.FAIL_WITHOUT_MSG
+                                                : CacheResp.PART_SUCCESS_WITHOUT_MSG;
+                            });
         } catch (Exception ex) {
-            log.error("the operation of putAll, parameters: {}, error: ", "map(" + map.size() + ")", ex);
+            log.error(
+                    "the operation of putAll, parameters: {}, error: ",
+                    "map(" + map.size() + ")",
+                    ex);
             return new CacheResp(ex);
         }
     }
@@ -338,21 +397,27 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
         long[] count = new long[1];
         try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
             KeyBinaryCommands commands = (KeyBinaryCommands) writeCommands;
-            byte[][] newKeys = keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
-            return this.<KeyBinaryCommands, KeyPipelineBinaryCommands, CacheResp>doWithPipeline(commands,
-                    false, (pipeline) -> {
-                        Optional.ofNullable(pipeline).ifPresentOrElse(p -> {
-                            Arrays.stream(newKeys)
-                                    .peek(p::del)
-                                    .forEach(k -> count[0]++);
-                            sync(pipeline);
-                        }, () -> commands.del(newKeys));
-
+            byte[][] newKeys =
+                    keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
+            return this.<KeyBinaryCommands, KeyPipelineBinaryCommands, CacheResp>doWithPipeline(
+                    commands,
+                    false,
+                    (pipeline) -> {
+                        Optional.ofNullable(pipeline)
+                                .ifPresentOrElse(
+                                        p -> {
+                                            Arrays.stream(newKeys)
+                                                    .peek(p::del)
+                                                    .forEach(k -> count[0]++);
+                                            sync(pipeline);
+                                        },
+                                        () -> commands.del(newKeys));
 
                         return CacheResp.SUCCESS_WITHOUT_MSG;
                     });
         } catch (Exception ex) {
-            log.error("EvictAll which parameters: {}, exception: ", "keys(" + keys.size() + ")", ex);
+            log.error(
+                    "EvictAll which parameters: {}, exception: ", "keys(" + keys.size() + ")", ex);
             if (count[0] > 0) {
                 return new CacheResp(CacheRespCode.PART_SUCCESS, ex.toString());
             } else {
@@ -382,34 +447,43 @@ public class JedisCache<K, V> extends AbstractExternalCache<K, V> {
     public Object evalLuaScript(String script, K key, Object... args) {
         try (AutoCloseable writeCommands = (AutoCloseable) writeCommands()) {
             ScriptingKeyBinaryCommands commands = (ScriptingKeyBinaryCommands) writeCommands;
-            return this.<ScriptingKeyBinaryCommands, ScriptingKeyPipelineBinaryCommands, Object>doWithPipeline(
-                    commands, true, pipeline -> {
-                        // 构建 Redis key（转换为 byte[]）
-                        byte[] keyBytes = buildKey(key);
+            return this
+                    .<ScriptingKeyBinaryCommands, ScriptingKeyPipelineBinaryCommands, Object>
+                            doWithPipeline(
+                                    commands,
+                                    true,
+                                    pipeline -> {
+                                        // 构建 Redis key（转换为 byte[]）
+                                        byte[] keyBytes = buildKey(key);
 
-                        // 构建参数数组：[key, arg1, arg2, ...]
-                        byte[][] params = new byte[1 + args.length][];
-                        params[0] = keyBytes;
-                        for (int i = 0; i < args.length; i++) {
-                            Object arg = args[i];
-                            if (arg instanceof String) {
-                                params[1 + i] = ((String) arg).getBytes();
-                            } else if (arg instanceof byte[]) {
-                                params[1 + i] = (byte[]) arg;
-                            } else {
-                                params[1 + i] = String.valueOf(arg).getBytes();
-                            }
-                        }
+                                        // 构建参数数组：[key, arg1, arg2, ...]
+                                        byte[][] params = new byte[1 + args.length][];
+                                        params[0] = keyBytes;
+                                        for (int i = 0; i < args.length; i++) {
+                                            Object arg = args[i];
+                                            if (arg instanceof String) {
+                                                params[1 + i] = ((String) arg).getBytes();
+                                            } else if (arg instanceof byte[]) {
+                                                params[1 + i] = (byte[]) arg;
+                                            } else {
+                                                params[1 + i] = String.valueOf(arg).getBytes();
+                                            }
+                                        }
 
-                        // 执行 Lua 脚本
-                        // eval(script, keyCount, key1, key2, ..., arg1, arg2, ...)
-                        // keyCount = 1 表示 params 中第一个元素是 key，其余都是参数
-                        Response<Object> response = pipeline.eval(script.getBytes(), 1, params);
-                        sync(pipeline);
-                        return response.get();
-                    });
+                                        // 执行 Lua 脚本
+                                        // eval(script, keyCount, key1, key2, ..., arg1, arg2, ...)
+                                        // keyCount = 1 表示 params 中第一个元素是 key，其余都是参数
+                                        Response<Object> response =
+                                                pipeline.eval(script.getBytes(), 1, params);
+                                        sync(pipeline);
+                                        return response.get();
+                                    });
         } catch (Exception e) {
-            log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
+            log.error(
+                    "[evalLuaScript] Failed to execute Lua script. Key={}, error={}",
+                    key,
+                    e.getMessage(),
+                    e);
             return null;
         }
     }

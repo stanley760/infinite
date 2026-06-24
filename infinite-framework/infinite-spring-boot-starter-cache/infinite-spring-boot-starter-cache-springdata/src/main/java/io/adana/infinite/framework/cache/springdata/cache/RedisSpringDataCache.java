@@ -1,17 +1,15 @@
 package io.adana.infinite.framework.cache.springdata.cache;
 
-
 import io.adana.infinite.framework.cache.core.domain.response.*;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.support.external.AbstractExternalCache;
 import io.adana.infinite.framework.cache.springdata.config.RedisSpringDataCacheConfig;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.connection.*;
-import org.springframework.data.redis.core.types.Expiration;
-
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.connection.*;
+import org.springframework.data.redis.core.types.Expiration;
 
 /**
  * @author stanley
@@ -22,7 +20,6 @@ import java.util.function.Function;
 @Slf4j
 @SuppressWarnings("unchecked")
 public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
-
 
     private final RedisConnectionFactory connectionFactory;
     private final RedisSpringDataCacheConfig<K, V> config;
@@ -47,7 +44,8 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
                 connection.close();
             }
         } catch (Exception ex) {
-            log.error("RedisConnection close fail: {}, {}", ex.getMessage(), ex.getClass().getName());
+            log.error(
+                    "RedisConnection close fail: {}, {}", ex.getMessage(), ex.getClass().getName());
         }
     }
 
@@ -92,11 +90,13 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
                     Object value = mgetResults.get(i);
                     K key = keyList.get(i);
                     if (value != null) {
-                        CacheValueHolder<V> holder = (CacheValueHolder<V>) valueDecoder.apply((byte[]) value);
+                        CacheValueHolder<V> holder =
+                                (CacheValueHolder<V>) valueDecoder.apply((byte[]) value);
                         if (System.currentTimeMillis() >= holder.getExpireTime()) {
                             resultMap.put(key, CacheGetResp.expired());
                         } else {
-                            CacheGetResp<V> r = new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
+                            CacheGetResp<V> r =
+                                    new CacheGetResp<>(CacheRespCode.SUCCESS, null, holder);
                             resultMap.put(key, r);
                         }
                     } else {
@@ -119,10 +119,12 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
         try {
             con = connectionFactory.getConnection();
             RedisStringCommands commands = con.stringCommands();
-            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
             byte[] keyBytes = buildKey(key);
             byte[] valueBytes = valueEncoder.apply(holder);
-            Boolean result = commands.pSetEx(keyBytes, timeUnit.toMillis(expireAfterWrite), valueBytes);
+            Boolean result =
+                    commands.pSetEx(keyBytes, timeUnit.toMillis(expireAfterWrite), valueBytes);
             if (Boolean.TRUE.equals(result)) {
                 return CacheGetResp.SUCCESS_WITHOUT_MSG;
             } else {
@@ -137,19 +139,26 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutIfAbsent(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutIfAbsent(
+            K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
         RedisConnection con = null;
         try {
             con = connectionFactory.getConnection();
-            CacheValueHolder<V> holder = new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
+            CacheValueHolder<V> holder =
+                    new CacheValueHolder<>(value, timeUnit.toMillis(expireAfterWrite));
             byte[] newKey = buildKey(key);
             RedisStringCommands commands = con.stringCommands();
-            Boolean result = commands.set(newKey, valueEncoder.apply(holder), Expiration.from(expireAfterWrite, timeUnit), RedisStringCommands.SetOption.ifAbsent());
+            Boolean result =
+                    commands.set(
+                            newKey,
+                            valueEncoder.apply(holder),
+                            Expiration.from(expireAfterWrite, timeUnit),
+                            RedisStringCommands.SetOption.ifAbsent());
             if (Boolean.TRUE.equals(result)) {
                 return CacheResp.SUCCESS_WITHOUT_MSG;
-            }/* else if (result == null) {
-                return CacheResult.EXISTS_WITHOUT_MSG;
-            } */ else {
+            } /* else if (result == null) {
+                  return CacheResult.EXISTS_WITHOUT_MSG;
+              } */ else {
                 return CacheResp.EXISTS_WITHOUT_MSG;
             }
         } catch (Exception ex) {
@@ -161,20 +170,30 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
     }
 
     @Override
-    protected CacheResp operatePutAll(Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
+    protected CacheResp operatePutAll(
+            Map<? extends K, ? extends V> map, long expireAfterWrite, TimeUnit timeUnit) {
         RedisConnection con = null;
         try {
             con = connectionFactory.getConnection();
             RedisStringCommands commands = con.stringCommands();
             int failCount = 0;
             for (Map.Entry<? extends K, ? extends V> en : map.entrySet()) {
-                CacheValueHolder<V> holder = new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
-                Boolean result = commands.pSetEx(buildKey(en.getKey()), timeUnit.toMillis(expireAfterWrite), valueEncoder.apply(holder));
+                CacheValueHolder<V> holder =
+                        new CacheValueHolder<>(en.getValue(), timeUnit.toMillis(expireAfterWrite));
+                Boolean result =
+                        commands.pSetEx(
+                                buildKey(en.getKey()),
+                                timeUnit.toMillis(expireAfterWrite),
+                                valueEncoder.apply(holder));
                 if (!Boolean.TRUE.equals(result)) {
                     failCount++;
                 }
             }
-            return failCount == 0 ? CacheResp.SUCCESS_WITHOUT_MSG : failCount == map.size() ? CacheResp.FAIL_WITHOUT_MSG : CacheResp.PART_SUCCESS_WITHOUT_MSG;
+            return failCount == 0
+                    ? CacheResp.SUCCESS_WITHOUT_MSG
+                    : failCount == map.size()
+                            ? CacheResp.FAIL_WITHOUT_MSG
+                            : CacheResp.PART_SUCCESS_WITHOUT_MSG;
         } catch (Exception ex) {
             log.error("the operation of putAll map({})", map.size(), ex);
             return new CacheResp(ex);
@@ -214,7 +233,8 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
         try {
             con = connectionFactory.getConnection();
             RedisKeyCommands redisKeyCommands = con.keyCommands();
-            byte[][] newKeys = keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
+            byte[][] newKeys =
+                    keys.stream().map(this::buildKey).toArray((len) -> new byte[keys.size()][]);
             Long result = redisKeyCommands.del(newKeys);
             if (result != null) {
                 return CacheResp.SUCCESS_WITHOUT_MSG;
@@ -228,7 +248,6 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
             closeConnection(con);
         }
     }
-
 
     @Override
     public <T> T unwrap(Class<T> clazz) {
@@ -275,7 +294,11 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
             return scriptingCommands.eval(script.getBytes(), ReturnType.INTEGER, 1, keysAndValues);
 
         } catch (Exception e) {
-            log.error("[evalLuaScript] Failed to execute Lua script. Key={}, error={}", key, e.getMessage(), e);
+            log.error(
+                    "[evalLuaScript] Failed to execute Lua script. Key={}, error={}",
+                    key,
+                    e.getMessage(),
+                    e);
             return null;
         } finally {
             closeConnection(con);

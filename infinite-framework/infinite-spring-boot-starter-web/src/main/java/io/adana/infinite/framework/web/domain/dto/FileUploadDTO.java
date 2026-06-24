@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.web.domain.dto;
 
+import java.util.List;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * @author stanley.yang
@@ -28,7 +27,7 @@ public class FileUploadDTO {
 
     private int code;
 
-    private Map<Integer,String> chunkMd5Info;
+    private Map<Integer, String> chunkMd5Info;
 
     private List<Integer> missChunks;
 

@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.web.service.file.impl;
 
-
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.ServerException;
@@ -16,11 +15,6 @@ import io.adana.infinite.framework.web.service.file.FileService;
 import io.adana.infinite.framework.web.service.file.callback.FileCallback;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
-import org.springframework.stereotype.Service;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -29,6 +23,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
+import org.springframework.stereotype.Service;
 
 /**
  * @author ywb
@@ -40,28 +38,41 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Service
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
-    //todo 考虑改用infinite-spring-boot-starter-cache
+    // todo 考虑改用infinite-spring-boot-starter-cache
     private final RedisCache<String, String, String> redisCache;
 
     private final FilePathUtil filePathUtil;
 
     private final AtomicInteger atomicInteger = new AtomicInteger(0);
 
-    private final ExecutorService executorService = Executors.newFixedThreadPool(
-            Integer.parseInt(Objects.requireNonNull(YmlUtil.getValue("infinite.file.upload.thread.maxSize")).toString()), (r) -> {
-                String threadName = "uploadPool-" + atomicInteger.getAndIncrement();
-                Thread thread = new Thread(r);
-                thread.setName(threadName);
-                return thread;
-            });
+    private final ExecutorService executorService =
+            Executors.newFixedThreadPool(
+                    Integer.parseInt(
+                            Objects.requireNonNull(
+                                            YmlUtil.getValue("infinite.file.upload.thread.maxSize"))
+                                    .toString()),
+                    (r) -> {
+                        String threadName = "uploadPool-" + atomicInteger.getAndIncrement();
+                        Thread thread = new Thread(r);
+                        thread.setName(threadName);
+                        return thread;
+                    });
 
-    private final CompletionService<FileUploadDTO> completionService = new ExecutorCompletionService<>(executorService,
-            new LinkedBlockingDeque<>(Integer.parseInt(Objects.requireNonNull(YmlUtil.getValue("infinite.file.upload.queue.maxSize")).toString())));
+    private final CompletionService<FileUploadDTO> completionService =
+            new ExecutorCompletionService<>(
+                    executorService,
+                    new LinkedBlockingDeque<>(
+                            Integer.parseInt(
+                                    Objects.requireNonNull(
+                                                    YmlUtil.getValue(
+                                                            "infinite.file.upload.queue.maxSize"))
+                                            .toString())));
 
     @Override
     public FileUploadDTO upload(FileUploadRequestDTO params) throws IOException {
         if (Objects.isNull(params.getFile())) {
-            throw new ServerException(FileException.FILE_NOT_EMPTY.getMsg(), FileException.FILE_NOT_EMPTY.getCode());
+            throw new ServerException(
+                    FileException.FILE_NOT_EMPTY.getMsg(), FileException.FILE_NOT_EMPTY.getCode());
         }
         params.setPath(FileUtil.trimDiagonal(params.getPath()));
         String md5 = FileUtil.getFileMd5(params.getFile());
@@ -73,7 +84,10 @@ public class FileServiceImpl implements FileService {
             boolean mkFlag = targetFile.mkdirs();
             log.info("mkdirs:{}", mkFlag);
         }
-        String path = filePath + SymbolConstant.SYMBOL_FORWARDSLASH + params.getFile().getOriginalFilename();
+        String path =
+                filePath
+                        + SymbolConstant.SYMBOL_FORWARDSLASH
+                        + params.getFile().getOriginalFilename();
         FileOutputStream out = new FileOutputStream(path);
         out.write(params.getFile().getBytes());
         out.flush();
@@ -81,7 +95,11 @@ public class FileServiceImpl implements FileService {
 
         redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, md5, "true");
 
-        return FileUploadDTO.builder().path(path).currentTime(DateUtil.getCurrentTimeStamp()).uploadComplete(true).build();
+        return FileUploadDTO.builder()
+                .path(path)
+                .currentTime(DateUtil.getCurrentTimeStamp())
+                .uploadComplete(true)
+                .build();
     }
 
     @Override
@@ -92,7 +110,9 @@ public class FileServiceImpl implements FileService {
             return completionService.take().get();
         } catch (InterruptedException | ExecutionException e) {
             log.error(e.getMessage(), e);
-            throw new ServerException(FileException.FILE_UPLOADING_ERROR.getMsg(), FileException.FILE_UPLOADING_ERROR.getCode());
+            throw new ServerException(
+                    FileException.FILE_UPLOADING_ERROR.getMsg(),
+                    FileException.FILE_UPLOADING_ERROR.getCode());
         }
     }
 
@@ -101,7 +121,8 @@ public class FileServiceImpl implements FileService {
         Object uploadProgressObj = redisCache.hget(FileConstant.FILE_UPLOAD_STATUS, param.getMd5());
         if (uploadProgressObj == null) {
             return FileUploadDTO.builder()
-                    .code(FileCheckMd5Status.FILE_NO_UPLOAD.getValue()).build();
+                    .code(FileCheckMd5Status.FILE_NO_UPLOAD.getValue())
+                    .build();
         }
         String processingStr = uploadProgressObj.toString();
         boolean processing = Boolean.parseBoolean(processingStr);
@@ -109,17 +130,17 @@ public class FileServiceImpl implements FileService {
         return fillFileUploadDTO(param, processing, value);
     }
 
-    /**
-     * 填充返回文件内容信息
-     */
-    private FileUploadDTO fillFileUploadDTO(FileUploadRequestDTO param, boolean processing,
-                                            String value) throws IOException {
+    /** 填充返回文件内容信息 */
+    private FileUploadDTO fillFileUploadDTO(
+            FileUploadRequestDTO param, boolean processing, String value) throws IOException {
 
         if (processing) {
             param.setPath(FileUtil.trimDiagonal(param.getPath()));
             String path = filePathUtil.getPath(param);
-            return FileUploadDTO.builder().code(FileCheckMd5Status.FILE_UPLOADED.getValue())
-                    .path(path).build();
+            return FileUploadDTO.builder()
+                    .code(FileCheckMd5Status.FILE_UPLOADED.getValue())
+                    .path(path)
+                    .build();
         } else {
             java.io.File confFile = new java.io.File(value);
             byte[] completeList = FileUtils.readFileToByteArray(confFile);
@@ -129,8 +150,10 @@ public class FileServiceImpl implements FileService {
                     missChunkList.add(i);
                 }
             }
-            return FileUploadDTO.builder().code(FileCheckMd5Status.FILE_UPLOAD_SOME.getValue())
-                    .missChunks(missChunkList).build();
+            return FileUploadDTO.builder()
+                    .code(FileCheckMd5Status.FILE_UPLOAD_SOME.getValue())
+                    .missChunks(missChunkList)
+                    .build();
         }
     }
 }
