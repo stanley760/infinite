@@ -102,7 +102,7 @@ public class DocumentUtil {
             Object value = entry.getValue();
 
             String fullKey;
-            if (org.springframework.util.StringUtils.hasLength(parentKey)) {
+            if (!org.springframework.util.StringUtils.hasLength(parentKey)) {
                 fullKey = key;
             } else {
                 if (key.startsWith("[")) {

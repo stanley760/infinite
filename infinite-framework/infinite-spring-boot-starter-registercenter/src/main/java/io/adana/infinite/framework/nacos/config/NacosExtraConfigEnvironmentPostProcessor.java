@@ -6,7 +6,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.context.ApplicationListener;
+import org.springframework.core.env.CompositePropertySource;
 import org.springframework.core.env.ConfigurableEnvironment;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 自动加载 Nacos 共享/扩展配置的监听器。
@@ -83,11 +87,58 @@ public class NacosExtraConfigEnvironmentPostProcessor
         try {
             org.springframework.core.env.CompositePropertySource composite = loader.loadExtraConfigs();
             if (composite != null && composite.getPropertySources().iterator().hasNext()) {
-                environment.getPropertySources().addAfter("applicationConfig", composite);
+                addPropertySourceToEnvironment(environment, composite);
                 log.info("[NacosExtraConfig] Extra configs added to environment for profile: {}", activeProfile);
             }
         } catch (Exception e) {
             log.warn("[NacosExtraConfig] Failed to load extra configs: {}", e.getMessage());
         }
+    }
+
+    /**
+     * 将额外配置的 PropertySource 添加到 Environment 中合适的位置。
+     * <p>
+     * Spring Boot 2.x bootstrap 上下文中 PropertySource 名称为 "applicationConfig"；
+     * Spring Boot 3.x spring.config.import 机制下名称不同（如 "nacos:dataId"）。
+     * 按优先级从高到低尝试查找锚点，找到后插入其后；全部找不到则兜底添加。
+     */
+    private void addPropertySourceToEnvironment(ConfigurableEnvironment environment,
+                                                CompositePropertySource composite) {
+        // 打印当前所有 PropertySource 名称，便于排查
+        log.info("[NacosExtraConfig] Current PropertySource names: {}",
+                environment.getPropertySources().stream()
+                        .map(org.springframework.core.env.PropertySource::getName)
+                        .toList());
+
+        // 按优先级从高到低尝试锚点名称
+        for (String anchor : findAnchors(environment)) {
+            if (environment.getPropertySources().contains(anchor)) {
+                environment.getPropertySources().addAfter(anchor, composite);
+                log.info("[NacosExtraConfig] Added extra configs after PropertySource: {}", anchor);
+                return;
+            }
+        }
+        // 兜底：添加到最后（优先级最低，但保证存在）
+        environment.getPropertySources().addLast(composite);
+        log.info("[NacosExtraConfig] Added extra configs at last position (fallback)");
+    }
+
+    /**
+     * 生成候选锚点列表：先尝试已知名称，再动态查找 nacos 相关 PropertySource。
+     */
+    private List<String> findAnchors(ConfigurableEnvironment environment) {
+        List<String> anchors = new ArrayList<>();
+        // 1. Spring Boot 2.x bootstrap 上下文名称
+        anchors.add("applicationConfig");
+        // 2. 动态查找包含 "nacos" 的 PropertySource（Spring Boot 3.x spring.config.import）
+        for (org.springframework.core.env.PropertySource<?> ps : environment.getPropertySources()) {
+            String name = ps.getName();
+            if (name.toLowerCase().contains("nacos")) {
+                anchors.add(name);
+            }
+        }
+        // 3. 兜底锚点
+        anchors.add("systemProperties");
+        return anchors;
     }
 }
