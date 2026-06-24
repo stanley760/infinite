@@ -36,7 +36,7 @@ public class NacosExtraConfigLoader {
 
     /**
      * 从 Nacos 加载共享配置和扩展配置，返回 CompositePropertySource。
-     * 由 NacosExtraConfigEnvironmentPostProcessor 调用。
+     * 由 NacosExtraConfigEnvironmentPreparedEvent 调用。
      */
     public CompositePropertySource loadExtraConfigs() {
         CustomerNacosConfigService configService = this.customerNacosConfigProperties.configServiceInstance();

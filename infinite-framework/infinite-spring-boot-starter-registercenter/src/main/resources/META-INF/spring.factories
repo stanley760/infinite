@@ -1,2 +1,2 @@
 org.springframework.context.ApplicationListener=\
-  io.adana.infinite.framework.nacos.config.NacosExtraConfigEnvironmentPostProcessor
+  io.adana.infinite.framework.nacos.config.NacosExtraConfigEnvironmentPreparedEvent

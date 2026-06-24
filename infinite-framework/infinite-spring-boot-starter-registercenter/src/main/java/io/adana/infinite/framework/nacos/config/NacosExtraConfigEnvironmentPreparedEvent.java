@@ -29,7 +29,7 @@ import java.util.List;
  * @author sakura
  */
 @Slf4j
-public class NacosExtraConfigEnvironmentPostProcessor
+public class NacosExtraConfigEnvironmentPreparedEvent
         implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
 
     @Override
