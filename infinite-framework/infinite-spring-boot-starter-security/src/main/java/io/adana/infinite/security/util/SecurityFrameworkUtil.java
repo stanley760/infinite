@@ -14,6 +14,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 
+/**
+ * @author ss
+ */
 public class SecurityFrameworkUtil {
 
     /** HEADER 认证头 value 的前缀 */

@@ -66,6 +66,27 @@ For further reference, please consider the following sections:
 | `mvn spotless:apply` | 自动格式化所有代码 |
 | `mvn spotless:check` | 仅检查格式（CI 用） |
 | `mvn spotless:apply -pl <module>` | 只格式化指定模块 |
+
+JDK 配置步骤
+在 JDK 安装目录的 conf/security/java.security 文件末尾追加：
+```text
+infinite.encrypt.password=your-secret-key
+
+```
+```text
+# Linux
+vim $JAVA_HOME/conf/security/java.security
+chmod 600 $JAVA_HOME/conf/security/java.security
+
+# Windows
+notepad %JAVA_HOME%\conf\security\java.security
+
+```
+配置后，所有使用该 JDK 的应用启动时自动读取密钥，无需传入任何参数：
+```shell
+java -jar app.jar  # 不需要 -D 参数，不需要环境变量
+
+```
 ## Guides
 The following guides illustrate how to use some features concretely:
 

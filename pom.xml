@@ -190,7 +190,7 @@
                 <enabled>true</enabled>
             </releases>
             <snapshots>
-                <enabled>false</enabled>
+                <enabled>true</enabled>
             </snapshots>
         </pluginRepository>
         <pluginRepository>
@@ -213,8 +213,10 @@
             <properties>
                 <!-- 环境标识，需要与配置文件的名称相对应 -->
                 <profiles.active>dev</profiles.active>
-                <nacos.namespace>04eb5bcc-8f57-435d-93b1-ace12b2f4bcd</nacos.namespace>
-                <nacos.server-addr>127.0.0.1</nacos.server-addr>
+                <nacos.namespace>4944eedd-09a9-44a0-afcb-d94dc67991cc</nacos.namespace>
+                <nacos.server-addr>127.0.0.1:8848</nacos.server-addr>
+                <nacos.server.username>ENC(kjOE2jTzx+9l1HQo/sreOPK4I69X/JPsIPSKfnUir5Y8mpMnFkr0qaQxtCVOSinK)</nacos.server.username>
+                <nacos.server.password>ENC(cVhorEZzAsvo7g3rxPvKEv/xwo2oN3Aiy5o4Z9v5iflCN2pjkC8s3Y0nM/paGb+P)</nacos.server.password>
             </properties>
             <activation>
                 <!-- 默认环境 -->

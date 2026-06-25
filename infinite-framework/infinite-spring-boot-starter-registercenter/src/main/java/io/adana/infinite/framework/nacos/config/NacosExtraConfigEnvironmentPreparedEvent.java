@@ -1,7 +1,9 @@
 package io.adana.infinite.framework.nacos.config;
 
+import io.adana.infinite.framework.common.utils.encrypted.JasyptUtil;
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.framework.nacos.enums.EnvironmentEnum;
+import java.security.Security;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -22,12 +24,14 @@ import org.springframework.core.env.ConfigurableEnvironment;
  *
  * <p><b>为什么用 ApplicationListener 而不是 EnvironmentPostProcessor</b>： EnvironmentPostProcessor 执行时
  * application-dev.yml 尚未加载，读不到 Nacos 地址； ApplicationEnvironmentPreparedEvent 在所有配置文件加载后触发，正好满足需求。
- *
- * @author sakura
+ * todo  com.alibaba.nacos.client.auth.impl.process.HttpLoginProcessor 调用username password 有时候是明文有时候是密文需要处理下
+ * @author stanley
  */
 @Slf4j
 public class NacosExtraConfigEnvironmentPreparedEvent
         implements ApplicationListener<ApplicationEnvironmentPreparedEvent> {
+
+    private static final String ENCRYPT_PASSWORD_KEY = "infinite.encrypt.password";
 
     @Override
     public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
@@ -64,6 +68,10 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         String namespace = environment.getProperty("spring.cloud.nacos.config.namespace");
         String group = environment.getProperty("spring.cloud.nacos.config.group", "DEFAULT_GROUP");
 
+        // 3. 解密 ENC() 密文（Jasypt Bean 此时尚未初始化，需就地解密）
+        username = decryptIfEncrypted(username, environment);
+        password = decryptIfEncrypted(password, environment);
+
         log.info(
                 "[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}, contextPath={}",
                 serverAddr,
@@ -71,7 +79,7 @@ public class NacosExtraConfigEnvironmentPreparedEvent
                 username,
                 contextPath);
 
-        // 3. 解析环境枚举
+        // 4. 解析环境枚举
         EnvironmentEnum envEnum;
         try {
             envEnum = EnvironmentEnum.valueOf(activeProfile);
@@ -82,7 +90,7 @@ public class NacosExtraConfigEnvironmentPreparedEvent
             return;
         }
 
-        // 4. 构建配置属性
+        // 5. 构建配置属性
         CustomerNacosConfigProperties properties = new CustomerNacosConfigProperties();
         properties.setServerAddr(serverAddr);
         properties.setNamespace(namespace);
@@ -93,11 +101,10 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         properties.setEnv(envEnum);
         properties.envConfigInit();
 
-        // 5. 加载配置
+        // 6. 加载配置
         NacosExtraConfigLoader loader = new NacosExtraConfigLoader(properties, null);
         try {
-            org.springframework.core.env.CompositePropertySource composite =
-                    loader.loadExtraConfigs();
+            CompositePropertySource composite = loader.loadExtraConfigs();
             if (composite != null && composite.getPropertySources().iterator().hasNext()) {
                 addPropertySourceToEnvironment(environment, composite);
                 log.info(
@@ -107,6 +114,66 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         } catch (Exception e) {
             log.warn("[NacosExtraConfig] Failed to load extra configs: {}", e.getMessage());
         }
+    }
+
+    /**
+     * 如果值为 {@code ENC(...)} 密文格式，就地解密后返回明文；否则原样返回。
+     *
+     * <p>解密使用 {@link JasyptUtil#decrypt}，密钥获取优先级与 {@code InfiniteEncryptProperties} 一致。
+     */
+    private String decryptIfEncrypted(String value, ConfigurableEnvironment environment) {
+        if (value == null || !value.startsWith("ENC(") || !value.endsWith(")")) {
+            return value;
+        }
+
+        String encryptPassword = resolveEncryptPassword(environment);
+        if (encryptPassword == null || encryptPassword.isBlank()) {
+            log.warn(
+                    "[NacosExtraConfig] Found ENC() value but no encrypt password available, "
+                            + "returning raw value.");
+            return value;
+        }
+
+        String cipherText = value.substring(4, value.length() - 1);
+        try {
+            String decrypted = JasyptUtil.decrypt(cipherText, encryptPassword);
+            log.debug("[NacosExtraConfig] Decrypted ENC() value successfully.");
+            return decrypted;
+        } catch (Exception e) {
+            log.warn("[NacosExtraConfig] Failed to decrypt ENC() value: {}", e.getMessage());
+            return value;
+        }
+    }
+
+    /**
+     * 获取加密密钥，优先级与 {@code InfiniteEncryptProperties} 一致。
+     *
+     * <p>优先级：JDK 安全属性 → 环境变量 → 配置属性（infinite.encrypt.password → jasypt.encryptor.password）
+     */
+    private String resolveEncryptPassword(ConfigurableEnvironment environment) {
+        // 1. JDK 安全属性（最高优先级）
+        try {
+            String jdkPassword = Security.getProperty(ENCRYPT_PASSWORD_KEY);
+            if (jdkPassword != null && !jdkPassword.isBlank()) {
+                return jdkPassword;
+            }
+        } catch (Exception ignored) {
+            // ignore
+        }
+
+        // 2. 环境变量
+        String envPassword = System.getenv("INFINITE_ENCRYPT_PASSWORD");
+        if (envPassword != null && !envPassword.isBlank()) {
+            return envPassword;
+        }
+
+        // 3. 配置属性
+        String password = environment.getProperty(ENCRYPT_PASSWORD_KEY);
+        if (password != null && !password.isBlank()) {
+            return password;
+        }
+
+        return environment.getProperty("jasypt.encryptor.password");
     }
 
     /**

@@ -1,7 +1,5 @@
 package io.adana.infinite.security.config.security;
 
-import static io.adana.infinite.framework.common.utils.collection.CollectionUtil.convertList;
-
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import io.adana.infinite.framework.web.config.WebProperties;
@@ -35,7 +33,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-import org.springframework.web.util.pattern.PathPattern;
 
 /**
  * 自定义的 Spring Security 配置适配器实现
@@ -201,16 +198,7 @@ public class InfiniteWebSecurityConfigurerAdapter {
                     && !handlerMethod.getBeanType().isAnnotationPresent(PermitAll.class)) {
                 continue;
             }
-            Set<String> urls = new HashSet<>();
-            if (entry.getKey().getPatternsCondition() != null) {
-                urls.addAll(entry.getKey().getPatternsCondition().getPatterns());
-            }
-            if (entry.getKey().getPathPatternsCondition() != null) {
-                urls.addAll(
-                        convertList(
-                                entry.getKey().getPathPatternsCondition().getPatterns(),
-                                PathPattern::getPatternString));
-            }
+            Set<String> urls = new HashSet<>(entry.getKey().getPatternValues());
             if (urls.isEmpty()) {
                 continue;
             }

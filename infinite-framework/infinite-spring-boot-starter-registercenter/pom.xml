@@ -15,6 +15,11 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
     <dependencies>
+        <!-- Infinite Common (Jasypt 解密工具) -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-common</artifactId>
+        </dependency>
         <!-- Nacos Config (Spring Boot 3.x 使用 spring.config.import 方式) -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

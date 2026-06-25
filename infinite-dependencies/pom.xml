@@ -47,6 +47,8 @@
         <easyexcel.verion>3.3.3</easyexcel.verion>
 
         <fastjson.version>1.2.83</fastjson.version>
+        <!--    config encryption    -->
+        <jasypt.version>3.0.5</jasypt.version>
         <ip2region.version>2.7.0</ip2region.version>
         <reflections.version>0.10.2</reflections.version>
 
@@ -453,6 +455,13 @@
                 <groupId>io.adana</groupId>
                 <artifactId>infinite-spring-boot-biz-data-permission</artifactId>
                 <version>${revision}</version>
+            </dependency>
+
+            <!-- Config Encryption -->
+            <dependency>
+                <groupId>com.github.ulisesbocchio</groupId>
+                <artifactId>jasypt-spring-boot-starter</artifactId>
+                <version>${jasypt.version}</version>
             </dependency>
 
         </dependencies>

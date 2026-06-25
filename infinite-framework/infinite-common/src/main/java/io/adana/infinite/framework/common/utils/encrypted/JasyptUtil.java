@@ -1,0 +1,155 @@
+package io.adana.infinite.framework.common.utils.encrypted;
+
+import java.security.Security;
+import lombok.extern.slf4j.Slf4j;
+import org.jasypt.encryption.StringEncryptor;
+import org.jasypt.encryption.pbe.PooledPBEStringEncryptor;
+import org.jasypt.encryption.pbe.config.SimpleStringPBEConfig;
+import org.jasypt.iv.RandomIvGenerator;
+
+/**
+ * Jasypt 加密/解密工具类。
+ *
+ * <p>供开发人员生成密文使用。可在测试类或命令行中调用。
+ *
+ * <p>使用示例：
+ *
+ * <pre>{@code
+ * // 加密
+ * String encrypted = JasyptUtil.encrypt("my-password", "my-secret-key");
+ * System.out.println("ENC(" + encrypted + ")");
+ *
+ * // 解密
+ * String decrypted = JasyptUtil.decrypt(encrypted, "my-secret-key");
+ * }</pre>
+ *
+ * @author sakura
+ */
+@Slf4j
+public class JasyptUtil {
+
+    private static final String DEFAULT_ALGORITHM = "PBEWITHHMACSHA512ANDAES_256";
+    private static final String FALLBACK_ALGORITHM = "PBEWithMD5AndDES";
+
+    private JasyptUtil() {}
+
+    /**
+     * 使用默认算法加密明文。
+     *
+     * @param plainText 明文
+     * @param password 加密密钥
+     * @return 密文（Base64 编码）
+     */
+    public static String encrypt(String plainText, String password) {
+        return encrypt(plainText, password, DEFAULT_ALGORITHM);
+    }
+
+    /**
+     * 使用指定算法加密明文。
+     *
+     * @param plainText 明文
+     * @param password 加密密钥
+     * @param algorithm 加密算法
+     * @return 密文（Base64 编码）
+     */
+    public static String encrypt(String plainText, String password, String algorithm) {
+        try {
+            StringEncryptor encryptor = createEncryptor(password, algorithm);
+            return encryptor.encrypt(plainText);
+        } catch (Exception e) {
+            if (DEFAULT_ALGORITHM.equals(algorithm)) {
+                log.warn(
+                        "[JasyptUtil] Algorithm {} not available, falling back to {}",
+                        algorithm,
+                        FALLBACK_ALGORITHM);
+                return encrypt(plainText, password, FALLBACK_ALGORITHM);
+            }
+            throw new RuntimeException("Encryption failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 使用默认算法解密密文。
+     *
+     * @param cipherText 密文（Base64 编码）
+     * @param password 加密密钥
+     * @return 明文
+     */
+    public static String decrypt(String cipherText, String password) {
+        return decrypt(cipherText, password, DEFAULT_ALGORITHM);
+    }
+
+    /**
+     * 使用指定算法解密密文。
+     *
+     * @param cipherText 密文（Base64 编码）
+     * @param password 加密密钥
+     * @param algorithm 加密算法
+     * @return 明文
+     */
+    public static String decrypt(String cipherText, String password, String algorithm) {
+        try {
+            StringEncryptor encryptor = createEncryptor(password, algorithm);
+            return encryptor.decrypt(cipherText);
+        } catch (Exception e) {
+            if (DEFAULT_ALGORITHM.equals(algorithm)) {
+                log.warn(
+                        "[JasyptUtil] Algorithm {} not available, falling back to {}",
+                        algorithm,
+                        FALLBACK_ALGORITHM);
+                return decrypt(cipherText, password, FALLBACK_ALGORITHM);
+            }
+            throw new RuntimeException("Decryption failed: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 创建加密器实例。
+     *
+     * @param password 加密密钥
+     * @param algorithm 加密算法
+     * @return StringEncryptor 实例
+     */
+    private static StringEncryptor createEncryptor(String password, String algorithm) {
+        PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
+        SimpleStringPBEConfig config = new SimpleStringPBEConfig();
+        config.setPassword(password);
+        config.setAlgorithm(algorithm);
+        config.setKeyObtentionIterations("1000");
+        config.setPoolSize("1");
+        config.setProviderName("SunJCE");
+        config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
+        config.setStringOutputType("base64");
+
+        // AES-256 算法需要 IV Generator
+        if (algorithm.contains("AES")) {
+            config.setIvGeneratorClassName(RandomIvGenerator.class.getName());
+        }
+
+        encryptor.setConfig(config);
+        return encryptor;
+    }
+
+    /**
+     * 命令行工具：生成加密密文。
+     *
+     * <p>用法：java -cp infinite-common.jar
+     * io.adana.infinite.framework.common.utils.encrypted.JasyptUtil &lt;明文&gt; &lt;密钥&gt;
+     *
+     * @param args args[0] = 明文, args[1] = 密钥
+     */
+    public static void main(String[] args) {
+
+        String plainText = "nacos";
+        String password = Security.getProperty("infinite.encrypt.password");
+        String encrypted = encrypt(plainText, password);
+        System.out.println("Plain text: " + plainText);
+        System.out.println("Encrypted:  " + encrypted);
+        System.out.println("YAML usage: ENC(" + encrypted + ")");
+
+        // 验证解密
+        String decrypted = decrypt(encrypted, password);
+        System.out.println("Decrypted:  " + decrypted);
+        System.out.println("Verify:     " + (plainText.equals(decrypted) ? "PASS" : "FAIL"));
+    }
+}

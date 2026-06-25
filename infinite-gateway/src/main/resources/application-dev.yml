@@ -7,11 +7,11 @@ spring:
 
   cloud:
     nacos:
-      server-addr: localhost:8848
-      username: nacos
-      password: nacos
+      server-addr: @nacos.server-addr@
+      username: @nacos.server.username@
+      password: @nacos.server.password@
       discovery:
-        namespace: 4944eedd-09a9-44a0-afcb-d94dc67991cc
+        namespace: @nacos.namespace@
         group: DEFAULT_GROUP
       config:
         server-addr: ${spring.cloud.nacos.server-addr}
