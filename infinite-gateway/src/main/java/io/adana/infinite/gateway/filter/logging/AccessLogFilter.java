@@ -1,5 +1,7 @@
 package io.adana.infinite.gateway.filter.logging;
 
+import static io.adana.infinite.framework.common.utils.LocalDateTimeUtil.NORM_DATETIME_MS_FORMATTER;
+
 import com.alibaba.nacos.common.utils.StringUtils;
 import io.adana.infinite.framework.common.utils.LocalDateTimeUtil;
 import io.adana.infinite.framework.common.utils.TraceUtils;
@@ -7,6 +9,12 @@ import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.gateway.utils.SecurityFrameworkUtil;
 import io.adana.infinite.gateway.utils.WebFrameworkUtil;
 import jakarta.annotation.Resource;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.reactivestreams.Publisher;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -37,15 +45,6 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import static io.adana.infinite.framework.common.utils.LocalDateTimeUtil.NORM_DATETIME_MS_FORMATTER;
-
 /**
  * 网关的访问日志过滤器
  *
@@ -55,8 +54,7 @@ import static io.adana.infinite.framework.common.utils.LocalDateTimeUtil.NORM_DA
 @Component
 public class AccessLogFilter implements GlobalFilter, Ordered {
 
-    @Resource
-    private CodecConfigurer codecConfigurer;
+    @Resource private CodecConfigurer codecConfigurer;
 
     /**
      * 打印日志
@@ -70,24 +68,45 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
             values.put("traceId", gatewayLog.getTraceId());
             values.put("userId", gatewayLog.getUserId());
             values.put("userType", gatewayLog.getUserType());
-            values.put("routeId", gatewayLog.getRoute() != null ? gatewayLog.getRoute().getId() : null);
+            values.put(
+                    "routeId",
+                    gatewayLog.getRoute() != null ? gatewayLog.getRoute().getId() : null);
             values.put("schema", gatewayLog.getSchema());
 
             values.put("requestUrl", gatewayLog.getRequestUrl());
             values.put("queryParams", gatewayLog.getQueryParams().toSingleValueMap());
-            values.put("requestBody", JacksonUtil.isJson(gatewayLog.getRequestBody()) ?
-                    JacksonUtil.parseToObject(gatewayLog.getRequestBody(), String.class) : gatewayLog.getRequestBody());
-            values.put("requestHeaders", JacksonUtil.toJsonString(gatewayLog.getRequestHeaders().toSingleValueMap()));
+            values.put(
+                    "requestBody",
+                    JacksonUtil.isJson(gatewayLog.getRequestBody())
+                            ? JacksonUtil.parseToObject(gatewayLog.getRequestBody(), String.class)
+                            : gatewayLog.getRequestBody());
+            values.put(
+                    "requestHeaders",
+                    JacksonUtil.toJsonString(gatewayLog.getRequestHeaders().toSingleValueMap()));
             values.put("userIp", gatewayLog.getUserIp());
 
-            values.put("responseBody", JacksonUtil.isJson(gatewayLog.getResponseBody()) ?
-                    JacksonUtil.parseToObject(gatewayLog.getResponseBody(), String.class) : gatewayLog.getResponseBody());
-            values.put("responseHeaders", gatewayLog.getResponseHeaders() != null ?
-                    JacksonUtil.toJsonString(gatewayLog.getResponseHeaders().toSingleValueMap()) : null);
+            values.put(
+                    "responseBody",
+                    JacksonUtil.isJson(gatewayLog.getResponseBody())
+                            ? JacksonUtil.parseToObject(gatewayLog.getResponseBody(), String.class)
+                            : gatewayLog.getResponseBody());
+            values.put(
+                    "responseHeaders",
+                    gatewayLog.getResponseHeaders() != null
+                            ? JacksonUtil.toJsonString(
+                                    gatewayLog.getResponseHeaders().toSingleValueMap())
+                            : null);
             values.put("httpStatus", gatewayLog.getHttpStatus());
-            values.put("startTime", LocalDateTimeUtil.format(gatewayLog.getStartTime(), NORM_DATETIME_MS_FORMATTER));
-            values.put("endTime", LocalDateTimeUtil.format(gatewayLog.getEndTime(), NORM_DATETIME_MS_FORMATTER));
-            values.put("duration", gatewayLog.getDuration() != null ? gatewayLog.getDuration() + " ms" : null);
+            values.put(
+                    "startTime",
+                    LocalDateTimeUtil.format(
+                            gatewayLog.getStartTime(), NORM_DATETIME_MS_FORMATTER));
+            values.put(
+                    "endTime",
+                    LocalDateTimeUtil.format(gatewayLog.getEndTime(), NORM_DATETIME_MS_FORMATTER));
+            values.put(
+                    "duration",
+                    gatewayLog.getDuration() != null ? gatewayLog.getDuration() + " ms" : null);
             log.info("[writeAccessLog][网关日志：{}]", JacksonUtil.toJsonString(values));
         } catch (Exception e) {
             log.error("[writeAccessLog][打印网关日志时，发生异常]", e);
@@ -124,7 +143,8 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
         return filterWithoutRequestBody(exchange, chain, gatewayLog);
     }
 
-    private Mono<Void> filterWithoutRequestBody(ServerWebExchange exchange, GatewayFilterChain chain, AccessLog accessLog) {
+    private Mono<Void> filterWithoutRequestBody(
+            ServerWebExchange exchange, GatewayFilterChain chain, AccessLog accessLog) {
         // 包装 Response，用于记录 Response Body
         ServerHttpResponseDecorator decoratedResponse = recordResponseLog(exchange, accessLog);
 
@@ -134,43 +154,55 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     /**
      * 参考 {@link ModifyRequestBodyGatewayFilterFactory} 实现
-     * <p>
-     * 差别主要在于使用 modifiedBody 来读取 Request Body 数据
-     * </p>
+     *
+     * <p>差别主要在于使用 modifiedBody 来读取 Request Body 数据
      */
-    private Mono<Void> filterWithRequestBody(ServerWebExchange exchange, GatewayFilterChain chain, AccessLog gatewayLog) {
+    private Mono<Void> filterWithRequestBody(
+            ServerWebExchange exchange, GatewayFilterChain chain, AccessLog gatewayLog) {
         // 设置 Request Body 读取时，设置到网关日志
         // 此处 codecConfigurer.getReaders() 的目的，是解决 spring.codec.max-in-memory-size 不生效
         ServerRequest serverRequest = ServerRequest.create(exchange, codecConfigurer.getReaders());
-        Mono<String> modifiedBody = serverRequest.bodyToMono(String.class).flatMap(body -> {
-            gatewayLog.setRequestBody(body);
-            return Mono.just(body);
-        });
+        Mono<String> modifiedBody =
+                serverRequest
+                        .bodyToMono(String.class)
+                        .flatMap(
+                                body -> {
+                                    gatewayLog.setRequestBody(body);
+                                    return Mono.just(body);
+                                });
 
         // 创建 BodyInserter 对象
-        BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter = BodyInserters.fromPublisher(modifiedBody, String.class);
+        BodyInserter<Mono<String>, ReactiveHttpOutputMessage> bodyInserter =
+                BodyInserters.fromPublisher(modifiedBody, String.class);
         // 创建 CachedBodyOutputMessage 对象
         HttpHeaders headers = new HttpHeaders();
         headers.putAll(exchange.getRequest().getHeaders());
         headers.remove(HttpHeaders.CONTENT_LENGTH);
         CachedBodyOutputMessage outputMessage = new CachedBodyOutputMessage(exchange, headers);
         // 通过 BodyInserter 将 Request Body 写入到 CachedBodyOutputMessage 中
-        return bodyInserter.insert(outputMessage, new BodyInserterContext()).then(Mono.defer(() -> {
-            // 包装 Request，用于缓存 Request Body
-            ServerHttpRequest decoratedRequest = requestDecorate(exchange, headers, outputMessage);
-            // 包装 Response，用于记录 Response Body
-            ServerHttpResponseDecorator decoratedResponse = recordResponseLog(exchange, gatewayLog);
-            return chain.filter(exchange.mutate().request(decoratedRequest).response(decoratedResponse).build())
-                    .doFinally(signalType -> writeAccessLog(gatewayLog));
-
-        }));
+        return bodyInserter
+                .insert(outputMessage, new BodyInserterContext())
+                .then(
+                        Mono.defer(
+                                () -> {
+                                    // 包装 Request，用于缓存 Request Body
+                                    ServerHttpRequest decoratedRequest =
+                                            requestDecorate(exchange, headers, outputMessage);
+                                    // 包装 Response，用于记录 Response Body
+                                    ServerHttpResponseDecorator decoratedResponse =
+                                            recordResponseLog(exchange, gatewayLog);
+                                    return chain.filter(
+                                                    exchange.mutate()
+                                                            .request(decoratedRequest)
+                                                            .response(decoratedResponse)
+                                                            .build())
+                                            .doFinally(signalType -> writeAccessLog(gatewayLog));
+                                }));
     }
 
-    /**
-     * 记录响应日志
-     * 通过 DataBufferFactory 解决响应体分段传输问题。
-     */
-    private ServerHttpResponseDecorator recordResponseLog(ServerWebExchange exchange, AccessLog gatewayLog) {
+    /** 记录响应日志 通过 DataBufferFactory 解决响应体分段传输问题。 */
+    private ServerHttpResponseDecorator recordResponseLog(
+            ServerWebExchange exchange, AccessLog gatewayLog) {
         ServerHttpResponse response = exchange.getResponse();
         return new ServerHttpResponseDecorator(response) {
 
@@ -180,8 +212,12 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                     DataBufferFactory bufferFactory = response.bufferFactory();
                     // 计算执行时间
                     gatewayLog.setEndTime(LocalDateTime.now());
-                    gatewayLog.setDuration((int) (Duration.between(gatewayLog.getStartTime(),
-                            gatewayLog.getEndTime()).toMillis()));
+                    gatewayLog.setDuration(
+                            (int)
+                                    (Duration.between(
+                                                    gatewayLog.getStartTime(),
+                                                    gatewayLog.getEndTime())
+                                            .toMillis()));
                     // 设置其它字段
                     gatewayLog.setUserId(SecurityFrameworkUtil.getLoginUserId(exchange));
                     gatewayLog.setUserType(SecurityFrameworkUtil.getLoginUserType(exchange));
@@ -189,19 +225,27 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                     gatewayLog.setHttpStatus((HttpStatus) response.getStatusCode());
 
                     // 获取响应类型，如果是 json 就打印
-                    String originalResponseContentType = exchange.getAttribute(ServerWebExchangeUtils.ORIGINAL_RESPONSE_CONTENT_TYPE_ATTR);
+                    String originalResponseContentType =
+                            exchange.getAttribute(
+                                    ServerWebExchangeUtils.ORIGINAL_RESPONSE_CONTENT_TYPE_ATTR);
                     if (StringUtils.isNotBlank(originalResponseContentType)
                             && originalResponseContentType.contains("application/json")) {
                         Flux<? extends DataBuffer> fluxBody = Flux.from(body);
-                        return super.writeWith(fluxBody.buffer().map(dataBuffers -> {
-                            // 设置 response body 到网关日志
-                            byte[] content = readContent(dataBuffers);
-                            String responseResult = new String(content, StandardCharsets.UTF_8);
-                            gatewayLog.setResponseBody(responseResult);
+                        return super.writeWith(
+                                fluxBody.buffer()
+                                        .map(
+                                                dataBuffers -> {
+                                                    // 设置 response body 到网关日志
+                                                    byte[] content = readContent(dataBuffers);
+                                                    String responseResult =
+                                                            new String(
+                                                                    content,
+                                                                    StandardCharsets.UTF_8);
+                                                    gatewayLog.setResponseBody(responseResult);
 
-                            // 响应
-                            return bufferFactory.wrap(content);
-                        }));
+                                                    // 响应
+                                                    return bufferFactory.wrap(content);
+                                                }));
                     }
                 }
                 // if body is not a flux. never got there.
@@ -220,7 +264,10 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
      * @param outputMessage body 缓存
      * @return 请求装饰器
      */
-    private ServerHttpRequestDecorator requestDecorate(ServerWebExchange exchange, HttpHeaders headers, CachedBodyOutputMessage outputMessage) {
+    private ServerHttpRequestDecorator requestDecorate(
+            ServerWebExchange exchange,
+            HttpHeaders headers,
+            CachedBodyOutputMessage outputMessage) {
         return new ServerHttpRequestDecorator(exchange.getRequest()) {
 
             @Override
@@ -256,5 +303,4 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
         DataBufferUtils.release(join);
         return content;
     }
-
 }

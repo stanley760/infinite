@@ -111,6 +111,4 @@ public class WebFrameworkUtil {
     public static Route getGatewayRoute(ServerWebExchange exchange) {
         return exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
     }
-
-
 }
