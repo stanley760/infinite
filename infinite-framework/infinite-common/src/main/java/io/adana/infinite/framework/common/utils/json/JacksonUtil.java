@@ -11,6 +11,7 @@ import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DatabindException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JavaType;
@@ -128,6 +129,21 @@ public class JacksonUtil {
     public static <T> T parseToObject(String json, Class<T> clazz) {
         return Try.of(() -> OBJECT_MAPPER.readValue(json, clazz))
                 .onFailure(throwable -> logger.error("Failed to parse JSON to object", throwable))
+                .getOrElseThrow(
+                        throwable ->
+                                new ServerException(
+                                        "Failed to parse JSON to object: " + throwable.getMessage(),
+                                        throwable));
+    }
+
+    public static <T> T parseToObject(String json, TypeReference<T> typeReference) {
+        return Try.of(() -> OBJECT_MAPPER.readValue(json, typeReference))
+                .onFailure(
+                        throwable ->
+                                logger.error(
+                                        "Failed to parse JSON to object With typeReference:{}",
+                                        typeReference.getType(),
+                                        throwable))
                 .getOrElseThrow(
                         throwable ->
                                 new ServerException(

@@ -1,13 +1,12 @@
 package io.adana.infinite.gateway.exception;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.gateway.utils.WebFrameworkUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
 import org.springframework.core.annotation.Order;
-import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -49,7 +48,7 @@ public class GlobalExceptionHandler implements ErrorWebExceptionHandler {
         response.setStatusCode(mapHttpStatus(result.getCode()));
 
         // 写入 JSON
-        return writeJson(response, result);
+        return WebFrameworkUtil.writeJson(exchange, result);
     }
 
     /** 根据异常类型解析为统一的 BaseResponse。 */
@@ -88,17 +87,5 @@ public class GlobalExceptionHandler implements ErrorWebExceptionHandler {
             }
         }
         return HttpStatus.INTERNAL_SERVER_ERROR;
-    }
-
-    /** 将 BaseResponse 序列化为 JSON 并写入响应体。 */
-    private Mono<Void> writeJson(ServerHttpResponse response, BaseResponse<?> result) {
-        try {
-            byte[] bytes = OBJECT_MAPPER.writeValueAsBytes(result);
-            DataBuffer buffer = response.bufferFactory().wrap(bytes);
-            return response.writeWith(Mono.just(buffer));
-        } catch (JsonProcessingException e) {
-            log.error("[Gateway异常] JSON 序列化失败", e);
-            return Mono.error(e);
-        }
     }
 }

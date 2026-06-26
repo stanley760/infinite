@@ -39,4 +39,8 @@ public class MapUtil {
     public static Long getLong(Map<?, ?> context, String key) {
         return get(context, key, Long.class);
     }
+
+    public static Integer getInt(Map<?, ?> map, Object key) {
+        return get(map, key, Integer.class);
+    }
 }

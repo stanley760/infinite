@@ -48,7 +48,8 @@ public class LoginUser {
      *
      * <p>1. 用于基于 LoginUser 维度的临时缓存
      */
-    @JsonIgnore private Map<String, Object> context;
+    @JsonIgnore
+    private Map<String, Object> context;
 
     /** 访问的租户编号 */
     private Long visitTenantId;
