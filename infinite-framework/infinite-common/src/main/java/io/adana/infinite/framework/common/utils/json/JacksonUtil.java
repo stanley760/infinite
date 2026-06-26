@@ -8,6 +8,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.core.JacksonException;
@@ -234,5 +236,21 @@ public class JacksonUtil {
             logger.error("json parse err,json:{}", text, e);
             throw new RuntimeException(e);
         }
+    }
+
+    public static boolean isTypeJSONObject(String str) {
+        return !StringUtils.isBlank(str)
+                && Strings.CI.startsWith(StringUtils.trim(str), "{")
+                && Strings.CI.endsWith(StringUtils.trim(str), "}");
+    }
+
+    public static boolean isTypeJSONArray(String str) {
+        return !StringUtils.isBlank(str)
+                && Strings.CI.startsWith(StringUtils.trim(str), "[")
+                && Strings.CI.endsWith(StringUtils.trim(str), "]");
+    }
+
+    public static boolean isJson(String str) {
+        return isTypeJSONObject(str) || isTypeJSONArray(str);
     }
 }
