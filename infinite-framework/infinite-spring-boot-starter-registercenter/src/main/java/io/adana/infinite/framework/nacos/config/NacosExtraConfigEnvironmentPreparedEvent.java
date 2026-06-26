@@ -5,13 +5,18 @@ import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.framework.nacos.enums.EnvironmentEnum;
 import java.security.Security;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.context.ApplicationListener;
 import org.springframework.core.env.CompositePropertySource;
 import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.EnumerablePropertySource;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.PropertySource;
 
 /**
  * 自动加载 Nacos 共享/扩展配置的监听器。
@@ -24,7 +29,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
  *
  * <p><b>为什么用 ApplicationListener 而不是 EnvironmentPostProcessor</b>： EnvironmentPostProcessor 执行时
  * application-dev.yml 尚未加载，读不到 Nacos 地址； ApplicationEnvironmentPreparedEvent 在所有配置文件加载后触发，正好满足需求。
- * todo  com.alibaba.nacos.client.auth.impl.process.HttpLoginProcessor 调用username password 有时候是明文有时候是密文需要处理下
+ *
  * @author stanley
  */
 @Slf4j
@@ -67,10 +72,6 @@ public class NacosExtraConfigEnvironmentPreparedEvent
                         environment.getProperty("spring.cloud.nacos.context-path"));
         String namespace = environment.getProperty("spring.cloud.nacos.config.namespace");
         String group = environment.getProperty("spring.cloud.nacos.config.group", "DEFAULT_GROUP");
-
-        // 3. 解密 ENC() 密文（Jasypt Bean 此时尚未初始化，需就地解密）
-        username = decryptIfEncrypted(username, environment);
-        password = decryptIfEncrypted(password, environment);
 
         log.info(
                 "[NacosExtraConfig] Resolved Nacos connection: serverAddr={}, namespace={}, username={}, contextPath={}",
@@ -117,35 +118,6 @@ public class NacosExtraConfigEnvironmentPreparedEvent
     }
 
     /**
-     * 如果值为 {@code ENC(...)} 密文格式，就地解密后返回明文；否则原样返回。
-     *
-     * <p>解密使用 {@link JasyptUtil#decrypt}，密钥获取优先级与 {@code InfiniteEncryptProperties} 一致。
-     */
-    private String decryptIfEncrypted(String value, ConfigurableEnvironment environment) {
-        if (value == null || !value.startsWith("ENC(") || !value.endsWith(")")) {
-            return value;
-        }
-
-        String encryptPassword = resolveEncryptPassword(environment);
-        if (encryptPassword == null || encryptPassword.isBlank()) {
-            log.warn(
-                    "[NacosExtraConfig] Found ENC() value but no encrypt password available, "
-                            + "returning raw value.");
-            return value;
-        }
-
-        String cipherText = value.substring(4, value.length() - 1);
-        try {
-            String decrypted = JasyptUtil.decrypt(cipherText, encryptPassword);
-            log.debug("[NacosExtraConfig] Decrypted ENC() value successfully.");
-            return decrypted;
-        } catch (Exception e) {
-            log.warn("[NacosExtraConfig] Failed to decrypt ENC() value: {}", e.getMessage());
-            return value;
-        }
-    }
-
-    /**
      * 获取加密密钥，优先级与 {@code InfiniteEncryptProperties} 一致。
      *
      * <p>优先级：JDK 安全属性 → 环境变量 → 配置属性（infinite.encrypt.password → jasypt.encryptor.password）
@@ -184,6 +156,12 @@ public class NacosExtraConfigEnvironmentPreparedEvent
      */
     private void addPropertySourceToEnvironment(
             ConfigurableEnvironment environment, CompositePropertySource composite) {
+        // 解密 CompositePropertySource 中的所有 ENC() 密文，生成一个扁平化的 MapPropertySource
+        PropertySource<?> decryptedSource = decryptCompositePropertySource(composite, environment);
+
+        // 使用解密后的 PropertySource（如果有密文被解密），否则使用原始 composite
+        PropertySource<?> sourceToAdd = decryptedSource != null ? decryptedSource : composite;
+
         // 打印当前所有 PropertySource 名称，便于排查
         log.info(
                 "[NacosExtraConfig] Current PropertySource names: {}",
@@ -194,13 +172,13 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         // 按优先级从高到低尝试锚点名称
         for (String anchor : findAnchors(environment)) {
             if (environment.getPropertySources().contains(anchor)) {
-                environment.getPropertySources().addAfter(anchor, composite);
+                environment.getPropertySources().addAfter(anchor, sourceToAdd);
                 log.info("[NacosExtraConfig] Added extra configs after PropertySource: {}", anchor);
                 return;
             }
         }
         // 兜底：添加到最后（优先级最低，但保证存在）
-        environment.getPropertySources().addLast(composite);
+        environment.getPropertySources().addLast(sourceToAdd);
         log.info("[NacosExtraConfig] Added extra configs at last position (fallback)");
     }
 
@@ -219,5 +197,66 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         // 3. 兜底锚点
         anchors.add("systemProperties");
         return anchors;
+    }
+
+    /**
+     * 解密 CompositePropertySource 中所有 {@code ENC()} 密文，生成一个扁平化的 {@link MapPropertySource}。
+     *
+     * <p>遍历 CompositePropertySource 中的每个子 PropertySource，对其中的 {@code ENC(...)} 值解密为明文， 合并到一个扁平的 Map
+     * 中，返回新的 MapPropertySource。这样后续所有从 Environment 读取的组件 （包括 jasypt 尚未包装的早期阶段）拿到的都是明文。
+     *
+     * <p>如果没有 ENC() 值需要解密，返回 {@code null}，调用方直接使用原始 composite。
+     *
+     * @param composite 包含额外配置的 CompositePropertySource
+     * @param environment 用于获取加密密钥
+     * @return 解密后的扁平化 MapPropertySource，如果没有密文则返回 null
+     */
+    private PropertySource<?> decryptCompositePropertySource(
+            CompositePropertySource composite, ConfigurableEnvironment environment) {
+        String encryptPassword = resolveEncryptPassword(environment);
+        if (encryptPassword == null || encryptPassword.isBlank()) {
+            log.debug(
+                    "[NacosExtraConfig] No encrypt password found, skip ENC() decryption in extra configs");
+            return null;
+        }
+
+        Map<String, Object> allDecrypted = new LinkedHashMap<>();
+        boolean hasAnyEncrypted = false;
+
+        for (PropertySource<?> ps : composite.getPropertySources()) {
+            if (!(ps instanceof EnumerablePropertySource<?> eps)) {
+                continue;
+            }
+
+            for (String name : eps.getPropertyNames()) {
+                Object value = eps.getProperty(name);
+                if (value instanceof String str && str.startsWith("ENC(") && str.endsWith(")")) {
+                    String cipherText = str.substring(4, str.length() - 1);
+                    try {
+                        String plainText = JasyptUtil.decrypt(cipherText, encryptPassword);
+                        allDecrypted.put(name, plainText);
+                        hasAnyEncrypted = true;
+                        log.debug("[NacosExtraConfig] Decrypted ENC() property: {}", name);
+                    } catch (Exception e) {
+                        log.warn(
+                                "[NacosExtraConfig] Failed to decrypt property {}: {}",
+                                name,
+                                e.getMessage());
+                        allDecrypted.put(name, value);
+                    }
+                } else {
+                    allDecrypted.put(name, value);
+                }
+            }
+        }
+
+        if (hasAnyEncrypted) {
+            log.info(
+                    "[NacosExtraConfig] Decrypted {} ENC() values in extra configs",
+                    allDecrypted.size());
+            return new MapPropertySource(composite.getName() + "-decrypted", allDecrypted);
+        }
+
+        return null;
     }
 }

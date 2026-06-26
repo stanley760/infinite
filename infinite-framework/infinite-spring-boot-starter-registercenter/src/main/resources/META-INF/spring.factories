@@ -1,2 +1,5 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+  io.adana.infinite.framework.nacos.config.NacosEncryptPropertyEnvironmentPostProcessor
+
 org.springframework.context.ApplicationListener=\
   io.adana.infinite.framework.nacos.config.NacosExtraConfigEnvironmentPreparedEvent
