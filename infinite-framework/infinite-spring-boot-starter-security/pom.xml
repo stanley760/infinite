@@ -54,6 +54,11 @@
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
+        <!-- Replaces deprecated org.springframework.lang.Nullable -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+        </dependency>
 
         <dependency>
             <!-- Spring Boot 通用操作日志组件，基于注解实现 -->

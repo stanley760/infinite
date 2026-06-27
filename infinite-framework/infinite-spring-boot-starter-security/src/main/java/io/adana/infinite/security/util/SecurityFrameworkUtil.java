@@ -6,7 +6,7 @@ import io.adana.infinite.security.LoginUser;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.lang.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;

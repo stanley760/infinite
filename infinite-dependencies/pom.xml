@@ -51,6 +51,8 @@
         <jasypt.version>3.0.5</jasypt.version>
         <ip2region.version>2.7.0</ip2region.version>
         <reflections.version>0.10.2</reflections.version>
+        <!-- null-safety annotations (replaces deprecated org.springframework.lang.Nullable/NonNull) -->
+        <jspecify.version>1.0.0</jspecify.version>
 
         <!-- monitor -->
         <opentelemetry.version>1.32.0</opentelemetry.version>
@@ -455,6 +457,12 @@
                 <groupId>io.adana</groupId>
                 <artifactId>infinite-spring-boot-biz-data-permission</artifactId>
                 <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.jspecify</groupId>
+                <artifactId>jspecify</artifactId>
+                <version>${jspecify.version}</version>
             </dependency>
 
             <!-- Config Encryption -->

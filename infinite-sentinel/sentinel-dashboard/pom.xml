@@ -160,6 +160,11 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Replaces deprecated org.springframework.lang.Nullable / NonNull -->
+        <dependency>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
