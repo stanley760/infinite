@@ -4,6 +4,7 @@ import io.adana.infinite.framework.web.config.WebProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -20,7 +21,7 @@ public abstract class ApiRequestFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // 只过滤 API 请求的地址
         String apiUri = request.getRequestURI().substring(request.getContextPath().length());
-        return !StringUtils.startsWithAny(
+        return !Strings.CS.startsWithAny(
                 apiUri,
                 webProperties.getAdminApi().getPrefix(),
                 webProperties.getAppApi().getPrefix());

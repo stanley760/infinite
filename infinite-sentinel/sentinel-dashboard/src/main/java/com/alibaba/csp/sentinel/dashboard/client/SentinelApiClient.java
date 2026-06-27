@@ -92,7 +92,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class SentinelApiClient {
-    private static Logger logger = LoggerFactory.getLogger(SentinelApiClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(SentinelApiClient.class);
 
     private static final Charset DEFAULT_CHARSET = Charset.forName(SentinelConfig.charset());
     private static final String HTTP_HEADER_CONTENT_TYPE = "Content-Type";
@@ -126,18 +126,15 @@ public class SentinelApiClient {
     private static final String DEGRADE_RULE_TYPE = "degrade";
     private static final String SYSTEM_RULE_TYPE = "system";
     private static final String AUTHORITY_TYPE = "authority";
-
-    private CloseableHttpAsyncClient httpClient;
-
     private static final SentinelVersion version160 = new SentinelVersion(1, 6, 0);
     private static final SentinelVersion version171 = new SentinelVersion(1, 7, 1);
-    
+    private CloseableHttpAsyncClient httpClient;
     @Autowired
     private AppManagement appManagement;
 
     public SentinelApiClient() {
         IOReactorConfig ioConfig = IOReactorConfig.custom().setConnectTimeout(3000).setSoTimeout(10000)
-            .setIoThreadCount(Runtime.getRuntime().availableProcessors() * 2).build();
+                .setIoThreadCount(Runtime.getRuntime().availableProcessors() * 2).build();
         httpClient = HttpAsyncClients.custom().setRedirectStrategy(new DefaultRedirectStrategy() {
             @Override
             protected boolean isRedirectable(final String method) {
@@ -147,67 +144,17 @@ public class SentinelApiClient {
         httpClient.start();
     }
 
-    private boolean isSuccess(int statusCode) {
-        return statusCode >= 200 && statusCode < 300;
-    }
-    
-    private boolean isCommandNotFound(int statusCode, String body) {
-        return statusCode == 400 && StringUtil.isNotEmpty(body) && body.contains(CommandConstants.MSG_UNKNOWN_COMMAND_PREFIX);
-    }
-    
-    protected boolean isSupportPost(String app, String ip, int port) {
-        return StringUtil.isNotEmpty(app) && Optional.ofNullable(appManagement.getDetailApp(app))
-                .flatMap(e -> e.getMachine(ip, port))
-                .flatMap(m -> VersionUtils.parseVersion(m.getVersion())
-                    .map(v -> v.greaterOrEqual(version160)))
-                .orElse(false);
-    }
-    
-    /**
-     * Check whether target instance (identified by tuple of app-ip:port)
-     * supports the form of "xxxxx; xx=xx" in "Content-Type" header.
-     * 
-     * @param app target app name
-     * @param ip target node's address
-     * @param port target node's port
-     */
-    protected boolean isSupportEnhancedContentType(String app, String ip, int port) {
-        return StringUtil.isNotEmpty(app) && Optional.ofNullable(appManagement.getDetailApp(app))
-                .flatMap(e -> e.getMachine(ip, port))
-                .flatMap(m -> VersionUtils.parseVersion(m.getVersion())
-                    .map(v -> v.greaterOrEqual(version171)))
-                .orElse(false);
-    }
-    
-    private StringBuilder queryString(Map<String, String> params) {
-        StringBuilder queryStringBuilder = new StringBuilder();
-        for (Entry<String, String> entry : params.entrySet()) {
-            if (StringUtil.isEmpty(entry.getValue())) {
-                continue;
-            }
-            String name = urlEncode(entry.getKey());
-            String value = urlEncode(entry.getValue());
-            if (name != null && value != null) {
-                if (queryStringBuilder.length() > 0) {
-                    queryStringBuilder.append('&');
-                }
-                queryStringBuilder.append(name).append('=').append(value);
-            }
-        }
-        return queryStringBuilder;
-    }
-    
     /**
      * Build an `HttpUriRequest` in POST way.
-     * 
-     * @param url
-     * @param params
+     *
+     * @param url                        url
+     * @param params                     parameters
      * @param supportEnhancedContentType see {@link #isSupportEnhancedContentType(String, String, int)}
-     * @return
+     * @return {@link HttpUriRequest}
      */
     protected static HttpUriRequest postRequest(String url, Map<String, String> params, boolean supportEnhancedContentType) {
         HttpPost httpPost = new HttpPost(url);
-        if (params != null && params.size() > 0) {
+        if (params != null && !params.isEmpty()) {
             List<NameValuePair> list = new ArrayList<>(params.size());
             for (Entry<String, String> entry : params.entrySet()) {
                 list.add(new BasicNameValuePair(entry.getKey(), entry.getValue()));
@@ -219,7 +166,57 @@ public class SentinelApiClient {
         }
         return httpPost;
     }
-    
+
+    private boolean isSuccess(int statusCode) {
+        return statusCode >= 200 && statusCode < 300;
+    }
+
+    private boolean isCommandNotFound(int statusCode, String body) {
+        return statusCode == 400 && StringUtil.isNotEmpty(body) && body.contains(CommandConstants.MSG_UNKNOWN_COMMAND_PREFIX);
+    }
+
+    protected boolean isSupportPost(String app, String ip, int port) {
+        return StringUtil.isNotEmpty(app) && Optional.ofNullable(appManagement.getDetailApp(app))
+                .flatMap(e -> e.getMachine(ip, port))
+                .flatMap(m -> VersionUtils.parseVersion(m.getVersion())
+                        .map(v -> v.greaterOrEqual(version160)))
+                .orElse(false);
+    }
+
+    /**
+     * Check whether target instance (identified by tuple of app-ip:port)
+     * supports the form of "xxxxx; xx=xx" in "Content-Type" header.
+     *
+     * @param app  target app name
+     * @param ip   target node's address
+     * @param port target node's port
+     */
+    protected boolean isSupportEnhancedContentType(String app, String ip, int port) {
+        return StringUtil.isNotEmpty(app) && Optional.ofNullable(appManagement.getDetailApp(app))
+                .flatMap(e -> e.getMachine(ip, port))
+                .flatMap(m -> VersionUtils.parseVersion(m.getVersion())
+                        .map(v -> v.greaterOrEqual(version171)))
+                .orElse(false);
+    }
+
+    private StringBuilder queryString(Map<String, String> params) {
+        StringBuilder queryStringBuilder = new StringBuilder();
+        for (Entry<String, String> entry : params.entrySet()) {
+            if (StringUtil.isEmpty(entry.getValue())) {
+                continue;
+            }
+            String name = urlEncode(entry.getKey());
+            String value = urlEncode(entry.getValue());
+            if (name != null && value != null) {
+                if (!queryStringBuilder.isEmpty()) {
+                    queryStringBuilder.append('&');
+                }
+                queryStringBuilder.append(name).append('=').append(value);
+            }
+        }
+        return queryStringBuilder;
+    }
+
     private String urlEncode(String str) {
         try {
             return URLEncoder.encode(str, DEFAULT_CHARSET.name());
@@ -228,7 +225,7 @@ public class SentinelApiClient {
             return null;
         }
     }
-    
+
     private String getBody(HttpResponse response) throws Exception {
         Charset charset = null;
         try {
@@ -241,27 +238,27 @@ public class SentinelApiClient {
         }
         return EntityUtils.toString(response.getEntity(), charset != null ? charset : DEFAULT_CHARSET);
     }
-    
+
     /**
      * With no param
-     * 
-     * @param ip
-     * @param port
-     * @param api
-     * @return
+     *
+     * @param ip   ip address
+     * @param port port
+     * @param api  api url
+     * @return {@link CompletableFuture}
      */
     private CompletableFuture<String> executeCommand(String ip, int port, String api, boolean useHttpPost) {
         return executeCommand(ip, port, api, null, useHttpPost);
     }
-    
+
     /**
      * No app specified, force to GET
-     * 
-     * @param ip
-     * @param port
-     * @param api
-     * @param params
-     * @return
+     *
+     * @param ip     ip address
+     * @param port   port
+     * @param api    api url
+     * @param params parameters
+     * @return {@link CompletableFuture}
      */
     private CompletableFuture<String> executeCommand(String ip, int port, String api, Map<String, String> params, boolean useHttpPost) {
         return executeCommand(null, ip, port, api, params, useHttpPost);
@@ -269,13 +266,13 @@ public class SentinelApiClient {
 
     /**
      * Prefer to execute request using POST
-     * 
-     * @param app
-     * @param ip
-     * @param port
-     * @param api
-     * @param params
-     * @return
+     *
+     * @param app    application name
+     * @param ip     ip address
+     * @param port   port
+     * @param api    api url
+     * @param params parameters
+     * @return {@link CompletableFuture}
      */
     private CompletableFuture<String> executeCommand(String app, String ip, int port, String api, Map<String, String> params, boolean useHttpPost) {
         CompletableFuture<String> future = new CompletableFuture<>();
@@ -314,7 +311,7 @@ public class SentinelApiClient {
                     postRequest(urlBuilder.toString(), params, isSupportEnhancedContentType(app, ip, port)));
         }
     }
-    
+
     private CompletableFuture<String> executeCommand(HttpUriRequest request) {
         CompletableFuture<String> future = new CompletableFuture<>();
         httpClient.execute(request, new FutureCallback<HttpResponse>() {
@@ -352,11 +349,11 @@ public class SentinelApiClient {
         });
         return future;
     }
-    
+
     public void close() throws Exception {
         httpClient.close();
     }
-    
+
     @Nullable
     private <T> CompletableFuture<List<T>> fetchItemsAsync(String ip, int port, String api, String type, Class<T> ruleType) {
         AssertUtil.notEmpty(ip, "Bad machine IP");
@@ -369,7 +366,7 @@ public class SentinelApiClient {
         return executeCommand(ip, port, api, params, false)
                 .thenApply(json -> JSON.parseArray(json, ruleType));
     }
-    
+
     @Nullable
     private <T> List<T> fetchItems(String ip, int port, String api, String type, Class<T> ruleType) {
         try {
@@ -389,11 +386,11 @@ public class SentinelApiClient {
             return null;
         }
     }
-    
+
     private <T extends Rule> List<T> fetchRules(String ip, int port, String type, Class<T> ruleType) {
         return fetchItems(ip, port, GET_RULES_PATH, type, ruleType);
     }
-    
+
     private boolean setRules(String app, String ip, int port, String type, List<? extends RuleEntity> entities) {
         if (entities == null) {
             return true;
@@ -403,7 +400,7 @@ public class SentinelApiClient {
             AssertUtil.notEmpty(ip, "Bad machine IP");
             AssertUtil.isTrue(port > 0, "Bad machine port");
             String data = JSON.toJSONString(
-                    entities.stream().map(r -> r.toRule()).collect(Collectors.toList()));
+                    entities.stream().map(RuleEntity::toRule).collect(Collectors.toList()));
             Map<String, String> params = new HashMap<>(2);
             params.put("type", type);
             params.put("data", data);
@@ -429,17 +426,17 @@ public class SentinelApiClient {
             AssertUtil.notEmpty(ip, "Bad machine IP");
             AssertUtil.isTrue(port > 0, "Bad machine port");
             String data = JSON.toJSONString(
-                entities.stream().map(r -> r.toRule()).collect(Collectors.toList()));
+                    entities.stream().map(r -> r.toRule()).collect(Collectors.toList()));
             Map<String, String> params = new HashMap<>(2);
             params.put("type", type);
             params.put("data", data);
             return executeCommand(app, ip, port, SET_RULES_PATH, params, true)
-                .thenCompose(r -> {
-                    if ("success".equalsIgnoreCase(r.trim())) {
-                        return CompletableFuture.completedFuture(null);
-                    }
-                    return AsyncUtils.newFailedFuture(new CommandFailedException(r));
-                });
+                    .thenCompose(r -> {
+                        if ("success".equalsIgnoreCase(r.trim())) {
+                            return CompletableFuture.completedFuture(null);
+                        }
+                        return AsyncUtils.newFailedFuture(new CommandFailedException(r));
+                    });
         } catch (Exception e) {
             logger.error("setRulesAsync API failed, type={}", type, e);
             return AsyncUtils.newFailedFuture(e);
@@ -470,7 +467,7 @@ public class SentinelApiClient {
         List<FlowRule> rules = fetchRules(ip, port, FLOW_RULE_TYPE, FlowRule.class);
         if (rules != null) {
             return rules.stream().map(rule -> FlowRuleEntity.fromFlowRule(app, ip, port, rule))
-                .collect(Collectors.toList());
+                    .collect(Collectors.toList());
         } else {
             return null;
         }
@@ -480,7 +477,7 @@ public class SentinelApiClient {
         List<DegradeRule> rules = fetchRules(ip, port, DEGRADE_RULE_TYPE, DegradeRule.class);
         if (rules != null) {
             return rules.stream().map(rule -> DegradeRuleEntity.fromDegradeRule(app, ip, port, rule))
-                .collect(Collectors.toList());
+                    .collect(Collectors.toList());
         } else {
             return null;
         }
@@ -490,7 +487,7 @@ public class SentinelApiClient {
         List<SystemRule> rules = fetchRules(ip, port, SYSTEM_RULE_TYPE, SystemRule.class);
         if (rules != null) {
             return rules.stream().map(rule -> SystemRuleEntity.fromSystemRule(app, ip, port, rule))
-                .collect(Collectors.toList());
+                    .collect(Collectors.toList());
         } else {
             return null;
         }
@@ -511,10 +508,10 @@ public class SentinelApiClient {
             AssertUtil.notEmpty(ip, "Bad machine IP");
             AssertUtil.isTrue(port > 0, "Bad machine port");
             return fetchItemsAsync(ip, port, GET_PARAM_RULE_PATH, null, ParamFlowRule.class)
-                .thenApply(rules -> rules.stream()
-                    .map(e -> ParamFlowRuleEntity.fromParamFlowRule(app, ip, port, e))
-                    .collect(Collectors.toList())
-                );
+                    .thenApply(rules -> rules.stream()
+                            .map(e -> ParamFlowRuleEntity.fromParamFlowRule(app, ip, port, e))
+                            .collect(Collectors.toList())
+                    );
         } catch (Exception e) {
             logger.error("Error when fetching parameter flow rules", e);
             return AsyncUtils.newFailedFuture(e);
@@ -538,9 +535,9 @@ public class SentinelApiClient {
         params.put("type", AUTHORITY_TYPE);
         List<AuthorityRule> rules = fetchRules(ip, port, AUTHORITY_TYPE, AuthorityRule.class);
         return Optional.ofNullable(rules).map(r -> r.stream()
-                    .map(e -> AuthorityRuleEntity.fromAuthorityRule(app, ip, port, e))
-                    .collect(Collectors.toList())
-                ).orElse(null);
+                .map(e -> AuthorityRuleEntity.fromAuthorityRule(app, ip, port, e))
+                .collect(Collectors.toList())
+        ).orElse(null);
     }
 
     /**
@@ -579,10 +576,10 @@ public class SentinelApiClient {
      * set rules of the machine. rules == null will return immediately;
      * rules.isEmpty() means setting the rules to empty.
      *
-     * @param app
-     * @param ip
-     * @param port
-     * @param rules
+     * @param app   application name
+     * @param ip    IP address
+     * @param port  port
+     * @param rules more than one rules
      * @return whether successfully set the rules.
      */
     public boolean setSystemRuleOfMachine(String app, String ip, int port, List<SystemRuleEntity> rules) {
@@ -602,19 +599,19 @@ public class SentinelApiClient {
         }
         try {
             String data = JSON.toJSONString(
-                rules.stream().map(ParamFlowRuleEntity::getRule).collect(Collectors.toList())
+                    rules.stream().map(ParamFlowRuleEntity::getRule).collect(Collectors.toList())
             );
             Map<String, String> params = new HashMap<>(1);
             params.put("data", data);
             return executeCommand(app, ip, port, SET_PARAM_RULE_PATH, params, true)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Push parameter flow rules to client failed: " + e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Push parameter flow rules to client failed: " + e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when setting parameter flow rule", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -629,7 +626,7 @@ public class SentinelApiClient {
         }
         try {
             return executeCommand(ip, port, FETCH_CLUSTER_MODE_PATH, false)
-                .thenApply(r -> JSON.parseObject(r, ClusterStateSimpleEntity.class));
+                    .thenApply(r -> JSON.parseObject(r, ClusterStateSimpleEntity.class));
         } catch (Exception ex) {
             logger.warn("Error when fetching cluster mode", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -644,14 +641,14 @@ public class SentinelApiClient {
             Map<String, String> params = new HashMap<>(1);
             params.put("mode", String.valueOf(mode));
             return executeCommand(ip, port, MODIFY_CLUSTER_MODE_PATH, params, false)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Error when modifying cluster mode: " + e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Error when modifying cluster mode: " + e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when modifying cluster mode", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -664,7 +661,7 @@ public class SentinelApiClient {
         }
         try {
             return executeCommand(ip, port, FETCH_CLUSTER_CLIENT_CONFIG_PATH, false)
-                .thenApply(r -> JSON.parseObject(r, ClusterClientInfoVO.class));
+                    .thenApply(r -> JSON.parseObject(r, ClusterClientInfoVO.class));
         } catch (Exception ex) {
             logger.warn("Error when fetching cluster client config", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -679,14 +676,14 @@ public class SentinelApiClient {
             Map<String, String> params = new HashMap<>(1);
             params.put("data", JSON.toJSONString(config));
             return executeCommand(app, ip, port, MODIFY_CLUSTER_CLIENT_CONFIG_PATH, params, true)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Error when modifying cluster client config: " + e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Error when modifying cluster client config: " + e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when modifying cluster client config", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -701,14 +698,14 @@ public class SentinelApiClient {
             Map<String, String> params = new HashMap<>(1);
             params.put("data", JSON.toJSONString(config));
             return executeCommand(app, ip, port, MODIFY_CLUSTER_SERVER_FLOW_CONFIG_PATH, params, true)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Error when modifying cluster server flow config: " + e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Error when modifying cluster server flow config: " + e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when modifying cluster server flow config", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -724,14 +721,14 @@ public class SentinelApiClient {
             params.put("port", config.getPort().toString());
             params.put("idleSeconds", config.getIdleSeconds().toString());
             return executeCommand(app, ip, port, MODIFY_CLUSTER_SERVER_TRANSPORT_CONFIG_PATH, params, false)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Error when modifying cluster server transport config: " + e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Error when modifying cluster server transport config: " + e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when modifying cluster server transport config", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -746,14 +743,14 @@ public class SentinelApiClient {
             Map<String, String> params = new HashMap<>(1);
             params.put("data", JSON.toJSONString(set));
             return executeCommand(app, ip, port, MODIFY_CLUSTER_SERVER_NAMESPACE_SET_PATH, params, true)
-                .thenCompose(e -> {
-                    if (CommandConstants.MSG_SUCCESS.equals(e)) {
-                        return CompletableFuture.completedFuture(null);
-                    } else {
-                        logger.warn("Error when modifying cluster server NamespaceSet", e);
-                        return AsyncUtils.newFailedFuture(new RuntimeException(e));
-                    }
-                });
+                    .thenCompose(e -> {
+                        if (CommandConstants.MSG_SUCCESS.equals(e)) {
+                            return CompletableFuture.completedFuture(null);
+                        } else {
+                            logger.warn("Error when modifying cluster server NamespaceSet", e);
+                            return AsyncUtils.newFailedFuture(new RuntimeException(e));
+                        }
+                    });
         } catch (Exception ex) {
             logger.warn("Error when modifying cluster server NamespaceSet", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -766,7 +763,7 @@ public class SentinelApiClient {
         }
         try {
             return executeCommand(ip, port, FETCH_CLUSTER_SERVER_BASIC_INFO_PATH, false)
-                .thenApply(r -> JSON.parseObject(r, ClusterServerStateVO.class));
+                    .thenApply(r -> JSON.parseObject(r, ClusterServerStateVO.class));
         } catch (Exception ex) {
             logger.warn("Error when fetching cluster sever all config and basic info", ex);
             return AsyncUtils.newFailedFuture(ex);
@@ -828,8 +825,7 @@ public class SentinelApiClient {
             return executeCommand(ip, port, FETCH_GATEWAY_FLOW_RULE_PATH, false)
                     .thenApply(r -> {
                         List<GatewayFlowRule> gatewayFlowRules = JSON.parseArray(r, GatewayFlowRule.class);
-                        List<GatewayFlowRuleEntity> entities = gatewayFlowRules.stream().map(rule -> GatewayFlowRuleEntity.fromGatewayFlowRule(app, ip, port, rule)).collect(Collectors.toList());
-                        return entities;
+                        return gatewayFlowRules.stream().map(rule -> GatewayFlowRuleEntity.fromGatewayFlowRule(app, ip, port, rule)).collect(Collectors.toList());
                     });
         } catch (Exception ex) {
             logger.warn("Error when fetching gateway flow rules", ex);
@@ -847,7 +843,7 @@ public class SentinelApiClient {
             AssertUtil.notEmpty(ip, "Bad machine IP");
             AssertUtil.isTrue(port > 0, "Bad machine port");
             String data = JSON.toJSONString(
-                    rules.stream().map(r -> r.toGatewayFlowRule()).collect(Collectors.toList()));
+                    rules.stream().map(GatewayFlowRuleEntity::toGatewayFlowRule).collect(Collectors.toList()));
             Map<String, String> params = new HashMap<>(2);
             params.put("data", data);
             String result = executeCommand(app, ip, port, MODIFY_GATEWAY_FLOW_RULE_PATH, params, true).get();

@@ -17,15 +17,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ValidationException;
+
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,10 +56,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    private final Logger log = LoggerFactory.getLogger(this.getClass());
-
     public static final Set<String> IGNORE_ERROR_MESSAGES = SetUtils.hashSet("无效的刷新令牌");
-
+    private final Logger log = LoggerFactory.getLogger(this.getClass());
     private final String applicationName;
 
     private final ApiErrorLogCommonApi apiErrorLogApi;
@@ -70,7 +71,7 @@ public class GlobalExceptionHandler {
      * 处理所有异常，主要是提供给 Filter 使用 因为 Filter 不走 SpringMVC 的流程，但是我们又需要兜底处理异常，所以这里提供一个全量的异常处理过程，保持逻辑统一。
      *
      * @param request 请求
-     * @param ex 异常
+     * @param ex      异常
      * @return 通用返回
      */
     public BaseResponse<?> allExceptionHandler(HttpServletRequest request, Throwable ex) {
@@ -149,7 +150,9 @@ public class GlobalExceptionHandler {
                 String.format("请求参数类型错误:%s", ex.getMessage()));
     }
 
-    /** 处理 SpringMVC 参数校验不正确 */
+    /**
+     * 处理 SpringMVC 参数校验不正确
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public BaseResponse<?> methodArgumentNotValidExceptionExceptionHandler(
             MethodArgumentNotValidException ex) {
@@ -174,7 +177,9 @@ public class GlobalExceptionHandler {
                 CommonBizConstant.PARAM_INVALID_CODE, String.format("请求参数不正确:%s", errorMessage));
     }
 
-    /** 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验 */
+    /**
+     * 处理 SpringMVC 参数绑定不正确，本质上也是通过 Validator 校验
+     */
     @ExceptionHandler(BindException.class)
     public BaseResponse<?> bindExceptionHandler(BindException ex) {
         log.warn("[handleBindException]", ex);
@@ -201,14 +206,16 @@ public class GlobalExceptionHandler {
                     CommonBizConstant.PARAM_INVALID_CODE,
                     String.format("请求参数类型错误:%s", invalidFormatException.getValue()));
         }
-        if (StringUtils.startsWith(ex.getMessage(), "Required request body is missing")) {
+        if (Strings.CI.startsWith(ex.getMessage(), "Required request body is missing")) {
             return BaseResponse.error(
                     CommonBizConstant.PARAM_INVALID_CODE, "请求参数类型错误: request body 缺失");
         }
         return defaultExceptionHandler(ServletUtil.getRequest(), ex);
     }
 
-    /** 处理 Validator 校验不通过产生的异常 */
+    /**
+     * 处理 Validator 校验不通过产生的异常
+     */
     @ExceptionHandler(value = ConstraintViolationException.class)
     public BaseResponse<?> constraintViolationExceptionHandler(ConstraintViolationException ex) {
         log.warn("[constraintViolationExceptionHandler]", ex);
@@ -218,7 +225,9 @@ public class GlobalExceptionHandler {
                 String.format("请求参数不正确:%s", constraintViolation.getMessage()));
     }
 
-    /** 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常 */
+    /**
+     * 处理 Dubbo Consumer 本地参数校验时，抛出的 ValidationException 异常
+     */
     @ExceptionHandler(value = ValidationException.class)
     public BaseResponse<?> validationException(ValidationException ex) {
         log.warn("[constraintViolationExceptionHandler]", ex);
@@ -226,7 +235,9 @@ public class GlobalExceptionHandler {
         return BaseResponse.error(CommonBizConstant.PARAM_INVALID_CODE);
     }
 
-    /** 处理上传文件过大异常 */
+    /**
+     * 处理上传文件过大异常
+     */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public BaseResponse<?> maxUploadSizeExceededExceptionHandler(
             MaxUploadSizeExceededException ex) {
@@ -247,7 +258,9 @@ public class GlobalExceptionHandler {
                 CommonBizConstant.NOT_FOUND_CODE, String.format("请求地址不存在:%s", ex.getRequestURL()));
     }
 
-    /** 处理 SpringMVC 请求地址不存在 */
+    /**
+     * 处理 SpringMVC 请求地址不存在
+     */
     @ExceptionHandler(NoResourceFoundException.class)
     private BaseResponse<?> noResourceFoundExceptionHandler(
             HttpServletRequest req, NoResourceFoundException ex) {
@@ -285,7 +298,9 @@ public class GlobalExceptionHandler {
                 CommonBizConstant.PARAM_INVALID_CODE, String.format("请求类型不正确:%s", ex.getMessage()));
     }
 
-    /** 处理 Spring Security 权限不足的异常 来源是，使用 @PreAuthorize 注解，AOP 进行权限拦截 */
+    /**
+     * 处理 Spring Security 权限不足的异常 来源是，使用 @PreAuthorize 注解，AOP 进行权限拦截
+     */
     @ExceptionHandler(value = AccessDeniedException.class)
     public BaseResponse<?> accessDeniedExceptionHandler(
             HttpServletRequest req, AccessDeniedException ex) {
@@ -346,7 +361,9 @@ public class GlobalExceptionHandler {
         return BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
     }
 
-    /** 处理系统异常，兜底处理所有的一切 */
+    /**
+     * 处理系统异常，兜底处理所有的一切
+     */
     @ExceptionHandler(value = Exception.class)
     public BaseResponse<?> defaultExceptionHandler(HttpServletRequest req, Throwable ex) {
         if (ex.getCause() != null && ex.getCause() instanceof ServerException) {

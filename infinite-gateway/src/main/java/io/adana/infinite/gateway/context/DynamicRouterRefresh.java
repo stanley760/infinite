@@ -1,11 +1,14 @@
 package io.adana.infinite.gateway.context;
 
 import com.alibaba.nacos.common.utils.JacksonUtils;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.cloud.gateway.event.RefreshRoutesEvent;
 import org.springframework.cloud.gateway.route.InMemoryRouteDefinitionRepository;
 import org.springframework.cloud.gateway.route.RouteDefinition;
@@ -19,9 +22,8 @@ import reactor.core.publisher.Mono;
 public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
 
     private final InMemoryRouteDefinitionRepository definitionRepository;
-    private ApplicationEventPublisher eventPublisher;
-
     private final Map<String, Long> routeVersionMap = new ConcurrentHashMap<>();
+    private ApplicationEventPublisher eventPublisher;
     private volatile long lastUpdateTime = 0;
 
     public DynamicRouterRefresh(InMemoryRouteDefinitionRepository definitionRepository) {
@@ -106,7 +108,7 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
                     .getRouteDefinitions()
                     .filter(
                             item ->
-                                    !StringUtils.startsWith(
+                                    !Strings.CS.startsWith(
                                             item.getId(), "ReactiveCompositeDiscoveryClient_"))
                     .doOnNext(
                             routeDefinition -> {
@@ -122,7 +124,7 @@ public class DynamicRouterRefresh implements ApplicationEventPublisherAware {
                     .getRouteDefinitions()
                     .doOnNext(
                             routeDefinition -> {
-                                if (!StringUtils.startsWith(
+                                if (!Strings.CS.startsWith(
                                         routeDefinition.getId(),
                                         "ReactiveCompositeDiscoveryClient_")) {
                                     existingRoutes.put(routeDefinition.getId(), routeDefinition);

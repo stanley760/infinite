@@ -5,8 +5,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import java.io.IOException;
+
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -35,7 +38,7 @@ public class CacheRequestBodyFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         // 1. 校验是否为排除的 URL
         String requestUri = request.getRequestURI();
-        if (StringUtils.startsWithAny(requestUri, IGNORE_URIS)) {
+        if (Strings.CS.startsWithAny(requestUri, IGNORE_URIS)) {
             return true;
         }
 
