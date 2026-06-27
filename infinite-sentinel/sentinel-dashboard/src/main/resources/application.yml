@@ -28,6 +28,12 @@ sentinel:
   dashboard:
     version: @project.version@
 
+# Nacos 连接配置，通过 Maven profile 资源过滤注入（与微服务一致）
+# ENC() 密文由 infinite-common 的 Jasypt 自动解密
 nacos:
-  server-addr: 172.16.60.150:8848
-  namespace: ''
+  server-addr: @nacos.server-addr@
+  namespace: @nacos.namespace@
+  username: @nacos.server.username@
+  password: @nacos.server.password@
+
+
