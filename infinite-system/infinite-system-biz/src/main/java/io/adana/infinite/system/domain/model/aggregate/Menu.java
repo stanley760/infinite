@@ -13,9 +13,11 @@ import lombok.Getter;
  * 菜单聚合根
  *
  * <p>菜单聚合的核心实体，负责： 1. 维护菜单的核心状态和行为 2. 支持树形结构 3. 管理菜单与权限的关联 4. 保证聚合内数据一致性
+ *
+ * @author stanley
  */
 @Getter
-public class Menu {
+public class Menu extends AggregateRoot {
 
     // ===== 聚合根标识 =====
     private final Long menuId;
@@ -43,20 +45,12 @@ public class Menu {
     private String link;
     private Integer status;
 
-    // ===== 审计字段 =====
-    private LocalDateTime createTime;
-    private Long creatorId;
-    private String creatorName;
-    private LocalDateTime updateTime;
-    private Long updaterId;
-    private String updaterName;
-    private Integer delFlag;
-
     // ===== 子菜单（用于构建树形结构） =====
     private transient List<Menu> children;
 
     // ===== 私有构造函数 =====
     private Menu(Long menuId, String menuName, Long parentId, MenuTypeEnum type) {
+        super();
         this.menuId = menuId;
         this.menuName = menuName;
         this.parentId = parentId != null ? parentId : 0L;
@@ -66,8 +60,6 @@ public class Menu {
         this.isFrame = 0;
         this.status = 1;
         this.sort = 0;
-        this.createTime = LocalDateTime.now();
-        this.delFlag = 0;
         this.children = new ArrayList<>();
     }
 
@@ -92,10 +84,7 @@ public class Menu {
             Long creatorId,
             String creatorName) {
         Menu menu = new Menu(menuId, menuName, parentId, type);
-        menu.creatorId = creatorId;
-        menu.creatorName = creatorName;
-        menu.updaterId = creatorId;
-        menu.updaterName = creatorName;
+        menu.initCreator(creatorId, creatorName);
         return menu;
     }
 
@@ -199,32 +188,6 @@ public class Menu {
     }
 
     /**
-     * 删除菜单（逻辑删除）
-     *
-     * @param deletorId 删除者ID
-     * @param deletorName 删除者名称
-     */
-    public void delete(Long deletorId, String deletorName) {
-        this.delFlag = 1;
-        this.updaterId = deletorId;
-        this.updaterName = deletorName;
-        this.updateTime = LocalDateTime.now();
-    }
-
-    /**
-     * 恢复已删除的菜单
-     *
-     * @param restorerId 恢复者ID
-     * @param restorerName 恢复者名称
-     */
-    public void restore(Long restorerId, String restorerName) {
-        this.delFlag = 0;
-        this.updaterId = restorerId;
-        this.updaterName = restorerName;
-        this.updateTime = LocalDateTime.now();
-    }
-
-    /**
      * 检查菜单是否可见
      *
      * @return 是否可见
@@ -241,15 +204,6 @@ public class Menu {
     public void setVisible(Integer visible) {
         this.visible = visible != null ? visible : 1;
         this.updateTime = LocalDateTime.now();
-    }
-
-    /**
-     * 检查菜单是否已删除
-     *
-     * @return 是否已删除
-     */
-    public boolean isDeleted() {
-        return this.delFlag == 1;
     }
 
     /**

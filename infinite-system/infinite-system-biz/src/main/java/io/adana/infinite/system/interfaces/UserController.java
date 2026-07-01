@@ -1,11 +1,17 @@
 package io.adana.infinite.system.interfaces;
 
-import io.adana.infinite.system.application.service.UserCommandService;
-import io.adana.infinite.system.application.service.UserQueryService;
-import io.adana.infinite.system.dto.command.UserCreateCommand;
-import io.adana.infinite.system.dto.command.UserPasswordChangeCommand;
-import io.adana.infinite.system.dto.command.UserStatusChangeCommand;
-import io.adana.infinite.system.dto.command.UserUpdateCommand;
+import io.adana.infinite.system.application.command.UserCreateCommand;
+import io.adana.infinite.system.application.command.UserDeleteCommand;
+import io.adana.infinite.system.application.command.UserPasswordChangeCommand;
+import io.adana.infinite.system.application.command.UserStatusChangeCommand;
+import io.adana.infinite.system.application.command.UserUpdateCommand;
+import io.adana.infinite.system.application.command.user.UserCommandHandler;
+import io.adana.infinite.system.application.command.user.UserPasswordChangeCommandHandler;
+import io.adana.infinite.system.application.command.user.UserStatusChangeCommandHandler;
+import io.adana.infinite.system.application.query.UserDetailQueryHandler;
+import io.adana.infinite.system.application.query.UserPageQueryHandler;
+import io.adana.infinite.system.application.query.UserSimpleQueryHandler;
+import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
@@ -26,6 +32,10 @@ import org.springframework.web.bind.annotation.*;
  * 用户控制器
  *
  * <p>提供用户管理的RESTful API接口
+ *
+ * <p>直接注入命令/查询处理器，消除应用服务门面层的冗余转发
+ *
+ * @author stanley
  */
 @Slf4j
 @RestController
@@ -34,8 +44,12 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "用户管理", description = "用户相关接口")
 public class UserController {
 
-    private final UserCommandService userCommandService;
-    private final UserQueryService userQueryService;
+    private final UserCommandHandler userCommandHandler;
+    private final UserPasswordChangeCommandHandler passwordChangeCommandHandler;
+    private final UserStatusChangeCommandHandler statusChangeCommandHandler;
+    private final UserPageQueryHandler userPageQueryHandler;
+    private final UserDetailQueryHandler userDetailQueryHandler;
+    private final UserSimpleQueryHandler userSimpleQueryHandler;
 
     // ==================== 用户 CRUD ====================
 
@@ -44,8 +58,7 @@ public class UserController {
     @Operation(summary = "创建用户")
     @PreAuthorize("@ss.hasPermission('system::user:create')")
     public UserResponse createUser(@Valid @RequestBody UserCreateCommand command) {
-        log.info("REST request to create user: {}", command.getUsername());
-        return userCommandService.createUser(command);
+        return userCommandHandler.handleCreate(command);
     }
 
     /** 更新用户 */
@@ -55,9 +68,8 @@ public class UserController {
     public UserResponse updateUser(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Valid @RequestBody UserUpdateCommand command) {
-        log.info("REST request to update user: {}", userId);
         command.setUserId(userId);
-        return userCommandService.updateUser(command);
+        return userCommandHandler.handleUpdate(command);
     }
 
     /** 删除用户 */
@@ -65,8 +77,8 @@ public class UserController {
     @Operation(summary = "删除用户")
     @PreAuthorize("@ss.hasPermission('system::user:delete')")
     public void deleteUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to delete user: {}", userId);
-        userCommandService.deleteUser(userId, null, null);
+        UserDeleteCommand command = new UserDeleteCommand(userId, null, null);
+        userCommandHandler.handleDelete(command);
     }
 
     /** 批量删除用户 */
@@ -74,8 +86,9 @@ public class UserController {
     @Operation(summary = "批量删除用户")
     @PreAuthorize("@ss.hasPermission('system::user:delete')")
     public void deleteUsers(@RequestBody List<Long> userIds) {
-        log.info("REST request to batch delete users: {}", userIds.size());
-        userCommandService.deleteUsers(userIds, null, null);
+        UserDeleteCommand command = new UserDeleteCommand();
+        command.setUserIds(userIds);
+        userCommandHandler.handleDelete(command);
     }
 
     // ==================== 用户查询 ====================
@@ -85,8 +98,7 @@ public class UserController {
     @Operation(summary = "分页查询用户")
     @PreAuthorize("@ss.hasPermission('system::user:query')")
     public UserPageResponse queryUserPage(@RequestBody UserPageQuery query) {
-        log.info("REST request to query user page");
-        return userQueryService.queryUserPage(query);
+        return userPageQueryHandler.handle(query);
     }
 
     /** 查询用户详情 */
@@ -95,24 +107,21 @@ public class UserController {
     @PreAuthorize("@ss.hasPermission('system::user:query')")
     public UserDetailResponse queryUserDetail(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to query user detail: {}", userId);
-        return userQueryService.queryUserDetail(userId);
+        return userDetailQueryHandler.handle(userId);
     }
 
     /** 获取简单用户列表（用于下拉选项） */
     @GetMapping("/simple")
     @Operation(summary = "获取简单用户列表", description = "只包含启用状态的用户，主要用于前端的下拉选项")
     public List<UserSimpleResponse> getSimpleUserList(UserSimpleQuery query) {
-        log.info("REST request to get simple user list");
-        return userQueryService.querySimpleUserList(query);
+        return userSimpleQueryHandler.handle(query);
     }
 
     /** 获取所有启用的用户（用于下拉选项） */
     @GetMapping("/enabled")
     @Operation(summary = "获取所有启用的用户")
     public List<UserSimpleResponse> getAllEnabledUsers() {
-        log.info("REST request to get all enabled users");
-        return userQueryService.queryAllEnabledUsers();
+        return userSimpleQueryHandler.getAllEnabledUsers();
     }
 
     // ==================== 密码管理 ====================
@@ -123,9 +132,8 @@ public class UserController {
     public void changePassword(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Valid @RequestBody UserPasswordChangeCommand command) {
-        log.info("REST request to change password for user: {}", userId);
         command.setUserId(userId);
-        userCommandService.changePassword(command);
+        passwordChangeCommandHandler.handle(command);
     }
 
     /** 重置密码 */
@@ -135,8 +143,7 @@ public class UserController {
     public void resetPassword(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Parameter(description = "新密码") @RequestParam String newPassword) {
-        log.info("REST request to reset password for user: {}", userId);
-        userCommandService.resetPassword(userId, newPassword, null);
+        passwordChangeCommandHandler.resetPassword(userId, newPassword, null);
     }
 
     // ==================== 用户状态管理 ====================
@@ -148,9 +155,8 @@ public class UserController {
     public void changeStatus(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @Valid @RequestBody UserStatusChangeCommand command) {
-        log.info("REST request to change status for user: {}", userId);
         command.setUserId(userId);
-        userCommandService.changeStatus(command);
+        statusChangeCommandHandler.handle(command);
     }
 
     /** 启用用户 */
@@ -158,8 +164,8 @@ public class UserController {
     @Operation(summary = "启用用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void enableUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to enable user: {}", userId);
-        userCommandService.enableUser(userId);
+        statusChangeCommandHandler.handle(
+                UserStatusChangeCommand.of(userId, UserStatusOperationEnum.ENABLED));
     }
 
     /** 禁用用户 */
@@ -167,8 +173,8 @@ public class UserController {
     @Operation(summary = "禁用用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void disableUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to disable user: {}", userId);
-        userCommandService.disableUser(userId);
+        statusChangeCommandHandler.handle(
+                UserStatusChangeCommand.of(userId, UserStatusOperationEnum.DISABLED));
     }
 
     /** 锁定用户 */
@@ -176,8 +182,8 @@ public class UserController {
     @Operation(summary = "锁定用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void lockUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to lock user: {}", userId);
-        userCommandService.lockUser(userId);
+        statusChangeCommandHandler.handle(
+                UserStatusChangeCommand.of(userId, UserStatusOperationEnum.LOCKED));
     }
 
     /** 解锁用户 */
@@ -185,7 +191,7 @@ public class UserController {
     @Operation(summary = "解锁用户")
     @PreAuthorize("@ss.hasPermission('system::user:update')")
     public void unlockUser(@Parameter(description = "用户ID") @PathVariable Long userId) {
-        log.info("REST request to unlock user: {}", userId);
-        userCommandService.unlockUser(userId);
+        statusChangeCommandHandler.handle(
+                UserStatusChangeCommand.of(userId, UserStatusOperationEnum.UNLOCK));
     }
 }

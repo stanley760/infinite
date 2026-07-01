@@ -1,37 +1,30 @@
 package io.adana.infinite.system.domain.event;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
  * 用户登录事件
  *
  * <p>当用户登录成功后发布此事件 用途：记录登录日志、更新最后登录时间等
+ *
+ * @author stanley
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserLoggedInEvent implements Serializable {
+@EqualsAndHashCode(callSuper = true)
+public class UserLoggedInEvent extends BaseDomainEvent {
 
-    @Serial private static final long serialVersionUID = 1L;
-
-    private String eventId = UUID.randomUUID().toString();
-    private Long userId;
-    private String username;
+    /** 登录IP */
     private String loginIp;
-    private LocalDateTime occurredOn;
-    private Integer version = 1;
 
-    public UserLoggedInEvent(
-            Long userId, String username, String loginIp, LocalDateTime occurredOn) {
-        this.userId = userId;
-        this.username = username;
+    public UserLoggedInEvent(Long userId, String username, String loginIp, LocalDateTime occurredOn) {
+        super(userId, username);
         this.loginIp = loginIp;
-        this.occurredOn = occurredOn;
+        setOccurredOn(occurredOn);
     }
 }

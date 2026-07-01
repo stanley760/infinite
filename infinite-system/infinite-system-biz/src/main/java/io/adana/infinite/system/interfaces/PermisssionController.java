@@ -1,6 +1,7 @@
 package io.adana.infinite.system.interfaces;
 
-import io.adana.infinite.system.application.service.UserRoleService;
+import io.adana.infinite.system.application.command.UserRoleAssignCommand;
+import io.adana.infinite.system.application.command.permission.UserRoleAssignCommandHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -10,10 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 /**
+ * 权限管理控制器
+ *
  * @author stanley
- * @description:
- * @date 2026-06-10 16:11
- * @version 1.0
  */
 @Slf4j
 @RestController
@@ -22,16 +22,17 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/system/permission")
 public class PermisssionController {
 
-    private final UserRoleService userRoleService;
+    private final UserRoleAssignCommandHandler userRoleAssignCommandHandler;
 
     // ==================== 角色管理 ====================
+
     /** 分配角色 */
     @PutMapping("/{userId}/roles")
     @Operation(summary = "分配角色")
     public void assignRole(
             @Parameter(description = "用户ID") @PathVariable Long userId,
             @RequestBody List<Long> roleIds) {
-        log.info("REST request to assign roles to user: {}", userId);
-        userRoleService.assignRole(userId, roleIds, null);
+        UserRoleAssignCommand command = new UserRoleAssignCommand(userId, roleIds, null);
+        userRoleAssignCommandHandler.handle(command);
     }
 }

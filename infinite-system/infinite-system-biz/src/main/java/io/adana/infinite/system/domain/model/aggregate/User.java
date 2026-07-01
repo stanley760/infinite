@@ -19,9 +19,11 @@ import lombok.Setter;
  * 用户聚合根
  *
  * <p>用户聚合的核心实体，负责： 1. 维护用户的核心状态和行为 2. 管理聚合内部实体（角色、部门） 3. 发布领域事件 4. 保证聚合内数据一致性
+ *
+ * @author stanley
  */
 @Getter
-public class User {
+public class User extends AggregateRoot {
 
     // ===== 聚合根标识 =====
     private final UserId userId;
@@ -42,21 +44,9 @@ public class User {
     @Setter private LocalDateTime lastLoginTime;
     @Setter private String lastLoginIp;
 
-    // ===== 审计字段 =====
-    @Setter private LocalDateTime createTime;
-    private Long creatorId;
-    private String creatorName;
-    @Setter private LocalDateTime updateTime;
-    @Setter private Long updaterId;
-    @Setter private String updaterName;
-    @Setter private Integer delFlag;
-
     // ===== 聚合内实体集合 =====
-    private Set<UserRole> roles;
-    private Set<UserDepartment> departments;
-
-    // ===== 领域事件（临时存储，发布后清空） =====
-    private transient List<Object> domainEvents;
+    private DeptId deptId;
+    private Set<Post> postes;
 
     // ===== 私有构造函数 =====
     private User(
@@ -66,6 +56,7 @@ public class User {
             Password password,
             String nickName,
             UserStatusEnum status) {
+        super();
         this.userId = userId;
         this.userNo = userNo;
         this.username = username;
@@ -76,11 +67,8 @@ public class User {
         this.avatar = new Avatar(null);
         this.email = new Email(null);
         this.phone = new Phone(null);
-        this.roles = new HashSet<>();
-        this.departments = new HashSet<>();
-        this.createTime = LocalDateTime.now();
-        this.delFlag = 0;
-        this.domainEvents = new ArrayList<>();
+
+        this.postes = new HashSet<>();
     }
 
     // ===== 工厂方法 =====
@@ -106,10 +94,7 @@ public class User {
             Long creatorId,
             String creatorName) {
         User user = new User(userId, userNo, username, password, nickName, UserStatusEnum.ENABLED);
-        user.creatorId = creatorId;
-        user.creatorName = creatorName;
-        user.updaterId = creatorId;
-        user.updaterName = creatorName;
+        user.initCreator(creatorId, creatorName);
 
         // 发布用户创建事件
         user.addDomainEvent(
@@ -135,7 +120,7 @@ public class User {
                 .throwException(UserDomainException.USER_OLD_PASSWORD_ERROR);
 
         this.password = this.password.changePassword(newPassword, encryptionService);
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布密码变更事件
         addDomainEvent(
@@ -151,7 +136,7 @@ public class User {
      */
     public void resetPassword(String newPassword, PasswordEncryptionService encryptionService) {
         this.password = new Password(newPassword, encryptionService);
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布密码重置事件
         addDomainEvent(
@@ -171,7 +156,7 @@ public class User {
 
         UserStatusEnum oldStatus = this.status;
         this.status = newStatus;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布状态变更事件
         addDomainEvent(
@@ -248,8 +233,8 @@ public class User {
         if (detailAddress != null) {
             this.detailAddress = detailAddress;
         }
-        this.updaterId = updaterId;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdaterId(updaterId);
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布用户更新事件
         addDomainEvent(
@@ -264,7 +249,7 @@ public class User {
      */
     public void updateAvatar(String avatarUrl) {
         this.avatar = new Avatar(avatarUrl);
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布用户更新事件
         addDomainEvent(
@@ -280,7 +265,7 @@ public class User {
     public void recordLogin(String loginIp) {
         this.lastLoginTime = LocalDateTime.now();
         this.lastLoginIp = loginIp;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
 
         // 发布用户登录事件
         addDomainEvent(
@@ -291,14 +276,14 @@ public class User {
                         LocalDateTime.now()));
     }
 
-    /**
-     * 分配角色
-     *
-     * @param roleId 角色ID
-     */
-    public void assignRole(Long roleId) {
-        assignRole(roleId, null);
-    }
+//    /**
+//     * 分配角色
+//     *
+//     * @param roleId 角色ID
+//     */
+//    public void assignRole(Long roleId) {
+//        assignRole(roleId, null);
+//    }
 
     /**
      * 分配角色（含操作者信息）
@@ -306,37 +291,37 @@ public class User {
      * @param roleId 角色ID
      * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
      */
-    public void assignRole(Long roleId, Long operatorId) {
-        if (roleId == null) {
-            throw new IllegalArgumentException("RoleId cannot be null");
-        }
+//    public void assignRole(Long roleId, Long operatorId) {
+//        if (roleId == null) {
+//            throw new IllegalArgumentException("RoleId cannot be null");
+//        }
+//
+//        UserRole userRole = new UserRole(this.userId.getValue(), roleId);
+//        if (this.roles.add(userRole)) {
+//            this.setUpdateTime(LocalDateTime.now());
+//
+//            // 发布角色分配事件（含操作者信息，用于审计日志）
+//            addDomainEvent(
+//                    new UserRoleAssignedEvent(
+//                            this.userId.getValue(),
+//                            this.username.getValue(),
+//                            roleId,
+//                            LocalDateTime.now()));
+//        }
+//    }
 
-        UserRole userRole = new UserRole(this.userId.getValue(), roleId);
-        if (this.roles.add(userRole)) {
-            this.updateTime = LocalDateTime.now();
-
-            // 发布角色分配事件（含操作者信息，用于审计日志）
-            addDomainEvent(
-                    new UserRoleAssignedEvent(
-                            this.userId.getValue(),
-                            this.username.getValue(),
-                            roleId,
-                            LocalDateTime.now()));
-        }
-    }
-
-    /**
-     * 批量分配角色
-     *
-     * @param roleIds 角色ID列表
-     */
-    public void assignRoles(List<Long> roleIds) {
-        if (roleIds == null || roleIds.isEmpty()) {
-            return;
-        }
-
-        assignRoles(roleIds, null);
-    }
+//    /**
+//     * 批量分配角色
+//     *
+//     * @param roleIds 角色ID列表
+//     */
+//    public void assignRoles(List<Long> roleIds) {
+//        if (roleIds == null || roleIds.isEmpty()) {
+//            return;
+//        }
+//
+//        assignRoles(roleIds, null);
+//    }
 
     /**
      * 批量分配角色（含操作者信息）
@@ -344,35 +329,35 @@ public class User {
      * @param roleIds 角色ID列表
      * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
      */
-    public void assignRoles(List<Long> roleIds, Long operatorId) {
-        if (roleIds == null || roleIds.isEmpty()) {
-            return;
-        }
+//    public void assignRoles(List<Long> roleIds, Long operatorId) {
+//        if (roleIds == null || roleIds.isEmpty()) {
+//            return;
+//        }
+//
+//        for (Long roleId : roleIds) {
+//            assignRole(roleId, operatorId);
+//        }
+//    }
 
-        for (Long roleId : roleIds) {
-            assignRole(roleId, operatorId);
-        }
-    }
-
-    /**
-     * 移除角色
-     *
-     * @param roleId 角色ID
-     */
-    public void removeRole(Long roleId) {
-        if (roleId == null) {
-            return;
-        }
-
-        this.roles.removeIf(userRole -> userRole.getRoleId().equals(roleId));
-        this.updateTime = LocalDateTime.now();
-    }
-
-    /** 清空所有角色 */
-    public void clearRoles() {
-        this.roles.clear();
-        this.updateTime = LocalDateTime.now();
-    }
+//    /**
+//     * 移除角色
+//     *
+//     * @param roleId 角色ID
+//     */
+//    public void removeRole(Long roleId) {
+//        if (roleId == null) {
+//            return;
+//        }
+//
+//        this.roles.removeIf(userRole -> userRole.getRoleId().equals(roleId));
+//        this.updateTime = LocalDateTime.now();
+//    }
+//
+//    /** 清空所有角色 */
+//    public void clearRoles() {
+//        this.roles.clear();
+//        this.updateTime = LocalDateTime.now();
+//    }
 
     /**
      * 设置部门
@@ -385,13 +370,13 @@ public class User {
             throw new IllegalArgumentException("DeptId cannot be null");
         }
 
-        // 清除之前的部门关联
-        this.departments.clear();
-
-        UserDepartment userDepartment =
-                new UserDepartment(this.userId.getValue(), deptId, isPrimary);
-        this.departments.add(userDepartment);
-        this.updateTime = LocalDateTime.now();
+//        // 清除之前的部门关联
+//        this.departments.clear();
+//
+//        UserDepartment userDepartment =
+//                new UserDepartment(this.userId.getValue(), deptId, isPrimary);
+//        this.departments.add(userDepartment);
+//        this.updateTime = LocalDateTime.now();
     }
 
     /**
@@ -400,11 +385,9 @@ public class User {
      * @param deletorId 删除者ID
      * @param deletorName 删除者名称
      */
+    @Override
     public void delete(Long deletorId, String deletorName) {
-        this.delFlag = 1;
-        this.updaterId = deletorId;
-        this.updaterName = deletorName;
-        this.updateTime = LocalDateTime.now();
+        super.delete(deletorId, deletorName);
 
         // 发布用户删除事件
         addDomainEvent(
@@ -415,87 +398,44 @@ public class User {
                         LocalDateTime.now()));
     }
 
-    /**
-     * 恢复已删除的用户
-     *
-     * @param restorerId 恢复者ID
-     * @param restorerName 恢复者名称
-     */
-    public void restore(Long restorerId, String restorerName) {
-        this.delFlag = 0;
-        this.updaterId = restorerId;
-        this.updaterName = restorerName;
-        this.updateTime = LocalDateTime.now();
-    }
-
-    /**
-     * 检查用户是否可以登录
-     *
-     * @return 是否可以登录
-     */
-    public boolean canLogin() {
-        return this.delFlag == 0 && this.status.canLogin();
-    }
-
-    /**
-     * 检查用户是否已删除
-     *
-     * @return 是否已删除
-     */
-    public boolean isDeleted() {
-        return this.delFlag == 1;
-    }
-
-    /**
-     * 获取角色ID列表
-     *
-     * @return 角色ID列表
-     */
-    public List<Long> getRoleIds() {
-        return this.roles.stream().map(UserRole::getRoleId).collect(Collectors.toList());
-    }
-
-    /**
-     * 获取主部门ID
-     *
-     * @return 主部门ID，如果没有则返回null
-     */
-    public Long getPrimaryDeptId() {
-        return this.departments.stream()
-                .filter(UserDepartment::getIsPrimary)
-                .findFirst()
-                .map(UserDepartment::getDeptId)
-                .orElse(null);
-    }
-
-    // ===== 领域事件管理 =====
-
-    private void addDomainEvent(Object event) {
-        if (this.domainEvents == null) {
-            this.domainEvents = new ArrayList<>();
-        }
-        this.domainEvents.add(event);
-    }
-
-    public List<Object> getDomainEvents() {
-        return this.domainEvents != null
-                ? new ArrayList<>(this.domainEvents)
-                : Collections.emptyList();
-    }
-
-    public void clearDomainEvents() {
-        if (this.domainEvents != null) {
-            this.domainEvents.clear();
-        }
-    }
-
-    // ===== 用于从数据库恢复对象的设置方法 =====
-
-    public void setRoles(Set<UserRole> roles) {
-        this.roles = roles != null ? roles : new HashSet<>();
-    }
-
-    public void setDepartments(Set<UserDepartment> departments) {
-        this.departments = departments != null ? departments : new HashSet<>();
-    }
+//    /**
+//     * 检查用户是否可以登录
+//     *
+//     * @return 是否可以登录
+//     */
+//    public boolean canLogin() {
+//        return this.delFlag == 0 && this.status.canLogin();
+//    }
+//
+//    /**
+//     * 获取角色ID列表
+//     *
+//     * @return 角色ID列表
+//     */
+//    public List<Long> getRoleIds() {
+//        return this.roles.stream().map(UserRole::getRoleId).collect(Collectors.toList());
+//    }
+//
+//    /**
+//     * 获取主部门ID
+//     *
+//     * @return 主部门ID，如果没有则返回null
+//     */
+//    public Long getPrimaryDeptId() {
+//        return this.departments.stream()
+//                .filter(UserDepartment::getIsPrimary)
+//                .findFirst()
+//                .map(UserDepartment::getDeptId)
+//                .orElse(null);
+//    }
+//
+//    // ===== 用于从数据库恢复对象的设置方法 =====
+//
+//    public void setRoles(Set<UserRole> roles) {
+//        this.roles = roles != null ? roles : new HashSet<>();
+//    }
+//
+//    public void setDepartments(Set<UserDepartment> departments) {
+//        this.departments = departments != null ? departments : new HashSet<>();
+//    }
 }

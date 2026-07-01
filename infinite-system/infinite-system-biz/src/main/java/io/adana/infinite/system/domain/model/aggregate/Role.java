@@ -1,9 +1,9 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.model.entity.RolePermission;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
-import io.adana.infinite.system.dto.enums.RoleStatusEnum;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -17,7 +17,7 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class Role {
+public class Role extends AggregateRoot {
 
     // ===== 聚合根标识 =====
     private final Long roleId;
@@ -25,7 +25,7 @@ public class Role {
     // ===== 基本属性 =====
     private final String roleCode;
     private String roleName;
-    private RoleStatusEnum status;
+    private CommonStatusEnum status;
     private DataScopeEnum dataScope;
 
     // ===== 层级属性 =====
@@ -37,15 +37,6 @@ public class Role {
     @Getter private String description;
     @Getter private Integer isSystem;
 
-    // ===== 审计字段 =====
-    @Getter private LocalDateTime createTime;
-    @Getter private Long creatorId;
-    @Getter private String creatorName;
-    @Getter private LocalDateTime updateTime;
-    @Getter private Long updaterId;
-    @Getter private String updaterName;
-    @Getter private Integer delFlag;
-
     // ===== 聚合内实体集合 =====
     private Set<RoleMenu> menus;
     private Set<RolePermission> permissions;
@@ -55,8 +46,9 @@ public class Role {
             Long roleId,
             String roleCode,
             String roleName,
-            RoleStatusEnum status,
+            CommonStatusEnum status,
             DataScopeEnum dataScope) {
+        super();
         this.roleId = roleId;
         this.roleCode = roleCode;
         this.roleName = roleName;
@@ -68,8 +60,6 @@ public class Role {
         this.isSystem = 0;
         this.menus = new HashSet<>();
         this.permissions = new HashSet<>();
-        this.createTime = LocalDateTime.now();
-        this.delFlag = 0;
     }
 
     // ===== 工厂方法 =====
@@ -87,11 +77,8 @@ public class Role {
     public static Role create(
             Long roleId, String roleCode, String roleName, Long creatorId, String creatorName) {
         Role role =
-                new Role(roleId, roleCode, roleName, RoleStatusEnum.ENABLED, DataScopeEnum.SELF);
-        role.creatorId = creatorId;
-        role.creatorName = creatorName;
-        role.updaterId = creatorId;
-        role.updaterName = creatorName;
+                new Role(roleId, roleCode, roleName, CommonStatusEnum.ENABLE, DataScopeEnum.SELF);
+        role.initCreator(creatorId, creatorName);
         return role;
     }
 
@@ -105,7 +92,7 @@ public class Role {
     public void changeName(String newName) {
         if (newName != null && !newName.equals(this.roleName)) {
             this.roleName = newName;
-            this.updateTime = LocalDateTime.now();
+            this.setUpdateTime(LocalDateTime.now());
         }
     }
 
@@ -114,18 +101,18 @@ public class Role {
      *
      * @param newStatus 新状态
      */
-    public void changeStatus(RoleStatusEnum newStatus) {
+    public void changeStatus(CommonStatusEnum newStatus) {
         if (this.status == newStatus) {
             return;
         }
 
         // 系统角色不能禁用
-        if (this.isSystem == 1 && newStatus == RoleStatusEnum.DISABLED) {
+        if (this.isSystem == 1 && newStatus == CommonStatusEnum.DISABLE) {
             throw new IllegalStateException("系统角色不能禁用");
         }
 
         this.status = newStatus;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /**
@@ -139,7 +126,7 @@ public class Role {
         }
 
         this.dataScope = newDataScope;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /**
@@ -151,7 +138,7 @@ public class Role {
     public void setParent(Long parentId, Integer level) {
         this.parentId = parentId;
         this.level = level;
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /**
@@ -166,7 +153,7 @@ public class Role {
 
         RoleMenu roleMenu = new RoleMenu(this.roleId, menuId);
         if (this.menus.add(roleMenu)) {
-            this.updateTime = LocalDateTime.now();
+            this.setUpdateTime(LocalDateTime.now());
         }
     }
 
@@ -196,13 +183,13 @@ public class Role {
         }
 
         this.menus.removeIf(roleMenu -> roleMenu.getMenuId().equals(menuId));
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /** 清空所有菜单 */
     public void clearMenus() {
         this.menus.clear();
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /**
@@ -217,7 +204,7 @@ public class Role {
 
         RolePermission rolePermission = new RolePermission(this.roleId, permissionId);
         if (this.permissions.add(rolePermission)) {
-            this.updateTime = LocalDateTime.now();
+            this.setUpdateTime(LocalDateTime.now());
         }
     }
 
@@ -248,44 +235,29 @@ public class Role {
 
         this.permissions.removeIf(
                 rolePermission -> rolePermission.getPermissionId().equals(permissionId));
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /** 清空所有权限 */
     public void clearPermissions() {
         this.permissions.clear();
-        this.updateTime = LocalDateTime.now();
+        this.setUpdateTime(LocalDateTime.now());
     }
 
     /**
      * 删除角色（逻辑删除）
      *
+     * <p>系统角色不能删除
+     *
      * @param deletorId 删除者ID
      * @param deletorName 删除者名称
      */
+    @Override
     public void delete(Long deletorId, String deletorName) {
-        // 系统角色不能删除
         if (this.isSystem == 1) {
             throw new IllegalStateException("系统角色不能删除");
         }
-
-        this.delFlag = 1;
-        this.updaterId = deletorId;
-        this.updaterName = deletorName;
-        this.updateTime = LocalDateTime.now();
-    }
-
-    /**
-     * 恢复已删除的角色
-     *
-     * @param restorerId 恢复者ID
-     * @param restorerName 恢复者名称
-     */
-    public void restore(Long restorerId, String restorerName) {
-        this.delFlag = 0;
-        this.updaterId = restorerId;
-        this.updaterName = restorerName;
-        this.updateTime = LocalDateTime.now();
+        super.delete(deletorId, deletorName);
     }
 
     /**
@@ -294,16 +266,7 @@ public class Role {
      * @return 是否启用
      */
     public boolean isEnabled() {
-        return this.delFlag == 0 && this.status == RoleStatusEnum.ENABLED;
-    }
-
-    /**
-     * 检查角色是否已删除
-     *
-     * @return 是否已删除
-     */
-    public boolean isDeleted() {
-        return this.delFlag == 1;
+        return this.getDelFlag() == 0 && this.status == CommonStatusEnum.ENABLE;
     }
 
     /**

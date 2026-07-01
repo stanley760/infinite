@@ -1,7 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import io.adana.infinite.system.domain.model.entity.UserRole;
-import io.adana.infinite.system.domain.po.UserRoleEntity;
+import io.adana.infinite.system.infrastructure.persistence.po.permission.UserRoleEntity;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.mapper.UserRoleMapper;
 import java.util.List;

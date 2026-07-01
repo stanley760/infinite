@@ -2,12 +2,10 @@ package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.domain.model.aggregate.User;
-import io.adana.infinite.system.domain.model.entity.UserDepartment;
 import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
-import io.adana.infinite.system.domain.po.UserEntity;
-import io.adana.infinite.system.domain.repository.UserDepartmentRepository;
-import io.adana.infinite.system.domain.repository.UserRepository;
+import io.adana.infinite.system.infrastructure.persistence.po.user.UserEntity;
+import io.adana.infinite.system.domain.repository.user.UserRepository;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.converter.UserPOConverter;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
@@ -44,7 +42,6 @@ public class UserRepositoryImpl implements UserRepository {
     private final UserMapper userMapper;
     private final UserPOConverter userPOConverter;
     private final UserRoleRepository userRoleRepository;
-    private final UserDepartmentRepository userDepartmentRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override

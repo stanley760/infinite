@@ -2,8 +2,8 @@ package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.application.converter.UserResponseConverter;
-import io.adana.infinite.system.domain.po.DepartmentEntity;
-import io.adana.infinite.system.domain.po.UserEntity;
+import io.adana.infinite.system.infrastructure.persistence.po.dept.DepartmentEntity;
+import io.adana.infinite.system.infrastructure.persistence.po.user.UserEntity;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
 import io.adana.infinite.system.infrastructure.mapper.DeptMapper;

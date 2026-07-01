@@ -6,7 +6,7 @@ import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.Password;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.model.valueobject.Username;
-import io.adana.infinite.system.domain.repository.UserRepository;
+import io.adana.infinite.system.domain.repository.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
  * 用户领域服务
  *
  * <p>处理跨聚合根的业务逻辑或需要协调多个领域对象的业务操作
+ * @author stanley
  */
 @Slf4j
 @Service
@@ -80,15 +81,5 @@ public class UserDomainService {
 
         // 创建用户聚合根
         return User.create(userId, userNo, username, password, nickName, creatorId, creatorName);
-    }
-
-    /**
-     * 检查用户是否存在
-     *
-     * @param userId 用户ID
-     * @return 是否存在
-     */
-    public boolean existsUser(UserId userId) {
-        return userRepository.findById(userId).isPresent();
     }
 }

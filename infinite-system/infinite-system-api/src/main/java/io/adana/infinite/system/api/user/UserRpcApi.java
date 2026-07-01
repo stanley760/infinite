@@ -1,12 +1,12 @@
 package io.adana.infinite.system.api.user;
 
-import io.adana.infinite.system.dto.command.*;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
+
 import java.util.List;
 
 /**
@@ -111,146 +111,4 @@ public interface UserRpcApi {
      */
     boolean phoneExists(String phone);
 
-    // ==================== 命令操作 ====================
-
-    /**
-     * 创建用户
-     *
-     * @param command 创建用户命令
-     * @return 用户响应
-     */
-    UserResponse createUser(UserCreateCommand command);
-
-    /**
-     * 更新用户
-     *
-     * @param command 更新用户命令
-     * @return 用户响应
-     */
-    UserResponse updateUser(UserUpdateCommand command);
-
-    /**
-     * 删除用户
-     *
-     * @param userId 用户ID
-     */
-    void deleteUser(Long userId);
-
-    /**
-     * 删除用户（使用命令对象）
-     *
-     * @param command 删除用户命令
-     */
-    void deleteUser(UserDeleteCommand command);
-
-    /**
-     * 批量删除用户
-     *
-     * @param command 批量删除用户命令
-     * @return 删除的用户数量
-     */
-    int batchDeleteUsers(UserBatchDeleteCommand command);
-
-    // ==================== 密码管理 ====================
-
-    /**
-     * 修改用户密码
-     *
-     * @param command 修改密码命令
-     */
-    void changePassword(UserPasswordChangeCommand command);
-
-    /**
-     * 重置用户密码
-     *
-     * @param userId 用户ID
-     * @param newPassword 新密码
-     */
-    void resetPassword(Long userId, String newPassword);
-
-    // ==================== 状态管理 ====================
-
-    /**
-     * 变更用户状态
-     *
-     * @param command 状态变更命令
-     */
-    void changeStatus(UserStatusChangeCommand command);
-
-    /**
-     * 启用用户
-     *
-     * @param userId 用户ID
-     */
-    void enableUser(Long userId);
-
-    /**
-     * 禁用用户
-     *
-     * @param userId 用户ID
-     */
-    void disableUser(Long userId);
-
-    /**
-     * 锁定用户
-     *
-     * @param userId 用户ID
-     */
-    void lockUser(Long userId);
-
-    /**
-     * 解锁用户
-     *
-     * @param userId 用户ID
-     */
-    void unlockUser(Long userId);
-
-    // ==================== 角色管理 ====================
-
-    /**
-     * 分配角色给用户
-     *
-     * @param command 角色分配命令
-     */
-    void assignRole(UserRoleAssignCommand command);
-
-    /**
-     * 为用户分配角色列表
-     *
-     * @param userId 用户ID
-     * @param roleIds 角色ID列表
-     */
-    void assignRoles(Long userId, List<Long> roleIds);
-
-    /**
-     * 移除用户的所有角色
-     *
-     * @param userId 用户ID
-     */
-    void removeAllRoles(Long userId);
-
-    // ==================== 统计操作 ====================
-
-    /**
-     * 获取用户总数
-     *
-     * @return 用户总数
-     */
-    long getUserCount();
-
-    /**
-     * 根据状态获取用户数量
-     *
-     * @param status 用户状态
-     * @return 用户数量
-     */
-    long getUserCountByStatus(Integer status);
-
-    /**
-     * 获取部门下的用户数量
-     *
-     * @param deptId 部门ID
-     * @return 用户数量
-     */
-    long getUserCountByDept(Long deptId);
 }

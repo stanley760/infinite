@@ -1,6 +1,6 @@
 package io.adana.infinite.system.domain.repository;
 
-import io.adana.infinite.system.domain.po.PermissionEntity;
+import io.adana.infinite.system.infrastructure.persistence.po.PermissionEntity;
 import java.util.List;
 import java.util.Optional;
 

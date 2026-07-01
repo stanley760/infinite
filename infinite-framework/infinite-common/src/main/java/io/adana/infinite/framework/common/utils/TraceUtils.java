@@ -4,13 +4,16 @@ import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Context;
 import java.util.UUID;
+
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 
 /**
  * @author stanley
  * @version v1.0
- * @date 2025/12/05 00:20
+ * @datetime 2025/12/05 00:20
  */
+@Slf4j
 public class TraceUtils {
 
     private TraceUtils() {}
@@ -51,9 +54,10 @@ public class TraceUtils {
                     return traceId;
                 }
             }
-            return null;
-        } catch (Throwable ignored) {
-            return null;
+            return "";
+        } catch (Throwable ex) {
+            log.error("生成trace id 发生了异常", ex);
+            return "";
         }
     }
 

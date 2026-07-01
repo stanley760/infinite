@@ -1,11 +1,9 @@
 package io.adana.infinite.system.domain.event;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -24,17 +22,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserRoleAssignedEvent implements Serializable {
-
-    @Serial private static final long serialVersionUID = 1L;
-
-    private String eventId = UUID.randomUUID().toString();
-
-    /** 被分配角色的用户ID */
-    private Long userId;
-
-    /** 被分配角色的用户名 */
-    private String username;
+@EqualsAndHashCode(callSuper = true)
+public class UserRoleAssignedEvent extends BaseDomainEvent {
 
     /** 分配的角色ID */
     private Long roleId;
@@ -42,26 +31,16 @@ public class UserRoleAssignedEvent implements Serializable {
     /** 操作者ID（执行角色分配的管理员） */
     private Long operatorId;
 
-    /** 事件发生时间 */
-    private LocalDateTime occurredOn;
-
-    /** 事件版本号（用于事件演进） */
-    private Integer version = 1;
-
-    public UserRoleAssignedEvent(
-            Long userId, String username, Long roleId, LocalDateTime occurredOn) {
-        this.userId = userId;
-        this.username = username;
+    public UserRoleAssignedEvent(Long userId, String username, Long roleId, LocalDateTime occurredOn) {
+        super(userId, username);
         this.roleId = roleId;
-        this.occurredOn = occurredOn;
+        setOccurredOn(occurredOn);
     }
 
-    public UserRoleAssignedEvent(
-            Long userId, String username, Long roleId, Long operatorId, LocalDateTime occurredOn) {
-        this.userId = userId;
-        this.username = username;
+    public UserRoleAssignedEvent(Long userId, String username, Long roleId, Long operatorId, LocalDateTime occurredOn) {
+        super(userId, username);
         this.roleId = roleId;
         this.operatorId = operatorId;
-        this.occurredOn = occurredOn;
+        setOccurredOn(occurredOn);
     }
 }

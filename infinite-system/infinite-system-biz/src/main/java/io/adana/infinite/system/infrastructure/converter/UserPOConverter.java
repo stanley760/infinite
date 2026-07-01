@@ -1,10 +1,9 @@
 package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.User;
-import io.adana.infinite.system.domain.model.entity.UserDepartment;
 import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.model.valueobject.*;
-import io.adana.infinite.system.domain.po.UserEntity;
+import io.adana.infinite.system.infrastructure.persistence.po.user.UserEntity;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import java.util.HashSet;
@@ -42,11 +41,11 @@ public class UserPOConverter {
         entity.setGender(user.getGender().getCode());
         entity.setAvatar(user.getAvatar().getValue());
         entity.setEmail(user.getEmail().getValue());
-        entity.setTelPhone(user.getPhone().getValue());
+        entity.setMobile(user.getPhone().getValue());
         entity.setDetailAddress(user.getDetailAddress());
         entity.setStatus(user.getStatus().getCode());
         entity.setLastLoginTime(user.getLastLoginTime());
-        entity.setIpAddress(user.getLastLoginIp());
+        entity.setLoginIp(user.getLastLoginIp());
         entity.setCreateTime(user.getCreateTime());
         entity.setCreatorId(user.getCreatorId());
         entity.setUpdateTime(user.getUpdateTime());

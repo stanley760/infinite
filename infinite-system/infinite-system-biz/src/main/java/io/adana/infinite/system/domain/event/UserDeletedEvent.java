@@ -1,37 +1,30 @@
 package io.adana.infinite.system.domain.event;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
  * 用户删除事件
  *
  * <p>当用户删除后发布此事件 用途：清理关联数据、记录审计日志等
+ *
+ * @author stanley
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserDeletedEvent implements Serializable {
+@EqualsAndHashCode(callSuper = true)
+public class UserDeletedEvent extends BaseDomainEvent {
 
-    @Serial private static final long serialVersionUID = 1L;
-
-    private String eventId = UUID.randomUUID().toString();
-    private Long userId;
-    private String username;
+    /** 删除者ID */
     private Long deletorId;
-    private LocalDateTime occurredOn;
-    private Integer version = 1;
 
-    public UserDeletedEvent(
-            Long userId, String username, Long deletorId, LocalDateTime occurredOn) {
-        this.userId = userId;
-        this.username = username;
+    public UserDeletedEvent(Long userId, String username, Long deletorId, LocalDateTime occurredOn) {
+        super(userId, username);
         this.deletorId = deletorId;
-        this.occurredOn = occurredOn;
+        setOccurredOn(occurredOn);
     }
 }
