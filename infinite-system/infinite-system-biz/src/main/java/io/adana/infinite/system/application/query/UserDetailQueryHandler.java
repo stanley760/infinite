@@ -81,25 +81,25 @@ public class UserDetailQueryHandler {
 
     /** 填充部门名称 */
     private void fillDeptName(UserDetailResponse response, User user) {
-        Long deptId = user.getPrimaryDeptId();
-        if (deptId != null) {
-            String deptName = deptMapper.selectDeptNameById(deptId);
-            response.setDeptName(deptName);
-        }
+//        Long deptId = user.getPrimaryDeptId();
+//        if (deptId != null) {
+//            String deptName = deptMapper.selectDeptNameById(deptId);
+//            response.setDeptName(deptName);
+//        }
     }
 
     /** 填充角色名称列表 */
     private void fillRoleNames(UserDetailResponse response, User user) {
-        List<Long> roleIds = user.getRoles().stream().map(UserRole::getRoleId).toList();
-
-        if (roleIds.isEmpty()) {
-            response.setRoleNames(Collections.emptyList());
-            return;
-        }
-
-        List<RoleEntity> roles = roleMapper.selectRoleNamesByIds(roleIds);
-        List<String> roleNames = roles.stream().map(RoleEntity::getRoleName).toList();
-
-        response.setRoleNames(roleNames);
+//        List<Long> roleIds = user.getRoles().stream().map(UserRole::getRoleId).toList();
+//
+//        if (roleIds.isEmpty()) {
+//            response.setRoleNames(Collections.emptyList());
+//            return;
+//        }
+//
+//        List<RoleEntity> roles = roleMapper.selectRoleNamesByIds(roleIds);
+//        List<String> roleNames = roles.stream().map(RoleEntity::getRoleName).toList();
+//
+//        response.setRoleNames(roleNames);
     }
 }
