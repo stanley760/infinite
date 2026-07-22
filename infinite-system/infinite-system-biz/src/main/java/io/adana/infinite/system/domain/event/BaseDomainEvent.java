@@ -9,8 +9,7 @@ import lombok.Data;
 /**
  * 领域事件基类
  *
- * <p>提供所有领域事件共享的公共字段：eventId、userId、username、occurredOn、version。
- * 具体事件类继承此类，仅声明自身特有字段。
+ * <p>提供所有领域事件共享的公共字段：eventId、userId、username、occurredOn、version。 具体事件类继承此类，仅声明自身特有字段。
  *
  * @author stanley
  */

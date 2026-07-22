@@ -21,7 +21,6 @@ public class UserCreatedKafkaMessage extends BaseMessage {
 
     private Long userId;
     private String username;
-    private String userNo;
     private LocalDateTime occurredOn;
 
     /** 从领域事件转换 */
@@ -32,7 +31,6 @@ public class UserCreatedKafkaMessage extends BaseMessage {
         msg.setSource("infinite-system");
         msg.setUserId(event.getUserId());
         msg.setUsername(event.getUsername());
-        msg.setUserNo(event.getUserNo());
         msg.setOccurredOn(event.getOccurredOn());
         return msg;
     }

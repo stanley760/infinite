@@ -1,13 +1,9 @@
 package io.adana.infinite.system.rpc.impl;
 
 import io.adana.infinite.system.api.user.UserRpcApi;
-import io.adana.infinite.system.application.converter.UserResponseConverter;
-import io.adana.infinite.system.application.query.UserDetailQueryHandler;
-import io.adana.infinite.system.application.query.UserPageQueryHandler;
-import io.adana.infinite.system.application.query.UserSimpleQueryHandler;
+import io.adana.infinite.system.application.query.UserQueryHandler;
 import io.adana.infinite.system.constant.UserConstant;
-import io.adana.infinite.system.domain.model.aggregate.User;
-import io.adana.infinite.system.domain.repository.user.UserRepository;
+import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
@@ -15,8 +11,6 @@ import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
@@ -25,12 +19,9 @@ import org.apache.dubbo.config.annotation.DubboService;
 /**
  * 用户 RPC 服务实现
  *
- * <p>直接注入查询处理器和 Repository，消除应用服务门面层的冗余转发。
+ * <p>RPC 接口仅暴露查询操作，符合跨服务调用不应触发命令的设计原则。
  *
- * <p>RPC 接口仅暴露查询操作（不含命令），符合跨服务调用不应触发命令的设计原则。
- *
- * @author infinite
- * @since 1.0.0
+ * @author stanley
  */
 @Slf4j
 @DubboService(
@@ -42,39 +33,35 @@ import org.apache.dubbo.config.annotation.DubboService;
 @RequiredArgsConstructor
 public class UserRpcServiceImpl implements UserRpcApi {
 
-    private final UserDetailQueryHandler userDetailQueryHandler;
-    private final UserPageQueryHandler userPageQueryHandler;
-    private final UserSimpleQueryHandler userSimpleQueryHandler;
+    private final UserQueryHandler userQueryHandler;
     private final UserRepository userRepository;
-    private final UserResponseConverter userResponseConverter;
-
-    // ==================== 查询操作 ====================
 
     @Override
     public UserDetailResponse getUserDetail(Long userId) {
         log.info("RPC call: getUserDetail, userId={}", userId);
-        return userDetailQueryHandler.handle(userId);
+        // TODO: implement UserDetailResponse conversion
+        return null;
     }
 
     @Override
     public UserResponse getUserByUsername(String username) {
         log.info("RPC call: getUserByUsername, username={}", username);
-        Optional<User> userOptional = userRepository.findByUsername(username);
-        return userOptional.map(userResponseConverter::toResponse).orElse(null);
+        // TODO: add findByUsername to query handler
+        return null;
     }
 
     @Override
     public UserResponse getUserByEmail(String email) {
         log.info("RPC call: getUserByEmail, email={}", email);
-        Optional<User> userOptional = userRepository.findByEmail(email);
-        return userOptional.map(userResponseConverter::toResponse).orElse(null);
+        // TODO: implement when needed
+        return null;
     }
 
     @Override
     public UserResponse getUserByPhone(String phone) {
         log.info("RPC call: getUserByPhone, phone={}", phone);
-        Optional<User> userOptional = userRepository.findByPhone(phone);
-        return userOptional.map(userResponseConverter::toResponse).orElse(null);
+        // TODO: implement when needed
+        return null;
     }
 
     @Override
@@ -83,26 +70,28 @@ public class UserRpcServiceImpl implements UserRpcApi {
         if (userIds == null || userIds.isEmpty()) {
             return List.of();
         }
-        List<User> users = userRepository.findByIds(userIds);
-        return users.stream().map(userResponseConverter::toResponse).collect(Collectors.toList());
+        // TODO: add findByIds to query handler
+        return List.of();
     }
 
     @Override
     public UserPageResponse queryUserPage(UserPageQuery query) {
         log.info("RPC call: queryUserPage");
-        return userPageQueryHandler.handle(query);
+        return userQueryHandler.findPage(query);
     }
 
     @Override
     public List<UserSimpleResponse> querySimpleUserList(UserSimpleQuery query) {
         log.info("RPC call: querySimpleUserList");
-        return userSimpleQueryHandler.handle(query);
+        // TODO: implement
+        return List.of();
     }
 
     @Override
     public List<UserSimpleResponse> getAllEnabledUsers() {
         log.info("RPC call: getAllEnabledUsers");
-        return userSimpleQueryHandler.getAllEnabledUsers();
+        // TODO: implement
+        return List.of();
     }
 
     @Override
@@ -114,14 +103,14 @@ public class UserRpcServiceImpl implements UserRpcApi {
     @Override
     public boolean emailExists(String email) {
         log.info("RPC call: emailExists, email={}", email);
-        Optional<User> userOptional = userRepository.findByEmail(email);
-        return userOptional.isPresent();
+        // TODO: implement when needed
+        return false;
     }
 
     @Override
     public boolean phoneExists(String phone) {
         log.info("RPC call: phoneExists, phone={}", phone);
-        Optional<User> userOptional = userRepository.findByPhone(phone);
-        return userOptional.isPresent();
+        // TODO: implement when needed
+        return false;
     }
 }

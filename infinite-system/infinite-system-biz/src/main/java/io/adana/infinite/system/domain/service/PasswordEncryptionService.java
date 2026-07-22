@@ -4,6 +4,8 @@ package io.adana.infinite.system.domain.service;
  * 密码加密服务接口
  *
  * <p>定义密码加密和验证的抽象，具体实现可以是BCrypt、Argon2等算法
+ *
+ * @author stanley
  */
 public interface PasswordEncryptionService {
 

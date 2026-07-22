@@ -1,0 +1,50 @@
+package io.adana.infinite.system.infrastructure.persistence.po;
+
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
+import com.mybatisflex.core.handler.JacksonTypeHandler;
+import io.adana.infinite.framework.web.domain.BaseEntity;
+import java.util.Set;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+/**
+ * 角色实体
+ *
+ * @author stanley
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Accessors(chain = true)
+@Table(value = "t_role", schema = "infinite")
+public class RoleEntity extends BaseEntity<RoleEntity> {
+
+    @Column("name")
+    private String name;
+
+    @Column("code")
+    private String code;
+
+    @Column("sort")
+    private Integer sort;
+
+    @Column("data_scope")
+    private Integer dataScope;
+
+    @Column(value = "data_scope_dept_ids", typeHandler = JacksonTypeHandler.class)
+    private Set<Long> dataScopeDeptIds;
+
+    @Column("status")
+    private Integer status;
+
+    @Column("type")
+    private Integer type;
+
+    @Column("remark")
+    private String remark;
+
+    /** 菜单ID列表（非数据库字段，从关联表加载） */
+    @Column(ignore = true)
+    private Set<Long> menuIds;
+}

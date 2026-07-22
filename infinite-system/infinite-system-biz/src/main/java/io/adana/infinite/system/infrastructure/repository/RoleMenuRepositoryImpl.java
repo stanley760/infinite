@@ -1,0 +1,82 @@
+package io.adana.infinite.system.infrastructure.repository;
+
+import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.system.domain.model.entity.RoleMenu;
+import io.adana.infinite.system.domain.repository.RoleMenuRepository;
+import io.adana.infinite.system.infrastructure.mapper.RoleMenuMapper;
+import io.adana.infinite.system.infrastructure.persistence.po.RoleMenuEntity;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 角色菜单关联仓储实现
+ *
+ * @author stanley
+ */
+@Slf4j
+@Repository
+@RequiredArgsConstructor
+public class RoleMenuRepositoryImpl implements RoleMenuRepository {
+
+    private final RoleMenuMapper roleMenuMapper;
+
+    @Override
+    public void save(RoleMenu roleMenu) {
+        RoleMenuEntity entity = new RoleMenuEntity();
+        entity.setRoleId(roleMenu.getRoleId());
+        entity.setMenuId(roleMenu.getMenuId());
+        roleMenuMapper.insert(entity);
+    }
+
+    @Override
+    public void saveBatch(List<RoleMenu> roleMenus) {
+        List<RoleMenuEntity> entities =
+                roleMenus.stream()
+                        .map(
+                                rm -> {
+                                    RoleMenuEntity entity = new RoleMenuEntity();
+                                    entity.setRoleId(rm.getRoleId());
+                                    entity.setMenuId(rm.getMenuId());
+                                    return entity;
+                                })
+                        .collect(Collectors.toList());
+        roleMenuMapper.insertBatch(entities);
+    }
+
+    @Override
+    public Set<Long> findMenuIdsByRoleId(Long roleId) {
+        QueryWrapper queryWrapper =
+                QueryWrapper.create().where("role_id = ?", roleId).and("del_flag = 0");
+        List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
+        return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<Long> findMenuIdsByRoleIds(Collection<Long> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return new HashSet<>();
+        }
+        QueryWrapper queryWrapper =
+                QueryWrapper.create().where("role_id IN (?)", roleIds).and("del_flag = 0");
+        List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
+        return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
+    }
+
+    @Override
+    public void deleteByRoleId(Long roleId) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
+        roleMenuMapper.deleteByQuery(queryWrapper);
+    }
+
+    @Override
+    public void deleteByMenuId(Long menuId) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("menu_id = ?", menuId);
+        roleMenuMapper.deleteByQuery(queryWrapper);
+    }
+}

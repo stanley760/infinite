@@ -31,13 +31,15 @@ public class UserRoleAssignedEvent extends BaseDomainEvent {
     /** 操作者ID（执行角色分配的管理员） */
     private Long operatorId;
 
-    public UserRoleAssignedEvent(Long userId, String username, Long roleId, LocalDateTime occurredOn) {
+    public UserRoleAssignedEvent(
+            Long userId, String username, Long roleId, LocalDateTime occurredOn) {
         super(userId, username);
         this.roleId = roleId;
         setOccurredOn(occurredOn);
     }
 
-    public UserRoleAssignedEvent(Long userId, String username, Long roleId, Long operatorId, LocalDateTime occurredOn) {
+    public UserRoleAssignedEvent(
+            Long userId, String username, Long roleId, Long operatorId, LocalDateTime occurredOn) {
         super(userId, username);
         this.roleId = roleId;
         this.operatorId = operatorId;

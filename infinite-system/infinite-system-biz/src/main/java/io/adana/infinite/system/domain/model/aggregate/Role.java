@@ -1,65 +1,45 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
-import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
-import io.adana.infinite.system.domain.model.entity.RoleMenu;
-import io.adana.infinite.system.domain.model.entity.RolePermission;
+import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Set;
 import lombok.Getter;
 
 /**
  * 角色聚合根
  *
- * <p>角色聚合的核心实体，负责： 1. 维护角色的核心状态和行为 2. 管理角色与菜单、权限的关联关系 3. 支持角色层级和权限继承 4. 保证聚合内数据一致性
+ * <p>角色聚合的核心实体。菜单分配通过 {@code t_role_menu} 关联表在应用层管理， 不属于聚合内部。
  *
  * @author stanley
  */
 @Getter
 public class Role extends AggregateRoot {
 
-    // ===== 聚合根标识 =====
-    private final Long roleId;
+    // ===== 标识 =====
+    private final RoleId roleId;
+    private final String code;
 
     // ===== 基本属性 =====
-    private final String roleCode;
-    private String roleName;
-    private CommonStatusEnum status;
+    private String name;
+    private Integer sort;
     private DataScopeEnum dataScope;
+    private Set<Long> dataScopeDeptIds;
+    private Integer status;
+    private Integer type;
+    private String remark;
 
-    // ===== 层级属性 =====
-    private Long parentId;
-    private Integer level;
+    // ===== 构造 =====
 
-    // ===== 其他属性 =====
-    @Getter private Integer sort;
-    @Getter private String description;
-    @Getter private Integer isSystem;
-
-    // ===== 聚合内实体集合 =====
-    private Set<RoleMenu> menus;
-    private Set<RolePermission> permissions;
-
-    // ===== 私有构造函数 =====
-    private Role(
-            Long roleId,
-            String roleCode,
-            String roleName,
-            CommonStatusEnum status,
-            DataScopeEnum dataScope) {
+    private Role(RoleId roleId, String code, String name) {
         super();
         this.roleId = roleId;
-        this.roleCode = roleCode;
-        this.roleName = roleName;
-        this.status = status;
-        this.dataScope = dataScope;
-        this.parentId = 0L;
-        this.level = 1;
+        this.code = code;
+        this.name = name;
         this.sort = 0;
-        this.isSystem = 0;
-        this.menus = new HashSet<>();
-        this.permissions = new HashSet<>();
+        this.dataScope = DataScopeEnum.SELF;
+        this.status = 1; // 1-启用
+        this.type = 2; // 2-自定义
     }
 
     // ===== 工厂方法 =====
@@ -68,243 +48,97 @@ public class Role extends AggregateRoot {
      * 创建新角色
      *
      * @param roleId 角色ID
-     * @param roleCode 角色编码
-     * @param roleName 角色名称
+     * @param code 角色编码
+     * @param name 角色名称
      * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 角色聚合根
      */
     public static Role create(
-            Long roleId, String roleCode, String roleName, Long creatorId, String creatorName) {
-        Role role =
-                new Role(roleId, roleCode, roleName, CommonStatusEnum.ENABLE, DataScopeEnum.SELF);
+            RoleId roleId, String code, String name, Long creatorId, String creatorName) {
+        Role role = new Role(roleId, code, name);
         role.initCreator(creatorId, creatorName);
         return role;
     }
 
-    // ===== 业务行为方法 =====
+    // ===== 业务行为 =====
 
-    /**
-     * 修改角色名称
-     *
-     * @param newName 新名称
-     */
+    /** 修改角色名称 */
     public void changeName(String newName) {
-        if (newName != null && !newName.equals(this.roleName)) {
-            this.roleName = newName;
+        if (newName != null && !newName.equals(this.name)) {
+            this.name = newName;
             this.setUpdateTime(LocalDateTime.now());
         }
     }
 
-    /**
-     * 修改状态
-     *
-     * @param newStatus 新状态
-     */
-    public void changeStatus(CommonStatusEnum newStatus) {
-        if (this.status == newStatus) {
+    /** 修改状态 */
+    public void changeStatus(Integer newStatus) {
+        if (this.status.equals(newStatus)) {
             return;
         }
-
-        // 系统角色不能禁用
-        if (this.isSystem == 1 && newStatus == CommonStatusEnum.DISABLE) {
-            throw new IllegalStateException("系统角色不能禁用");
+        // 系统内置角色不能禁用
+        if (this.type == 1 && newStatus == 0) {
+            throw new IllegalStateException("系统内置角色不能禁用");
         }
-
         this.status = newStatus;
         this.setUpdateTime(LocalDateTime.now());
     }
 
-    /**
-     * 修改数据权限范围
-     *
-     * @param newDataScope 新数据范围
-     */
-    public void changeDataScope(DataScopeEnum newDataScope) {
-        if (this.dataScope == newDataScope) {
-            return;
-        }
-
+    /** 修改数据权限范围 */
+    public void changeDataScope(DataScopeEnum newDataScope, Set<Long> deptIds) {
         this.dataScope = newDataScope;
+        this.dataScopeDeptIds = deptIds;
         this.setUpdateTime(LocalDateTime.now());
     }
 
-    /**
-     * 设置父角色
-     *
-     * @param parentId 父角色ID
-     * @param level 层级
-     */
-    public void setParent(Long parentId, Integer level) {
-        this.parentId = parentId;
-        this.level = level;
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /**
-     * 分配菜单
-     *
-     * @param menuId 菜单ID
-     */
-    public void assignMenu(Long menuId) {
-        if (menuId == null) {
-            throw new IllegalArgumentException("MenuId cannot be null");
-        }
-
-        RoleMenu roleMenu = new RoleMenu(this.roleId, menuId);
-        if (this.menus.add(roleMenu)) {
-            this.setUpdateTime(LocalDateTime.now());
-        }
-    }
-
-    /**
-     * 批量分配菜单
-     *
-     * @param menuIds 菜单ID列表
-     */
-    public void assignMenus(List<Long> menuIds) {
-        if (menuIds == null || menuIds.isEmpty()) {
-            return;
-        }
-
-        for (Long menuId : menuIds) {
-            assignMenu(menuId);
-        }
-    }
-
-    /**
-     * 移除菜单
-     *
-     * @param menuId 菜单ID
-     */
-    public void removeMenu(Long menuId) {
-        if (menuId == null) {
-            return;
-        }
-
-        this.menus.removeIf(roleMenu -> roleMenu.getMenuId().equals(menuId));
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /** 清空所有菜单 */
-    public void clearMenus() {
-        this.menus.clear();
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /**
-     * 分配权限
-     *
-     * @param permissionId 权限ID
-     */
-    public void assignPermission(Long permissionId) {
-        if (permissionId == null) {
-            throw new IllegalArgumentException("PermissionId cannot be null");
-        }
-
-        RolePermission rolePermission = new RolePermission(this.roleId, permissionId);
-        if (this.permissions.add(rolePermission)) {
-            this.setUpdateTime(LocalDateTime.now());
-        }
-    }
-
-    /**
-     * 批量分配权限
-     *
-     * @param permissionIds 权限ID列表
-     */
-    public void assignPermissions(List<Long> permissionIds) {
-        if (permissionIds == null || permissionIds.isEmpty()) {
-            return;
-        }
-
-        for (Long permissionId : permissionIds) {
-            assignPermission(permissionId);
-        }
-    }
-
-    /**
-     * 移除权限
-     *
-     * @param permissionId 权限ID
-     */
-    public void removePermission(Long permissionId) {
-        if (permissionId == null) {
-            return;
-        }
-
-        this.permissions.removeIf(
-                rolePermission -> rolePermission.getPermissionId().equals(permissionId));
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /** 清空所有权限 */
-    public void clearPermissions() {
-        this.permissions.clear();
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /**
-     * 删除角色（逻辑删除）
-     *
-     * <p>系统角色不能删除
-     *
-     * @param deletorId 删除者ID
-     * @param deletorName 删除者名称
-     */
+    /** 逻辑删除 */
     @Override
     public void delete(Long deletorId, String deletorName) {
-        if (this.isSystem == 1) {
-            throw new IllegalStateException("系统角色不能删除");
+        if (this.type == 1) {
+            throw new IllegalStateException("系统内置角色不能删除");
         }
         super.delete(deletorId, deletorName);
     }
 
-    /**
-     * 检查角色是否启用
-     *
-     * @return 是否启用
-     */
+    /** 检查角色是否启用 */
     public boolean isEnabled() {
-        return this.getDelFlag() == 0 && this.status == CommonStatusEnum.ENABLE;
+        return !isDeleted() && this.status == 1;
     }
 
-    /**
-     * 检查是否为系统角色
-     *
-     * @return 是否为系统角色
-     */
+    /** 检查是否为系统内置角色 */
     public boolean isSystemRole() {
-        return this.isSystem == 1;
+        return this.type == 1;
     }
 
-    /**
-     * 获取菜单ID列表
-     *
-     * @return 菜单ID列表
-     */
-    public List<Long> getMenuIds() {
-        return this.menus.stream().map(RoleMenu::getMenuId).collect(Collectors.toList());
+    // ===== 从数据库恢复时使用的设置方法 =====
+
+    public Role setSort(Integer sort) {
+        this.sort = sort;
+        return this;
     }
 
-    /**
-     * 获取权限ID列表
-     *
-     * @return 权限ID列表
-     */
-    public List<Long> getPermissionIds() {
-        return this.permissions.stream()
-                .map(RolePermission::getPermissionId)
-                .collect(Collectors.toList());
+    public Role setDataScope(DataScopeEnum dataScope) {
+        this.dataScope = dataScope;
+        return this;
     }
 
-    // ===== 用于从数据库恢复对象的设置方法 =====
-
-    public void setMenus(Set<RoleMenu> menuSet) {
-        this.menus = menuSet != null ? menuSet : new HashSet<>();
+    public Role setDataScopeDeptIds(Set<Long> dataScopeDeptIds) {
+        this.dataScopeDeptIds = dataScopeDeptIds;
+        return this;
     }
 
-    public void setPermissions(Set<RolePermission> permissionSet) {
-        this.permissions = permissionSet != null ? permissionSet : new HashSet<>();
+    public Role setStatus(Integer status) {
+        this.status = status;
+        return this;
+    }
+
+    public Role setType(Integer type) {
+        this.type = type;
+        return this;
+    }
+
+    public Role setRemark(String remark) {
+        this.remark = remark;
+        return this;
     }
 }

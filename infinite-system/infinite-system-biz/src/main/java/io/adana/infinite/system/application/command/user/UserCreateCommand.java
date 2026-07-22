@@ -1,0 +1,60 @@
+package io.adana.infinite.system.application.command.user;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Set;
+import lombok.Data;
+
+/**
+ * 创建用户命令
+ *
+ * @author stanley
+ */
+@Data
+@Schema(description = "创建用户命令")
+public class UserCreateCommand implements Serializable {
+
+    @Serial private static final long serialVersionUID = 1L;
+
+    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "zhangsan")
+    @NotBlank(message = "用户名不能为空")
+    @Size(min = 3, max = 20, message = "用户名长度为3-20个字符")
+    private String username;
+
+    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
+    @NotBlank(message = "密码不能为空")
+    @Size(min = 6, max = 30, message = "密码长度为6-30个字符")
+    private String password;
+
+    @Schema(description = "昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @NotBlank(message = "昵称不能为空")
+    @Size(max = 30, message = "昵称长度不能超过30个字符")
+    private String nickName;
+
+    @Schema(description = "性别: 0-男 1-女", example = "0")
+    private Integer sex;
+
+    @Schema(description = "邮箱", example = "zhangsan@example.com")
+    private String email;
+
+    @Schema(description = "手机号", example = "13800138000")
+    private String mobile;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "部门ID", example = "1")
+    private Long deptId;
+
+    @Schema(description = "岗位编号数组", example = "1")
+    private Set<Long> postIds;
+
+    @Schema(description = "操作者ID", hidden = true)
+    private Long operatorId;
+
+    @Schema(description = "操作者名称", hidden = true)
+    private String operatorName;
+}

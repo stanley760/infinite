@@ -4,7 +4,6 @@ import io.adana.infinite.framework.common.domain.consts.TraceConstants;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Context;
 import java.util.UUID;
-
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 

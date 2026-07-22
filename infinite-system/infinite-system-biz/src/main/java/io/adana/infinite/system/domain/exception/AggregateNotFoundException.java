@@ -7,8 +7,8 @@ import java.text.MessageFormat;
 /**
  * 聚合根未找到异常
  *
- * <p>替代命令处理器中重复出现的 {@code findById().orElseThrow(() -> new ServerException(...))} 模式。
- * 配合 Repository 的 {@code findOrThrow()} 默认方法使用。
+ * <p>替代命令处理器中重复出现的 {@code findById().orElseThrow(() -> new ServerException(...))} 模式。 配合 Repository
+ * 的 {@code findOrThrow()} 默认方法使用。
  *
  * @author stanley
  */

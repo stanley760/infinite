@@ -5,11 +5,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import lombok.Data;
 
-/**
- * 用户分页查询
- *
- * <p>CQRS查询端 - 用于分页查询用户列表
- */
+/** 用户分页查询 */
 @Data
 @Schema(description = "用户分页查询")
 public class UserPageQuery implements Serializable {
@@ -29,23 +25,11 @@ public class UserPageQuery implements Serializable {
     private String nickName;
 
     @Schema(description = "手机号")
-    private String phone;
-
-    @Schema(description = "邮箱")
-    private String email;
+    private String mobile;
 
     @Schema(description = "状态 (0-禁用 1-启用 2-锁定)")
     private Integer status;
 
     @Schema(description = "部门ID")
     private Long deptId;
-
-    @Schema(description = "角色ID")
-    private Long roleId;
-
-    @Schema(description = "创建开始时间")
-    private String startTime;
-
-    @Schema(description = "创建结束时间")
-    private String endTime;
 }

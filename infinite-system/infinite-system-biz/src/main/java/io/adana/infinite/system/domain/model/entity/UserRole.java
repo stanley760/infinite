@@ -46,11 +46,17 @@ public class UserRole extends AssociationEntity {
 
     @Override
     protected Object[] keyComponents() {
-        return new Object[]{userId, roleId};
+        return new Object[] {userId, roleId};
     }
 
     @Override
     public String toString() {
-        return "UserRole{userId=" + userId + ", roleId=" + roleId + ", assignedTime=" + getAssignedTime() + '}';
+        return "UserRole{userId="
+                + userId
+                + ", roleId="
+                + roleId
+                + ", assignedTime="
+                + getAssignedTime()
+                + '}';
     }
 }

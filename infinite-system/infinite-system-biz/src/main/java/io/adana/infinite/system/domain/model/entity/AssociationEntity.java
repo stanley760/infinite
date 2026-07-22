@@ -6,8 +6,7 @@ import java.util.Objects;
 /**
  * 关联实体基类
  *
- * <p>用于多对多关联关系（UserRole、RoleMenu、RolePermission），
- * 统一封装 assignedTime 和基于组合键的 equals/hashCode 逻辑。
+ * <p>用于多对多关联关系（UserRole、RoleMenu、RolePermission）， 统一封装 assignedTime 和基于组合键的 equals/hashCode 逻辑。
  *
  * <p>子类仅需实现 {@link #keyComponents()} 返回组合键组件数组。
  *

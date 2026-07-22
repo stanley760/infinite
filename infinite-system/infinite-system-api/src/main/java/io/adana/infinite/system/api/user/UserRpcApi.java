@@ -6,7 +6,6 @@ import io.adana.infinite.system.dto.response.UserDetailResponse;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
-
 import java.util.List;
 
 /**
@@ -110,5 +109,4 @@ public interface UserRpcApi {
      * @return true-存在 false-不存在
      */
     boolean phoneExists(String phone);
-
 }

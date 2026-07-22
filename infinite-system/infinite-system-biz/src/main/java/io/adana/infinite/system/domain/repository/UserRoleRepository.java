@@ -7,6 +7,8 @@ import java.util.List;
  * 用户角色仓储接口
  *
  * <p>定义用户角色关联的持久化操作
+ *
+ * @author stanley
  */
 public interface UserRoleRepository {
 

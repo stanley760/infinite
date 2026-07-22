@@ -1,74 +1,58 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
 import io.adana.infinite.framework.common.exception.Asserts;
-import io.adana.infinite.system.domain.event.*;
+import io.adana.infinite.system.domain.event.PasswordChangedEvent;
+import io.adana.infinite.system.domain.event.UserCreatedEvent;
 import io.adana.infinite.system.domain.exception.UserDomainException;
-import io.adana.infinite.system.domain.model.entity.UserDepartment;
-import io.adana.infinite.system.domain.model.entity.UserRole;
-import io.adana.infinite.system.domain.model.valueobject.*;
+import io.adana.infinite.system.domain.model.valueobject.Password;
+import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.service.PasswordEncryptionService;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Set;
 import lombok.Getter;
-import lombok.Setter;
 
 /**
  * 用户聚合根
  *
- * <p>用户聚合的核心实体，负责： 1. 维护用户的核心状态和行为 2. 管理聚合内部实体（角色、部门） 3. 发布领域事件 4. 保证聚合内数据一致性
+ * <p>用户聚合的核心实体，负责维护用户的核心状态和行为。 角色分配通过 {@code t_user_role} 关联表在应用层管理，不属于聚合内部。
  *
  * @author stanley
  */
 @Getter
 public class User extends AggregateRoot {
 
-    // ===== 聚合根标识 =====
+    // ===== 标识 =====
     private final UserId userId;
 
     // ===== 基本属性 =====
-    private final String userNo;
-    private final Username username;
+    private final String username;
     private Password password;
-    private String nickName;
-    @Setter private GenderEnum gender;
-    @Setter private Avatar avatar;
-    @Setter private Email email;
-    @Setter private Phone phone;
-    @Setter private String detailAddress;
-    @Setter private UserStatusEnum status;
+    private String nickname;
+    private String remark;
+    private Long deptId;
+    private Set<Long> postIds;
+    private String email;
+    private String mobile;
+    private Integer sex;
+    private String avatar;
+    private UserStatusEnum status;
 
-    // ===== 登录相关信息 =====
-    @Setter private LocalDateTime lastLoginTime;
-    @Setter private String lastLoginIp;
+    // ===== 登录信息 =====
+    private LocalDateTime loginDate;
+    private String loginIp;
 
-    // ===== 聚合内实体集合 =====
-    private DeptId deptId;
-    private Set<Post> postes;
+    // ===== 构造 =====
 
-    // ===== 私有构造函数 =====
-    private User(
-            UserId userId,
-            String userNo,
-            Username username,
-            Password password,
-            String nickName,
-            UserStatusEnum status) {
+    private User(UserId userId, String username, Password password, String nickname) {
         super();
         this.userId = userId;
-        this.userNo = userNo;
         this.username = username;
         this.password = password;
-        this.nickName = nickName;
-        this.status = status;
-        this.gender = GenderEnum.UNKNOWN;
-        this.avatar = new Avatar(null);
-        this.email = new Email(null);
-        this.phone = new Phone(null);
-
-        this.postes = new HashSet<>();
+        this.nickname = nickname;
+        this.status = UserStatusEnum.ENABLED;
+        this.sex = GenderEnum.UNKNOWN.getCode();
     }
 
     // ===== 工厂方法 =====
@@ -77,169 +61,117 @@ public class User extends AggregateRoot {
      * 创建新用户
      *
      * @param userId 用户ID
-     * @param userNo 用户编号
      * @param username 用户名
-     * @param password 密码
-     * @param nickName 昵称
+     * @param password 密码值对象
+     * @param nickname 昵称
      * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 用户聚合根
      */
     public static User create(
             UserId userId,
-            String userNo,
-            Username username,
+            String username,
             Password password,
-            String nickName,
+            String nickname,
             Long creatorId,
             String creatorName) {
-        User user = new User(userId, userNo, username, password, nickName, UserStatusEnum.ENABLED);
+        User user = new User(userId, username, password, nickname);
         user.initCreator(creatorId, creatorName);
-
-        // 发布用户创建事件
-        user.addDomainEvent(
-                new UserCreatedEvent(
-                        userId.getValue(), username.getValue(), userNo, LocalDateTime.now()));
-
+        user.addDomainEvent(new UserCreatedEvent(userId.getValue(), username, LocalDateTime.now()));
         return user;
     }
 
-    // ===== 业务行为方法 =====
+    // ===== 业务行为 =====
 
     /**
      * 修改密码
      *
-     * @param oldPassword 旧密码
-     * @param newPassword 新密码
+     * @param oldPassword 旧密码明文
+     * @param newPassword 新密码明文
      * @param encryptionService 密码加密服务
      */
     public void changePassword(
             String oldPassword, String newPassword, PasswordEncryptionService encryptionService) {
-
         Asserts.isTrue(password.matches(oldPassword, encryptionService))
                 .throwException(UserDomainException.USER_OLD_PASSWORD_ERROR);
-
-        this.password = this.password.changePassword(newPassword, encryptionService);
+        this.password = password.changePassword(newPassword, encryptionService);
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布密码变更事件
-        addDomainEvent(
-                new PasswordChangedEvent(
-                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
+        addDomainEvent(new PasswordChangedEvent(userId.getValue(), username, LocalDateTime.now()));
     }
 
     /**
      * 重置密码（管理员操作）
      *
-     * @param newPassword 新密码
+     * @param newPassword 新密码明文
      * @param encryptionService 密码加密服务
      */
     public void resetPassword(String newPassword, PasswordEncryptionService encryptionService) {
         this.password = new Password(newPassword, encryptionService);
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布密码重置事件
-        addDomainEvent(
-                new PasswordChangedEvent(
-                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
+        addDomainEvent(new PasswordChangedEvent(userId.getValue(), username, LocalDateTime.now()));
     }
 
-    /**
-     * 修改状态
-     *
-     * @param newStatus 新状态
-     */
+    /** 修改状态 */
     public void changeStatus(UserStatusEnum newStatus) {
         if (this.status == newStatus) {
             return;
         }
-
-        UserStatusEnum oldStatus = this.status;
         this.status = newStatus;
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布状态变更事件
-        addDomainEvent(
-                new UserStatusChangedEvent(
-                        this.userId.getValue(),
-                        this.username.getValue(),
-                        oldStatus,
-                        newStatus,
-                        LocalDateTime.now()));
     }
 
     /** 锁定用户 */
     public void lock() {
-        if (this.status == UserStatusEnum.LOCKED) {
-            return;
-        }
         changeStatus(UserStatusEnum.LOCKED);
     }
 
     /** 解锁用户 */
     public void unlock() {
-
-        Asserts.isFalse(this.status != UserStatusEnum.LOCKED)
+        Asserts.isFalse(status != UserStatusEnum.LOCKED)
                 .throwException(UserDomainException.USER_OPERATE_STATUS_ERROR);
-
         changeStatus(UserStatusEnum.ENABLED);
     }
 
     /** 禁用用户 */
     public void disable() {
-        if (this.status == UserStatusEnum.DISABLED) {
-            return;
-        }
         changeStatus(UserStatusEnum.DISABLED);
     }
 
     /** 启用用户 */
     public void enable() {
-        if (this.status == UserStatusEnum.ENABLED) {
-            return;
-        }
         changeStatus(UserStatusEnum.ENABLED);
     }
 
     /**
      * 更新基本信息
      *
-     * @param nickName 昵称
-     * @param gender 性别
+     * @param nickname 昵称
+     * @param sex 性别
      * @param email 邮箱
-     * @param phone 手机号
-     * @param detailAddress 详细地址
+     * @param mobile 手机号
+     * @param remark 备注
+     * @param deptId 部门ID
+     * @param postIds 岗位ID列表
      * @param updaterId 更新者ID
      */
     public void updateBasicInfo(
-            String nickName,
-            GenderEnum gender,
-            Email email,
-            Phone phone,
-            String detailAddress,
+            String nickname,
+            Integer sex,
+            String email,
+            String mobile,
+            String remark,
+            Long deptId,
+            Set<Long> postIds,
             Long updaterId) {
-        if (nickName != null) {
-            this.nickName = nickName;
-        }
-        if (gender != null) {
-            this.gender = gender;
-        }
-        if (email != null) {
-            this.email = email;
-        }
-        if (phone != null) {
-            this.phone = phone;
-        }
-        if (detailAddress != null) {
-            this.detailAddress = detailAddress;
-        }
+        if (nickname != null) this.nickname = nickname;
+        if (sex != null) this.sex = sex;
+        if (email != null) this.email = email;
+        if (mobile != null) this.mobile = mobile;
+        if (remark != null) this.remark = remark;
+        if (deptId != null) this.deptId = deptId;
+        if (postIds != null) this.postIds = postIds;
         this.setUpdaterId(updaterId);
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布用户更新事件
-        addDomainEvent(
-                new UserUpdatedEvent(
-                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
@@ -248,13 +180,8 @@ public class User extends AggregateRoot {
      * @param avatarUrl 头像URL
      */
     public void updateAvatar(String avatarUrl) {
-        this.avatar = new Avatar(avatarUrl);
+        this.avatar = avatarUrl;
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布用户更新事件
-        addDomainEvent(
-                new UserUpdatedEvent(
-                        this.userId.getValue(), this.username.getValue(), LocalDateTime.now()));
     }
 
     /**
@@ -263,179 +190,66 @@ public class User extends AggregateRoot {
      * @param loginIp 登录IP
      */
     public void recordLogin(String loginIp) {
-        this.lastLoginTime = LocalDateTime.now();
-        this.lastLoginIp = loginIp;
+        this.loginDate = LocalDateTime.now();
+        this.loginIp = loginIp;
         this.setUpdateTime(LocalDateTime.now());
-
-        // 发布用户登录事件
-        addDomainEvent(
-                new UserLoggedInEvent(
-                        this.userId.getValue(),
-                        this.username.getValue(),
-                        loginIp,
-                        LocalDateTime.now()));
     }
 
-//    /**
-//     * 分配角色
-//     *
-//     * @param roleId 角色ID
-//     */
-//    public void assignRole(Long roleId) {
-//        assignRole(roleId, null);
-//    }
-
-    /**
-     * 分配角色（含操作者信息）
-     *
-     * @param roleId 角色ID
-     * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
-     */
-//    public void assignRole(Long roleId, Long operatorId) {
-//        if (roleId == null) {
-//            throw new IllegalArgumentException("RoleId cannot be null");
-//        }
-//
-//        UserRole userRole = new UserRole(this.userId.getValue(), roleId);
-//        if (this.roles.add(userRole)) {
-//            this.setUpdateTime(LocalDateTime.now());
-//
-//            // 发布角色分配事件（含操作者信息，用于审计日志）
-//            addDomainEvent(
-//                    new UserRoleAssignedEvent(
-//                            this.userId.getValue(),
-//                            this.username.getValue(),
-//                            roleId,
-//                            LocalDateTime.now()));
-//        }
-//    }
-
-//    /**
-//     * 批量分配角色
-//     *
-//     * @param roleIds 角色ID列表
-//     */
-//    public void assignRoles(List<Long> roleIds) {
-//        if (roleIds == null || roleIds.isEmpty()) {
-//            return;
-//        }
-//
-//        assignRoles(roleIds, null);
-//    }
-
-    /**
-     * 批量分配角色（含操作者信息）
-     *
-     * @param roleIds 角色ID列表
-     * @param operatorId 操作者ID（执行角色分配的管理员），可为 null
-     */
-//    public void assignRoles(List<Long> roleIds, Long operatorId) {
-//        if (roleIds == null || roleIds.isEmpty()) {
-//            return;
-//        }
-//
-//        for (Long roleId : roleIds) {
-//            assignRole(roleId, operatorId);
-//        }
-//    }
-
-//    /**
-//     * 移除角色
-//     *
-//     * @param roleId 角色ID
-//     */
-//    public void removeRole(Long roleId) {
-//        if (roleId == null) {
-//            return;
-//        }
-//
-//        this.roles.removeIf(userRole -> userRole.getRoleId().equals(roleId));
-//        this.updateTime = LocalDateTime.now();
-//    }
-//
-//    /** 清空所有角色 */
-//    public void clearRoles() {
-//        this.roles.clear();
-//        this.updateTime = LocalDateTime.now();
-//    }
-
-    /**
-     * 设置部门
-     *
-     * @param deptId 部门ID
-     * @param isPrimary 是否为主部门
-     */
-    public void setDepartment(Long deptId, Boolean isPrimary) {
-        if (deptId == null) {
-            throw new IllegalArgumentException("DeptId cannot be null");
-        }
-
-//        // 清除之前的部门关联
-//        this.departments.clear();
-//
-//        UserDepartment userDepartment =
-//                new UserDepartment(this.userId.getValue(), deptId, isPrimary);
-//        this.departments.add(userDepartment);
-//        this.updateTime = LocalDateTime.now();
-    }
-
-    /**
-     * 删除用户（逻辑删除）
-     *
-     * @param deletorId 删除者ID
-     * @param deletorName 删除者名称
-     */
+    /** 逻辑删除 */
     @Override
     public void delete(Long deletorId, String deletorName) {
         super.delete(deletorId, deletorName);
-
-        // 发布用户删除事件
-        addDomainEvent(
-                new UserDeletedEvent(
-                        this.userId.getValue(),
-                        this.username.getValue(),
-                        deletorId,
-                        LocalDateTime.now()));
     }
 
-//    /**
-//     * 检查用户是否可以登录
-//     *
-//     * @return 是否可以登录
-//     */
-//    public boolean canLogin() {
-//        return this.delFlag == 0 && this.status.canLogin();
-//    }
-//
-//    /**
-//     * 获取角色ID列表
-//     *
-//     * @return 角色ID列表
-//     */
-//    public List<Long> getRoleIds() {
-//        return this.roles.stream().map(UserRole::getRoleId).collect(Collectors.toList());
-//    }
-//
-//    /**
-//     * 获取主部门ID
-//     *
-//     * @return 主部门ID，如果没有则返回null
-//     */
-//    public Long getPrimaryDeptId() {
-//        return this.departments.stream()
-//                .filter(UserDepartment::getIsPrimary)
-//                .findFirst()
-//                .map(UserDepartment::getDeptId)
-//                .orElse(null);
-//    }
-//
-//    // ===== 用于从数据库恢复对象的设置方法 =====
-//
-//    public void setRoles(Set<UserRole> roles) {
-//        this.roles = roles != null ? roles : new HashSet<>();
-//    }
-//
-//    public void setDepartments(Set<UserDepartment> departments) {
-//        this.departments = departments != null ? departments : new HashSet<>();
-//    }
+    // ===== 从数据库恢复时使用的设置方法 =====
+
+    public User setStatus(UserStatusEnum status) {
+        this.status = status;
+        return this;
+    }
+
+    public User setSex(Integer sex) {
+        this.sex = sex;
+        return this;
+    }
+
+    public User setEmail(String email) {
+        this.email = email;
+        return this;
+    }
+
+    public User setMobile(String mobile) {
+        this.mobile = mobile;
+        return this;
+    }
+
+    public User setAvatar(String avatar) {
+        this.avatar = avatar;
+        return this;
+    }
+
+    public User setRemark(String remark) {
+        this.remark = remark;
+        return this;
+    }
+
+    public User setDeptId(Long deptId) {
+        this.deptId = deptId;
+        return this;
+    }
+
+    public User setPostIds(Set<Long> postIds) {
+        this.postIds = postIds;
+        return this;
+    }
+
+    public User setLoginDate(LocalDateTime loginDate) {
+        this.loginDate = loginDate;
+        return this;
+    }
+
+    public User setLoginIp(String loginIp) {
+        this.loginIp = loginIp;
+        return this;
+    }
 }

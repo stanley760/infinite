@@ -7,15 +7,14 @@ import java.util.Objects;
 /**
  * 通用 Long 型 ID 值对象基类
  *
- * <p>所有领域 ID 类型（UserId、RoleId、MenuId、PermissionId）继承此类，
- * 统一封装正数校验、equals/hashCode/toString 逻辑，消除重复代码。
+ * <p>所有领域 ID 类型（UserId、RoleId、MenuId、PermissionId）继承此类， 统一封装正数校验、equals/hashCode/toString
+ * 逻辑，消除重复代码。
  *
  * @author stanley
  */
 public abstract class LongId implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Serial private static final long serialVersionUID = 1L;
 
     private final Long value;
 

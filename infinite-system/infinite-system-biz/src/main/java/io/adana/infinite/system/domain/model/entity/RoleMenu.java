@@ -46,11 +46,17 @@ public class RoleMenu extends AssociationEntity {
 
     @Override
     protected Object[] keyComponents() {
-        return new Object[]{roleId, menuId};
+        return new Object[] {roleId, menuId};
     }
 
     @Override
     public String toString() {
-        return "RoleMenu{roleId=" + roleId + ", menuId=" + menuId + ", assignedTime=" + getAssignedTime() + '}';
+        return "RoleMenu{roleId="
+                + roleId
+                + ", menuId="
+                + menuId
+                + ", assignedTime="
+                + getAssignedTime()
+                + '}';
     }
 }
