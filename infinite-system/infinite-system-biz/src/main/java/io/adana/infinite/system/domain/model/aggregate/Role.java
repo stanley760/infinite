@@ -4,7 +4,6 @@ import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Set;
 import lombok.Getter;
 
@@ -27,7 +26,6 @@ public class Role extends AggregateRoot {
     private Integer sort;
     private DataScopeEnum dataScope;
     private Set<Long> dataScopeDeptIds;
-    private Integer status;
     private Integer type;
     private String remark;
 
@@ -40,8 +38,7 @@ public class Role extends AggregateRoot {
         this.name = name;
         this.sort = 0;
         this.dataScope = DataScopeEnum.SELF;
-        // 默认启用
-        this.status = CommonStatusEnum.ENABLE.getStatus();
+        // 默认启用（由基类 AggregateRoot 初始化 status）
         // 2-自定义
         this.type = 2;
     }
@@ -75,23 +72,12 @@ public class Role extends AggregateRoot {
         }
     }
 
-    /** 修改状态 */
-    public void changeStatus(Integer newStatus) {
-        if (newStatus != null
-                && !CommonStatusEnum.isEnable(newStatus)
-                && !CommonStatusEnum.isDisable(newStatus)) {
-            throw new IllegalArgumentException(
-                    "状态值不合法，仅支持: " + Arrays.toString(CommonStatusEnum.ARRAYS));
-        }
-        if (this.status.equals(newStatus)) {
-            return;
-        }
-        // 系统内置角色不能禁用
+    /** 系统内置角色不能禁用 */
+    @Override
+    protected void onStatusChanging(Integer currentStatus, Integer newStatus) {
         if (this.type == 1 && CommonStatusEnum.isDisable(newStatus)) {
             throw new IllegalStateException("系统内置角色不能禁用");
         }
-        this.status = newStatus;
-        this.setUpdateTime(LocalDateTime.now());
     }
 
     /** 修改数据权限范围 */
@@ -108,11 +94,6 @@ public class Role extends AggregateRoot {
             throw new IllegalStateException("系统内置角色不能删除");
         }
         super.delete(deletorId, deletorName);
-    }
-
-    /** 检查角色是否启用 */
-    public boolean isEnabled() {
-        return !isDeleted() && CommonStatusEnum.isEnable(this.status);
     }
 
     /** 检查是否为系统内置角色 */

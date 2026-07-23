@@ -120,7 +120,7 @@ public class UserCommandHandler {
         User user = userRepository.findOrThrow(new UserId(command.getUserId()));
         UserStatusEnum newStatus = mapOperationToStatus(command.getOperation());
         if (newStatus != null) {
-            user.changeStatus(newStatus);
+            user.changeStatus(newStatus.getCode());
             userRepository.save(user);
         }
     }

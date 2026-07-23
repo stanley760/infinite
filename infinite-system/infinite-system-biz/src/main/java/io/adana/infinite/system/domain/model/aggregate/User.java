@@ -37,7 +37,6 @@ public class User extends AggregateRoot {
     private String mobile;
     private Integer sex;
     private String avatar;
-    private UserStatusEnum status;
 
     // ===== 登录信息 =====
     private LocalDateTime loginDate;
@@ -51,7 +50,7 @@ public class User extends AggregateRoot {
         this.username = username;
         this.password = password;
         this.nickname = nickname;
-        this.status = UserStatusEnum.ENABLED;
+        // 默认启用（由基类 AggregateRoot 初始化 status）
         this.sex = GenderEnum.UNKNOWN.getCode();
     }
 
@@ -111,35 +110,38 @@ public class User extends AggregateRoot {
         addDomainEvent(new PasswordChangedEvent(userId.getValue(), username, LocalDateTime.now()));
     }
 
-    /** 修改状态 */
-    public void changeStatus(UserStatusEnum newStatus) {
-        if (this.status == newStatus) {
-            return;
+    /**
+     * 校验用户状态值是否合法
+     *
+     * <p>User 使用 {@link UserStatusEnum}（含 LOCKED=2），覆写基类以接受 0/1/2 三个合法值
+     */
+    @Override
+    protected void validateStatus(Integer status) {
+        if (status != null) {
+            UserStatusEnum.fromCode(status); // 非法值会抛 IllegalArgumentException
         }
-        this.status = newStatus;
-        this.setUpdateTime(LocalDateTime.now());
     }
 
     /** 锁定用户 */
     public void lock() {
-        changeStatus(UserStatusEnum.LOCKED);
+        changeStatus(UserStatusEnum.LOCKED.getCode());
     }
 
     /** 解锁用户 */
     public void unlock() {
-        Asserts.isFalse(status != UserStatusEnum.LOCKED)
+        Asserts.isFalse(!UserStatusEnum.LOCKED.getCode().equals(getStatus()))
                 .throwException(UserDomainException.USER_OPERATE_STATUS_ERROR);
-        changeStatus(UserStatusEnum.ENABLED);
+        changeStatus(UserStatusEnum.ENABLED.getCode());
     }
 
     /** 禁用用户 */
     public void disable() {
-        changeStatus(UserStatusEnum.DISABLED);
+        changeStatus(UserStatusEnum.DISABLED.getCode());
     }
 
     /** 启用用户 */
     public void enable() {
-        changeStatus(UserStatusEnum.ENABLED);
+        changeStatus(UserStatusEnum.ENABLED.getCode());
     }
 
     /**
@@ -203,7 +205,13 @@ public class User extends AggregateRoot {
 
     // ===== 从数据库恢复时使用的设置方法 =====
 
-    public User setStatus(UserStatusEnum status) {
+    /** 是否启用（UserStatusEnum 语义） */
+    @Override
+    public boolean isEnabled() {
+        return !isDeleted() && UserStatusEnum.ENABLED.getCode().equals(getStatus());
+    }
+
+    public User setStatus(Integer status) {
         this.status = status;
         return this;
     }

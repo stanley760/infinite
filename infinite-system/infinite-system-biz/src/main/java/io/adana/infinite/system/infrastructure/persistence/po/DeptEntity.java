@@ -2,7 +2,7 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.framework.web.domain.BaseEntity;
+import io.adana.infinite.framework.web.domain.po.TenantBaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -16,7 +16,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Table(value = "t_dept", schema = "infinite")
-public class DeptEntity extends BaseEntity<DeptEntity> {
+public class DeptEntity extends TenantBaseEntity<DeptEntity> {
 
     @Column("name")
     private String name;

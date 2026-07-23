@@ -3,12 +3,10 @@ package io.adana.infinite.system.infrastructure.converter;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.Password;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
-import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.infrastructure.persistence.po.UserEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 /**
@@ -23,7 +21,6 @@ public interface UserConverter {
 
     @Mapping(source = "userId.value", target = "id")
     @Mapping(source = "password.hashedValue", target = "password")
-    @Mapping(target = "status", qualifiedByName = "userStatusToCode")
     UserEntity toEntity(User user);
 
     UserResponse toResponse(UserEntity entity);
@@ -38,10 +35,7 @@ public interface UserConverter {
         UserId userId = new UserId(entity.getId());
         Password password = new Password(entity.getPassword());
         String nickname = entity.getNickname();
-        UserStatusEnum status =
-                entity.getStatus() != null
-                        ? UserStatusEnum.fromCode(entity.getStatus())
-                        : UserStatusEnum.ENABLED;
+        Integer status = entity.getStatus();
 
         // 使用工厂方法创建用户
         User user =
@@ -68,10 +62,5 @@ public interface UserConverter {
         // 从数据库恢复的对象没有待发布的事件
         user.clearDomainEvents();
         return user;
-    }
-
-    @Named("userStatusToCode")
-    default Integer userStatusToCode(UserStatusEnum status) {
-        return status != null ? status.getCode() : null;
     }
 }

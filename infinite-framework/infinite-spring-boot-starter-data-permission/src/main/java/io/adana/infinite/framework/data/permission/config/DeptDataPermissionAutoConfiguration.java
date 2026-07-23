@@ -45,8 +45,7 @@ public class DeptDataPermissionAutoConfiguration {
     @Bean
     public DeptDataPermissionRule deptDataPermissionRule(
             PermissionCommonApi permissionApi,
-            @Qualifier("deptDataPermissionRuleCustomizers")
-                    List<DeptDataPermissionRuleCustomizer> customizers) {
+            List<DeptDataPermissionRuleCustomizer> customizers) {
         // Cloud 专属逻辑：优先使用本地的 PermissionApi 实现类，而不是 Feign 调用
         // 原因：在创建租户时，租户还没创建好，导致 Feign 调用获取数据权限时，报"租户不存在"的错误
         try {

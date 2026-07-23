@@ -25,6 +25,7 @@ CREATE TABLE `t_dept` (
   `updater_id`      BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`    VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
   KEY `idx_parent_id` (`parent_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='部门表';
@@ -47,6 +48,7 @@ CREATE TABLE `t_post` (
   `updater_id`      BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`    VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='岗位表';
 
@@ -71,6 +73,7 @@ CREATE TABLE `t_role` (
   `updater_id`           BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`         VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`             TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`            BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_role_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
@@ -131,11 +134,30 @@ CREATE TABLE `t_sys_user` (
   `updater_id`      BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`    VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_username` (`username`),
   KEY `idx_dept_id` (`dept_id`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户信息表';
+
+-- ----------------------------
+-- Table structure for system_user_post
+-- ----------------------------
+DROP TABLE IF EXISTS `t_sys_user_post`;
+CREATE TABLE `system_user_post`  (
+  `id`             BIGINT         NOT NULL AUTO_INCREMENT                                           COMMENT 'id',
+  `user_id`        BIGINT         NOT NULL DEFAULT 0                                                COMMENT '用户ID',
+  `post_id`        BIGINT         NOT NULL DEFAULT 0                                                COMMENT '岗位ID',
+  `creator`        VARCHAR(64)    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT ''  COMMENT '创建者',
+  `create_time`    DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP                                COMMENT '创建时间',
+  `updater`        VARCHAR(64)    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT ''  COMMENT '更新者',
+  `update_time`    DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP    COMMENT '更新时间',
+  `deleted`        BIT(1)         NOT NULL DEFAULT b'0'                                             COMMENT '是否删除',
+  `tenant_id`      BIGINT         NOT NULL DEFAULT 0                                                COMMENT '租户编号',
+PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 130 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '用户岗位表';
+
 
 -- ========================================================================
 -- 用户角色关联表 (t_user_role)
@@ -152,6 +174,7 @@ CREATE TABLE `t_user_role` (
   `updater_id`      BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`    VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_role` (`user_id`, `role_id`),
   KEY `idx_user_id` (`user_id`),
@@ -173,6 +196,7 @@ CREATE TABLE `t_role_menu` (
   `updater_id`      BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `updater_name`    VARCHAR(64)  DEFAULT ''            COMMENT '更新者名称',
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_role_menu` (`role_id`, `menu_id`),
   KEY `idx_role_id` (`role_id`),

@@ -2,11 +2,10 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.framework.web.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
-
+import io.adana.infinite.framework.web.domain.po.BaseEntity;
 /**
  * 菜单实体
  *

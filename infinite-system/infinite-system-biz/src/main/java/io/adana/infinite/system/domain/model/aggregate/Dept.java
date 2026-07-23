@@ -1,10 +1,8 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
-import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
 
@@ -28,7 +26,6 @@ public class Dept extends AggregateRoot {
     private Long leaderUserId;
     private String phone;
     private String email;
-    private Integer status;
 
     // ===== 子部门（树形结构，非持久化） =====
     private transient List<Dept> children;
@@ -41,7 +38,7 @@ public class Dept extends AggregateRoot {
         this.name = name;
         this.parentId = parentId != null ? parentId : 0L;
         this.sort = 0;
-        this.status = CommonStatusEnum.ENABLE.getStatus(); // 默认启用
+        // 默认启用（由基类 AggregateRoot 初始化 status）
         this.children = new ArrayList<>();
     }
 
@@ -77,18 +74,6 @@ public class Dept extends AggregateRoot {
         this.setUpdateTime(LocalDateTime.now());
     }
 
-    /** 修改状态 */
-    public void changeStatus(Integer status) {
-        if (status != null
-                && !CommonStatusEnum.isEnable(status)
-                && !CommonStatusEnum.isDisable(status)) {
-            throw new IllegalArgumentException(
-                    "状态值不合法，仅支持: " + Arrays.toString(CommonStatusEnum.ARRAYS));
-        }
-        this.status = status != null ? status : CommonStatusEnum.ENABLE.getStatus();
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
     /** 设置负责人 */
     public void setLeader(Long leaderUserId) {
         this.leaderUserId = leaderUserId;
@@ -113,11 +98,6 @@ public class Dept extends AggregateRoot {
     /** 是否为根部门 */
     public boolean isRoot() {
         return this.parentId == null || this.parentId == 0L;
-    }
-
-    /** 是否启用 */
-    public boolean isEnabled() {
-        return !isDeleted() && CommonStatusEnum.isEnable(this.status);
     }
 
     // ===== 从数据库恢复时使用的设置方法 =====

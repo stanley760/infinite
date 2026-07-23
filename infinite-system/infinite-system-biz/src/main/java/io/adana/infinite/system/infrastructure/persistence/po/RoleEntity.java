@@ -3,12 +3,12 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
-import io.adana.infinite.framework.web.domain.BaseEntity;
-import java.util.Set;
+import io.adana.infinite.framework.web.domain.po.TenantBaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
+import java.util.Set;
 /**
  * 角色实体
  *
@@ -18,7 +18,7 @@ import lombok.experimental.Accessors;
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @Table(value = "t_role", schema = "infinite")
-public class RoleEntity extends BaseEntity<RoleEntity> {
+public class RoleEntity extends TenantBaseEntity<RoleEntity> {
 
     @Column("name")
     private String name;

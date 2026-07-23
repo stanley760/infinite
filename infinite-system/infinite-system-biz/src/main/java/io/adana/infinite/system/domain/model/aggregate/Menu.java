@@ -1,11 +1,9 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
-import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import lombok.Getter;
 
@@ -36,7 +34,6 @@ public class Menu extends AggregateRoot {
     private String componentName;
 
     // ===== 显示属性 =====
-    private Integer status;
     private Boolean visible;
     private Boolean keepAlive;
     private Boolean alwaysShow;
@@ -53,8 +50,7 @@ public class Menu extends AggregateRoot {
         this.parentId = parentId != null ? parentId : 0L;
         this.type = type;
         this.sort = 0;
-        // 默认启用
-        this.status = CommonStatusEnum.ENABLE.getStatus();
+        // 默认启用（由基类 AggregateRoot 初始化 status）
         this.visible = true;
         this.keepAlive = true;
         this.alwaysShow = true;
@@ -118,18 +114,6 @@ public class Menu extends AggregateRoot {
         if (componentName != null) {
             this.componentName = componentName;
         }
-        this.setUpdateTime(LocalDateTime.now());
-    }
-
-    /** 修改状态 */
-    public void changeStatus(Integer status) {
-        if (status != null
-                && !CommonStatusEnum.isEnable(status)
-                && !CommonStatusEnum.isDisable(status)) {
-            throw new IllegalArgumentException(
-                    "状态值不合法，仅支持: " + Arrays.toString(CommonStatusEnum.ARRAYS));
-        }
-        this.status = status != null ? status : CommonStatusEnum.ENABLE.getStatus();
         this.setUpdateTime(LocalDateTime.now());
     }
 

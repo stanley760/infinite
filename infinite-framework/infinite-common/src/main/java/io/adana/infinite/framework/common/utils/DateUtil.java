@@ -190,4 +190,9 @@ public class DateUtil {
 
         return (int) ((ts.getTime()) / 1000);
     }
+
+    public static boolean isExpired(LocalDateTime time) {
+        LocalDateTime now = LocalDateTime.now();
+        return now.isAfter(time);
+    }
 }
