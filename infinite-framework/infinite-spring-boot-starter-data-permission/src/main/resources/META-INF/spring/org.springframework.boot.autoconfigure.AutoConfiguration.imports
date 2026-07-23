@@ -1,0 +1,3 @@
+io.adana.infinite.framework.data.permission.config.DataPermissionAutoConfiguration
+io.adana.infinite.framework.data.permission.config.DeptDataPermissionAutoConfiguration
+io.adana.infinite.framework.data.permission.config.TenantDataPermissionAutoConfiguration
