@@ -24,11 +24,12 @@ import org.springframework.context.event.EventListener;
  * 数据权限的自动配置类
  *
  * <p>核心配置：
+ *
  * <ol>
- *   <li>注册 {@link DataPermissionRuleFactory}，管理所有数据权限规则</li>
- *   <li>注册 {@link DataPermissionDialect}，通过 MyBatis-Flex 的 prepareAuth 机制注入权限条件</li>
- *   <li>注册 {@link DataPermissionAnnotationAdvisor}，AOP 拦截 @DataPermission 注解</li>
- *   <li>注册 RPC 传播组件（Feign 拦截器 + Web Filter）</li>
+ *   <li>注册 {@link DataPermissionRuleFactory}，管理所有数据权限规则
+ *   <li>注册 {@link DataPermissionDialect}，通过 MyBatis-Flex 的 prepareAuth 机制注入权限条件
+ *   <li>注册 {@link DataPermissionAnnotationAdvisor}，AOP 拦截 @DataPermission 注解
+ *   <li>注册 RPC 传播组件（Feign 拦截器 + Web Filter）
  * </ol>
  *
  * @author stanley
@@ -68,20 +69,26 @@ public class DataPermissionAutoConfiguration {
 
     @Bean
     @ConditionalOnClass(name = "feign.RequestInterceptor")
-    @ConditionalOnProperty(prefix = "infinite.data-permission.rpc", name = "enable", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            prefix = "infinite.data-permission.rpc",
+            name = "enable",
+            havingValue = "true",
+            matchIfMissing = true)
     public DataPermissionRequestInterceptor dataPermissionRequestInterceptor() {
         return new DataPermissionRequestInterceptor();
     }
 
     @Bean
-    @ConditionalOnProperty(prefix = "infinite.data-permission.rpc", name = "enable", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            prefix = "infinite.data-permission.rpc",
+            name = "enable",
+            havingValue = "true",
+            matchIfMissing = true)
     public DataPermissionRpcWebFilter dataPermissionRpcWebFilter() {
         return new DataPermissionRpcWebFilter();
     }
 
-    /**
-     * 方言注册器，在应用启动后自动注册 DataPermissionDialect
-     */
+    /** 方言注册器，在应用启动后自动注册 DataPermissionDialect */
     @Slf4j
     public static class DataPermissionDialectRegister {
 

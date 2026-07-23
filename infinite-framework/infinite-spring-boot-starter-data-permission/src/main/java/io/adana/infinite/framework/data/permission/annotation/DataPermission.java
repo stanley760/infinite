@@ -24,13 +24,9 @@ public @interface DataPermission {
      */
     boolean enable() default true;
 
-    /**
-     * 生效的数据权限规则数组，优先级高于 {@link #excludeRules()}
-     */
+    /** 生效的数据权限规则数组，优先级高于 {@link #excludeRules()} */
     Class<? extends DataPermissionRule>[] includeRules() default {};
 
-    /**
-     * 排除的数据权限规则数组，优先级最低
-     */
+    /** 排除的数据权限规则数组，优先级最低 */
     Class<? extends DataPermissionRule>[] excludeRules() default {};
 }

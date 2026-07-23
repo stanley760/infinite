@@ -48,8 +48,7 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
 
     @Override
     public List<Long> findRoleIdsByUserId(Long userId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("user_id = ?", userId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("user_id = ?", userId);
         List<UserRoleEntity> entities = userRoleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(UserRoleEntity::getRoleId).collect(Collectors.toList());
     }
@@ -62,8 +61,7 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
 
     @Override
     public List<Long> findUserIdsByRoleId(Long roleId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("role_id = ?", roleId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
         List<UserRoleEntity> entities = userRoleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(UserRoleEntity::getUserId).collect(Collectors.toList());
     }

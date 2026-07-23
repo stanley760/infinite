@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Bean;
  * <p>需要在业务模块中提供 {@link DeptDataPermissionRuleCustomizer} Bean，配置需要数据权限的表-字段映射。
  *
  * <p>使用示例：
+ *
  * <pre>{@code
  * @Bean
  * public DeptDataPermissionRuleCustomizer deptCustomizer() {

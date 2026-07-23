@@ -1,6 +1,5 @@
 package io.adana.infinite.system.application.query;
 
-import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.dto.query.DeptListQuery;

@@ -42,16 +42,14 @@ public class MenuRepositoryImpl implements MenuRepository {
 
     @Override
     public Optional<Menu> findById(MenuId menuId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", menuId.getValue());
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", menuId.getValue());
         MenuEntity entity = menuMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toMenu);
     }
 
     @Override
     public List<Menu> findByIds(List<Long> menuIds) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", menuIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", menuIds);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
@@ -59,25 +57,21 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public List<Menu> findByStatus(Integer status) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("status = ?", status)
-                        .orderBy("sort", true);
+                QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
 
     @Override
     public List<Menu> findByParentId(Long parentId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("parent_id = ?", parentId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("parent_id = ?", parentId);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
 
     @Override
     public List<Menu> findAll() {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().orderBy("sort", true);
+        QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }

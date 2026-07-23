@@ -1,11 +1,13 @@
 package io.adana.infinite.framework.common.system.permission.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.util.HashSet;
 import java.util.Set;
+import lombok.Data;
 
+/**
+ * @author stanley
+ */
 @Schema(description = "RPC 服务 - 部门的数据权限 Response DTO")
 @Data
 public class DeptDataPermissionRespDTO {
@@ -33,5 +35,4 @@ public class DeptDataPermissionRespDTO {
         this.self = false;
         this.deptIds = new HashSet<>();
     }
-
 }

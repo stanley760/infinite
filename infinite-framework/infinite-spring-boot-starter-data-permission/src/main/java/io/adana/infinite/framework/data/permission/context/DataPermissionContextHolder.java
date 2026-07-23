@@ -19,7 +19,8 @@ public class DataPermissionContextHolder {
             TransmittableThreadLocal.withInitial(LinkedList::new);
 
     /** 禁用标记，用于 RPC 传播场景 */
-    private static final ThreadLocal<Boolean> DISABLE_FLAGS = TransmittableThreadLocal.withInitial(() -> false);
+    private static final ThreadLocal<Boolean> DISABLE_FLAGS =
+            TransmittableThreadLocal.withInitial(() -> false);
 
     /**
      * 获得当前的 DataPermission 注解
@@ -62,9 +63,7 @@ public class DataPermissionContextHolder {
         return DATA_PERMISSIONS.get();
     }
 
-    /**
-     * 清空上下文
-     */
+    /** 清空上下文 */
     public static void clear() {
         DATA_PERMISSIONS.remove();
         DISABLE_FLAGS.remove();

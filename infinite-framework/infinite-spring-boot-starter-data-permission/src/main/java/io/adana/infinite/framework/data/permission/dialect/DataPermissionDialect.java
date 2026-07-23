@@ -18,20 +18,22 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 数据权限方言
  *
- * <p>基于 MyBatis-Flex 的 {@code IDialect.prepareAuth()} 机制，在 SQL 生成阶段直接追加数据权限条件，
- * 完全绕过 JSqlParser 解析开销。
+ * <p>基于 MyBatis-Flex 的 {@code IDialect.prepareAuth()} 机制，在 SQL 生成阶段直接追加数据权限条件， 完全绕过 JSqlParser
+ * 解析开销。
  *
  * <p>核心原理：重写 {@code prepareAuth} 三个重载方法，覆盖所有操作场景：
+ *
  * <ol>
- *   <li>{@link #prepareAuth(QueryWrapper, OperateType)} — QueryWrapper 模式</li>
- *   <li>{@link #prepareAuth(TableInfo, StringBuilder, OperateType)} — Entity 模式</li>
- *   <li>{@link #prepareAuth(String, String, StringBuilder, OperateType)} — Row 模式</li>
+ *   <li>{@link #prepareAuth(QueryWrapper, OperateType)} — QueryWrapper 模式
+ *   <li>{@link #prepareAuth(TableInfo, StringBuilder, OperateType)} — Entity 模式
+ *   <li>{@link #prepareAuth(String, String, StringBuilder, OperateType)} — Row 模式
  * </ol>
  *
  * <p>与 yudao 方案对比：
+ *
  * <ul>
- *   <li>yudao: SQL 执行 → JSqlParser 解析 AST → 修改 → 重建 SQL → 执行（两次 SQL 处理）</li>
- *   <li>本方案: SQL 生成阶段直接追加条件 → 执行（零额外解析）</li>
+ *   <li>yudao: SQL 执行 → JSqlParser 解析 AST → 修改 → 重建 SQL → 执行（两次 SQL 处理）
+ *   <li>本方案: SQL 生成阶段直接追加条件 → 执行（零额外解析）
  * </ul>
  *
  * @author stanley

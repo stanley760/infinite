@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Bean;
  *
  * <p>默认启用，可通过 {@code infinite.data-permission.tenant.enable=false} 禁用。
  *
- * <p>租户 ID 的获取通过 MyBatis-Flex 内置的 {@link com.mybatisflex.core.tenant.TenantManager} 和
- * {@link com.mybatisflex.core.tenant.TenantFactory} 机制。
+ * <p>租户 ID 的获取通过 MyBatis-Flex 内置的 {@link com.mybatisflex.core.tenant.TenantManager} 和 {@link
+ * com.mybatisflex.core.tenant.TenantFactory} 机制。
  *
  * @author stanley
  */
@@ -21,8 +21,7 @@ import org.springframework.context.annotation.Bean;
 @ConditionalOnProperty(
         prefix = "infinite.data-permission.tenant",
         name = "enable",
-        havingValue = "true"
-)
+        havingValue = "true")
 public class TenantDataPermissionAutoConfiguration {
 
     @Bean

@@ -7,7 +7,11 @@ import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 
-/** 部门 Mapper 接口 */
+/**
+ * 部门 Mapper 接口
+ *
+ * @author stanley
+ */
 @Mapper
 public interface DeptMapper extends BaseMapper<DeptEntity> {
 

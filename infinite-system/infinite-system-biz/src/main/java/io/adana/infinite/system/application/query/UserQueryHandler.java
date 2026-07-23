@@ -1,7 +1,6 @@
 package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;

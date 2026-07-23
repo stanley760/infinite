@@ -44,40 +44,34 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public Optional<Role> findById(RoleId roleId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", roleId.getValue());
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", roleId.getValue());
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toRole);
     }
 
     @Override
     public Optional<Role> findByCode(String code) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("code = ?", code);
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toRole);
     }
 
     @Override
     public boolean existsByCode(String code) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("code = ?", code);
         return roleMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
     @Override
     public boolean existsByCodeAndIdNot(String code, Long excludeRoleId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("code = ?", code)
-                        .and("id != ?", excludeRoleId);
+                QueryWrapper.create().where("code = ?", code).and("id != ?", excludeRoleId);
         return roleMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
     @Override
     public List<Role> findByIds(List<Long> roleIds) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", roleIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
     }
@@ -85,17 +79,14 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public List<Role> findByStatus(Integer status) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("status = ?", status)
-                        .orderBy("sort", true);
+                QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
     }
 
     @Override
     public List<Role> findAll() {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().orderBy("sort", true);
+        QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
     }

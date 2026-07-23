@@ -1,8 +1,8 @@
 package io.adana.infinite.framework.data.permission.rule.tenant;
 
 import com.mybatisflex.core.dialect.OperateType;
-import com.mybatisflex.core.query.QueryCondition;
 import com.mybatisflex.core.query.QueryColumn;
+import com.mybatisflex.core.query.QueryCondition;
 import com.mybatisflex.core.tenant.TenantManager;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRule;
 import java.util.Arrays;
@@ -40,14 +40,15 @@ public class TenantDataPermissionRule implements DataPermissionRule {
     }
 
     @Override
-    public QueryCondition buildCondition(String tableName, String tableAlias, OperateType operateType) {
+    public QueryCondition buildCondition(
+            String tableName, String tableAlias, OperateType operateType) {
         // 忽略租户条件
         if (TenantManager.isIgnoreTenantCondition()) {
             return null;
         }
 
         // 获取租户 ID
-        Object[] tenantIds = TenantManager.getTenantIds();
+        Object[] tenantIds = TenantManager.getTenantIds(tableName);
         if (tenantIds == null || tenantIds.length == 0) {
             return null;
         }
@@ -58,9 +59,8 @@ public class TenantDataPermissionRule implements DataPermissionRule {
         }
 
         // 构建 tenant_id IN (xxx) 条件
-        String columnName = TENANT_COLUMN_NAME;
         QueryColumn column =
-                new QueryColumn(tableAlias != null ? tableAlias : tableName, columnName);
+                new QueryColumn(tableAlias != null ? tableAlias : tableName, TENANT_COLUMN_NAME);
 
         if (tenantIds.length == 1) {
             return column.eq(tenantIds[0]);
@@ -74,7 +74,7 @@ public class TenantDataPermissionRule implements DataPermissionRule {
             return null;
         }
 
-        Object[] tenantIds = TenantManager.getTenantIds();
+        Object[] tenantIds = TenantManager.getTenantIds(tableName);
         if (tenantIds == null || tenantIds.length == 0) {
             return null;
         }

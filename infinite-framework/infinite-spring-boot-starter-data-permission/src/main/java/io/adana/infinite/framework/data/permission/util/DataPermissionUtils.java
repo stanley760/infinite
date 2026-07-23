@@ -2,9 +2,8 @@ package io.adana.infinite.framework.data.permission.util;
 
 import io.adana.infinite.framework.data.permission.annotation.DataPermission;
 import io.adana.infinite.framework.data.permission.context.DataPermissionContextHolder;
-import lombok.SneakyThrows;
-
 import java.util.concurrent.Callable;
+import lombok.SneakyThrows;
 
 /**
  * 数据权限工具类
@@ -19,9 +18,10 @@ public class DataPermissionUtils {
     @SneakyThrows
     private static DataPermission getDisableDataPermission() {
         if (DATA_PERMISSION_DISABLE == null) {
-            DATA_PERMISSION_DISABLE = DataPermissionUtils.class
-                    .getDeclaredMethod("getDisableDataPermission")
-                    .getAnnotation(DataPermission.class);
+            DATA_PERMISSION_DISABLE =
+                    DataPermissionUtils.class
+                            .getDeclaredMethod("getDisableDataPermission")
+                            .getAnnotation(DataPermission.class);
         }
         return DATA_PERMISSION_DISABLE;
     }
@@ -56,17 +56,13 @@ public class DataPermissionUtils {
         }
     }
 
-    /**
-     * 添加忽略数据权限
-     */
+    /** 添加忽略数据权限 */
     public static void addDisableDataPermission() {
         DataPermission dataPermission = getDisableDataPermission();
         DataPermissionContextHolder.add(dataPermission);
     }
 
-    /**
-     * 移除数据权限
-     */
+    /** 移除数据权限 */
     public static void removeDataPermission() {
         DataPermissionContextHolder.remove();
     }

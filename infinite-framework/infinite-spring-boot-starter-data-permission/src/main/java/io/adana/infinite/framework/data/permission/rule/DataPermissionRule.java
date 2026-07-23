@@ -9,8 +9,7 @@ import java.util.Set;
  *
  * <p>通过实现此接口，自定义数据权限规则。例如部门级权限、租户隔离、地区规则等。
  *
- * <p>本接口使用 MyBatis-Flex 原生 {@link QueryCondition} ，
- * 在 SQL 生成阶段直接追加条件，零解析开销。
+ * <p>本接口使用 MyBatis-Flex 原生 {@link QueryCondition} ， 在 SQL 生成阶段直接追加条件，零解析开销。
  *
  * @author stanley
  */
@@ -40,9 +39,8 @@ public interface DataPermissionRule {
     /**
      * 根据表名，构建 Entity/Row 模式下的 WHERE 过滤 SQL 片段
      *
-     * <p>用于 {@code prepareAuth(TableInfo, StringBuilder, OperateType)} 和 {@code
-     * prepareAuth(String, String, StringBuilder, OperateType)} 场景。 直接返回 SQL 条件字符串，如
-     * {@code "dept_id IN (1,2,3)"}。
+     * <p>用于 {@code prepareAuth(TableInfo, StringBuilder, OperateType)} 和 {@code prepareAuth(String,
+     * String, StringBuilder, OperateType)} 场景。 直接返回 SQL 条件字符串，如 {@code "dept_id IN (1,2,3)"}。
      *
      * @param tableName 表名
      * @param operateType 操作类型

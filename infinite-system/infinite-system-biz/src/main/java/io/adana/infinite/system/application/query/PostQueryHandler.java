@@ -69,8 +69,7 @@ public class PostQueryHandler {
 
     /** 根据ID查询岗位 */
     public PostResponse findById(Long postId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", postId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", postId);
         PostEntity entity = postMapper.selectOneByQuery(queryWrapper);
         return entity != null ? postConverter.toResponse(entity) : null;
     }
@@ -80,8 +79,7 @@ public class PostQueryHandler {
         if (postIds == null || postIds.isEmpty()) {
             return List.of();
         }
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", postIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", postIds);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(postConverter::toResponse).collect(Collectors.toList());
     }

@@ -7,7 +7,11 @@ import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 
-/** 菜单 Mapper 接口 */
+/**
+ * 菜单 Mapper 接口
+ *
+ * @author stanley
+ */
 @Mapper
 public interface MenuMapper extends BaseMapper<MenuEntity> {
 

@@ -2,20 +2,20 @@ package io.adana.infinite.framework.data.permission.aop;
 
 import io.adana.infinite.framework.data.permission.annotation.DataPermission;
 import io.adana.infinite.framework.data.permission.context.DataPermissionContextHolder;
+import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.core.MethodClassKey;
 import org.springframework.core.annotation.AnnotationUtils;
 
-import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * {@link DataPermission} 注解的拦截器
  *
  * <p>1. 在执行方法前，将 @DataPermission 注解入栈
+ *
  * <p>2. 在执行方法后，将 @DataPermission 注解出栈
  *
  * @author stanley
@@ -28,7 +28,8 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
     static final DataPermission DATA_PERMISSION_NULL =
             DataPermissionAnnotationInterceptor.class.getAnnotation(DataPermission.class);
 
-    private final Map<MethodClassKey, DataPermission> dataPermissionCache = new ConcurrentHashMap<>();
+    private final Map<MethodClassKey, DataPermission> dataPermissionCache =
+            new ConcurrentHashMap<>();
 
     @Override
     public Object invoke(MethodInvocation methodInvocation) throws Throwable {
@@ -52,7 +53,8 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
         // 1. 从缓存中获取
         Method method = methodInvocation.getMethod();
         Object targetObject = methodInvocation.getThis();
-        Class<?> clazz = targetObject != null ? targetObject.getClass() : method.getDeclaringClass();
+        Class<?> clazz =
+                targetObject != null ? targetObject.getClass() : method.getDeclaringClass();
         MethodClassKey methodClassKey = new MethodClassKey(method, clazz);
         DataPermission dataPermission = dataPermissionCache.get(methodClassKey);
         if (dataPermission != null) {
@@ -66,7 +68,8 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
             dataPermission = AnnotationUtils.findAnnotation(clazz, DataPermission.class);
         }
         // 2.3 添加到缓存中
-        dataPermissionCache.put(methodClassKey, dataPermission != null ? dataPermission : DATA_PERMISSION_NULL);
+        dataPermissionCache.put(
+                methodClassKey, dataPermission != null ? dataPermission : DATA_PERMISSION_NULL);
         return dataPermission;
     }
 }

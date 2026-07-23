@@ -11,16 +11,15 @@ import io.adana.infinite.framework.common.system.permission.dto.DeptDataPermissi
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRule;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
-import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 基于部门的 {@link DataPermissionRule} 数据权限规则实现
@@ -28,15 +27,16 @@ import java.util.stream.Collectors;
  * <p>注意，使用 DeptDataPermissionRule 时，需要保证表中有 dept_id 部门编号的字段，可自定义。
  *
  * <p>实际业务场景下，会存在一个经典的问题：当用户修改部门时，冗余的 dept_id 是否需要修改？
+ *
  * <ol>
- *   <li>一般情况下，dept_id 不进行修改，则会导致用户看不到之前的数据。</li>
+ *   <li>一般情况下，dept_id 不进行修改，则会导致用户看不到之前的数据。
  *   <li>部分情况下，希望该用户还是能看到之前的数据，则有两种方式解决：
- *     <ol type="a">
- *       <li>编写洗数据的脚本，将 dept_id 修改成新部门的编号；最终过滤条件是 WHERE dept_id = ?</li>
- *       <li>洗数据涉及数据量较大，可采用 user_id 进行过滤；最终过滤条件是 WHERE user_id IN (?, ?, ? ...)</li>
- *       <li>想要保证原 dept_id 和 user_id 都可以看的到，使用 OR 条件；最终过滤条件是 WHERE dept_id = ? OR user_id IN (?, ?, ? ...)</li>
- *     </ol>
- *   </li>
+ *       <ol type="a">
+ *         <li>编写洗数据的脚本，将 dept_id 修改成新部门的编号；最终过滤条件是 WHERE dept_id = ?
+ *         <li>洗数据涉及数据量较大，可采用 user_id 进行过滤；最终过滤条件是 WHERE user_id IN (?, ?, ? ...)
+ *         <li>想要保证原 dept_id 和 user_id 都可以看的到，使用 OR 条件；最终过滤条件是 WHERE dept_id = ? OR user_id IN (?,
+ *             ?, ? ...)
+ *       </ol>
  * </ol>
  *
  * @author stanley
@@ -80,7 +80,8 @@ public class DeptDataPermissionRule implements DataPermissionRule {
     }
 
     @Override
-    public QueryCondition buildCondition(String tableName, String tableAlias, OperateType operateType) {
+    public QueryCondition buildCondition(
+            String tableName, String tableAlias, OperateType operateType) {
         // 只有有登录用户的情况下，才进行数据权限的处理
         LoginUser loginUser = SecurityFrameworkUtil.getLoginUser();
         if (loginUser == null) {
@@ -100,9 +101,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
             deptDataPermission =
                     permissionApi.getDeptDataPermission(loginUser.getId()).getCheckedData();
             if (deptDataPermission == null) {
-                log.error(
-                        "[buildCondition][LoginUser({}) 获取数据权限为 null]",
-                        loginUser.getId());
+                log.error("[buildCondition][LoginUser({}) 获取数据权限为 null]", loginUser.getId());
                 throw new NullPointerException(
                         String.format(
                                 "LoginUser(%d) Table(%s) 未返回数据权限", loginUser.getId(), tableName));
@@ -185,8 +184,7 @@ public class DeptDataPermissionRule implements DataPermissionRule {
 
         String deptSql = buildDeptSqlCondition(tableName, deptDataPermission.getDeptIds());
         String userSql =
-                buildUserSqlCondition(
-                        tableName, deptDataPermission.getSelf(), loginUser.getId());
+                buildUserSqlCondition(tableName, deptDataPermission.getSelf(), loginUser.getId());
 
         if (deptSql == null && userSql == null) {
             return "1 = 0";

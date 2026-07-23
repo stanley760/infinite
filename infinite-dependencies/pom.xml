@@ -470,6 +470,14 @@
                 <version>${jspecify.version}</version>
             </dependency>
 
+            <!-- Security: exclude EOL log4j 1.x — use log4j-over-slf4j bridge instead -->
+            <dependency>
+                <groupId>log4j</groupId>
+                <artifactId>log4j</artifactId>
+                <version>99.0-does-not-exist</version>
+                <scope>provided</scope>
+            </dependency>
+
             <!-- Config Encryption -->
             <dependency>
                 <groupId>com.github.ulisesbocchio</groupId>

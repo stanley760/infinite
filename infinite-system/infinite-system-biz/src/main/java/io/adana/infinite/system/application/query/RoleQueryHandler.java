@@ -69,8 +69,7 @@ public class RoleQueryHandler {
 
     /** 根据ID查询角色 */
     public RoleResponse findById(Long roleId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", roleId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", roleId);
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return entity != null ? roleConverter.toResponse(entity) : null;
     }
@@ -80,8 +79,7 @@ public class RoleQueryHandler {
         if (roleIds == null || roleIds.isEmpty()) {
             return List.of();
         }
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", roleIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(roleConverter::toResponse).collect(Collectors.toList());
     }

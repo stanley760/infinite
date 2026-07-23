@@ -2,13 +2,12 @@ package io.adana.infinite.framework.data.permission.rule;
 
 import io.adana.infinite.framework.data.permission.annotation.DataPermission;
 import io.adana.infinite.framework.data.permission.context.DataPermissionContextHolder;
-import lombok.RequiredArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.ArrayUtils;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ArrayUtils;
 
 /**
  * 默认的 {@link DataPermissionRuleFactory} 实现类
@@ -20,9 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory {
 
-    /**
-     * 数据权限规则数组
-     */
+    /** 数据权限规则数组 */
     private final List<DataPermissionRule> rules;
 
     @Override
@@ -55,12 +52,22 @@ public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory 
 
         // 2.1 已配置，只选择部分规则
         if (ArrayUtils.isNotEmpty(dataPermission.includeRules())) {
-            return rules.stream().filter(rule -> ArrayUtils.contains(dataPermission.includeRules(), rule.getClass())).collect(Collectors.toList());
+            return rules.stream()
+                    .filter(
+                            rule ->
+                                    ArrayUtils.contains(
+                                            dataPermission.includeRules(), rule.getClass()))
+                    .collect(Collectors.toList());
         }
 
         // 2.2 已配置，只排除部分规则
         if (ArrayUtils.isNotEmpty(dataPermission.excludeRules())) {
-            return rules.stream().filter(rule -> !ArrayUtils.contains(dataPermission.excludeRules(), rule.getClass())).collect(Collectors.toList());
+            return rules.stream()
+                    .filter(
+                            rule ->
+                                    !ArrayUtils.contains(
+                                            dataPermission.excludeRules(), rule.getClass()))
+                    .collect(Collectors.toList());
         }
 
         // 2.3 已配置，全部规则

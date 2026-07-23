@@ -42,16 +42,14 @@ public class DeptRepositoryImpl implements DeptRepository {
 
     @Override
     public Optional<Dept> findById(DeptId deptId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", deptId.getValue());
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", deptId.getValue());
         DeptEntity entity = deptMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toDept);
     }
 
     @Override
     public List<Dept> findByIds(List<Long> deptIds) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", deptIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", deptIds);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
@@ -59,17 +57,14 @@ public class DeptRepositoryImpl implements DeptRepository {
     @Override
     public List<Dept> findByStatus(Integer status) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("status = ?", status)
-                        .orderBy("sort", true);
+                QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
 
     @Override
     public List<Dept> findByParentId(Long parentId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("parent_id = ?", parentId);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("parent_id = ?", parentId);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
@@ -92,8 +87,7 @@ public class DeptRepositoryImpl implements DeptRepository {
 
     @Override
     public List<Dept> findAll() {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().orderBy("sort", true);
+        QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }

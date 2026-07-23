@@ -54,33 +54,28 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public Optional<User> findById(UserId userId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", userId.getValue());
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", userId.getValue());
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::enrichWithRoles);
     }
 
     @Override
     public Optional<User> findByUsername(String username) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("username = ?", username);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("username = ?", username);
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::enrichWithRoles);
     }
 
     @Override
     public boolean existsByUsername(String username) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("username = ?", username);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("username = ?", username);
         return userMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
     @Override
     public boolean existsByUsernameAndIdNot(String username, Long excludeUserId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("username = ?", username)
-                        .and("id != ?", excludeUserId);
+                QueryWrapper.create().where("username = ?", username).and("id != ?", excludeUserId);
         return userMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
@@ -93,8 +88,7 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public List<User> findByIds(List<Long> userIds) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", userIds);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", userIds);
         List<UserEntity> entities = userMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::enrichWithRoles).collect(Collectors.toList());
     }

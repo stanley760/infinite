@@ -40,8 +40,10 @@ public class Role extends AggregateRoot {
         this.name = name;
         this.sort = 0;
         this.dataScope = DataScopeEnum.SELF;
-        this.status = CommonStatusEnum.ENABLE.getStatus(); // 默认启用
-        this.type = 2; // 2-自定义
+        // 默认启用
+        this.status = CommonStatusEnum.ENABLE.getStatus();
+        // 2-自定义
+        this.type = 2;
     }
 
     // ===== 工厂方法 =====
