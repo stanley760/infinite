@@ -55,7 +55,7 @@
         <jspecify.version>1.0.0</jspecify.version>
 
         <!-- monitor -->
-        <opentelemetry.version>1.32.0</opentelemetry.version>
+        <opentelemetry.version>1.62.0</opentelemetry.version>
         <!-- Test unit -->
         <podam.version>8.0.1.RELEASE</podam.version>
         <jedis-mock.version>1.0.13</jedis-mock.version>
