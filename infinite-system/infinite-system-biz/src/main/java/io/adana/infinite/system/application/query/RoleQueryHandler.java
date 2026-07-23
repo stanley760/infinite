@@ -2,6 +2,7 @@ package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.dto.query.RolePageQuery;
 import io.adana.infinite.system.dto.response.RolePageResponse;
@@ -36,7 +37,7 @@ public class RoleQueryHandler {
 
     /** 分页查询角色 */
     public RolePageResponse findPage(RolePageQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (query.getName() != null && !query.getName().isEmpty()) {
             queryWrapper.and("name LIKE {0}", "%" + query.getName() + "%");
@@ -69,7 +70,7 @@ public class RoleQueryHandler {
     /** 根据ID查询角色 */
     public RoleResponse findById(Long roleId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", roleId).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", roleId);
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return entity != null ? roleConverter.toResponse(entity) : null;
     }
@@ -80,14 +81,14 @@ public class RoleQueryHandler {
             return List.of();
         }
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", roleIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(roleConverter::toResponse).collect(Collectors.toList());
     }
 
     /** 获取启用角色的精简列表（用于下拉选择） */
     public List<RoleSimpleResponse> findSimpleList() {
-        return roleRepository.findByStatus(1).stream()
+        return roleRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .sorted(Comparator.comparing(role -> role.getSort() != null ? role.getSort() : 0))
                 .map(this::toSimpleResponse)
                 .collect(Collectors.toList());

@@ -45,6 +45,7 @@ public class MenuEntity extends BaseEntity<MenuEntity> {
     @Column("component_name")
     private String componentName;
 
+    /** 状态：{@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum} */
     @Column("status")
     private Integer status;
 

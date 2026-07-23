@@ -52,7 +52,7 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
     @Override
     public Set<Long> findMenuIdsByRoleId(Long roleId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("role_id = ?", roleId).and("del_flag = 0");
+                QueryWrapper.create().where("role_id = ?", roleId);
         List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
     }
@@ -63,7 +63,7 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
             return new HashSet<>();
         }
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("role_id IN (?)", roleIds).and("del_flag = 0");
+                QueryWrapper.create().where("role_id IN (?)", roleIds);
         List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
     }

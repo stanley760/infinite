@@ -1,0 +1,26 @@
+# ===== Kafka 增强配置 (infinite-spring-boot-starter-msg) =====
+kafka:
+  enabled: true
+  enhance:
+    enabled-isolation: true
+    annotation-enabled: true
+
+# ===== 安全配置 (infinite-spring-boot-starter-security) =====
+infinite:
+  security:
+    token-header: Authorization
+    token-parameter: token
+    mock-enable: true
+    mock-secret: test
+    permit-all-urls:
+      - /admin-api/system/auth/login
+      - /admin-api/system/auth/logout
+  web:
+    admin-api:
+      prefix: /admin-api
+      controller: "**.controller.admin.**"
+    app-api:
+      prefix: /app-api
+      controller: "**.controller.app.**"
+    admin-ui:
+      url: http://localhost:8080

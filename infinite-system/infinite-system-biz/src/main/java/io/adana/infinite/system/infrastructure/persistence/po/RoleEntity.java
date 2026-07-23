@@ -35,6 +35,7 @@ public class RoleEntity extends BaseEntity<RoleEntity> {
     @Column(value = "data_scope_dept_ids", typeHandler = JacksonTypeHandler.class)
     private Set<Long> dataScopeDeptIds;
 
+    /** 状态：{@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum} */
     @Column("status")
     private Integer status;
 

@@ -43,7 +43,7 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public Optional<Post> findById(PostId postId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", postId.getValue()).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", postId.getValue());
         PostEntity entity = postMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toPost);
     }
@@ -51,7 +51,7 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public Optional<Post> findByCode(String code) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code).and("del_flag = 0");
+                QueryWrapper.create().where("code = ?", code);
         PostEntity entity = postMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toPost);
     }
@@ -59,7 +59,7 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public boolean existsByCode(String code) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code).and("del_flag = 0");
+                QueryWrapper.create().where("code = ?", code);
         return postMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
@@ -68,15 +68,14 @@ public class PostRepositoryImpl implements PostRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("code = ?", code)
-                        .and("id != ?", excludePostId)
-                        .and("del_flag = 0");
+                        .and("id != ?", excludePostId);
         return postMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
     @Override
     public List<Post> findByIds(List<Long> postIds) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", postIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", postIds);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toPost).collect(Collectors.toList());
     }
@@ -86,7 +85,6 @@ public class PostRepositoryImpl implements PostRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("status = ?", status)
-                        .and("del_flag = 0")
                         .orderBy("sort", true);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toPost).collect(Collectors.toList());
@@ -95,7 +93,7 @@ public class PostRepositoryImpl implements PostRepository {
     @Override
     public List<Post> findAll() {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("del_flag = 0").orderBy("sort", true);
+                QueryWrapper.create().orderBy("sort", true);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toPost).collect(Collectors.toList());
     }
@@ -109,7 +107,7 @@ public class PostRepositoryImpl implements PostRepository {
 
     @Override
     public long count() {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
         return postMapper.selectCountByQuery(queryWrapper);
     }
 

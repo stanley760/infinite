@@ -16,7 +16,7 @@ import org.apache.ibatis.annotations.Mapper;
 public interface UserMapper extends BaseMapper<UserEntity> {
 
     default Page<UserEntity> findPage(UserPageQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (query.getUsername() != null && !query.getUsername().isEmpty()) {
             queryWrapper.and("username LIKE {0}", "%" + query.getUsername() + "%");

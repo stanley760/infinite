@@ -45,7 +45,7 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public Optional<Role> findById(RoleId roleId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", roleId.getValue()).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", roleId.getValue());
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toRole);
     }
@@ -53,7 +53,7 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public Optional<Role> findByCode(String code) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code).and("del_flag = 0");
+                QueryWrapper.create().where("code = ?", code);
         RoleEntity entity = roleMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toRole);
     }
@@ -61,7 +61,7 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public boolean existsByCode(String code) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("code = ?", code).and("del_flag = 0");
+                QueryWrapper.create().where("code = ?", code);
         return roleMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
@@ -70,15 +70,14 @@ public class RoleRepositoryImpl implements RoleRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("code = ?", code)
-                        .and("id != ?", excludeRoleId)
-                        .and("del_flag = 0");
+                        .and("id != ?", excludeRoleId);
         return roleMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
     @Override
     public List<Role> findByIds(List<Long> roleIds) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", roleIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
     }
@@ -88,7 +87,6 @@ public class RoleRepositoryImpl implements RoleRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("status = ?", status)
-                        .and("del_flag = 0")
                         .orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
@@ -97,7 +95,7 @@ public class RoleRepositoryImpl implements RoleRepository {
     @Override
     public List<Role> findAll() {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("del_flag = 0").orderBy("sort", true);
+                QueryWrapper.create().orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toRole).collect(Collectors.toList());
     }
@@ -111,7 +109,7 @@ public class RoleRepositoryImpl implements RoleRepository {
 
     @Override
     public long count() {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
         return roleMapper.selectCountByQuery(queryWrapper);
     }
 

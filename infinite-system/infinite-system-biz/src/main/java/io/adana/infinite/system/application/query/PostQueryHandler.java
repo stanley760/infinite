@@ -2,6 +2,7 @@ package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.repository.PostRepository;
 import io.adana.infinite.system.dto.query.PostPageQuery;
 import io.adana.infinite.system.dto.response.PostPageResponse;
@@ -36,7 +37,7 @@ public class PostQueryHandler {
 
     /** 分页查询岗位 */
     public PostPageResponse findPage(PostPageQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (query.getName() != null && !query.getName().isEmpty()) {
             queryWrapper.and("name LIKE {0}", "%" + query.getName() + "%");
@@ -69,7 +70,7 @@ public class PostQueryHandler {
     /** 根据ID查询岗位 */
     public PostResponse findById(Long postId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", postId).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", postId);
         PostEntity entity = postMapper.selectOneByQuery(queryWrapper);
         return entity != null ? postConverter.toResponse(entity) : null;
     }
@@ -80,14 +81,14 @@ public class PostQueryHandler {
             return List.of();
         }
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", postIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", postIds);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(postConverter::toResponse).collect(Collectors.toList());
     }
 
     /** 获取启用岗位的精简列表（用于下拉选择） */
     public List<PostSimpleResponse> findSimpleList() {
-        return postRepository.findByStatus(1).stream()
+        return postRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .sorted(Comparator.comparing(post -> post.getSort() != null ? post.getSort() : 0))
                 .map(this::toSimpleResponse)
                 .collect(Collectors.toList());

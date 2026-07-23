@@ -1,0 +1,21 @@
+# 生产环境配置
+spring:
+  config:
+    import:
+      - optional:classpath:${spring.application.name}.yml
+      - optional:nacos:${spring.application.name}.yml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=prod
+
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        namespace: prod
+        group: DEFAULT_GROUP
+      config:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        namespace: ${spring.cloud.nacos.discovery.namespace}
+logging:
+  level:
+    io.adana: WARN

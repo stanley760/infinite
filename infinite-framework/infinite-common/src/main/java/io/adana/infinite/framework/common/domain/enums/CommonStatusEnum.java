@@ -14,8 +14,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum CommonStatusEnum implements ArrayValues<Integer> {
-    ENABLE(0, "关闭"),
-    DISABLE(1, "开启");
+    DISABLE(0, "关闭"),
+    ENABLE(1, "开启");
 
     public static final Integer[] ARRAYS =
             Arrays.stream(values()).map(CommonStatusEnum::getStatus).toArray(Integer[]::new);

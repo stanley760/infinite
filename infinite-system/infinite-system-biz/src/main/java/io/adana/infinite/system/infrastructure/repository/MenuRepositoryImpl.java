@@ -43,7 +43,7 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public Optional<Menu> findById(MenuId menuId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", menuId.getValue()).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", menuId.getValue());
         MenuEntity entity = menuMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toMenu);
     }
@@ -51,7 +51,7 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public List<Menu> findByIds(List<Long> menuIds) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", menuIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", menuIds);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
@@ -61,7 +61,6 @@ public class MenuRepositoryImpl implements MenuRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("status = ?", status)
-                        .and("del_flag = 0")
                         .orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
@@ -70,7 +69,7 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public List<Menu> findByParentId(Long parentId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("parent_id = ?", parentId).and("del_flag = 0");
+                QueryWrapper.create().where("parent_id = ?", parentId);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
@@ -78,7 +77,7 @@ public class MenuRepositoryImpl implements MenuRepository {
     @Override
     public List<Menu> findAll() {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("del_flag = 0").orderBy("sort", true);
+                QueryWrapper.create().orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toMenu).collect(Collectors.toList());
     }
@@ -92,7 +91,7 @@ public class MenuRepositoryImpl implements MenuRepository {
 
     @Override
     public long count() {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
         return menuMapper.selectCountByQuery(queryWrapper);
     }
 

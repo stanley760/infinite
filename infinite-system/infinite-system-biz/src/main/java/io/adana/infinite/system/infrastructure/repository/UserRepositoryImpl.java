@@ -55,7 +55,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findById(UserId userId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", userId.getValue()).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", userId.getValue());
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::enrichWithRoles);
     }
@@ -63,7 +63,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public Optional<User> findByUsername(String username) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("username = ?", username).and("del_flag = 0");
+                QueryWrapper.create().where("username = ?", username);
         UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::enrichWithRoles);
     }
@@ -71,7 +71,7 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public boolean existsByUsername(String username) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("username = ?", username).and("del_flag = 0");
+                QueryWrapper.create().where("username = ?", username);
         return userMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
@@ -80,8 +80,7 @@ public class UserRepositoryImpl implements UserRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("username = ?", username)
-                        .and("id != ?", excludeUserId)
-                        .and("del_flag = 0");
+                        .and("id != ?", excludeUserId);
         return userMapper.selectCountByQuery(queryWrapper) > 0;
     }
 
@@ -95,14 +94,14 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public List<User> findByIds(List<Long> userIds) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", userIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", userIds);
         List<UserEntity> entities = userMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::enrichWithRoles).collect(Collectors.toList());
     }
 
     @Override
     public long count() {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
         return userMapper.selectCountByQuery(queryWrapper);
     }
 

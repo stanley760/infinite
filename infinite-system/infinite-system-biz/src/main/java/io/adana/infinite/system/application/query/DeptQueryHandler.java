@@ -1,6 +1,7 @@
 package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.dto.query.DeptListQuery;
 import io.adana.infinite.system.dto.response.DeptResponse;
@@ -38,16 +39,14 @@ public class DeptQueryHandler {
 
     /** 获取启用部门的精简列表（用于下拉选择） */
     public List<DeptSimpleResponse> findSimpleList() {
-        return deptRepository.findByStatus(1).stream()
+        return deptRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .map(this::toSimpleResponse)
                 .collect(Collectors.toList());
     }
 
     /** 根据ID查询部门 */
     public DeptResponse findById(Long deptId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", deptId).and("del_flag = 0");
-        DeptEntity entity = deptMapper.selectOneByQuery(queryWrapper);
+        DeptEntity entity = deptMapper.selectOneById(deptId);
         return entity != null ? deptConverter.toResponse(entity) : null;
     }
 

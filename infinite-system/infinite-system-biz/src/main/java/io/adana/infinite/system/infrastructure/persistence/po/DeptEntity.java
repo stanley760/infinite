@@ -36,6 +36,7 @@ public class DeptEntity extends BaseEntity<DeptEntity> {
     @Column("email")
     private String email;
 
+    /** 状态：{@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum} */
     @Column("status")
     private Integer status;
 }

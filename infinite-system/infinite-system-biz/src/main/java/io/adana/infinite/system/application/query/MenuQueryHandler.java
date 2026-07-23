@@ -1,6 +1,7 @@
 package io.adana.infinite.system.application.query;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.repository.MenuRepository;
 import io.adana.infinite.system.dto.query.MenuListQuery;
 import io.adana.infinite.system.dto.response.MenuResponse;
@@ -40,7 +41,7 @@ public class MenuQueryHandler {
 
     /** 获取启用菜单的精简列表（用于角色分配菜单等场景） */
     public List<MenuSimpleResponse> findSimpleList() {
-        return menuRepository.findByStatus(1).stream()
+        return menuRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .sorted(Comparator.comparing(menu -> menu.getSort() != null ? menu.getSort() : 0))
                 .map(this::toSimpleResponse)
                 .collect(Collectors.toList());
@@ -48,9 +49,7 @@ public class MenuQueryHandler {
 
     /** 根据ID查询菜单 */
     public MenuResponse findById(Long menuId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", menuId).and("del_flag = 0");
-        MenuEntity entity = menuMapper.selectOneByQuery(queryWrapper);
+        MenuEntity entity = menuMapper.selectOneById(menuId);
         return entity != null ? menuConverter.toResponse(entity) : null;
     }
 

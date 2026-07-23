@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
 public interface MenuMapper extends BaseMapper<MenuEntity> {
 
     default List<MenuEntity> findList(MenuListQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (query.getName() != null && !query.getName().isEmpty()) {
             queryWrapper.and("name LIKE {0}", "%" + query.getName() + "%");

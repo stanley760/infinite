@@ -43,7 +43,7 @@ public class DeptRepositoryImpl implements DeptRepository {
     @Override
     public Optional<Dept> findById(DeptId deptId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", deptId.getValue()).and("del_flag = 0");
+                QueryWrapper.create().where("id = ?", deptId.getValue());
         DeptEntity entity = deptMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(this::toDept);
     }
@@ -51,7 +51,7 @@ public class DeptRepositoryImpl implements DeptRepository {
     @Override
     public List<Dept> findByIds(List<Long> deptIds) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id IN (?)", deptIds).and("del_flag = 0");
+                QueryWrapper.create().where("id IN (?)", deptIds);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
@@ -61,7 +61,6 @@ public class DeptRepositoryImpl implements DeptRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create()
                         .where("status = ?", status)
-                        .and("del_flag = 0")
                         .orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
@@ -70,7 +69,7 @@ public class DeptRepositoryImpl implements DeptRepository {
     @Override
     public List<Dept> findByParentId(Long parentId) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("parent_id = ?", parentId).and("del_flag = 0");
+                QueryWrapper.create().where("parent_id = ?", parentId);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
@@ -94,7 +93,7 @@ public class DeptRepositoryImpl implements DeptRepository {
     @Override
     public List<Dept> findAll() {
         QueryWrapper queryWrapper =
-                QueryWrapper.create().where("del_flag = 0").orderBy("sort", true);
+                QueryWrapper.create().orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
         return entities.stream().map(this::toDept).collect(Collectors.toList());
     }
@@ -108,7 +107,7 @@ public class DeptRepositoryImpl implements DeptRepository {
 
     @Override
     public long count() {
-        QueryWrapper queryWrapper = QueryWrapper.create().where("del_flag = 0");
+        QueryWrapper queryWrapper = QueryWrapper.create();
         return deptMapper.selectCountByQuery(queryWrapper);
     }
 

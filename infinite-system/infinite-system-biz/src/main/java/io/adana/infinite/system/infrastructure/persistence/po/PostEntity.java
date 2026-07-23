@@ -27,6 +27,7 @@ public class PostEntity extends BaseEntity<PostEntity> {
     @Column("sort")
     private Integer sort;
 
+    /** 状态：{@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum} */
     @Column("status")
     private Integer status;
 

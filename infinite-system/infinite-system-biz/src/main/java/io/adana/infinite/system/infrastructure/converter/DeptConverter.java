@@ -29,7 +29,9 @@ public interface DeptConverter {
      * <p>手动实现：需要 Dept.create() 静态工厂 + clearDomainEvents()
      */
     default Dept toDomain(DeptEntity entity) {
-        if (entity == null) return null;
+        if (entity == null) {
+            return null;
+        }
         Dept dept =
                 Dept.create(
                         new DeptId(entity.getId()),

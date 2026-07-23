@@ -49,9 +49,7 @@ public class UserQueryHandler {
 
     /** 根据ID查询用户 */
     public UserResponse findById(Long userId) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("id = ?", userId).and("del_flag = 0");
-        UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
+        UserEntity entity = userMapper.selectOneById(userId);
         return entity != null ? userConverter.toResponse(entity) : null;
     }
 }

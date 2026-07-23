@@ -1,7 +1,9 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
+import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import lombok.Getter;
 
 /**
@@ -32,7 +34,7 @@ public class Post extends AggregateRoot {
         this.code = code;
         this.name = name;
         this.sort = 0;
-        this.status = 1; // 1-启用
+        this.status = CommonStatusEnum.ENABLE.getStatus(); // 默认启用
     }
 
     // ===== 工厂方法 =====
@@ -66,6 +68,12 @@ public class Post extends AggregateRoot {
 
     /** 修改状态 */
     public void changeStatus(Integer newStatus) {
+        if (newStatus != null
+                && !CommonStatusEnum.isEnable(newStatus)
+                && !CommonStatusEnum.isDisable(newStatus)) {
+            throw new IllegalArgumentException(
+                    "状态值不合法，仅支持: " + Arrays.toString(CommonStatusEnum.ARRAYS));
+        }
         if (this.status.equals(newStatus)) {
             return;
         }
@@ -75,7 +83,7 @@ public class Post extends AggregateRoot {
 
     /** 是否启用 */
     public boolean isEnabled() {
-        return !isDeleted() && this.status == 1;
+        return !isDeleted() && CommonStatusEnum.isEnable(this.status);
     }
 
     // ===== 从数据库恢复时使用的设置方法 =====
