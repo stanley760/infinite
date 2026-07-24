@@ -11,5 +11,4 @@ import org.apache.ibatis.annotations.Mapper;
  * @date 2026-07-23 17:06
  */
 @Mapper
-public interface TenantMapper extends BaseMapper<TenantEntity> {
-}
+public interface TenantMapper extends BaseMapper<TenantEntity> {}

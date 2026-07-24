@@ -8,11 +8,10 @@ import io.adana.infinite.system.common.exception.TenantException;
 import io.adana.infinite.system.infrastructure.mapper.TenantMapper;
 import io.adana.infinite.system.infrastructure.persistence.po.TenantEntity;
 import jakarta.annotation.Resource;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * CQRS 查询端 — 租户查询
@@ -25,8 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TenantQueryHandler {
 
-    @Resource
-    private TenantMapper tenantMapper;
+    @Resource private TenantMapper tenantMapper;
 
     /**
      * 获得所有租户
@@ -38,7 +36,6 @@ public class TenantQueryHandler {
         return CollectionUtil.convertList(tenants, TenantEntity::getId);
     }
 
-
     /**
      * 校验租户是否合法
      *
@@ -47,17 +44,16 @@ public class TenantQueryHandler {
     public void validTenant(Long id) {
         TenantEntity tenant = getTenant(id);
 
-        Asserts.isFalse(tenant == null)
-                .throwException(TenantException.TENANT_NOT_EXISTS);
+        Asserts.isFalse(tenant == null).throwException(TenantException.TENANT_NOT_EXISTS);
 
-        Asserts.isFalse(tenant.getStatus().equals(CommonStatusEnum.DISABLE.getStatus()), tenant.getName())
+        Asserts.isFalse(
+                        tenant.getStatus().equals(CommonStatusEnum.DISABLE.getStatus()),
+                        tenant.getName())
                 .throwException(TenantException.TENANT_DISABLE);
 
         Asserts.isFalse(DateUtil.isExpired(tenant.getExpireTime()), tenant.getName())
                 .throwException(TenantException.TENANT_EXPIRE);
-
     }
-
 
     public TenantEntity getTenant(Long id) {
         return tenantMapper.selectOneById(id);

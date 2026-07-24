@@ -4,6 +4,8 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.core.activerecord.Model;
+
+import java.io.Serial;
 import java.time.LocalDateTime;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,7 +23,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 public class BaseEntity<T extends Model<T>> extends Model<T> {
 
-    private static final long serialVersionUID = 4933533988518907212L;
+    @Serial private static final long serialVersionUID = 4933533988518907212L;
 
     /** the dateTime which generated the creator operated the record. */
     @Column(value = "create_time", onInsertValue = "now()")

@@ -10,6 +10,7 @@ import io.adana.infinite.system.domain.service.PasswordEncryptionService;
 import io.adana.infinite.system.dto.enums.GenderEnum;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Set;
 import lombok.Getter;
 
@@ -24,7 +25,7 @@ import lombok.Getter;
 public class User extends AggregateRoot {
 
     // ===== 标识 =====
-    private final UserId userId;
+    private UserId userId;
 
     // ===== 基本属性 =====
     private final String username;
@@ -44,9 +45,8 @@ public class User extends AggregateRoot {
 
     // ===== 构造 =====
 
-    private User(UserId userId, String username, Password password, String nickname) {
+    private User(String username, Password password, String nickname) {
         super();
-        this.userId = userId;
         this.username = username;
         this.password = password;
         this.nickname = nickname;
@@ -59,7 +59,9 @@ public class User extends AggregateRoot {
     /**
      * 创建新用户
      *
-     * @param userId 用户ID
+     * <p>用户ID 由持久化层（MyBatis-Flex {@code @Id} 生成器）在 insert 时自动生成， insert 后通过 {@link
+     * #assignId(UserId)} 回填到聚合根。
+     *
      * @param username 用户名
      * @param password 密码值对象
      * @param nickname 昵称
@@ -68,16 +70,30 @@ public class User extends AggregateRoot {
      * @return 用户聚合根
      */
     public static User create(
-            UserId userId,
             String username,
             Password password,
             String nickname,
             Long creatorId,
             String creatorName) {
-        User user = new User(userId, username, password, nickname);
+        User user = new User(username, password, nickname);
         user.initCreator(creatorId, creatorName);
-        user.addDomainEvent(new UserCreatedEvent(userId.getValue(), username, LocalDateTime.now()));
         return user;
+    }
+
+    /**
+     * 回填用户ID
+     *
+     * <p>仅在持久化层 insert 成功后调用，将 MyBatis-Flex 自动生成的 ID 回填到聚合根，并发布 {@link
+     * UserCreatedEvent}。重复调用会抛出异常，防止误用。
+     *
+     * @param userId 用户ID
+     */
+    public void assignId(UserId userId) {
+        if (this.userId != null) {
+            throw new IllegalStateException("UserId already assigned");
+        }
+        this.userId = userId;
+        addDomainEvent(new UserCreatedEvent(userId.getValue(), username, LocalDateTime.now()));
     }
 
     // ===== 业务行为 =====
@@ -129,7 +145,7 @@ public class User extends AggregateRoot {
 
     /** 解锁用户 */
     public void unlock() {
-        Asserts.isFalse(!UserStatusEnum.LOCKED.getCode().equals(getStatus()))
+        Asserts.isFalse(!Objects.equals(UserStatusEnum.LOCKED.getCode(), getStatus()))
                 .throwException(UserDomainException.USER_OPERATE_STATUS_ERROR);
         changeStatus(UserStatusEnum.ENABLED.getCode());
     }
@@ -165,13 +181,27 @@ public class User extends AggregateRoot {
             Long deptId,
             Set<Long> postIds,
             Long updaterId) {
-        if (nickname != null) this.nickname = nickname;
-        if (sex != null) this.sex = sex;
-        if (email != null) this.email = email;
-        if (mobile != null) this.mobile = mobile;
-        if (remark != null) this.remark = remark;
-        if (deptId != null) this.deptId = deptId;
-        if (postIds != null) this.postIds = postIds;
+        if (nickname != null) {
+            this.nickname = nickname;
+        }
+        if (sex != null) {
+            this.sex = sex;
+        }
+        if (email != null) {
+            this.email = email;
+        }
+        if (mobile != null) {
+            this.mobile = mobile;
+        }
+        if (remark != null) {
+            this.remark = remark;
+        }
+        if (deptId != null) {
+            this.deptId = deptId;
+        }
+        if (postIds != null) {
+            this.postIds = postIds;
+        }
         this.setUpdaterId(updaterId);
         this.setUpdateTime(LocalDateTime.now());
     }
@@ -208,7 +238,7 @@ public class User extends AggregateRoot {
     /** 是否启用（UserStatusEnum 语义） */
     @Override
     public boolean isEnabled() {
-        return !isDeleted() && UserStatusEnum.ENABLED.getCode().equals(getStatus());
+        return !isDeleted() && Objects.equals(UserStatusEnum.ENABLED.getCode(), getStatus());
     }
 
     public User setStatus(Integer status) {

@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.filters;
 
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
-import io.adana.infinite.framework.common.tenant.context.TenantContextHolder;
+import io.adana.infinite.framework.web.context.TenantContextHolder;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

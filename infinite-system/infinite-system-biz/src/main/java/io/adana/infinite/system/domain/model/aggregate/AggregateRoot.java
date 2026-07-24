@@ -1,5 +1,6 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
+import com.alibaba.nacos.common.utils.StringUtils;
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.ObjectUtils;
 
 /**
  * 聚合根基类
@@ -75,8 +77,8 @@ public abstract class AggregateRoot {
      */
     public void delete(Long deletorId, String deletorName) {
         this.delFlag = 1;
-        this.updaterId = deletorId;
-        this.updaterName = deletorName;
+        this.updaterId = ObjectUtils.getIfNull(deletorId, 0L);
+        this.updaterName = StringUtils.defaultIfEmpty(deletorName, "system");
         this.updateTime = LocalDateTime.now();
     }
 

@@ -4,7 +4,6 @@ import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.system.domain.exception.UserDomainException;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.Password;
-import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +27,8 @@ public class UserDomainService {
     /**
      * 创建用户（包含业务规则验证 + 密码加密）
      *
-     * @param userId 用户ID
+     * <p>用户ID 由持久化层在 insert 时自动生成
+     *
      * @param username 用户名
      * @param plainPassword 明文密码
      * @param nickname 昵称
@@ -37,7 +37,6 @@ public class UserDomainService {
      * @return 用户聚合根
      */
     public User createUser(
-            UserId userId,
             String username,
             String plainPassword,
             String nickname,
@@ -50,8 +49,8 @@ public class UserDomainService {
         // 创建密码值对象
         Password password = new Password(plainPassword, passwordEncryptionService);
 
-        // 创建用户聚合根
-        return User.create(userId, username, password, nickname, creatorId, creatorName);
+        // 创建用户聚合根（ID 由持久化层自动生成）
+        return User.create(username, password, nickname, creatorId, creatorName);
     }
 
     /**

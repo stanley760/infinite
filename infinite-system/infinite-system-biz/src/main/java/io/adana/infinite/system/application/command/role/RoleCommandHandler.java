@@ -1,13 +1,10 @@
 package io.adana.infinite.system.application.command.role;
 
-import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
-import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
-import io.vavr.control.Try;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,7 +20,6 @@ import org.springframework.stereotype.Component;
 public class RoleCommandHandler {
 
     private final RoleRepository roleRepository;
-    private final DistributedIdApi distributedIdApi;
 
     public Long handleCreate(RoleCreateCommand command) {
         // 校验角色编码唯一性
@@ -31,10 +27,9 @@ public class RoleCommandHandler {
             throw new ServerException("角色编码已存在: " + command.getCode());
         }
 
-        Long roleId = generateId("system_role_id");
+        // 角色ID 由持久化层自动生成
         Role role =
                 Role.create(
-                        new RoleId(roleId),
                         command.getCode(),
                         command.getName(),
                         command.getOperatorId(),
@@ -48,8 +43,11 @@ public class RoleCommandHandler {
         role.setRemark(command.getRemark());
 
         roleRepository.save(role);
-        log.info("[handleCreate] roleId={}, code={}", roleId, command.getCode());
-        return roleId;
+        log.info(
+                "[handleCreate] roleId={}, code={}",
+                role.getRoleId().getValue(),
+                command.getCode());
+        return role.getRoleId().getValue();
     }
 
     public void handleUpdate(RoleUpdateCommand command) {
@@ -76,7 +74,7 @@ public class RoleCommandHandler {
     public void handleDelete(Long roleId) {
         Role role = roleRepository.findOrThrow(new RoleId(roleId));
         role.delete(0L, "system");
-        roleRepository.save(role);
+        roleRepository.delete(role);
     }
 
     public void handleBatchDelete(java.util.List<Long> roleIds) {
@@ -89,12 +87,5 @@ public class RoleCommandHandler {
                                 roleRepository.save(role);
                             });
         }
-    }
-
-    private Long generateId(String bizTag) {
-        return Try.of(() -> distributedIdApi.getNextId(bizTag))
-                .map(BaseResponse::getData)
-                .map(Long::valueOf)
-                .getOrElseThrow(e -> new ServerException("生成分布式ID服务发生异常错误", e));
     }
 }

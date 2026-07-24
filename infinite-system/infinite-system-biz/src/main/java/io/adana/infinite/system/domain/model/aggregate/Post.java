@@ -15,7 +15,7 @@ import lombok.Getter;
 public class Post extends AggregateRoot {
 
     // ===== 标识 =====
-    private final PostId postId;
+    private PostId postId;
     private final String code;
 
     // ===== 基本属性 =====
@@ -25,9 +25,8 @@ public class Post extends AggregateRoot {
 
     // ===== 构造 =====
 
-    private Post(PostId postId, String code, String name) {
+    private Post(String code, String name) {
         super();
-        this.postId = postId;
         this.code = code;
         this.name = name;
         this.sort = 0;
@@ -39,18 +38,33 @@ public class Post extends AggregateRoot {
     /**
      * 创建新岗位
      *
-     * @param postId 岗位ID
+     * <p>岗位ID 由持久化层（MyBatis-Flex {@code @Id} 生成器）在 insert 时自动生成， insert 后通过 {@link
+     * #assignId(PostId)} 回填到聚合根。
+     *
      * @param code 岗位编码
      * @param name 岗位名称
      * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 岗位聚合根
      */
-    public static Post create(
-            PostId postId, String code, String name, Long creatorId, String creatorName) {
-        Post post = new Post(postId, code, name);
+    public static Post create(String code, String name, Long creatorId, String creatorName) {
+        Post post = new Post(code, name);
         post.initCreator(creatorId, creatorName);
         return post;
+    }
+
+    /**
+     * 回填岗位ID
+     *
+     * <p>仅在持久化层 insert 成功后调用，将 MyBatis-Flex 自动生成的 ID 回填到聚合根。 重复调用会抛出异常。
+     *
+     * @param postId 岗位ID
+     */
+    public void assignId(PostId postId) {
+        if (this.postId != null) {
+            throw new IllegalStateException("PostId already assigned");
+        }
+        this.postId = postId;
     }
 
     // ===== 业务行为 =====

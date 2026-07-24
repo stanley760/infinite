@@ -1,13 +1,9 @@
 package io.adana.infinite.system.application.command.menu;
 
-import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.exception.ServerException;
-import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.domain.repository.MenuRepository;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
-import io.vavr.control.Try;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -23,17 +19,15 @@ import org.springframework.stereotype.Component;
 public class MenuCommandHandler {
 
     private final MenuRepository menuRepository;
-    private final DistributedIdApi distributedIdApi;
 
     public Long handleCreate(MenuCreateCommand command) {
-        Long menuId = generateId("system_menu_id");
         MenuTypeEnum type =
                 command.getType() != null
                         ? MenuTypeEnum.fromCode(command.getType())
                         : MenuTypeEnum.MENU;
+        // 菜单ID 由持久化层自动生成
         Menu menu =
                 Menu.create(
-                        new MenuId(menuId),
                         command.getName(),
                         command.getParentId(),
                         type,
@@ -46,8 +40,11 @@ public class MenuCommandHandler {
         menu.setComponent(command.getComponent());
         menu.setComponentName(command.getComponentName());
         menuRepository.save(menu);
-        log.info("[handleCreate] menuId={}, name={}", menuId, command.getName());
-        return menuId;
+        log.info(
+                "[handleCreate] menuId={}, name={}",
+                menu.getMenuId().getValue(),
+                command.getName());
+        return menu.getMenuId().getValue();
     }
 
     public void handleUpdate(MenuUpdateCommand command) {
@@ -81,12 +78,5 @@ public class MenuCommandHandler {
                                 menuRepository.save(menu);
                             });
         }
-    }
-
-    private Long generateId(String bizTag) {
-        return Try.of(() -> distributedIdApi.getNextId(bizTag))
-                .map(BaseResponse::getData)
-                .map(Long::valueOf)
-                .getOrElseThrow(e -> new ServerException("生成分布式ID服务发生异常错误", e));
     }
 }

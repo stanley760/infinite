@@ -1,6 +1,6 @@
 package io.adana.infinite.security.tenant;
 
-import io.adana.infinite.framework.common.exception.ResultCodeEnum;
+import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.web.config.tenant.TenantProperties;
 import io.adana.infinite.framework.web.context.TenantContextHolder;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
@@ -65,7 +65,7 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         tenantId,
                         request.getRequestURI(),
                         request.getMethod());
-                writeErrorResponse(response, ResultCodeEnum.FORBIDDEN.getCode(), "您无权访问该租户的数据");
+                writeErrorResponse(response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据");
                 return;
             }
         }
@@ -77,14 +77,14 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         "[TenantSecurityWebFilter][URL({}/{}) 未传递租户编号]",
                         request.getRequestURI(),
                         request.getMethod());
-                writeErrorResponse(response, ResultCodeEnum.BAD_REQUEST.getCode(), "请求的租户标识未传递");
+                writeErrorResponse(response, ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传递");
                 return;
             }
             try {
                 tenantFrameworkService.validTenant(tenantId);
             } catch (Throwable ex) {
                 log.error("[TenantSecurityWebFilter][租户({}) 校验失败]", tenantId, ex);
-                writeErrorResponse(response, ResultCodeEnum.FORBIDDEN.getCode(), ex.getMessage());
+                writeErrorResponse(response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), ex.getMessage());
                 return;
             }
         } else {

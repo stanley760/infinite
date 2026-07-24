@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.domain.repository.PostRepository;
@@ -32,7 +33,10 @@ public class PostRepositoryImpl implements PostRepository {
         PostEntity entity = postConverter.toEntity(post);
 
         if (entity.getId() == null) {
+            // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
             postMapper.insert(entity);
+            // 回填自动生成的 ID 到聚合根
+            post.assignId(new PostId(entity.getId()));
         } else {
             postMapper.update(entity);
         }
@@ -71,7 +75,10 @@ public class PostRepositoryImpl implements PostRepository {
     public List<Post> findByIds(List<Long> postIds) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", postIds);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toPost).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toPost)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -79,21 +86,26 @@ public class PostRepositoryImpl implements PostRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toPost).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toPost)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Post> findAll() {
         QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toPost).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toPost)
+                .collect(Collectors.toList());
     }
 
     @Override
     public void delete(Post post) {
-        post.delete(0L, "system");
         PostEntity entity = postConverter.toEntity(post);
-        postMapper.update(entity);
+        postMapper.delete(entity);
     }
 
     @Override

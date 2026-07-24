@@ -1,12 +1,9 @@
 package io.adana.infinite.system.application.command.post;
 
-import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
-import io.adana.infinite.framework.id.api.DistributedIdApi;
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.domain.repository.PostRepository;
-import io.vavr.control.Try;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,7 +19,6 @@ import org.springframework.stereotype.Component;
 public class PostCommandHandler {
 
     private final PostRepository postRepository;
-    private final DistributedIdApi distributedIdApi;
 
     public Long handleCreate(PostCreateCommand command) {
         // 校验岗位编码唯一性
@@ -30,10 +26,9 @@ public class PostCommandHandler {
             throw new ServerException("岗位编码已存在: " + command.getCode());
         }
 
-        Long postId = generateId("system_post_id");
+        // 岗位ID 由持久化层自动生成
         Post post =
                 Post.create(
-                        new PostId(postId),
                         command.getCode(),
                         command.getName(),
                         command.getOperatorId(),
@@ -45,8 +40,11 @@ public class PostCommandHandler {
         post.setRemark(command.getRemark());
 
         postRepository.save(post);
-        log.info("[handleCreate] postId={}, code={}", postId, command.getCode());
-        return postId;
+        log.info(
+                "[handleCreate] postId={}, code={}",
+                post.getPostId().getValue(),
+                command.getCode());
+        return post.getPostId().getValue();
     }
 
     public void handleUpdate(PostUpdateCommand command) {
@@ -70,7 +68,7 @@ public class PostCommandHandler {
     public void handleDelete(Long postId) {
         Post post = postRepository.findOrThrow(new PostId(postId));
         post.delete(0L, "system");
-        postRepository.save(post);
+        postRepository.delete(post);
     }
 
     public void handleBatchDelete(java.util.List<Long> postIds) {
@@ -83,12 +81,5 @@ public class PostCommandHandler {
                                 postRepository.save(post);
                             });
         }
-    }
-
-    private Long generateId(String bizTag) {
-        return Try.of(() -> distributedIdApi.getNextId(bizTag))
-                .map(BaseResponse::getData)
-                .map(Long::valueOf)
-                .getOrElseThrow(e -> new ServerException("生成分布式ID服务发生异常错误", e));
     }
 }

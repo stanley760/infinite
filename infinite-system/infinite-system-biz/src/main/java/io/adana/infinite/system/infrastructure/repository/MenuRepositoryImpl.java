@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.domain.repository.MenuRepository;
@@ -32,7 +33,10 @@ public class MenuRepositoryImpl implements MenuRepository {
         MenuEntity entity = menuConverter.toEntity(menu);
 
         if (entity.getId() == null) {
+            // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
             menuMapper.insert(entity);
+            // 回填自动生成的 ID 到聚合根
+            menu.assignId(new MenuId(entity.getId()));
         } else {
             menuMapper.update(entity);
         }
@@ -51,7 +55,10 @@ public class MenuRepositoryImpl implements MenuRepository {
     public List<Menu> findByIds(List<Long> menuIds) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", menuIds);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toMenu).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toMenu)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -59,26 +66,34 @@ public class MenuRepositoryImpl implements MenuRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toMenu).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toMenu)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Menu> findByParentId(Long parentId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("parent_id = ?", parentId);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toMenu).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toMenu)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Menu> findAll() {
         QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<MenuEntity> entities = menuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toMenu).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toMenu)
+                .collect(Collectors.toList());
     }
 
     @Override
     public void delete(Menu menu) {
-        menu.delete(0L, "system");
         MenuEntity entity = menuConverter.toEntity(menu);
         menuMapper.update(entity);
     }

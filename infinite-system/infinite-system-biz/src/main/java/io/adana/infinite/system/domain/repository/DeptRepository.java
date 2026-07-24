@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 public interface DeptRepository {
 
-    Dept save(Dept dept);
+    boolean save(Dept dept);
 
     Optional<Dept> findById(DeptId deptId);
 

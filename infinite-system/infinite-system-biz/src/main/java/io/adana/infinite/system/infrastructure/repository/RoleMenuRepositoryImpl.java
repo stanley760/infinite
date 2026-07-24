@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.repository.RoleMenuRepository;
 import io.adana.infinite.system.infrastructure.mapper.RoleMenuMapper;
@@ -12,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -53,7 +55,12 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
     public Set<Long> findMenuIdsByRoleId(Long roleId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
         List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
+        if (CollectionUtils.isEmpty(entities)) {
+            return Set.of();
+        }
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(RoleMenuEntity::getMenuId)
+                .collect(Collectors.toSet());
     }
 
     @Override
@@ -63,7 +70,10 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
         }
         QueryWrapper queryWrapper = QueryWrapper.create().where("role_id IN (?)", roleIds);
         List<RoleMenuEntity> entities = roleMenuMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(RoleMenuEntity::getMenuId).collect(Collectors.toSet());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(RoleMenuEntity::getMenuId)
+                .collect(Collectors.toSet());
     }
 
     @Override

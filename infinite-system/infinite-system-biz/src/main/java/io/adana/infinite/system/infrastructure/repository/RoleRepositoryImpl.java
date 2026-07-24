@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.domain.repository.RoleRepository;
@@ -34,7 +35,10 @@ public class RoleRepositoryImpl implements RoleRepository {
         RoleEntity entity = roleConverter.toEntity(role);
 
         if (entity.getId() == null) {
+            // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
             roleMapper.insert(entity);
+            // 回填自动生成的 ID 到聚合根
+            role.assignId(new RoleId(entity.getId()));
         } else {
             roleMapper.update(entity);
         }
@@ -73,7 +77,9 @@ public class RoleRepositoryImpl implements RoleRepository {
     public List<Role> findByIds(List<Long> roleIds) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toRole).collect(Collectors.toList());
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toRole)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -81,21 +87,24 @@ public class RoleRepositoryImpl implements RoleRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toRole).collect(Collectors.toList());
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toRole)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Role> findAll() {
         QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toRole).collect(Collectors.toList());
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toRole)
+                .collect(Collectors.toList());
     }
 
     @Override
     public void delete(Role role) {
-        role.delete(0L, "system");
         RoleEntity entity = roleConverter.toEntity(role);
-        roleMapper.update(entity);
+        roleMapper.delete(entity);
     }
 
     @Override

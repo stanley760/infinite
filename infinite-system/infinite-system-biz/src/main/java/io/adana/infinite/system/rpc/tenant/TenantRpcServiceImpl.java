@@ -1,17 +1,15 @@
 package io.adana.infinite.system.rpc.tenant;
 
+import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.system.application.query.TenantQueryHandler;
 import jakarta.annotation.Resource;
+import java.util.List;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
-
-import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
 /**
  * @author stanley
@@ -20,11 +18,11 @@ import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 @Validated
 public class TenantRpcServiceImpl implements TenantCommonApi {
 
-    @Resource
-    private TenantQueryHandler queryHandler;
+    @Resource private TenantQueryHandler queryHandler;
 
     @Override
-    @TenantIgnore // 防止递归。避免调用 /rpc-api/system/tenant/valid 接口时，又去触发 /rpc-api/system/tenant/valid 去校验
+    @TenantIgnore // 防止递归。避免调用 /rpc-api/system/tenant/valid 接口时，又去触发 /rpc-api/system/tenant/valid
+    // 去校验
     public BaseResponse<List<Long>> getTenantIdList() {
         return success(queryHandler.getTenantIdList());
     }
@@ -35,5 +33,4 @@ public class TenantRpcServiceImpl implements TenantCommonApi {
         queryHandler.validTenant(id);
         return success(true);
     }
-
 }

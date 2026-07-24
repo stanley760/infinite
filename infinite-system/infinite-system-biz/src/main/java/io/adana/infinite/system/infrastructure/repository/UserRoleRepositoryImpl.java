@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.mapper.UserRoleMapper;
@@ -50,7 +51,9 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     public List<Long> findRoleIdsByUserId(Long userId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("user_id = ?", userId);
         List<UserRoleEntity> entities = userRoleMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(UserRoleEntity::getRoleId).collect(Collectors.toList());
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(UserRoleEntity::getRoleId)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -63,7 +66,9 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     public List<Long> findUserIdsByRoleId(Long roleId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
         List<UserRoleEntity> entities = userRoleMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(UserRoleEntity::getUserId).collect(Collectors.toList());
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(UserRoleEntity::getUserId)
+                .collect(Collectors.toList());
     }
 
     @Override

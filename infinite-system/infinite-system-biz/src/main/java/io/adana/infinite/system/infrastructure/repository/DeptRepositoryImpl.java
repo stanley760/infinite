@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.Dept;
 import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import io.adana.infinite.system.domain.repository.DeptRepository;
@@ -28,16 +29,21 @@ public class DeptRepositoryImpl implements DeptRepository {
     private final DeptConverter deptConverter;
 
     @Override
-    public Dept save(Dept dept) {
+    public boolean save(Dept dept) {
         DeptEntity entity = deptConverter.toEntity(dept);
-
+        boolean result;
         if (entity.getId() == null) {
-            deptMapper.insert(entity);
+            // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
+            int save = deptMapper.insert(entity);
+            result = save > 0;
+            // 回填自动生成的 ID 到聚合根
+            dept.assignId(new DeptId(entity.getId()));
         } else {
-            deptMapper.update(entity);
+            int update = deptMapper.update(entity);
+            result = update > 0;
         }
 
-        return dept;
+        return result;
     }
 
     @Override
@@ -51,7 +57,10 @@ public class DeptRepositoryImpl implements DeptRepository {
     public List<Dept> findByIds(List<Long> deptIds) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", deptIds);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toDept).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toDept)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -59,14 +68,20 @@ public class DeptRepositoryImpl implements DeptRepository {
         QueryWrapper queryWrapper =
                 QueryWrapper.create().where("status = ?", status).orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toDept).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toDept)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Dept> findByParentId(Long parentId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("parent_id = ?", parentId);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toDept).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toDept)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -89,12 +104,14 @@ public class DeptRepositoryImpl implements DeptRepository {
     public List<Dept> findAll() {
         QueryWrapper queryWrapper = QueryWrapper.create().orderBy("sort", true);
         List<DeptEntity> entities = deptMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::toDept).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::toDept)
+                .collect(Collectors.toList());
     }
 
     @Override
     public void delete(Dept dept) {
-        dept.delete(0L, "system");
         DeptEntity entity = deptConverter.toEntity(dept);
         deptMapper.update(entity);
     }

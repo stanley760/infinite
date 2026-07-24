@@ -6,6 +6,7 @@ import io.adana.infinite.framework.web.domain.po.TenantBaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
+
 /**
  * 角色菜单关联实体
  *

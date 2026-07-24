@@ -18,7 +18,7 @@ import lombok.Getter;
 public class Menu extends AggregateRoot {
 
     // ===== 标识 =====
-    private final MenuId menuId;
+    private MenuId menuId;
 
     // ===== 基本属性 =====
     private String name;
@@ -43,9 +43,8 @@ public class Menu extends AggregateRoot {
 
     // ===== 构造 =====
 
-    private Menu(MenuId menuId, String name, Long parentId, MenuTypeEnum type) {
+    private Menu(String name, Long parentId, MenuTypeEnum type) {
         super();
-        this.menuId = menuId;
         this.name = name;
         this.parentId = parentId != null ? parentId : 0L;
         this.type = type;
@@ -62,7 +61,9 @@ public class Menu extends AggregateRoot {
     /**
      * 创建新菜单
      *
-     * @param menuId 菜单ID
+     * <p>菜单ID 由持久化层（MyBatis-Flex {@code @Id} 生成器）在 insert 时自动生成， insert 后通过 {@link
+     * #assignId(MenuId)} 回填到聚合根。
+     *
      * @param name 菜单名称
      * @param parentId 父菜单ID
      * @param type 菜单类型
@@ -71,15 +72,24 @@ public class Menu extends AggregateRoot {
      * @return 菜单聚合根
      */
     public static Menu create(
-            MenuId menuId,
-            String name,
-            Long parentId,
-            MenuTypeEnum type,
-            Long creatorId,
-            String creatorName) {
-        Menu menu = new Menu(menuId, name, parentId, type);
+            String name, Long parentId, MenuTypeEnum type, Long creatorId, String creatorName) {
+        Menu menu = new Menu(name, parentId, type);
         menu.initCreator(creatorId, creatorName);
         return menu;
+    }
+
+    /**
+     * 回填菜单ID
+     *
+     * <p>仅在持久化层 insert 成功后调用，将 MyBatis-Flex 自动生成的 ID 回填到聚合根。 重复调用会抛出异常。
+     *
+     * @param menuId 菜单ID
+     */
+    public void assignId(MenuId menuId) {
+        if (this.menuId != null) {
+            throw new IllegalStateException("MenuId already assigned");
+        }
+        this.menuId = menuId;
     }
 
     // ===== 业务行为 =====

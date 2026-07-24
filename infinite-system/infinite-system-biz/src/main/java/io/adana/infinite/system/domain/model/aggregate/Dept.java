@@ -17,7 +17,7 @@ import lombok.Getter;
 public class Dept extends AggregateRoot {
 
     // ===== 标识 =====
-    private final DeptId deptId;
+    private DeptId deptId;
 
     // ===== 基本属性 =====
     private String name;
@@ -32,9 +32,8 @@ public class Dept extends AggregateRoot {
 
     // ===== 构造 =====
 
-    private Dept(DeptId deptId, String name, Long parentId) {
+    private Dept(String name, Long parentId) {
         super();
-        this.deptId = deptId;
         this.name = name;
         this.parentId = parentId != null ? parentId : 0L;
         this.sort = 0;
@@ -47,18 +46,33 @@ public class Dept extends AggregateRoot {
     /**
      * 创建新部门
      *
-     * @param deptId 部门ID
+     * <p>部门ID 由持久化层（MyBatis-Flex {@code @Id} 生成器）在 insert 时自动生成， insert 后通过 {@link
+     * #assignId(DeptId)} 回填到聚合根。
+     *
      * @param name 部门名称
      * @param parentId 父部门ID
      * @param creatorId 创建者ID
      * @param creatorName 创建者名称
      * @return 部门聚合根
      */
-    public static Dept create(
-            DeptId deptId, String name, Long parentId, Long creatorId, String creatorName) {
-        Dept dept = new Dept(deptId, name, parentId);
+    public static Dept create(String name, Long parentId, Long creatorId, String creatorName) {
+        Dept dept = new Dept(name, parentId);
         dept.initCreator(creatorId, creatorName);
         return dept;
+    }
+
+    /**
+     * 回填部门ID
+     *
+     * <p>仅在持久化层 insert 成功后调用，将 MyBatis-Flex 自动生成的 ID 回填到聚合根。 重复调用会抛出异常，防止误用。
+     *
+     * @param deptId 部门ID
+     */
+    public void assignId(DeptId deptId) {
+        if (this.deptId != null) {
+            throw new IllegalStateException("DeptId already assigned");
+        }
+        this.deptId = deptId;
     }
 
     // ===== 业务行为 =====

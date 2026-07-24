@@ -8,6 +8,7 @@ import lombok.experimental.Accessors;
 
 /**
  * 用户岗位关联表
+ *
  * @author stanley
  * @version 1.0
  * @date 2026-07-23 15:07
@@ -20,14 +21,14 @@ public class UserPostEntity extends TenantBaseEntity<UserPostEntity> {
     /**
      * 用户 ID
      *
-     * 关联 {@link UserEntity#getId()}
+     * <p>关联 {@link UserEntity#getId()}
      */
     private Long userId;
+
     /**
      * 角色 ID
      *
-     * 关联 {@link PostEntity#getId()}
+     * <p>关联 {@link PostEntity#getId()}
      */
     private Long postId;
-
 }

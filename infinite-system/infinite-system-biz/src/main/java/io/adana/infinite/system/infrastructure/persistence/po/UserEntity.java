@@ -4,12 +4,12 @@ import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
 import io.adana.infinite.framework.web.domain.po.TenantBaseEntity;
+import java.time.LocalDateTime;
+import java.util.Set;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
-import java.time.LocalDateTime;
-import java.util.Set;
 /**
  * 用户实体
  *

@@ -1,7 +1,6 @@
 package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Dept;
-import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import io.adana.infinite.system.dto.response.DeptResponse;
 import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
 import org.mapstruct.Mapper;
@@ -34,7 +33,6 @@ public interface DeptConverter {
         }
         Dept dept =
                 Dept.create(
-                        new DeptId(entity.getId()),
                         entity.getName(),
                         entity.getParentId(),
                         entity.getCreatorId(),

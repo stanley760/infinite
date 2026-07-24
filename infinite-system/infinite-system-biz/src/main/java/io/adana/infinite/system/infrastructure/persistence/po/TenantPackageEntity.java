@@ -1,13 +1,11 @@
 package io.adana.infinite.system.infrastructure.persistence.po;
 
-
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.framework.web.domain.po.BaseEntity;
-import lombok.*;
-
 import java.util.Set;
+import lombok.*;
 
 /**
  * 租户套餐 DO
@@ -23,24 +21,20 @@ import java.util.Set;
 @TenantIgnore
 public class TenantPackageEntity extends BaseEntity<TenantPackageEntity> {
 
-    /**
-     * 套餐名，唯一
-     */
+    /** 套餐名，唯一 */
     private String name;
+
     /**
      * 租户套餐状态
      *
-     * 枚举 {@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum}
+     * <p>枚举 {@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum}
      */
     private Integer status;
-    /**
-     * 备注
-     */
+
+    /** 备注 */
     private String remark;
-    /**
-     * 关联的菜单编号
-     */
+
+    /** 关联的菜单编号 */
     @Column(typeHandler = JacksonTypeHandler.class)
     private Set<Long> menuIds;
-
 }

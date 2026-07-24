@@ -40,7 +40,6 @@ public interface UserConverter {
         // 使用工厂方法创建用户
         User user =
                 User.create(
-                        userId,
                         entity.getUsername(),
                         password,
                         nickname,

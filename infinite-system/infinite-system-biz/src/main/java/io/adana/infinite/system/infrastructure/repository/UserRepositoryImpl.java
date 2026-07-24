@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;
@@ -37,19 +38,24 @@ public class UserRepositoryImpl implements UserRepository {
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
-    public User save(User user) {
+    public boolean save(User user) {
         UserEntity entity = userConverter.toEntity(user);
-
+        boolean result;
         if (entity.getId() == null) {
-            userMapper.insert(entity);
+            // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
+            int count = userMapper.insert(entity);
+            // 回填自动生成的 ID 到聚合根，并触发 UserCreatedEvent
+            user.assignId(new UserId(entity.getId()));
+            result = count > 0;
         } else {
-            userMapper.update(entity);
+            int update = userMapper.update(entity);
+            result = update > 0;
         }
 
         // 提取领域事件并发布到 Spring 事件总线
         publishDomainEvents(user);
 
-        return user;
+        return result;
     }
 
     @Override
@@ -81,16 +87,19 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public void delete(User user) {
-        user.delete(0L, "system");
         UserEntity entity = userConverter.toEntity(user);
-        userMapper.update(entity);
+        // 必须继承BaseEntity 因为使用了逻辑删除字段
+        userMapper.delete(entity);
     }
 
     @Override
     public List<User> findByIds(List<Long> userIds) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", userIds);
         List<UserEntity> entities = userMapper.selectListByQuery(queryWrapper);
-        return entities.stream().map(this::enrichWithRoles).collect(Collectors.toList());
+
+        return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
+                .map(this::enrichWithRoles)
+                .collect(Collectors.toList());
     }
 
     @Override
