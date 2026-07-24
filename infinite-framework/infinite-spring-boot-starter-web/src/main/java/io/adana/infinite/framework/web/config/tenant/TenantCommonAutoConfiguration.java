@@ -65,6 +65,7 @@ public class TenantCommonAutoConfiguration {
         registration.setOrder(WebFilterOrderEnum.TENANT_CONTEXT_FILTER);
         return registration;
     }
+
     // ========= REDIS =========
     // todo 实现该功能
     // ========== RPC ==========

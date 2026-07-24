@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.utils;
 
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
-import io.adana.infinite.framework.common.tenant.context.TenantContextHolder;
+import io.adana.infinite.framework.web.context.TenantContextHolder;
 import java.util.Map;
 import java.util.concurrent.Callable;
 

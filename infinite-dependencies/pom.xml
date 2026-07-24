@@ -55,7 +55,8 @@
         <jspecify.version>1.0.0</jspecify.version>
 
         <!-- monitor -->
-        <opentelemetry.version>1.32.0</opentelemetry.version>
+        <opentelemetry.version>1.64.0</opentelemetry.version>
+        <opentelemetry-instrumentation.version>2.14.0</opentelemetry-instrumentation.version>
         <!-- Test unit -->
         <podam.version>8.0.1.RELEASE</podam.version>
         <jedis-mock.version>1.0.13</jedis-mock.version>
@@ -75,6 +76,21 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- OpenTelemetry BOM: 必须在 Spring Boot BOM 之前声明，确保版本覆盖 -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry.instrumentation</groupId>
+                <artifactId>opentelemetry-instrumentation-bom</artifactId>
+                <version>${opentelemetry-instrumentation.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!--    system's dependencies        -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -274,37 +290,6 @@
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-spring-boot-starter</artifactId>
                 <version>${rocketmq-spring.version}</version>
-            </dependency>
-            <!-- OpenTelemetry for distributed tracing -->
-            <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-api</artifactId>
-                <version>${opentelemetry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-sdk</artifactId>
-                <version>${opentelemetry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-exporter-otlp</artifactId>
-                <version>${opentelemetry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.opentelemetry</groupId>
-                <artifactId>opentelemetry-exporter-zipkin</artifactId>
-                <version>${opentelemetry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.opentelemetry.semconv</groupId>
-                <artifactId>opentelemetry-semconv</artifactId>
-                <version>${opentelemetry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.opentelemetry.instrumentation</groupId>
-                <artifactId>opentelemetry-logback-mdc-1.0</artifactId>
-                <version>1.32.0-alpha</version>
             </dependency>
 
             <dependency>
