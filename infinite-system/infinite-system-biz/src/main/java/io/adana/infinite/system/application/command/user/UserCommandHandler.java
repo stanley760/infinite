@@ -1,11 +1,13 @@
 package io.adana.infinite.system.application.command.user;
 
+import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.domain.service.UserDomainService;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -25,7 +27,7 @@ public class UserCommandHandler {
 
     // ===== 用户 CRUD =====
 
-    public boolean handleCreate(UserCreateCommand command) {
+    public Long handleCreate(UserCreateCommand command) {
         // 创建用户（包含用户名唯一性校验 + 密码加密，ID 由持久化层自动生成）
         User user =
                 userDomainService.createUser(
@@ -46,13 +48,13 @@ public class UserCommandHandler {
                 command.getPostIds(),
                 command.getOperatorId());
 
-        boolean result = userRepository.save(user);
+        userRepository.save(user);
 
         log.info(
                 "[handleCreate] userId={}, username={}",
                 user.getUserId().getValue(),
                 command.getUsername());
-        return result;
+        return user.getUserId().getValue();
     }
 
     public Boolean handleUpdate(UserUpdateCommand command) {
@@ -69,50 +71,45 @@ public class UserCommandHandler {
         return userRepository.save(user);
     }
 
-    public void handleDelete(UserDeleteCommand command) {
+    public Boolean handleDelete(UserDeleteCommand command) {
         if (command.getUserIds() != null && !command.getUserIds().isEmpty()) {
-            for (Long userId : command.getUserIds()) {
-                userRepository
-                        .findById(new UserId(userId))
-                        .ifPresent(
-                                user -> {
-                                    user.delete(command.getOperatorId(), command.getOperatorName());
-                                    userRepository.delete(user);
-                                });
-            }
+            List<Long> userIds = command.getUserIds();
+            return userRepository.deleteByIds(userIds);
         } else if (command.getUserId() != null) {
             User user = userRepository.findOrThrow(new UserId(command.getUserId()));
             user.delete(command.getOperatorId(), command.getOperatorName());
-            userRepository.delete(user);
+            return userRepository.delete(user);
         }
+        throw new ServerException("传入参数userId/userIds不能为空");
     }
 
     // ===== 密码管理 =====
 
-    public void handlePasswordChange(UserPasswordChangeCommand command) {
+    public boolean handlePasswordChange(UserPasswordChangeCommand command) {
         User user = userRepository.findOrThrow(new UserId(command.getUserId()));
         user.changePassword(
                 command.getOldPassword(),
                 command.getNewPassword(),
                 userDomainService.getPasswordEncryptionService());
-        userRepository.save(user);
+        return userRepository.save(user);
     }
 
-    public void handleResetPassword(Long userId, String newPassword) {
+    public boolean handleResetPassword(Long userId, String newPassword) {
         User user = userRepository.findOrThrow(new UserId(userId));
         user.resetPassword(newPassword, userDomainService.getPasswordEncryptionService());
-        userRepository.save(user);
+        return userRepository.save(user);
     }
 
     // ===== 状态管理 =====
 
-    public void handleStatusChange(UserStatusChangeCommand command) {
+    public boolean handleStatusChange(UserStatusChangeCommand command) {
         User user = userRepository.findOrThrow(new UserId(command.getUserId()));
         UserStatusEnum newStatus = mapOperationToStatus(command.getOperation());
         if (newStatus != null) {
             user.changeStatus(newStatus.getCode());
-            userRepository.save(user);
+            return userRepository.save(user);
         }
+        return false;
     }
 
     // ===== 工具方法 =====

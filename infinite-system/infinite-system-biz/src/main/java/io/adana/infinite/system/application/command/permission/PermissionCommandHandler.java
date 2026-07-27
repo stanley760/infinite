@@ -30,49 +30,52 @@ public class PermissionCommandHandler {
     private final UserRoleRepository userRoleRepository;
 
     /** 赋予角色菜单 */
-    public void handleAssignRoleMenu(RoleMenuAssignCommand command) {
+    public Boolean handleAssignRoleMenu(RoleMenuAssignCommand command) {
         // 先删后插策略同步角色-菜单关联
-        roleMenuRepository.deleteByRoleId(command.getRoleId());
+        Boolean delete = roleMenuRepository.deleteByRoleId(command.getRoleId());
         if (command.getMenuIds() != null && !command.getMenuIds().isEmpty()) {
             List<RoleMenu> roleMenus = new ArrayList<>();
             for (Long menuId : command.getMenuIds()) {
                 roleMenus.add(new RoleMenu(command.getRoleId(), menuId));
             }
-            roleMenuRepository.saveBatch(roleMenus);
+            delete = roleMenuRepository.saveBatch(roleMenus);
         }
         log.info(
                 "[handleAssignRoleMenu] roleId={}, menuIds={}",
                 command.getRoleId(),
                 command.getMenuIds());
+        return delete;
     }
 
     /** 赋予角色数据权限 */
-    public void handleAssignRoleDataScope(RoleDataScopeAssignCommand command) {
+    public Boolean handleAssignRoleDataScope(RoleDataScopeAssignCommand command) {
         Role role =
                 roleRepository.findOrThrow(
                         new io.adana.infinite.system.domain.model.valueobject.RoleId(
                                 command.getRoleId()));
         role.changeDataScope(
                 DataScopeEnum.fromCode(command.getDataScope()), command.getDataScopeDeptIds());
-        roleRepository.save(role);
+        Boolean save = roleRepository.save(role);
         log.info(
                 "[handleAssignRoleDataScope] roleId={}, dataScope={}",
                 command.getRoleId(),
                 command.getDataScope());
+        return save;
     }
 
     /** 赋予用户角色 */
-    public void handleAssignUserRole(UserRoleAssignCommand command) {
+    public Boolean handleAssignUserRole(UserRoleAssignCommand command) {
         // 先删后插策略同步用户-角色关联
-        userRoleRepository.deleteByUserId(command.getUserId());
+        Boolean result = userRoleRepository.deleteByUserId(command.getUserId());
         if (command.getRoleIds() != null && !command.getRoleIds().isEmpty()) {
             for (Long roleId : command.getRoleIds()) {
-                userRoleRepository.save(new UserRole(command.getUserId(), roleId));
+                result = userRoleRepository.save(new UserRole(command.getUserId(), roleId));
             }
         }
         log.info(
                 "[handleAssignUserRole] userId={}, roleIds={}",
                 command.getUserId(),
                 command.getRoleIds());
+        return result;
     }
 }

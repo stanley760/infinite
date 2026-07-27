@@ -3,9 +3,12 @@ package io.adana.infinite.system.application.command.dept;
 import io.adana.infinite.system.domain.model.aggregate.Dept;
 import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import io.adana.infinite.system.domain.repository.DeptRepository;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 /**
  * CQRS 命令端 — 部门写操作
@@ -38,7 +41,7 @@ public class DeptCommandHandler {
         return dept.getDeptId().getValue();
     }
 
-    public void handleUpdate(DeptUpdateCommand command) {
+    public Boolean handleUpdate(DeptUpdateCommand command) {
         Dept dept = deptRepository.findOrThrow(new DeptId(command.getDeptId()));
         dept.updateBasicInfo(
                 command.getName(),
@@ -46,25 +49,27 @@ public class DeptCommandHandler {
                 command.getLeaderUserId(),
                 command.getPhone(),
                 command.getEmail());
-        if (command.getStatus() != null) dept.changeStatus(command.getStatus());
-        deptRepository.save(dept);
+        if (command.getStatus() != null) {
+            dept.changeStatus(command.getStatus());
+        }
+        return deptRepository.save(dept);
     }
 
-    public void handleDelete(Long deptId) {
+    public Boolean handleDelete(Long deptId) {
         Dept dept = deptRepository.findOrThrow(new DeptId(deptId));
         dept.delete(0L, "system");
-        deptRepository.save(dept);
+        return deptRepository.delete(dept);
     }
 
-    public void handleBatchDelete(java.util.List<Long> deptIds) {
-        for (Long deptId : deptIds) {
-            deptRepository
-                    .findById(new DeptId(deptId))
-                    .ifPresent(
-                            dept -> {
-                                dept.delete(0L, "system");
-                                deptRepository.save(dept);
-                            });
+    public Boolean handleBatchDelete(java.util.List<Long> deptIds) {
+        if (CollectionUtils.isEmpty(deptIds)) {
+            return false;
         }
+
+        List<Long> ids = deptIds.stream().filter(Objects::nonNull).toList();
+        if (CollectionUtils.isEmpty(ids)) {
+            return false;
+        }
+        return deptRepository.deleteByIds(ids);
     }
 }

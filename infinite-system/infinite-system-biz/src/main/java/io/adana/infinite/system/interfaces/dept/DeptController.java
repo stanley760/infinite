@@ -1,12 +1,9 @@
-package io.adana.infinite.system.interfaces;
+package io.adana.infinite.system.interfaces.dept;
 
+import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.dept.DeptCommandHandler;
 import io.adana.infinite.system.application.command.dept.DeptCreateCommand;
 import io.adana.infinite.system.application.command.dept.DeptUpdateCommand;
-import io.adana.infinite.system.application.query.DeptQueryHandler;
-import io.adana.infinite.system.dto.query.DeptListQuery;
-import io.adana.infinite.system.dto.response.DeptResponse;
-import io.adana.infinite.system.dto.response.DeptSimpleResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,61 +29,38 @@ import org.springframework.web.bind.annotation.*;
 public class DeptController {
 
     private final DeptCommandHandler deptCommandHandler;
-    private final DeptQueryHandler deptQueryHandler;
 
     // ==================== 部门 CRUD ====================
 
     @PostMapping
     @Operation(summary = "创建部门")
     @PreAuthorize("@ss.hasPermission('system::dept:create')")
-    public Long createDept(@Valid @RequestBody DeptCreateCommand command) {
-        return deptCommandHandler.handleCreate(command);
+    public BaseResponse<Long> createDept(@Valid @RequestBody DeptCreateCommand command) {
+        return BaseResponse.success(deptCommandHandler.handleCreate(command));
     }
 
     @PutMapping("/{deptId}")
     @Operation(summary = "更新部门")
     @PreAuthorize("@ss.hasPermission('system::dept:update')")
-    public void updateDept(
+    public BaseResponse<Boolean> updateDept(
             @Parameter(description = "部门ID") @PathVariable Long deptId,
             @Valid @RequestBody DeptUpdateCommand command) {
         command.setDeptId(deptId);
-        deptCommandHandler.handleUpdate(command);
+        return BaseResponse.of(deptCommandHandler.handleUpdate(command), "更新部门失败");
     }
 
     @DeleteMapping("/{deptId}")
     @Operation(summary = "删除部门")
     @PreAuthorize("@ss.hasPermission('system::dept:delete')")
-    public void deleteDept(@Parameter(description = "部门ID") @PathVariable Long deptId) {
-        deptCommandHandler.handleDelete(deptId);
+    public BaseResponse<Boolean> deleteDept(
+            @Parameter(description = "部门ID") @PathVariable Long deptId) {
+        return BaseResponse.of(deptCommandHandler.handleDelete(deptId), "删除部门失败");
     }
 
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除部门")
     @PreAuthorize("@ss.hasPermission('system::dept:delete')")
-    public void deleteDepts(@RequestBody List<Long> deptIds) {
-        deptCommandHandler.handleBatchDelete(deptIds);
-    }
-
-    // ==================== 部门查询 ====================
-
-    @GetMapping("/list")
-    @Operation(summary = "获取部门列表")
-    @PreAuthorize("@ss.hasPermission('system::dept:query')")
-    public List<DeptResponse> getDeptList(DeptListQuery query) {
-        return deptQueryHandler.findList(query);
-    }
-
-    @GetMapping("/{deptId}")
-    @Operation(summary = "查询部门详情")
-    @PreAuthorize("@ss.hasPermission('system::dept:query')")
-    public DeptResponse queryDeptDetail(
-            @Parameter(description = "部门ID") @PathVariable Long deptId) {
-        return deptQueryHandler.findById(deptId);
-    }
-
-    @GetMapping("/simple-list")
-    @Operation(summary = "获取部门精简列表", description = "只包含启用的部门，主要用于前端的下拉选项")
-    public List<DeptSimpleResponse> getSimpleDeptList() {
-        return deptQueryHandler.findSimpleList();
+    public BaseResponse<Boolean> deleteDepts(@RequestBody List<Long> deptIds) {
+        return BaseResponse.of(deptCommandHandler.handleBatchDelete(deptIds), "批量删除部门失败");
     }
 }

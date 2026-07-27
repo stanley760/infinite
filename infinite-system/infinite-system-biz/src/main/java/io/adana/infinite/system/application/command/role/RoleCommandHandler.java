@@ -50,12 +50,12 @@ public class RoleCommandHandler {
         return role.getRoleId().getValue();
     }
 
-    public void handleUpdate(RoleUpdateCommand command) {
+    public Boolean handleUpdate(RoleUpdateCommand command) {
         Role role = roleRepository.findOrThrow(new RoleId(command.getRoleId()));
 
         // 校验编码唯一性（排除自身）
         if (roleRepository.existsByCodeAndIdNot(role.getCode(), command.getRoleId())) {
-            // 编码未变更，无需校验
+            throw new ServerException("角色id:" + command.getRoleId() + "未找到,确认是否正确");
         }
 
         role.changeName(command.getName());
@@ -68,7 +68,7 @@ public class RoleCommandHandler {
             role.changeStatus(command.getStatus());
         }
         role.setRemark(command.getRemark());
-        roleRepository.save(role);
+        return roleRepository.save(role);
     }
 
     public void handleDelete(Long roleId) {

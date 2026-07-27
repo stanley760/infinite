@@ -29,15 +29,15 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
     private final RoleMenuMapper roleMenuMapper;
 
     @Override
-    public void save(RoleMenu roleMenu) {
+    public Boolean save(RoleMenu roleMenu) {
         RoleMenuEntity entity = new RoleMenuEntity();
         entity.setRoleId(roleMenu.getRoleId());
         entity.setMenuId(roleMenu.getMenuId());
-        roleMenuMapper.insert(entity);
+        return roleMenuMapper.insert(entity) > 0;
     }
 
     @Override
-    public void saveBatch(List<RoleMenu> roleMenus) {
+    public Boolean saveBatch(List<RoleMenu> roleMenus) {
         List<RoleMenuEntity> entities =
                 roleMenus.stream()
                         .map(
@@ -48,7 +48,7 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
                                     return entity;
                                 })
                         .collect(Collectors.toList());
-        roleMenuMapper.insertBatch(entities);
+        return roleMenuMapper.insertBatch(entities) > 0;
     }
 
     @Override
@@ -77,14 +77,14 @@ public class RoleMenuRepositoryImpl implements RoleMenuRepository {
     }
 
     @Override
-    public void deleteByRoleId(Long roleId) {
+    public Boolean deleteByRoleId(Long roleId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
-        roleMenuMapper.deleteByQuery(queryWrapper);
+        return roleMenuMapper.deleteByQuery(queryWrapper) > 0;
     }
 
     @Override
-    public void deleteByMenuId(Long menuId) {
+    public Boolean deleteByMenuId(Long menuId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("menu_id = ?", menuId);
-        roleMenuMapper.deleteByQuery(queryWrapper);
+        return roleMenuMapper.deleteByQuery(queryWrapper) > 0;
     }
 }

@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.util.CollectionUtil;
 import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.aggregate.Dept;
 import io.adana.infinite.system.domain.model.valueobject.DeptId;
@@ -111,9 +112,18 @@ public class DeptRepositoryImpl implements DeptRepository {
     }
 
     @Override
-    public void delete(Dept dept) {
+    public Boolean delete(Dept dept) {
         DeptEntity entity = deptConverter.toEntity(dept);
-        deptMapper.update(entity);
+        int delete = deptMapper.delete(entity);
+        return delete > 0;
+    }
+
+    public Boolean deleteByIds(List<Long> deptIds) {
+        if (CollectionUtil.isEmpty(deptIds)) {
+            return false;
+        }
+        int cnt = deptMapper.deleteBatchByIds(deptIds);
+        return cnt > 0;
     }
 
     @Override

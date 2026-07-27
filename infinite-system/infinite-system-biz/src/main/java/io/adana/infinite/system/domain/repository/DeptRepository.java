@@ -27,7 +27,9 @@ public interface DeptRepository {
 
     List<Dept> findAll();
 
-    void delete(Dept dept);
+    Boolean delete(Dept dept);
+
+    Boolean deleteByIds(List<Long> deptIds);
 
     long count();
 

@@ -4,9 +4,12 @@ import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.domain.repository.PostRepository;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 /**
  * CQRS 命令端 — 岗位写操作
@@ -47,7 +50,7 @@ public class PostCommandHandler {
         return post.getPostId().getValue();
     }
 
-    public void handleUpdate(PostUpdateCommand command) {
+    public Boolean handleUpdate(PostUpdateCommand command) {
         Post post = postRepository.findOrThrow(new PostId(command.getPostId()));
 
         // 校验编码唯一性（排除自身）
@@ -62,24 +65,24 @@ public class PostCommandHandler {
             post.changeStatus(command.getStatus());
         }
         post.setRemark(command.getRemark());
-        postRepository.save(post);
+        return postRepository.save(post);
     }
 
-    public void handleDelete(Long postId) {
+    public Boolean handleDelete(Long postId) {
         Post post = postRepository.findOrThrow(new PostId(postId));
         post.delete(0L, "system");
-        postRepository.delete(post);
+        return postRepository.delete(post);
     }
 
-    public void handleBatchDelete(java.util.List<Long> postIds) {
-        for (Long postId : postIds) {
-            postRepository
-                    .findById(new PostId(postId))
-                    .ifPresent(
-                            post -> {
-                                post.delete(0L, "system");
-                                postRepository.save(post);
-                            });
+    public Boolean handleBatchDelete(java.util.List<Long> postIds) {
+
+        if (CollectionUtils.isEmpty(postIds)) {
+            return false;
         }
+        List<Long> ids = postIds.stream().filter(Objects::nonNull).toList();
+        if (CollectionUtils.isEmpty(ids)) {
+            return false;
+        }
+        return postRepository.deleteByIds(postIds);
     }
 }

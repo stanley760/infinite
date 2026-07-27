@@ -1,15 +1,13 @@
-package io.adana.infinite.system.interfaces;
+package io.adana.infinite.system.interfaces.permission;
 
+import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.permission.PermissionCommandHandler;
 import io.adana.infinite.system.application.command.permission.RoleDataScopeAssignCommand;
 import io.adana.infinite.system.application.command.permission.RoleMenuAssignCommand;
 import io.adana.infinite.system.application.command.permission.UserRoleAssignCommand;
-import io.adana.infinite.system.application.query.PermissionQueryHandler;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,23 +31,12 @@ import org.springframework.web.bind.annotation.*;
 public class PermissionController {
 
     private final PermissionCommandHandler permissionCommandHandler;
-    private final PermissionQueryHandler permissionQueryHandler;
-
-    // ==================== 角色-菜单权限 ====================
-
-    @GetMapping("/role-menus")
-    @Operation(summary = "获得角色拥有的菜单编号集合")
-    @Parameter(name = "roleId", description = "角色编号", required = true, example = "1")
-    @PreAuthorize("@ss.hasPermission('system::permission:assign-role-menu')")
-    public Set<Long> getRoleMenuIds(@RequestParam("roleId") Long roleId) {
-        return permissionQueryHandler.getRoleMenuIds(roleId);
-    }
 
     @PostMapping("/assign-role-menu")
     @Operation(summary = "赋予角色菜单")
     @PreAuthorize("@ss.hasPermission('system::permission:assign-role-menu')")
-    public void assignRoleMenu(@Valid @RequestBody RoleMenuAssignCommand command) {
-        permissionCommandHandler.handleAssignRoleMenu(command);
+    public BaseResponse<Boolean> assignRoleMenu(@Valid @RequestBody RoleMenuAssignCommand command) {
+        return BaseResponse.of(permissionCommandHandler.handleAssignRoleMenu(command), "赋予角色菜单失败");
     }
 
     // ==================== 角色数据权限 ====================
@@ -57,24 +44,16 @@ public class PermissionController {
     @PostMapping("/assign-role-data-scope")
     @Operation(summary = "赋予角色数据权限")
     @PreAuthorize("@ss.hasPermission('system::permission:assign-role-data-scope')")
-    public void assignRoleDataScope(@Valid @RequestBody RoleDataScopeAssignCommand command) {
-        permissionCommandHandler.handleAssignRoleDataScope(command);
-    }
-
-    // ==================== 用户-角色权限 ====================
-
-    @GetMapping("/user-roles")
-    @Operation(summary = "获得用户拥有的角色编号集合")
-    @Parameter(name = "userId", description = "用户编号", required = true, example = "1")
-    @PreAuthorize("@ss.hasPermission('system::permission:assign-user-role')")
-    public Set<Long> getUserRoleIds(@RequestParam("userId") Long userId) {
-        return permissionQueryHandler.getUserRoleIds(userId);
+    public BaseResponse<Boolean> assignRoleDataScope(
+            @Valid @RequestBody RoleDataScopeAssignCommand command) {
+        return BaseResponse.of(
+                permissionCommandHandler.handleAssignRoleDataScope(command), "赋予角色数据权限失败");
     }
 
     @PostMapping("/assign-user-role")
     @Operation(summary = "赋予用户角色")
     @PreAuthorize("@ss.hasPermission('system::permission:assign-user-role')")
-    public void assignUserRole(@Valid @RequestBody UserRoleAssignCommand command) {
-        permissionCommandHandler.handleAssignUserRole(command);
+    public BaseResponse<Boolean> assignUserRole(@Valid @RequestBody UserRoleAssignCommand command) {
+        return BaseResponse.of(permissionCommandHandler.handleAssignUserRole(command), "赋予用户角色失败");
     }
 }

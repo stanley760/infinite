@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 public interface MenuRepository {
 
-    Menu save(Menu menu);
+    Boolean save(Menu menu);
 
     Optional<Menu> findById(MenuId menuId);
 
@@ -25,7 +25,9 @@ public interface MenuRepository {
 
     List<Menu> findAll();
 
-    void delete(Menu menu);
+    Boolean delete(Menu menu);
+
+    Boolean deleteByIds(List<Long> ids);
 
     long count();
 

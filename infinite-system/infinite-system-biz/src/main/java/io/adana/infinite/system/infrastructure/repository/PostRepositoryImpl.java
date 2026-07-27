@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 岗位仓储实现
@@ -29,19 +30,19 @@ public class PostRepositoryImpl implements PostRepository {
     private final PostConverter postConverter;
 
     @Override
-    public Post save(Post post) {
+    public Boolean save(Post post) {
         PostEntity entity = postConverter.toEntity(post);
-
+        boolean result;
         if (entity.getId() == null) {
             // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
-            postMapper.insert(entity);
+            result = postMapper.insert(entity) > 0;
             // 回填自动生成的 ID 到聚合根
             post.assignId(new PostId(entity.getId()));
         } else {
-            postMapper.update(entity);
+            result = postMapper.update(entity) > 0;
         }
 
-        return post;
+        return result;
     }
 
     @Override
@@ -103,9 +104,17 @@ public class PostRepositoryImpl implements PostRepository {
     }
 
     @Override
-    public void delete(Post post) {
+    public Boolean delete(Post post) {
         PostEntity entity = postConverter.toEntity(post);
-        postMapper.delete(entity);
+        return postMapper.delete(entity) > 0;
+    }
+
+    @Override
+    public Boolean deleteByIds(List<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return false;
+        }
+        return postMapper.deleteBatchByIds(ids) > 0;
     }
 
     @Override

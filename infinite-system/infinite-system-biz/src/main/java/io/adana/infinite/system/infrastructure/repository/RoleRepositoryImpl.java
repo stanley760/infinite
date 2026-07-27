@@ -31,19 +31,21 @@ public class RoleRepositoryImpl implements RoleRepository {
     private final RoleConverter roleConverter;
 
     @Override
-    public Role save(Role role) {
+    public Boolean save(Role role) {
         RoleEntity entity = roleConverter.toEntity(role);
-
+        Boolean result;
         if (entity.getId() == null) {
             // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
-            roleMapper.insert(entity);
+            int insert = roleMapper.insert(entity);
             // 回填自动生成的 ID 到聚合根
             role.assignId(new RoleId(entity.getId()));
+            result = insert > 0;
         } else {
-            roleMapper.update(entity);
+            int update = roleMapper.update(entity);
+            result = update > 0;
         }
 
-        return role;
+        return result;
     }
 
     @Override
@@ -102,9 +104,9 @@ public class RoleRepositoryImpl implements RoleRepository {
     }
 
     @Override
-    public void delete(Role role) {
+    public Boolean delete(Role role) {
         RoleEntity entity = roleConverter.toEntity(role);
-        roleMapper.delete(entity);
+        return roleMapper.delete(entity) > 0;
     }
 
     @Override

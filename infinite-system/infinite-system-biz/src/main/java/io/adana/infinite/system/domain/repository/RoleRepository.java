@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 public interface RoleRepository {
 
-    Role save(Role role);
+    Boolean save(Role role);
 
     Optional<Role> findById(RoleId roleId);
 
@@ -29,7 +29,7 @@ public interface RoleRepository {
 
     List<Role> findAll();
 
-    void delete(Role role);
+    Boolean delete(Role role);
 
     long count();
 

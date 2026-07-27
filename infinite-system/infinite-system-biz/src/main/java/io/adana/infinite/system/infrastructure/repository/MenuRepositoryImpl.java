@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 菜单仓储实现
@@ -29,19 +30,21 @@ public class MenuRepositoryImpl implements MenuRepository {
     private final MenuConverter menuConverter;
 
     @Override
-    public Menu save(Menu menu) {
+    public Boolean save(Menu menu) {
         MenuEntity entity = menuConverter.toEntity(menu);
-
+        Boolean result;
         if (entity.getId() == null) {
             // 新建：MyBatis-Flex 通过 @Id(keyType = Generator, value = "definedId") 自动生成 ID
-            menuMapper.insert(entity);
+            int insert = menuMapper.insert(entity);
             // 回填自动生成的 ID 到聚合根
             menu.assignId(new MenuId(entity.getId()));
+            result = insert > 0;
         } else {
-            menuMapper.update(entity);
+            int update = menuMapper.update(entity);
+            result = update > 0;
         }
 
-        return menu;
+        return result;
     }
 
     @Override
@@ -93,9 +96,17 @@ public class MenuRepositoryImpl implements MenuRepository {
     }
 
     @Override
-    public void delete(Menu menu) {
+    public Boolean delete(Menu menu) {
         MenuEntity entity = menuConverter.toEntity(menu);
-        menuMapper.update(entity);
+        return menuMapper.delete(entity) > 0;
+    }
+
+    @Override
+    public Boolean deleteByIds(List<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)) {
+            return false;
+        }
+        return menuMapper.deleteBatchByIds(ids) > 0;
     }
 
     @Override

@@ -4,9 +4,12 @@ import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.domain.repository.MenuRepository;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 /**
  * CQRS 命令端 — 菜单写操作
@@ -47,7 +50,7 @@ public class MenuCommandHandler {
         return menu.getMenuId().getValue();
     }
 
-    public void handleUpdate(MenuUpdateCommand command) {
+    public Boolean handleUpdate(MenuUpdateCommand command) {
         Menu menu = menuRepository.findOrThrow(new MenuId(command.getMenuId()));
         menu.updateBasicInfo(
                 command.getName(),
@@ -57,26 +60,30 @@ public class MenuCommandHandler {
                 command.getIcon(),
                 command.getComponent(),
                 command.getComponentName());
-        if (command.getStatus() != null) menu.changeStatus(command.getStatus());
-        if (command.getVisible() != null) menu.changeVisibility(command.getVisible());
-        menuRepository.save(menu);
+        if (command.getStatus() != null) {
+            menu.changeStatus(command.getStatus());
+        }
+        if (command.getVisible() != null) {
+            menu.changeVisibility(command.getVisible());
+        }
+        return menuRepository.save(menu);
     }
 
-    public void handleDelete(Long menuId) {
+    public Boolean handleDelete(Long menuId) {
         Menu menu = menuRepository.findOrThrow(new MenuId(menuId));
         menu.delete(0L, "system");
-        menuRepository.save(menu);
+        return menuRepository.delete(menu);
     }
 
-    public void handleBatchDelete(java.util.List<Long> menuIds) {
-        for (Long menuId : menuIds) {
-            menuRepository
-                    .findById(new MenuId(menuId))
-                    .ifPresent(
-                            menu -> {
-                                menu.delete(0L, "system");
-                                menuRepository.save(menu);
-                            });
+    public Boolean handleBatchDelete(java.util.List<Long> menuIds) {
+        if (CollectionUtils.isEmpty(menuIds)) {
+            return false;
         }
+
+        List<Long> ids = menuIds.stream().filter(Objects::nonNull).toList();
+        if (CollectionUtils.isEmpty(ids)) {
+            return false;
+        }
+        return menuRepository.deleteByIds(ids);
     }
 }

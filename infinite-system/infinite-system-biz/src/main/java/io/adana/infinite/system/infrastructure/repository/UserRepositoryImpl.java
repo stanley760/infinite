@@ -10,6 +10,7 @@ import io.adana.infinite.system.infrastructure.converter.UserConverter;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
 import io.adana.infinite.system.infrastructure.persistence.po.UserEntity;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 用户仓储实现
@@ -86,10 +88,23 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
-    public void delete(User user) {
+    public boolean delete(User user) {
         UserEntity entity = userConverter.toEntity(user);
         // 必须继承BaseEntity 因为使用了逻辑删除字段
-        userMapper.delete(entity);
+        return userMapper.delete(entity) > 0;
+    }
+
+    @Override
+    public boolean deleteByIds(List<Long> userIds) {
+        if (CollectionUtils.isEmpty(userIds)) {
+            return false;
+        }
+
+        List<Long> idList = userIds.stream().filter(Objects::nonNull).toList();
+        if (CollectionUtils.isEmpty(idList)) {
+            return false;
+        }
+        return userMapper.deleteBatchByIds(idList) > 0;
     }
 
     @Override

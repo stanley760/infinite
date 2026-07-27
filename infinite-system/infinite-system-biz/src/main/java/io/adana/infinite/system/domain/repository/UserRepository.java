@@ -24,7 +24,9 @@ public interface UserRepository {
 
     boolean existsByUsernameAndIdNot(String username, Long excludeUserId);
 
-    void delete(User user);
+    boolean delete(User user);
+
+    boolean deleteByIds(List<Long> userIds);
 
     List<User> findByIds(List<Long> userIds);
 

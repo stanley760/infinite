@@ -1,13 +1,9 @@
-package io.adana.infinite.system.interfaces;
+package io.adana.infinite.system.interfaces.role;
 
+import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.role.RoleCommandHandler;
 import io.adana.infinite.system.application.command.role.RoleCreateCommand;
 import io.adana.infinite.system.application.command.role.RoleUpdateCommand;
-import io.adana.infinite.system.application.query.RoleQueryHandler;
-import io.adana.infinite.system.dto.query.RolePageQuery;
-import io.adana.infinite.system.dto.response.RolePageResponse;
-import io.adana.infinite.system.dto.response.RoleResponse;
-import io.adana.infinite.system.dto.response.RoleSimpleResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 角色控制器
  *
- * <p>直接注入命令/查询处理器，消除应用服务门面层的冗余转发
+ * <p>直接注入命令/查询处理器
  *
  * @author stanley
  */
@@ -33,61 +29,40 @@ import org.springframework.web.bind.annotation.*;
 public class RoleController {
 
     private final RoleCommandHandler roleCommandHandler;
-    private final RoleQueryHandler roleQueryHandler;
 
     // ==================== 角色 CRUD ====================
 
     @PostMapping
     @Operation(summary = "创建角色")
     @PreAuthorize("@ss.hasPermission('system::role:create')")
-    public Long createRole(@Valid @RequestBody RoleCreateCommand command) {
-        return roleCommandHandler.handleCreate(command);
+    public BaseResponse<Long> createRole(@Valid @RequestBody RoleCreateCommand command) {
+        return BaseResponse.success(roleCommandHandler.handleCreate(command));
     }
 
     @PutMapping("/{roleId}")
     @Operation(summary = "更新角色")
     @PreAuthorize("@ss.hasPermission('system::role:update')")
-    public void updateRole(
+    public BaseResponse<Boolean> updateRole(
             @Parameter(description = "角色ID") @PathVariable Long roleId,
             @Valid @RequestBody RoleUpdateCommand command) {
         command.setRoleId(roleId);
-        roleCommandHandler.handleUpdate(command);
+        return BaseResponse.of(roleCommandHandler.handleUpdate(command), "更新角色失败");
     }
 
     @DeleteMapping("/{roleId}")
     @Operation(summary = "删除角色")
     @PreAuthorize("@ss.hasPermission('system::role:delete')")
-    public void deleteRole(@Parameter(description = "角色ID") @PathVariable Long roleId) {
+    public BaseResponse<Boolean> deleteRole(
+            @Parameter(description = "角色ID") @PathVariable Long roleId) {
         roleCommandHandler.handleDelete(roleId);
+        return BaseResponse.success(true);
     }
 
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除角色")
     @PreAuthorize("@ss.hasPermission('system::role:delete')")
-    public void deleteRoles(@RequestBody List<Long> roleIds) {
+    public BaseResponse<Boolean> deleteRoles(@RequestBody List<Long> roleIds) {
         roleCommandHandler.handleBatchDelete(roleIds);
-    }
-
-    // ==================== 角色查询 ====================
-
-    @PostMapping("/page")
-    @Operation(summary = "分页查询角色")
-    @PreAuthorize("@ss.hasPermission('system::role:query')")
-    public RolePageResponse queryRolePage(@RequestBody RolePageQuery query) {
-        return roleQueryHandler.findPage(query);
-    }
-
-    @GetMapping("/{roleId}")
-    @Operation(summary = "查询角色详情")
-    @PreAuthorize("@ss.hasPermission('system::role:query')")
-    public RoleResponse queryRoleDetail(
-            @Parameter(description = "角色ID") @PathVariable Long roleId) {
-        return roleQueryHandler.findById(roleId);
-    }
-
-    @GetMapping("/simple-list")
-    @Operation(summary = "获取角色精简列表", description = "只包含启用的角色，主要用于前端的下拉选项")
-    public List<RoleSimpleResponse> getSimpleRoleList() {
-        return roleQueryHandler.findSimpleList();
+        return BaseResponse.success(true);
     }
 }

@@ -17,14 +17,14 @@ public interface RoleMenuRepository {
      *
      * @param roleMenu 角色菜单关联
      */
-    void save(RoleMenu roleMenu);
+    Boolean save(RoleMenu roleMenu);
 
     /**
      * 批量保存角色菜单关联
      *
      * @param roleMenus 角色菜单关联列表
      */
-    void saveBatch(List<RoleMenu> roleMenus);
+    Boolean saveBatch(List<RoleMenu> roleMenus);
 
     /**
      * 根据角色ID查找菜单ID集合
@@ -47,12 +47,12 @@ public interface RoleMenuRepository {
      *
      * @param roleId 角色ID
      */
-    void deleteByRoleId(Long roleId);
+    Boolean deleteByRoleId(Long roleId);
 
     /**
      * 根据菜单ID删除角色菜单关联
      *
      * @param menuId 菜单ID
      */
-    void deleteByMenuId(Long menuId);
+    Boolean deleteByMenuId(Long menuId);
 }

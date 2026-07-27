@@ -12,7 +12,6 @@ import lombok.Setter;
 
 /**
  * @author sakura
- * @description
  *     <p>统一返回前端数据格式类
  */
 @Setter
@@ -203,6 +202,21 @@ public class BaseResponse<T> implements Serializable {
     public BaseResponse<T> code(int code) {
         this.setCode(code);
         return this;
+    }
+
+    // ========= Boolean 操作结果映射 =========
+
+    /**
+     * 将 Boolean 操作结果映射为 BaseResponse
+     *
+     * <p>{@code true} → {@link #success}，{@code false} → {@link #error(String)}
+     *
+     * @param result 操作结果
+     * @param errorMsg 操作失败时的错误消息
+     * @return 操作结果响应
+     */
+    public static BaseResponse<Boolean> of(Boolean result, String errorMsg) {
+        return Boolean.TRUE.equals(result) ? success(result) : error(errorMsg);
     }
 
     // ========= 和 Exception 异常体系集成 =========

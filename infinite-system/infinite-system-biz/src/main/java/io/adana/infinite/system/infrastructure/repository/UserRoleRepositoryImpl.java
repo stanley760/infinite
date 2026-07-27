@@ -25,11 +25,11 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     private final UserRoleMapper userRoleMapper;
 
     @Override
-    public void save(UserRole userRole) {
+    public Boolean save(UserRole userRole) {
         UserRoleEntity entity = new UserRoleEntity();
         entity.setUserId(userRole.getUserId());
         entity.setRoleId(userRole.getRoleId());
-        userRoleMapper.insert(entity);
+        return userRoleMapper.insert(entity) > 0;
     }
 
     @Override
@@ -57,9 +57,9 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     }
 
     @Override
-    public void deleteByUserId(Long userId) {
+    public Boolean deleteByUserId(Long userId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("user_id = ?", userId);
-        userRoleMapper.deleteByQuery(queryWrapper);
+        return userRoleMapper.deleteByQuery(queryWrapper) > 0;
     }
 
     @Override
@@ -72,8 +72,8 @@ public class UserRoleRepositoryImpl implements UserRoleRepository {
     }
 
     @Override
-    public void deleteByRoleId(Long roleId) {
+    public Boolean deleteByRoleId(Long roleId) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("role_id = ?", roleId);
-        userRoleMapper.deleteByQuery(queryWrapper);
+        return userRoleMapper.deleteByQuery(queryWrapper) > 0;
     }
 }

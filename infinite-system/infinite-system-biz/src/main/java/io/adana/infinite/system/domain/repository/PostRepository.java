@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 public interface PostRepository {
 
-    Post save(Post post);
+    Boolean save(Post post);
 
     Optional<Post> findById(PostId postId);
 
@@ -29,7 +29,9 @@ public interface PostRepository {
 
     List<Post> findAll();
 
-    void delete(Post post);
+    Boolean delete(Post post);
+
+    Boolean deleteByIds(List<Long> ids);
 
     long count();
 

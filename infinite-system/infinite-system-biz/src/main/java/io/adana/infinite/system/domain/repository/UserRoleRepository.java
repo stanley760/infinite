@@ -17,7 +17,7 @@ public interface UserRoleRepository {
      *
      * @param userRole 用户角色关联
      */
-    void save(UserRole userRole);
+    Boolean save(UserRole userRole);
 
     /**
      * 批量保存用户角色关联
@@ -39,7 +39,7 @@ public interface UserRoleRepository {
      *
      * @param userId 用户ID
      */
-    void deleteByUserId(Long userId);
+    Boolean deleteByUserId(Long userId);
 
     /**
      * 根据角色ID查找用户ID列表
@@ -54,5 +54,5 @@ public interface UserRoleRepository {
      *
      * @param roleId 角色ID
      */
-    void deleteByRoleId(Long roleId);
+    Boolean deleteByRoleId(Long roleId);
 }
