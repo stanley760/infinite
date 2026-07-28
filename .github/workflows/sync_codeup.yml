@@ -1,0 +1,89 @@
+name: Sync from Codeup
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone from Codeup
+        run: |
+          rm -rf .git ./* .* 2>/dev/null || true
+          git clone https://oauth2:${CODEUP_TOKEN}@codeup.aliyun.com/64741e71b44b3d9a1d162c69/stanley760/infinite.git .
+          # 处理可能的子目录问题
+          if [ -d "infinite" ]; then
+            mv infinite/* infinite/.* . 2>/dev/null || true
+            rmdir infinite
+          fi
+        env:
+          CODEUP_TOKEN: ${{ secrets.CODEUP_TOKEN }}
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "Sync Bot"
+          git config user.email "bot@example.com"
+          
+      - name: Add GitHub Remote
+        run: |
+          GITHUB_URL="https://${GITHUB_PAT}@github.com/${GITHUB_REPOSITORY}.git"
+          git remote add github "$GITHUB_URL"
+          git remote -v
+        env:
+          GITHUB_PAT: ${{ secrets.PAT }}
+
+      - name: Sync all branches
+        run: |
+          git fetch origin --prune --tags
+          git fetch github --prune --tags  # ✅ 获取 GitHub 现有配置
+          
+          DEFAULT_BRANCH=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@' || echo "master")
+          echo "Detected default branch: $DEFAULT_BRANCH"
+          
+          git checkout $DEFAULT_BRANCH || git checkout -b $DEFAULT_BRANCH origin/$DEFAULT_BRANCH
+          
+          for branch in $(git branch -r | grep -v 'HEAD' | grep 'origin/' | sed 's|origin/||' | xargs); do
+            [ -z "$branch" ] && continue
+            echo "=== Syncing branch: $branch ==="
+            
+            # 1. 重置本地分支以匹配 Codeup (源)
+            git checkout -B "$branch" "origin/$branch"
+            
+            # 2. ✅ 关键步骤：如果 GitHub 上有该分支，暂存其 workflows 配置
+            if git ls-remote --heads github "$branch" | grep -q "$branch"; then
+              echo "Preserving GitHub workflows for branch: $branch"
+              git fetch github "$branch:$branch-github-backup"
+              
+              # 从 GitHub 旧版本检出 workflows 目录
+              git checkout "github/$branch" -- .github/workflows/ 2>/dev/null || true
+              
+              # 清理临时分支
+              git branch -D "$branch-github-backup" 2>/dev/null || true
+            else
+              echo "New branch, no GitHub workflows to preserve"
+              mkdir -p .github/workflows
+            fi
+            
+            # 3. 提交保护动作（确保 workflows 目录存在且不被覆盖）
+            git add -A
+            git commit -m "🔒 Preserve GitHub workflows" --allow-empty
+            
+            # 4. 推送到 GitHub
+            git push -f github "$branch"
+          done
+        env:
+          GITHUB_PAT: ${{ secrets.PAT }}
+
+      - name: Sync tags
+        run: |
+          git fetch origin --tags
+          git tag -l | xargs -r git tag -d
+          git fetch origin --tags
+          git push github --tags --force
+        env:
+          GITHUB_PAT: ${{ secrets.PAT }}
