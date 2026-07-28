@@ -1,10 +1,10 @@
 package io.adana.infinite.framework.web.aspect;
 
+import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.web.annotation.Idempotent;
-import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.exception.IdempotentException;
 import io.adana.infinite.framework.web.resolver.IdempotentResolver;
 import java.util.List;
@@ -34,20 +34,18 @@ public class IdempotentAspect {
     private static final String IDEMPOTENT_KEY = "infinite:idempotent:%s";
 
     private static final Logger log = LoggerFactory.getLogger(IdempotentAspect.class);
-    // todo 考虑改用infinite-spring-boot-starter-cache
-    private final RedisCache<String, String, String> redisCache;
+    private final Cache<String, String> cache;
 
     private final Map<Class<? extends IdempotentResolver>, IdempotentResolver> keyResolvers;
 
     /**
      * the constructor
      *
-     * @param redisCache the operator of redis.
+     * @param cache the operator of redis.
      * @param resolvers the resolver list of idempotent.
      */
-    public IdempotentAspect(
-            RedisCache<String, String, String> redisCache, List<IdempotentResolver> resolvers) {
-        this.redisCache = redisCache;
+    public IdempotentAspect(Cache<String, String> cache, List<IdempotentResolver> resolvers) {
+        this.cache = cache;
         this.keyResolvers =
                 resolvers.stream()
                         .collect(
@@ -76,9 +74,8 @@ public class IdempotentAspect {
         // get the key from invoking the method which named resolve by the implementation class.
         String key = idempotentResolver.resolve(joinPoint, idempotent);
         final String specialKey = String.format(IDEMPOTENT_KEY, key);
-        // todo 考虑改用infinite-spring-boot-starter-cache
         Boolean result =
-                redisCache.setIfAbsent(
+                cache.putIfAbsent(
                         specialKey, Strings.EMPTY, idempotent.waitTimeout(), TimeUnit.MILLISECONDS);
 
         // the result is false that indicates the key is existed in redis.

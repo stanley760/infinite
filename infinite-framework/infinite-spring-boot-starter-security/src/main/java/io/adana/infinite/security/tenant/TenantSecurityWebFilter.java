@@ -65,7 +65,8 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         tenantId,
                         request.getRequestURI(),
                         request.getMethod());
-                writeErrorResponse(response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据");
+                writeErrorResponse(
+                        response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据");
                 return;
             }
         }
@@ -77,14 +78,16 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         "[TenantSecurityWebFilter][URL({}/{}) 未传递租户编号]",
                         request.getRequestURI(),
                         request.getMethod());
-                writeErrorResponse(response, ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传递");
+                writeErrorResponse(
+                        response, ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传递");
                 return;
             }
             try {
                 tenantFrameworkService.validTenant(tenantId);
             } catch (Throwable ex) {
                 log.error("[TenantSecurityWebFilter][租户({}) 校验失败]", tenantId, ex);
-                writeErrorResponse(response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), ex.getMessage());
+                writeErrorResponse(
+                        response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), ex.getMessage());
                 return;
             }
         } else {
@@ -102,10 +105,14 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
             return true;
         }
         for (String url : tenantProperties.getIgnoreUrls()) {
-            if (pathMatcher.match(url, uri)) return true;
+            if (pathMatcher.match(url, uri)) {
+                return true;
+            }
         }
         for (String url : ignoreUrls) {
-            if (pathMatcher.match(url, uri)) return true;
+            if (pathMatcher.match(url, uri)) {
+                return true;
+            }
         }
         return false;
     }

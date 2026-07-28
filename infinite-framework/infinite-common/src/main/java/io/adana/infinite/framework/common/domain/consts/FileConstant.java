@@ -10,7 +10,7 @@ public class FileConstant {
 
     public static final String FILE_MD5_KEY = "FILE_MD5:";
 
-    public static final String FILE_UPLOAD_STATUS = "FILE_UPLOAD_STATUS";
+    public static final String FILE_UPLOAD_STATUS = "FILE_UPLOAD_STATUS:";
 
     public static final String FILE_UPLOAD_PREFIX = "infinite.file.upload";
 }

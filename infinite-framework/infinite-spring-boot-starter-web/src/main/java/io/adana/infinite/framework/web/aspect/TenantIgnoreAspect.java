@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.web.aspect;
 
+import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.framework.web.context.TenantContextHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;

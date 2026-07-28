@@ -24,8 +24,8 @@
             <artifactId>infinite-common</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
         </dependency>
         <!-- Spring Boot 配置所需依赖 -->
         <dependency>

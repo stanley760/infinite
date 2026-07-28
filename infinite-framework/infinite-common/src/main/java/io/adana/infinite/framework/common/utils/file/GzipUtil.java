@@ -5,13 +5,14 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * Gzip's tool kit.
+ *
  * @author ywb
- * @description: Gzip's tool kit.
  * @date 2022-12-01 10:17
  * @version 1.0
  */
@@ -36,7 +37,7 @@ public class GzipUtil {
      * @return {@link Byte[]}
      */
     public static byte[] compress(String source, String encode) {
-        if (source == null || StringUtils.equals(source, "")) {
+        if (source == null || Strings.CS.equals(source, "")) {
             return new byte[0];
         }
 
@@ -113,8 +114,6 @@ public class GzipUtil {
     }
 
     /**
-     * @param fileName
-     * @param dataArr
      * @throws IOException errors
      */
     public static void writeFile(String fileName, byte[] dataArr) throws IOException {

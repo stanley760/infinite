@@ -8,9 +8,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
+ *
  * @author stanley
  * @version v1.0
- * @description
  * @date 2026/02/26 11:29
  */
 @EnableLogRecord(tenant = "")

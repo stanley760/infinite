@@ -1,11 +1,11 @@
 package io.adana.infinite.framework.web.service.file.impl;
 
+import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.DateUtil;
 import io.adana.infinite.framework.common.utils.file.YmlUtil;
-import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.enums.FileCheckMd5Status;
@@ -23,27 +23,30 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-02-28 11:00
  * @version 1.0
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
-    // todo 考虑改用infinite-spring-boot-starter-cache
-    private final RedisCache<String, String, String> redisCache;
+    private final Cache<String, String> cache;
 
     private final FilePathUtil filePathUtil;
 
     private final AtomicInteger atomicInteger = new AtomicInteger(0);
+
+    public FileServiceImpl(
+            @Qualifier("fileUploadCache") Cache<String, String> cache, FilePathUtil filePathUtil) {
+        this.cache = cache;
+        this.filePathUtil = filePathUtil;
+    }
 
     private final ExecutorService executorService =
             Executors.newFixedThreadPool(
@@ -93,7 +96,7 @@ public class FileServiceImpl implements FileService {
         out.flush();
         FileUtil.close(out);
 
-        redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, md5, "true");
+        cache.put(FileConstant.FILE_UPLOAD_STATUS + md5, "true");
 
         return FileUploadDTO.builder()
                 .path(path)
@@ -118,7 +121,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public FileUploadDTO checkFileMd5(FileUploadRequestDTO param) throws IOException {
-        Object uploadProgressObj = redisCache.hget(FileConstant.FILE_UPLOAD_STATUS, param.getMd5());
+        Object uploadProgressObj = cache.get(FileConstant.FILE_UPLOAD_STATUS + param.getMd5());
         if (uploadProgressObj == null) {
             return FileUploadDTO.builder()
                     .code(FileCheckMd5Status.FILE_NO_UPLOAD.getValue())
@@ -126,7 +129,7 @@ public class FileServiceImpl implements FileService {
         }
         String processingStr = uploadProgressObj.toString();
         boolean processing = Boolean.parseBoolean(processingStr);
-        String value = String.valueOf(redisCache.get(FileConstant.FILE_MD5_KEY + param.getMd5()));
+        String value = String.valueOf(cache.get(FileConstant.FILE_MD5_KEY + param.getMd5()));
         return fillFileUploadDTO(param, processing, value);
     }
 

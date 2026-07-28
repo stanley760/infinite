@@ -1,9 +1,11 @@
 package io.adana.infinite.framework.web.template;
 
+import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
+import io.adana.infinite.framework.common.system.file.FileInfoCommonApi;
+import io.adana.infinite.framework.common.system.file.dto.FileInfoCreateReqDTO;
 import io.adana.infinite.framework.common.utils.DateUtil;
-import io.adana.infinite.framework.web.cache.RedisCache;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.service.strategy.StrategyBizHandleService;
@@ -17,10 +19,10 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-02-26 11:04
  * @version 1.0
  */
@@ -120,18 +122,17 @@ public abstract class SliceUploadTemplate
             String fileName,
             File confFile,
             byte isComplete) {
-        // todo 考虑改用infinite-spring-boot-starter-cache
-        RedisCache<String, String, String> redisCache = SpringContextUtil.getBean(RedisCache.class);
+        Cache<String, String> cache = SpringContextUtil.getBean("fileUploadCache", Cache.class);
         if (isComplete == Byte.MAX_VALUE) {
-            redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "true");
-            redisCache.del(FileConstant.FILE_MD5_KEY + param.getMd5());
+            cache.put(FileConstant.FILE_UPLOAD_STATUS + param.getMd5(), "true");
+            cache.evict(FileConstant.FILE_MD5_KEY + param.getMd5());
             boolean delete = confFile.delete();
             log.info("delete temporary files status:{}", delete);
             return true;
         } else {
-            if (!redisCache.hHasKey(FileConstant.FILE_UPLOAD_STATUS, param.getMd5())) {
-                redisCache.hset(FileConstant.FILE_UPLOAD_STATUS, param.getMd5(), "false");
-                redisCache.set(
+            if (StringUtils.isEmpty(cache.get(FileConstant.FILE_UPLOAD_STATUS + param.getMd5()))) {
+                cache.put(FileConstant.FILE_UPLOAD_STATUS + param.getMd5(), "false");
+                cache.put(
                         FileConstant.FILE_MD5_KEY + param.getMd5(),
                         uploadDirPath + SymbolConstant.SYMBOL_FORWARDSLASH + fileName + ".conf");
             }
@@ -149,13 +150,38 @@ public abstract class SliceUploadTemplate
 
             fileUploadDTO = renameFile(tmpFile, fileName);
             if (fileUploadDTO.isUploadComplete()) {
-                // TODO 调用infinite-system 模块api 保存文件信息到数据库
+                saveFileInfoToDb(fileName, fileUploadDTO);
             }
 
         } catch (Exception e) {
             log.error(e.getMessage(), e);
         }
         return fileUploadDTO;
+    }
+
+    /**
+     * 保存文件元数据到数据库
+     *
+     * <p>通过 SpringContextUtil 获取 FileInfoCommandHandler Bean 并调用， 避免 web 模块对 system-biz 模块的编译时依赖。
+     *
+     * @param fileName 原始文件名
+     * @param fileUploadDTO 文件上传结果
+     */
+    private void saveFileInfoToDb(String fileName, FileUploadDTO fileUploadDTO) {
+        try {
+            FileInfoCommonApi fileInfoCommonApi =
+                    SpringContextUtil.getBean(FileInfoCommonApi.class);
+            FileInfoCreateReqDTO reqDTO =
+                    FileInfoCreateReqDTO.builder()
+                            .fileName(fileName)
+                            .filePath(fileUploadDTO.getPath())
+                            .fileSize(fileUploadDTO.getSize())
+                            .fileExt(fileUploadDTO.getFileExt())
+                            .build();
+            fileInfoCommonApi.createFileInfo(reqDTO);
+        } catch (Exception e) {
+            log.error("save file info to database failed, fileName={}", fileName, e);
+        }
     }
 
     /**

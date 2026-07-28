@@ -202,3 +202,26 @@ CREATE TABLE `t_role_menu` (
   KEY `idx_role_id` (`role_id`),
   KEY `idx_menu_id` (`menu_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色菜单关联表';
+
+-- ========================================================================
+-- 文件信息表
+-- ========================================================================
+CREATE TABLE `t_file_info` (
+  `id`              BIGINT       NOT NULL AUTO_INCREMENT COMMENT '文件ID',
+  `file_name`       VARCHAR(255) NOT NULL                COMMENT '原始文件名',
+  `file_path`       VARCHAR(512) NOT NULL                COMMENT '存储路径',
+  `file_size`       BIGINT       NOT NULL DEFAULT 0      COMMENT '文件大小(字节)',
+  `file_ext`        VARCHAR(32)  DEFAULT NULL            COMMENT '文件扩展名',
+  `md5`             VARCHAR(64)  DEFAULT NULL            COMMENT '文件MD5',
+  `status`          TINYINT      NOT NULL DEFAULT 0      COMMENT '状态(0启用 1禁用)',
+  `creator_id`      BIGINT       DEFAULT NULL            COMMENT '创建者ID',
+  `creator_name`    VARCHAR(64)  DEFAULT ''              COMMENT '创建者名称',
+  `create_time`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updater_id`      BIGINT       DEFAULT NULL            COMMENT '更新者ID',
+  `updater_name`    VARCHAR(64)  DEFAULT ''              COMMENT '更新者名称',
+  `update_time`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `del_flag`        TINYINT      NOT NULL DEFAULT 0      COMMENT '删除标志：0-未删除，1-已删除',
+  `tenant_id`       BIGINT       NOT NULL DEFAULT 0      COMMENT '租户编号',
+  PRIMARY KEY (`id`),
+  KEY `idx_md5` (`md5`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='文件信息表';

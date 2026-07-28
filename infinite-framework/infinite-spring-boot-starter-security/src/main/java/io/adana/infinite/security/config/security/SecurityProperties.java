@@ -12,6 +12,7 @@ import org.springframework.validation.annotation.Validated;
  * 安全配置属性
  *
  * <p>配置JWT和安全相关的参数
+ * @author ss
  */
 @Data
 @Validated

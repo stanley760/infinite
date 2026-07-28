@@ -19,7 +19,23 @@ spring:
     user:
       name: root
       password: 123456
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # password: yourpassword
 
+infinite:
+  cache:
+    enable-method-cache: true
+    penetration-protect: true
+    remote:
+      default:                          # area name
+        type: springdata                # 使用 Spring Data Redis 实现
+        key-prefix: "infinite:"
+        value-encoder: FASTJSON2        # 值编码器
+        value-decoder: FASTJSON2        # 值解码器
+        expire-after-write-in-millis: 2592000000  # 30天
 
 resilience4j:
   # Resilience4j 的熔断器配置项，对应 CircuitBreakerProperties 属性类

@@ -1,7 +1,6 @@
 package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Menu;
-import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
 import io.adana.infinite.system.dto.response.MenuResponse;
 import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
@@ -39,10 +38,11 @@ public interface MenuConverter {
      * <p>手动实现：需要 Menu.create() 静态工厂 + clearDomainEvents()
      */
     default Menu toDomain(MenuEntity entity) {
-        if (entity == null) return null;
+        if (entity == null) {
+            return null;
+        }
         Menu menu =
                 Menu.create(
-                        new MenuId(entity.getId()),
                         entity.getName(),
                         entity.getParentId(),
                         entity.getType() != null ? MenuTypeEnum.fromCode(entity.getType()) : null,

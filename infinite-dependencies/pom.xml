@@ -443,6 +443,26 @@
                 <artifactId>infinite-spring-boot-biz-data-permission</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-starter-cache-redisson</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-starter-cache-jedis</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-starter-cache-lettuce</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
+                <version>${revision}</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.jspecify</groupId>

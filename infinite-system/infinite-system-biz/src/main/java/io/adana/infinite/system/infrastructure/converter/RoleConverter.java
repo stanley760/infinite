@@ -1,7 +1,6 @@
 package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Role;
-import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
 import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.infrastructure.persistence.po.RoleEntity;
@@ -32,10 +31,11 @@ public interface RoleConverter {
      * <p>手动实现：需要 Role.create() 静态工厂 + clearDomainEvents()
      */
     default Role toDomain(RoleEntity entity) {
-        if (entity == null) return null;
+        if (entity == null) {
+            return null;
+        }
         Role role =
                 Role.create(
-                        new RoleId(entity.getId()),
                         entity.getCode(),
                         entity.getName(),
                         entity.getCreatorId(),

@@ -1,7 +1,6 @@
 package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Post;
-import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.dto.response.PostResponse;
 import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
 import org.mapstruct.Mapper;
@@ -32,7 +31,6 @@ public interface PostConverter {
         if (entity == null) return null;
         Post post =
                 Post.create(
-                        new PostId(entity.getId()),
                         entity.getCode(),
                         entity.getName(),
                         entity.getCreatorId(),

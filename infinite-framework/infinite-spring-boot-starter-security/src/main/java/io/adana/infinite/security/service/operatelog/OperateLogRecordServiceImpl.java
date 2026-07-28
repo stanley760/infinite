@@ -72,13 +72,11 @@ public class OperateLogRecordServiceImpl implements ILogRecordService {
                             operateLogApi.createOperateLogAsync(reqDTO);
                         })
                 .onFailure(
-                        ex -> {
-                            log.error(
-                                    "[record url:{}, log:{} exception]",
-                                    reqDTO.getRequestUrl(),
-                                    reqDTO,
-                                    ex);
-                        });
+                        ex -> log.error(
+                                "[record url:{}, log:{} exception]",
+                                reqDTO.getRequestUrl(),
+                                reqDTO,
+                                ex));
     }
 
     @Override
