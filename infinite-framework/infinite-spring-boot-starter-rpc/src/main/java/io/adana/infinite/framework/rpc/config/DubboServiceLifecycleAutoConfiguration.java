@@ -1,15 +1,14 @@
 package io.adana.infinite.framework.rpc.config;
 
+import io.adana.infinite.framework.rpc.endpoint.DubboServiceLifecycleEndpoint;
 import io.adana.infinite.framework.rpc.filter.ContextPropagationConsumerFilter;
 import io.adana.infinite.framework.rpc.filter.InFlightRequestFilter;
 import io.adana.infinite.framework.rpc.manager.DubboGracefulShutdownManager;
 import io.adana.infinite.framework.rpc.manager.DubboServiceLifecycleManager;
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
-import java.util.HashMap;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.ApplicationConfig;
 import org.apache.dubbo.config.spring.ServiceBean;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -65,29 +64,39 @@ public class DubboServiceLifecycleAutoConfiguration {
     }
 
     /**
-     * 注入 Dubbo ApplicationConfig 激活参数
+     * 注册上下文传播激活参数 Customizer
      *
-     * <p>{@code ContextPropagationConsumerFilter} 和 {@code InFlightRequestFilter} 使用
-     * {@code @Activate(value=...)} 条件激活，需要 URL 中包含对应参数。 本 Bean 在 ApplicationConfig.parameters
-     * 中注入这些参数。
+     * <p>{@code ContextPropagationConsumerFilter} 使用 {@code @Activate(value=...)} 条件激活， 需要 URL
+     * 中包含对应参数。本 Customizer 向统一 ApplicationConfig.parameters 中注入激活参数。
      */
     @Bean
-    public ApplicationConfig rpcLifecycleApplicationConfig() {
-        ApplicationConfig config = new ApplicationConfig();
-        Map<String, String> params = new HashMap<>();
+    @ConditionalOnProperty(
+            prefix = "infinite.rpc.lifecycle",
+            name = "enabled",
+            havingValue = "true",
+            matchIfMissing = true)
+    public DubboApplicationConfigCustomizer contextPropagationCustomizer() {
+        return config -> {
+            config.getParameters().put("infinite.context.propagation.enabled", "true");
+        };
+    }
 
-        // 上下文传播：lifecycle.enabled 默认 true
-        if (properties.getLifecycle().isEnabled()) {
-            params.put("infinite.context.propagation.enabled", "true");
-        }
-
-        // 优雅停机：graceful-shutdown.enabled 默认 true
-        if (properties.getGracefulShutdown().isEnabled()) {
-            params.put("infinite.graceful.shutdown.enabled", "true");
-        }
-
-        config.setParameters(params);
-        return config;
+    /**
+     * 注册优雅停机激活参数 Customizer
+     *
+     * <p>{@code InFlightRequestFilter} 使用 {@code @Activate(value=...)} 条件激活， 需要 URL 中包含对应参数。本
+     * Customizer 向统一 ApplicationConfig.parameters 中注入激活参数。
+     */
+    @Bean
+    @ConditionalOnProperty(
+            prefix = "infinite.rpc.graceful-shutdown",
+            name = "enabled",
+            havingValue = "true",
+            matchIfMissing = true)
+    public DubboApplicationConfigCustomizer gracefulShutdownCustomizer() {
+        return config -> {
+            config.getParameters().put("infinite.graceful.shutdown.enabled", "true");
+        };
     }
 
     @Bean
@@ -131,5 +140,41 @@ public class DubboServiceLifecycleAutoConfiguration {
         InFlightRequestFilter.setShutdownManager(shutdownManager);
         log.info("[GracefulShutdown] Enabled with timeout={}ms", timeoutMs);
         return shutdownManager;
+    }
+
+    /**
+     * 注册 Filter 静态引用清理回调
+     *
+     * <p>在 Spring 容器关闭时清理 Filter 的静态引用，防止内存泄漏。 Filter 通过 Dubbo SPI 加载，非 Spring
+     * Bean，其静态引用不会随容器关闭自动释放。
+     */
+    @Bean
+    public FilterCleanupCallback filterCleanupCallback() {
+        return new FilterCleanupCallback();
+    }
+
+    /** Filter 静态引用清理回调 */
+    static class FilterCleanupCallback implements DisposableBean {
+        @Override
+        public void destroy() {
+            ContextPropagationConsumerFilter.cleanup();
+            InFlightRequestFilter.cleanup();
+            log.info("[Lifecycle] Filter static references cleaned up");
+        }
+    }
+
+    /**
+     * 注册 Dubbo 服务生命周期 Actuator 端点
+     *
+     * <p>提供 {@code /actuator/dubbo/services} 端点，支持服务上线、下线、状态查询等操作。 仅在 Web 环境且 Actuator 在 classpath
+     * 时注册。
+     */
+    @Bean
+    @ConditionalOnClass(
+            name = "org.springframework.boot.actuate.endpoint.web.annotation.WebEndpoint")
+    public DubboServiceLifecycleEndpoint dubboServiceLifecycleEndpoint(
+            DubboServiceLifecycleManager lifecycleManager) {
+        log.info("[Lifecycle] Dubbo service lifecycle actuator endpoint registered");
+        return new DubboServiceLifecycleEndpoint(lifecycleManager);
     }
 }

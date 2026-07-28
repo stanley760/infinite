@@ -1,7 +1,9 @@
 package io.adana.infinite.framework.rpc.properties;
 
+import jakarta.validation.constraints.Min;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * Dubbo RPC 增强配置属性
@@ -29,6 +31,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @author infinite
  */
 @Data
+@Validated
 @ConfigurationProperties(prefix = "infinite.rpc")
 public class DubboServiceLifecycleProperties {
 
@@ -100,8 +103,9 @@ public class DubboServiceLifecycleProperties {
         /**
          * 等待在途请求完成的超时时间（毫秒）
          *
-         * <p>默认 30 秒。超时后强制退出。
+         * <p>默认 30 秒。超时后强制退出。最小允许 1000ms。
          */
+        @Min(1000)
         private long timeoutMs = 30000;
     }
 

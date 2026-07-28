@@ -2,10 +2,7 @@ package io.adana.infinite.framework.rpc.config;
 
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.util.HashMap;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.ApplicationConfig;
 import org.apache.dubbo.config.spring.ServiceBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -63,26 +60,6 @@ public class DubboMetricsConfiguration {
                 "[Metrics] Dubbo Metrics enabled: {}, Prometheus endpoint enabled: {}",
                 metricsConfig.isEnabled(),
                 metricsConfig.isPrometheusEnabled());
-    }
-
-    /**
-     * 注入 Dubbo ApplicationConfig 控制指标收集
-     *
-     * <p>当 {@code infinite.rpc.metrics.enabled=false} 时， 通过 ApplicationConfig.parameters 注入 {@code
-     * dubbo.metrics.enabled=false}， 禁用 Dubbo 内部 Metrics 收集（Filter、Collector 不激活）。
-     *
-     * <p>当 {@code infinite.rpc.metrics.enabled=true}（默认）时， 不注入额外参数，Dubbo 按默认行为收集指标。
-     */
-    @Bean
-    public ApplicationConfig metricsApplicationConfig(DubboServiceLifecycleProperties properties) {
-        ApplicationConfig config = new ApplicationConfig();
-        if (!properties.getMetrics().isEnabled()) {
-            Map<String, String> params = new HashMap<>();
-            params.put("dubbo.metrics.enabled", "false");
-            config.setParameters(params);
-            log.info("[Metrics] Dubbo internal metrics collection disabled via ApplicationConfig");
-        }
-        return config;
     }
 
     /**

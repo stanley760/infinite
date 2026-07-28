@@ -59,6 +59,7 @@
         <dependency>
             <groupId>org.apache.dubbo</groupId>
             <artifactId>dubbo-spring-boot-actuator</artifactId>
+            <optional>true</optional>
         </dependency>
         <!-- Dubbo 3.2.x 核心指标收集模块：QPS、RT、错误率、请求量等，是 DubboMetricsAutoConfiguration 的前置依赖 -->
         <dependency>
@@ -69,10 +70,7 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>redis.clients</groupId>
-            <artifactId>jedis</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>com.taobao.text</groupId>

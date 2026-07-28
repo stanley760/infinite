@@ -26,6 +26,11 @@ public class InFlightRequestFilter implements Filter, BaseFilter.Listener {
     /** -- SETTER -- 设置 ShutdownManager 实例（由 AutoConfiguration 调用） */
     @Setter private static volatile DubboGracefulShutdownManager shutdownManager;
 
+    /** 清理静态引用（由 AutoConfiguration 在容器关闭时调用，防止内存泄漏） */
+    public static void cleanup() {
+        shutdownManager = null;
+    }
+
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         DubboGracefulShutdownManager manager = shutdownManager;

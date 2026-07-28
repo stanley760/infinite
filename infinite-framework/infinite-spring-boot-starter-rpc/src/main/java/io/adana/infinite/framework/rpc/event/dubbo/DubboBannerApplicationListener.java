@@ -26,7 +26,7 @@ public class DubboBannerApplicationListener
 
     private static final Log log = LogFactory.getLog(DubboBannerApplicationListener.class);
 
-    private static Banner.Mode bannerMode = Banner.Mode.CONSOLE;
+    private static volatile Banner.Mode bannerMode = Banner.Mode.CONSOLE;
 
     public static void setBannerMode(Banner.Mode bannerMode) {
         DubboBannerApplicationListener.bannerMode = bannerMode;
@@ -52,7 +52,7 @@ public class DubboBannerApplicationListener
     }
 
     private String buildBannerText() {
-        String version = DubboConstant.VERSION != null ? DubboConstant.VERSION : "unknown";
+        String version = DubboConstant.getVersion();
 
         // 创建 LogoBanner - 使用 banner.txt 资源文件
         // 6个元素，每个元素1行，使用青色、红色、红色、黄色、黄色、洋红色

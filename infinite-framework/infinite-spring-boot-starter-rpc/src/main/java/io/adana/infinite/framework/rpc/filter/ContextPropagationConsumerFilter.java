@@ -83,6 +83,13 @@ public class ContextPropagationConsumerFilter implements Filter {
         cachedContextHolder = null;
     }
 
+    /** 清理静态引用（由 AutoConfiguration 在容器关闭时调用，防止内存泄漏） */
+    public static void cleanup() {
+        applicationContext = null;
+        cachedContextHolder = null;
+        contextHolderResolved = false;
+    }
+
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
         // 1. 传播 traceId

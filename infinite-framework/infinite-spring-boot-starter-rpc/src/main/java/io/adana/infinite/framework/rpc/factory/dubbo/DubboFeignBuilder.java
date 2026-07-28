@@ -6,7 +6,6 @@ import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.apache.dubbo.config.spring.reference.ReferenceBeanBuilder;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ReflectionUtils;
 
@@ -18,8 +17,6 @@ import org.springframework.util.ReflectionUtils;
 @Slf4j
 public class DubboFeignBuilder extends Feign.Builder {
 
-    @Autowired
-    @SuppressWarnings("all")
     private ApplicationContext applicationContext;
 
     public DubboReference defaultReference;
@@ -34,6 +31,18 @@ public class DubboFeignBuilder extends Feign.Builder {
                 Objects.requireNonNull(
                                 ReflectionUtils.findField(DefaultReferenceClass.class, "field"))
                         .getAnnotation(DubboReference.class);
+    }
+
+    /**
+     * 设置 Spring ApplicationContext
+     *
+     * <p>由 {@code DubboFeignConfiguration} 在创建 Bean 时注入， 因为 {@code @Autowired} 在通过 {@code @Bean}
+     * 方法返回的对象内部不生效。
+     *
+     * @param applicationContext Spring ApplicationContext
+     */
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
     }
 
     @Override
