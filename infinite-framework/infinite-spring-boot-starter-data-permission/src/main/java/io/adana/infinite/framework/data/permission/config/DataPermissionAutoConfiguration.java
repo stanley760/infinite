@@ -4,7 +4,7 @@ import com.mybatisflex.core.dialect.DbType;
 import com.mybatisflex.core.dialect.DialectFactory;
 import io.adana.infinite.framework.data.permission.aop.DataPermissionAnnotationAdvisor;
 import io.adana.infinite.framework.data.permission.dialect.DataPermissionDialect;
-import io.adana.infinite.framework.data.permission.rpc.DataPermissionRpcWebFilter;
+import io.adana.infinite.framework.data.permission.rpc.DataPermissionWebFilter;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRule;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRuleFactory;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRuleFactoryImpl;
@@ -72,8 +72,8 @@ public class DataPermissionAutoConfiguration {
             name = "enable",
             havingValue = "true",
             matchIfMissing = true)
-    public DataPermissionRpcWebFilter dataPermissionRpcWebFilter() {
-        return new DataPermissionRpcWebFilter();
+    public DataPermissionWebFilter dataPermissionWebFilter() {
+        return new DataPermissionWebFilter();
     }
 
     /** 方言注册器，在应用启动后自动注册 DataPermissionDialect */

@@ -41,6 +41,14 @@ public class SecurityContextProviderFilter implements Filter, BaseFilter.Listene
                     new UsernamePasswordAuthenticationToken(
                             loginUser, null, java.util.Collections.emptyList());
             SecurityContextHolder.getContext().setAuthentication(authentication);
+            log.debug(
+                    "[SecurityContextProviderFilter][RPC 调用 {}#{}，已还原安全上下文：userId={}, tenantId={}, deptId={}, userType={}]",
+                    invoker.getInterface().getName(),
+                    invocation.getMethodName(),
+                    userId,
+                    tenantId,
+                    deptId,
+                    userType);
         }
 
         return invoker.invoke(invocation);
@@ -53,6 +61,11 @@ public class SecurityContextProviderFilter implements Filter, BaseFilter.Listene
 
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
+        log.debug(
+                "[SecurityContextProviderFilter][RPC 调用 {}#{} 发生异常，清理安全上下文]",
+                invoker.getInterface().getName(),
+                invocation.getMethodName(),
+                t);
         SecurityContextHolder.clearContext();
     }
 }

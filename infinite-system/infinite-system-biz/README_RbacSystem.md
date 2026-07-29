@@ -162,7 +162,7 @@ infinite:
 
 ### 3. 使用权限注解
 
-在 Controller 方法上使用权限注解：
+在 Controller 方法上使用 `@PreAuthorize` + SpEL 表达式进行权限校验：
 
 ```java
 @RestController
@@ -171,26 +171,26 @@ infinite:
 public class UserController {
 
     @GetMapping
-    @HasPermission({"system:user:list"})
+    @PreAuthorize("@ss.hasPermission('system:user:query')")
     public UserPageResponse queryUserPage(UserPageQuery query) {
         // ...
     }
 
     @PostMapping
-    @HasPermission({"system:user:add"})
+    @PreAuthorize("@ss.hasPermission('system:user:create')")
     public UserResponse createUser(@RequestBody UserCreateCommand command) {
         // ...
     }
 
     @PutMapping("/{id}")
-    @HasPermission({"system:user:update"})
+    @PreAuthorize("@ss.hasPermission('system:user:update')")
     public UserResponse updateUser(@PathVariable Long id,
                                      @RequestBody UserUpdateCommand command) {
         // ...
     }
 
     @DeleteMapping("/{id}")
-    @HasPermission({"system:user:delete"})
+    @PreAuthorize("@ss.hasPermission('system:user:delete')")
     public void deleteUser(@PathVariable Long id) {
         // ...
     }
@@ -206,8 +206,14 @@ public class UserController {
 public class AdminController {
 
     @GetMapping
-    @HasRole({"ADMIN", "SUPER_ADMIN"})
+    @PreAuthorize("@ss.hasRole('ADMIN')")
     public AdminDataResponse getAdminData() {
+        // ...
+    }
+
+    @GetMapping("/any")
+    @PreAuthorize("@ss.hasAnyRoles('ADMIN', 'SUPER_ADMIN')")
+    public AdminDataResponse getAdminOrSuperData() {
         // ...
     }
 }
@@ -254,38 +260,169 @@ public class UserDomainService {
 
 ## 扩展点
 
-### 1. 自定义权限表达式处理器
+### 1. 自定义权限校验逻辑
 
-继承 `PermissionExpressionHandler` 并实现自定义权限校验逻辑：
+框架通过 `SecurityFrameworkService`（Bean 名称 `ss`）提供权限校验，配合 `@PreAuthorize` SpEL 表达式使用：
 
 ```java
-public class CustomPermissionExpressionHandler extends PermissionExpressionHandler {
+@PreAuthorize("@ss.hasPermission('system:user:add')")
+public void createUser() { ... }
 
-    public boolean hasCustomPermission(String permission) {
+@PreAuthorize("@ss.hasRole('ADMIN')")
+public void adminOnly() { ... }
+
+@PreAuthorize("@ss.hasAnyPermissions('system:user:add', 'system:user:update')")
+public void createOrUpdate() { ... }
+```
+
+如需自定义权限校验逻辑，实现 `SecurityFrameworkService` 接口并替换默认 Bean：
+
+```java
+@Component("ss")
+@Primary
+public class CustomSecurityFrameworkService implements SecurityFrameworkService {
+
+    @Override
+    public boolean hasPermission(String permission) {
         // 自定义权限校验逻辑
-        return true;
+    }
+
+    @Override
+    public boolean hasAnyPermissions(String... permissions) { ... }
+
+    @Override
+    public boolean hasRole(String role) { ... }
+
+    @Override
+    public boolean hasAnyRoles(String... roles) { ... }
+
+    @Override
+    public boolean hasScope(String scope) { ... }
+
+    @Override
+    public boolean hasAnyScopes(String... scope) { ... }
+}
+```
+
+默认实现 `SecurityFrameworkServiceImpl` 通过 `PermissionCommonApi` RPC 调用获取用户权限，并使用 Guava Cache 缓存 1 分钟。
+
+### 2. 自定义数据权限规则
+
+实现 `DataPermissionRule` 接口，注册为 Spring Bean 即可自动生效：
+
+```java
+@Component
+public class CustomDataPermissionRule implements DataPermissionRule {
+
+    @Override
+    public Set<String> getTableNames() {
+        return Set.of("t_order", "t_order_item");
+    }
+
+    @Override
+    public QueryCondition buildCondition(String tableName, String tableAlias,
+                                          OperateType operateType) {
+        Long userId = SecurityFrameworkUtil.getLoginUserId();
+        return new RawQueryCondition(tableAlias + ".creator_id = " + userId);
+    }
+
+    @Override
+    public String buildSqlCondition(String tableName, OperateType operateType) {
+        Long userId = SecurityFrameworkUtil.getLoginUserId();
+        return "creator_id = " + userId;
     }
 }
 ```
 
-### 2. 自定义数据权限过滤器
+#### 使用 `@DataPermission` 注解控制规则
 
-实现 `DataPermissionInterceptor` 接口：
+在 Service 类或方法上使用 `@DataPermission` 注解，可精细控制数据权限行为：
 
 ```java
-@Component
-public class CustomDataPermissionInterceptor implements DataPermissionInterceptor {
+@Service
+public class OrderService {
 
-    @Override
-    public void beforeQuery(InterceptorContext context) {
-        // 在查询前注入数据权限条件
+    @DataPermission(enable = false)
+    public Order getOrderWithoutPermission(Long id) {
+        // 禁用数据权限，可查询所有数据
     }
 
-    @Override
-    public void afterQuery(InterceptorContext context) {
-        // 查询后处理
+    @DataPermission(includeRules = {DeptDataPermissionRule.class})
+    public List<Order> getOrdersWithDeptOnly() {
+        // 仅启用部门数据权限规则
+    }
+
+    @DataPermission(excludeRules = {TenantDataPermissionRule.class})
+    public List<Order> getOrdersExcludeTenant() {
+        // 排除租户数据权限规则，其余规则生效
     }
 }
+```
+
+#### 使用 `DataPermissionUtils` 临时禁用
+
+```java
+@Service
+public class OrderService {
+
+    public void syncOrders() {
+        DataPermissionUtils.executeIgnore(() -> {
+            // 此代码块内数据权限被禁用
+            orderMapper.selectAll();
+        });
+    }
+
+    public Order getOrderIgnorePermission(Long id) {
+        return DataPermissionUtils.executeIgnore(() -> orderMapper.selectById(id));
+    }
+}
+```
+
+#### 配置部门数据权限规则
+
+通过 `DeptDataPermissionRuleCustomizer` 注册表-列映射：
+
+```java
+@Configuration
+public class DataPermissionConfiguration {
+
+    @Bean
+    public DeptDataPermissionRuleCustomizer orderDeptCustomizer() {
+        return rule -> {
+            rule.addDeptColumn(OrderEntity.class);
+            rule.addUserColumn(OrderEntity.class);
+            rule.addDeptColumn(CustomEntity.class, "org_id");
+        };
+    }
+}
+```
+
+#### 跨服务 RPC 调用时数据权限传播
+
+数据权限禁用标记会通过 Dubbo RPC 自动传播，无需手动处理：
+
+```
+Service A (Consumer)                         Service B (Provider)
+─────────────────────                        ─────────────────────
+ContextPropagationConsumerFilter  ──attachment──>  DataPermissionDubboProviderFilter
+  (写入 x-data-permission-disable)               (读取标记，设置 DataPermissionContextHolder)
+                                                  SecurityContextProviderFilter
+                                                  (还原 LoginUser 安全上下文)
+```
+
+- **Consumer 侧**：`ContextPropagationConsumerFilter` 自动将当前线程的数据权限状态写入 RPC Attachment
+- **Provider 侧**：`DataPermissionDubboProviderFilter` 自动读取标记并设置 `DataPermissionContextHolder`
+- **HTTP 入口**：`DataPermissionWebFilter` 读取请求 Header `data-permission-disable`，若为 `true` 则禁用数据权限
+
+配置开关（默认开启）：
+
+```yaml
+infinite:
+  data-permission:
+    rpc:
+      enable: true
+    tenant:
+      enable: true
 ```
 
 ### 3. 自定义认证过滤器
@@ -304,6 +441,80 @@ public class CustomAuthenticationFilter extends OncePerRequestFilter {
     }
 }
 ```
+
+### 4. Dubbo RPC 服务暴露与消费
+
+#### 暴露服务
+
+使用 `@DubboService` 注解暴露 RPC 服务：
+
+```java
+@DubboService(
+    version = "1.0.0",
+    group = "infinite_system",
+    timeout = 5000,
+    retries = 2,
+    loadbalance = LoadbalanceRules.ROUND_ROIN)
+public class UserRpcServiceImpl implements UserRpcApi {
+    // ...
+}
+```
+
+#### 消费服务
+
+使用 `@DubboReference` 注解引用远程服务：
+
+```java
+@Service
+public class SomeBusinessService {
+
+    @DubboReference(
+        version = "1.0.0",
+        group = "infinite_system",
+        timeout = 5000,
+        retries = 2)
+    private UserRpcApi userRpcApi;
+
+    public UserRespDTO getUser(Long userId) {
+        return userRpcApi.getUser(userId);
+    }
+}
+```
+
+#### Dubbo 配置
+
+```yaml
+dubbo:
+  application:
+    name: ${spring.application.name}
+  protocol:
+    name: tri
+    port: 20880
+  registry:
+    address: nacos://${spring.cloud.nacos.server-addr}
+    parameters:
+      namespace: ${spring.cloud.nacos.discovery.namespace}
+      group: DEFAULT_GROUP
+  scan:
+    base-packages: io.adana.infinite.system.rpc
+  consumer:
+    check: false
+```
+
+#### RPC 上下文自动传播
+
+Consumer 侧的 `ContextPropagationConsumerFilter` 会自动将以下上下文信息写入 RPC Attachment 传递到 Provider 侧：
+
+| Attachment Key | 来源 | Provider 侧还原 |
+|---|---|---|
+| `x-trace-id` | `TraceUtils` | `TraceUtils.putMdc()` |
+| `x-user-id` | `SecurityFrameworkUtil.getLoginUserId()` | `SecurityContextProviderFilter` → `SecurityContextHolder` |
+| `x-tenant-id` | `TenantContextHolder.getTenantId()` | `ContextPropagationProviderFilter` → `TenantContextHolder` |
+| `x-dept-id` | `LoginUser.info` | `SecurityContextProviderFilter` → `SecurityContextHolder` |
+| `x-user-type` | `LoginUser.userType` | `SecurityContextProviderFilter` → `SecurityContextHolder` |
+| `x-data-permission-disable` | `DataPermissionContextHolder.isDisabled()` | `DataPermissionDubboProviderFilter` → `DataPermissionContextHolder` |
+
+无需手动传递，框架自动完成跨服务上下文传播。
 
 ## 最佳实践
 
@@ -339,7 +550,13 @@ A: 建议在登录时加载用户所有权限并缓存到 JWT Token 中，后续
 
 ### Q: 数据权限如何实现？
 
-A: 数据权限通过 MyBatis 拦截器实现，在执行 SQL 查询前自动注入数据权限条件。具体实现可参考 `DataPermissionInterceptor` 接口。
+A: 数据权限通过 MyBatis-Flex 的 `Dialect` 机制实现。`DataPermissionDialect` 在 SQL 生成阶段（`prepareAuth`）自动注入数据权限条件。具体流程：
+
+1. `DataPermissionRuleFactory` 根据当前上下文（`@DataPermission` 注解、禁用标记）筛选生效的规则
+2. `DataPermissionDialect` 遍历生效规则，调用 `DataPermissionRule.buildCondition()` 或 `buildSqlCondition()` 生成条件
+3. 条件自动拼接到 SQL 的 WHERE 子句中
+
+内置规则：`DeptDataPermissionRule`（部门数据权限）、`TenantDataPermissionRule`（租户数据权限）。
 
 ### Q: 如何支持多租户？
 
@@ -350,9 +567,11 @@ A: 在现有基础上，为所有表添加 `tenant_id` 字段，并在查询时�
 - **Spring Boot**: 应用框架
 - **Spring Security**: 安全框架
 - **JWT**: Token 认证
-- **MyBatis-Flex**: ORM 框架
+- **MyBatis-Flex**: ORM 框架（含数据权限 Dialect 机制）
+- **Apache Dubbo**: RPC 框架（Triple 协议）
+- **Nacos**: 服务注册与发现 / 配置中心
 - **Lombok**: 简化代码
-- **Swagger**: API 文档
+- **Knife4j + SpringDoc**: API 文档
 
 ## 版本历史
 
