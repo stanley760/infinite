@@ -1,5 +1,10 @@
 package io.adana.infinite.system.rpc.system;
 
+import static io.adana.infinite.framework.common.exception.BaseResponse.success;
+
+import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.system.permission.PermissionCommonApi;
+import io.adana.infinite.framework.common.system.permission.dto.DeptDataPermissionRespDTO;
 import io.adana.infinite.system.api.permission.PermissionRpcApi;
 import io.adana.infinite.system.constant.UserConstant;
 import io.adana.infinite.system.domain.repository.RoleMenuRepository;
@@ -13,13 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
-/**
- * 权限 RPC 服务实现
- *
- * <p>提供跨服务的权限查询能力，用于其他模块校验用户权限或获取关联关系。
- *
- * @author stanley
- */
 @Slf4j
 @DubboService(
         version = UserConstant.SERVICE_VERSION,
@@ -28,10 +26,28 @@ import org.apache.dubbo.config.annotation.DubboService;
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
-public class PermissionRpcServiceImpl implements PermissionRpcApi {
+public class PermissionRpcServiceImpl implements PermissionCommonApi, PermissionRpcApi {
 
     private final RoleMenuRepository roleMenuRepository;
     private final UserRoleRepository userRoleRepository;
+
+    @Override
+    public BaseResponse<Boolean> hasAnyPermissions(Long userId, String... permissions) {
+        log.info("RPC call: hasAnyPermissions, userId={}, permissions={}", userId, permissions);
+        return success(hasPermission(userId, permissions != null && permissions.length > 0 ? permissions[0] : null));
+    }
+
+    @Override
+    public BaseResponse<Boolean> hasAnyRoles(Long userId, String... roles) {
+        log.info("RPC call: hasAnyRoles, userId={}, roles={}", userId, roles);
+        return success(false);
+    }
+
+    @Override
+    public BaseResponse<DeptDataPermissionRespDTO> getDeptDataPermission(Long userId) {
+        log.info("RPC call: getDeptDataPermission, userId={}", userId);
+        return success(new DeptDataPermissionRespDTO());
+    }
 
     @Override
     public Set<Long> getRoleMenuIds(Long roleId) {
@@ -63,7 +79,6 @@ public class PermissionRpcServiceImpl implements PermissionRpcApi {
     @Override
     public boolean hasPermission(Long userId, String permission) {
         log.info("RPC call: hasPermission, userId={}, permission={}", userId, permission);
-        // TODO: 实现基于用户角色 → 角色菜单 → 菜单权限标识的权限校验链路
         return false;
     }
 }

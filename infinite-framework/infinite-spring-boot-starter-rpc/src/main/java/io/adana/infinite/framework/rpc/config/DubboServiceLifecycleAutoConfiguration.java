@@ -76,9 +76,7 @@ public class DubboServiceLifecycleAutoConfiguration {
             havingValue = "true",
             matchIfMissing = true)
     public DubboApplicationConfigCustomizer contextPropagationCustomizer() {
-        return config -> {
-            config.getParameters().put("infinite.context.propagation.enabled", "true");
-        };
+        return config -> config.getParameters().put("infinite.context.propagation.enabled", "true");
     }
 
     /**
@@ -94,9 +92,7 @@ public class DubboServiceLifecycleAutoConfiguration {
             havingValue = "true",
             matchIfMissing = true)
     public DubboApplicationConfigCustomizer gracefulShutdownCustomizer() {
-        return config -> {
-            config.getParameters().put("infinite.graceful.shutdown.enabled", "true");
-        };
+        return config -> config.getParameters().put("infinite.graceful.shutdown.enabled", "true");
     }
 
     @Bean

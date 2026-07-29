@@ -10,20 +10,15 @@ import java.io.IOException;
 import java.util.Objects;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * 针对 {@link DataPermissionRequestInterceptor} 的 RPC 调用，设置 {@link DataPermissionContextHolder} 的上下文
- *
- * <p>当上游服务通过 Feign Header 传递了禁用标记时，本 Filter 会在当前请求中禁用数据权限。
- *
- * @author stanley
- */
 public class DataPermissionRpcWebFilter extends OncePerRequestFilter {
+
+    public static final String DISABLE_HEADER_NAME = "data-permission-disable";
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String disable = request.getHeader(DataPermissionRequestInterceptor.DISABLE_HEADER_NAME);
+        String disable = request.getHeader(DISABLE_HEADER_NAME);
         if (Objects.equals(disable, Boolean.TRUE.toString())) {
             DataPermissionUtils.executeIgnore(
                     () -> {

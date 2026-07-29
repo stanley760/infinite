@@ -3,36 +3,35 @@ package io.adana.infinite.framework.web.config;
 import com.google.common.collect.Maps;
 import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
+import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
 import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
-import java.util.Map;
-import java.util.function.Predicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.restclient.RestTemplateBuilder;
-import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfiguration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
-import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.Order;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import java.util.Map;
+import java.util.function.Predicate;
+
+/**
+ * @author ss
+ */
 @AutoConfiguration
-@EnableConfigurationProperties(WebProperties.class)
+@EnableConfigurationProperties({WebProperties.class, FileUploadProperties.class})
 public class InfiniteAutoConfiguration {
 
     /** 应用名 */
@@ -132,28 +131,5 @@ public class InfiniteAutoConfiguration {
     public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
         return createFilterBean(
                 new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
-    }
-
-    /**
-     * 创建 RestTemplate 实例
-     *
-     * @param restTemplateBuilder {@link RestTemplateAutoConfiguration#restTemplateBuilder}
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    @Primary
-    public RestTemplate restTemplate(RestTemplateBuilder restTemplateBuilder) {
-        return restTemplateBuilder.build();
-    }
-
-    /**
-     * 创建 RestTemplate 实例（支持负载均衡）
-     *
-     * @param restTemplateBuilder {@link RestTemplateAutoConfiguration#restTemplateBuilder}
-     */
-    @Bean
-    @LoadBalanced
-    public RestTemplate loadBalancedRestTemplate(RestTemplateBuilder restTemplateBuilder) {
-        return restTemplateBuilder.build();
     }
 }

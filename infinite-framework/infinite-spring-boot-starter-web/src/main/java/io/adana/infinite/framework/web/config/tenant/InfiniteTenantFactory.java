@@ -1,16 +1,16 @@
 package io.adana.infinite.framework.web.config.tenant;
 
 import com.mybatisflex.core.tenant.TenantFactory;
-import io.adana.infinite.framework.web.context.TenantContextHolder;
+import io.adana.infinite.framework.common.context.TenantContextHolder;
 import java.util.Locale;
 import java.util.Set;
 
 /**
- * 多租户 DB 工厂（基于 MyBatis-Flex）
+ * 多租�?DB 工厂（基�?MyBatis-Flex�?
  *
- * <p>实现 {@link TenantFactory}，从 {@link TenantContextHolder} 获取当前租户编号， 配合 {@link
- * io.adana.infinite.framework.web.domain.po.TenantBaseEntity} 的 {@code tenantIdColumn} 实现 SQL 自动追加
- * {@code WHERE tenant_id = ?}。
+ * <p>实现 {@link TenantFactory}，从 {@link TenantContextHolder} 获取当前租户编号�?配合 {@link
+ * io.adana.infinite.framework.web.domain.po.TenantBaseEntity} �?{@code tenantIdColumn} 实现 SQL 自动追加
+ * {@code WHERE tenant_id = ?}�?
  *
  * @author stanley
  */
@@ -28,7 +28,7 @@ public class InfiniteTenantFactory implements TenantFactory {
         if (TenantContextHolder.isIgnore()) {
             return null;
         }
-        // 2. 无租户编号
+        // 2. 无租户编�?
         Long tenantId = TenantContextHolder.getTenantId();
         if (tenantId == null) {
             return null;

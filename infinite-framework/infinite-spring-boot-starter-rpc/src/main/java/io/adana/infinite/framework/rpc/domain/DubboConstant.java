@@ -32,5 +32,6 @@ public class DubboConstant {
     public static final String BANNER_SHOWN = "infinite.banner.shown";
     public static final String BANNER_SHOWN_ANSI_MODE = "infinite.banner.shown.ansi.mode";
     public static final String SITE = "Site";
+    public static final String VERSION = "Version";
     public static final String WEB_SITE = "https://io.infinite.ai";
 }

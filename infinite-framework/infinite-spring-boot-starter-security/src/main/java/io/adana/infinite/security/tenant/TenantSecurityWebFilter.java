@@ -2,7 +2,7 @@ package io.adana.infinite.security.tenant;
 
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.web.config.tenant.TenantProperties;
-import io.adana.infinite.framework.web.context.TenantContextHolder;
+import io.adana.infinite.framework.common.context.TenantContextHolder;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
@@ -18,11 +18,11 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * 多租户 Security Web 过滤器
+ * 多租�?Security Web 过滤�?
  *
  * <ol>
- *   <li>如果是登录用户，校验是否有权限访问该租户，避免越权
- *   <li>如果请求未带租户编号，检查是否是忽略的 URL，否则拒绝访问
+ *   <li>如果是登录用户，校验是否有权限访问该租户，避免越�?
+ *   <li>如果请求未带租户编号，检查是否是忽略�?URL，否则拒绝访�?
  *   <li>校验租户是否合法（未禁用、未到期等）
  * </ol>
  *
@@ -66,12 +66,12 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         request.getRequestURI(),
                         request.getMethod());
                 writeErrorResponse(
-                        response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据");
+                        response, ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数�?);
                 return;
             }
         }
 
-        // 2. 非忽略 URL，校验租户合法性
+        // 2. 非忽�?URL，校验租户合法�?
         if (!isIgnoreUrl(request)) {
             if (tenantId == null) {
                 log.error(
@@ -79,7 +79,7 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         request.getRequestURI(),
                         request.getMethod());
                 writeErrorResponse(
-                        response, ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传递");
+                        response, ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传�?);
                 return;
             }
             try {

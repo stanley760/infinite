@@ -51,13 +51,6 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- Feign 支持（RPC 传播） -->
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-openfeign</artifactId>
-            <optional>true</optional>
-        </dependency>
-
         <!-- TTL 跨线程上下文传递 -->
         <dependency>
             <groupId>com.alibaba</groupId>

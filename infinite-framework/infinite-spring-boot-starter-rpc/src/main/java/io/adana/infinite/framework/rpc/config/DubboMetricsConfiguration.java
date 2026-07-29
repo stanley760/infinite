@@ -78,8 +78,8 @@ public class DubboMetricsConfiguration {
             matchIfMissing = true)
     @ConditionalOnClass(name = "io.micrometer.prometheus.PrometheusMeterRegistry")
     public MeterRegistryCustomizer<?> prometheusMeterRegistryCustomizer() {
-        return registry -> {
-            log.info("[Metrics] Prometheus MeterRegistry customizer registered for Dubbo metrics");
-        };
+        return registry ->
+                log.info(
+                        "[Metrics] Prometheus MeterRegistry customizer registered for Dubbo metrics");
     }
 }

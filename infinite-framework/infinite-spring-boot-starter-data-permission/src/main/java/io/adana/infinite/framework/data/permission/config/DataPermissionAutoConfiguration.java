@@ -4,7 +4,6 @@ import com.mybatisflex.core.dialect.DbType;
 import com.mybatisflex.core.dialect.DialectFactory;
 import io.adana.infinite.framework.data.permission.aop.DataPermissionAnnotationAdvisor;
 import io.adana.infinite.framework.data.permission.dialect.DataPermissionDialect;
-import io.adana.infinite.framework.data.permission.rpc.DataPermissionRequestInterceptor;
 import io.adana.infinite.framework.data.permission.rpc.DataPermissionRpcWebFilter;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRule;
 import io.adana.infinite.framework.data.permission.rule.DataPermissionRuleFactory;
@@ -66,17 +65,6 @@ public class DataPermissionAutoConfiguration {
     }
 
     // ========== RPC 传播 ==========
-
-    @Bean
-    @ConditionalOnClass(name = "feign.RequestInterceptor")
-    @ConditionalOnProperty(
-            prefix = "infinite.data-permission.rpc",
-            name = "enable",
-            havingValue = "true",
-            matchIfMissing = true)
-    public DataPermissionRequestInterceptor dataPermissionRequestInterceptor() {
-        return new DataPermissionRequestInterceptor();
-    }
 
     @Bean
     @ConditionalOnProperty(

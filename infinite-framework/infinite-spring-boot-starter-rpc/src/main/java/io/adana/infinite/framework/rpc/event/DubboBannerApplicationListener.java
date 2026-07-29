@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.rpc.event.dubbo;
+package io.adana.infinite.framework.rpc.event;
 
 import com.taobao.text.Color;
 import io.adana.infinite.framework.rpc.banner.Description;
@@ -13,7 +13,7 @@ import org.springframework.context.ApplicationListener;
 import org.springframework.core.annotation.Order;
 
 /**
- * @description dubbo banner's event
+ * dubbo banner's event
  * @author sakura
  * @date 2023/10/16 17:38
  * @version v1.0

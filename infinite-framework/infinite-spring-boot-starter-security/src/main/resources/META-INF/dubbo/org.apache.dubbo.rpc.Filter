@@ -1,0 +1,1 @@
+securityContextProviderFilter=io.adana.infinite.security.filter.SecurityContextProviderFilter

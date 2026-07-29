@@ -4,31 +4,35 @@ import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
-import io.adana.infinite.framework.web.annotation.TenantIgnore;
+import io.adana.infinite.system.constant.UserConstant;
 import io.adana.infinite.system.application.query.TenantQueryHandler;
-import jakarta.annotation.Resource;
+import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import java.util.List;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.common.constants.LoadbalanceRules;
+import org.apache.dubbo.config.annotation.DubboService;
 
-/**
- * @author stanley
- */
-@RestController // 提供 RESTful API 接口，给 Feign 调用
-@Validated
+@Slf4j
+@DubboService(
+        version = UserConstant.SERVICE_VERSION,
+        group = UserConstant.SERVICE_GROUP,
+        timeout = 5000,
+        retries = 2,
+        loadbalance = LoadbalanceRules.ROUND_ROBIN)
+@RequiredArgsConstructor
 public class TenantRpcServiceImpl implements TenantCommonApi {
 
-    @Resource private TenantQueryHandler queryHandler;
+    private final TenantQueryHandler queryHandler;
 
     @Override
-    @TenantIgnore // 防止递归。避免调用 /rpc-api/system/tenant/valid 接口时，又去触发 /rpc-api/system/tenant/valid
-    // 去校验
+    @TenantIgnore
     public BaseResponse<List<Long>> getTenantIdList() {
         return success(queryHandler.getTenantIdList());
     }
 
     @Override
-    @TenantIgnore // 获得租户列表的时候，无需传递租户编号
+    @TenantIgnore
     public BaseResponse<Boolean> validTenant(Long id) {
         queryHandler.validTenant(id);
         return success(true);
