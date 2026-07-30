@@ -39,6 +39,7 @@ public class RoleEntity extends TenantBaseEntity<RoleEntity> {
     @Column("status")
     private Integer status;
 
+    /** {@link io.adana.infinite.system.dto.enums.RoleTypeEnum} */
     @Column("type")
     private Integer type;
 

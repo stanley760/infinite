@@ -34,7 +34,10 @@ public class PermissionRpcServiceImpl implements PermissionCommonApi, Permission
     @Override
     public BaseResponse<Boolean> hasAnyPermissions(Long userId, String... permissions) {
         log.info("RPC call: hasAnyPermissions, userId={}, permissions={}", userId, permissions);
-        return success(hasPermission(userId, permissions != null && permissions.length > 0 ? permissions[0] : null));
+        return success(
+                hasPermission(
+                        userId,
+                        permissions != null && permissions.length > 0 ? permissions[0] : null));
     }
 
     @Override

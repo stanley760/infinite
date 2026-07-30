@@ -1,16 +1,13 @@
 package io.adana.infinite.system.dto.query;
 
+import io.adana.infinite.framework.common.domain.po.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.Serial;
-import java.io.Serializable;
 import lombok.Data;
 
 /** 用户分页查询 */
 @Data
 @Schema(description = "用户分页查询")
-public class UserPageQuery implements Serializable {
-
-    @Serial private static final long serialVersionUID = 1L;
+public class UserPageQuery extends PageParam {
 
     @Schema(description = "页码", example = "1")
     private Integer pageNum = 1;

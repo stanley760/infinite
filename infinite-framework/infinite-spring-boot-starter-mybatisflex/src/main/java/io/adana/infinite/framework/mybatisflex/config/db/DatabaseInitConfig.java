@@ -1,10 +1,12 @@
-package io.adana.infinite.framework.web.config.mybatisflex;
+package io.adana.infinite.framework.mybatisflex.config.db;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import javax.sql.DataSource;
+
+import io.adana.infinite.framework.mybatisflex.domain.DatabaseInitializerProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

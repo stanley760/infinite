@@ -1,37 +1,35 @@
-package io.adana.infinite.framework.web.config.mybatisflex;
+package io.adana.infinite.framework.mybatisflex.config.db;
 
 import com.mybatisflex.core.FlexGlobalConfig;
 import com.mybatisflex.core.keygen.KeyGeneratorFactory;
 import com.mybatisflex.spring.boot.MyBatisFlexCustomizer;
+import io.adana.infinite.framework.id.LeafIdConfiguration;
 import io.adana.infinite.framework.id.api.DistributedIdApi;
+import io.adana.infinite.framework.mybatisflex.listener.FieldFillOnInsertListener;
+import io.adana.infinite.framework.mybatisflex.listener.FieldFillOnUpdateListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
- * @author ywb
- * @description: MyBatis-Flex ID 生成器配置类 该配置类负责将 infinite-spring-boot-starter-id 模块的分布式 ID 生成器注册到
- *     MyBatis-Flex 中 使得在实体类中使用 @Id(keyType = KeyType.Generator, value = "definedId") 时能够自动生成分布式 ID
- *     <p>使用示例：
- *     <pre>{@code
- * @Table("user")
- * public class User {
- *     @Id(keyType = KeyType.Generator, value = "definedId")
- *     private Long id;
- *     // other fields...
- * }
- * }</pre>
+ * @author stanley
+ * MyBatis-Flex 配置类
  *
  * @date 2024-03-25 11:33
  * @version 1.0
  */
 @Slf4j
-@Configuration
+@AutoConfiguration(after = LeafIdConfiguration.class)
 @RequiredArgsConstructor
+@EnableTransactionManagement
+@MapperScan({"io.adana.infinite.**.mapper", "io.adana.infinite.**.dao"})
 @ConditionalOnClass(name = "com.mybatisflex.core.FlexGlobalConfig")
-public class MybatisFlexIdGeneratorConfig implements MyBatisFlexCustomizer {
+public class MybatisFlexConfig implements MyBatisFlexCustomizer {
 
     private final DistributedIdApi distributedIdApi;
 
@@ -43,6 +41,17 @@ public class MybatisFlexIdGeneratorConfig implements MyBatisFlexCustomizer {
     @Bean
     public DefinedIdGenerator definedIdGenerator() {
         return new DefinedIdGenerator(distributedIdApi);
+    }
+
+
+    @Bean
+    public FieldFillOnInsertListener fieldFillOnInsertListener() {
+        return new FieldFillOnInsertListener();
+    }
+
+    @Bean
+    public FieldFillOnUpdateListener fieldFillOnUpdateListener() {
+        return new FieldFillOnUpdateListener();
     }
 
     /**

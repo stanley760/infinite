@@ -25,9 +25,7 @@ public class FileInfoCommandHandler {
                         command.getFilePath(),
                         command.getFileSize(),
                         command.getFileExt(),
-                        command.getMd5(),
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        command.getMd5());
         fileInfoRepository.save(fileInfo);
         log.info(
                 "[handleCreate] fileInfoId={}, fileName={}",

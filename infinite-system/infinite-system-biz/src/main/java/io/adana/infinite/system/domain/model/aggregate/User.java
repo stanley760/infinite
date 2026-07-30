@@ -22,7 +22,7 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class User extends AggregateRoot {
+public class User extends StatusAggregateRoot {
 
     // ===== 标识 =====
     private UserId userId;
@@ -50,7 +50,7 @@ public class User extends AggregateRoot {
         this.username = username;
         this.password = password;
         this.nickname = nickname;
-        // 默认启用（由基类 AggregateRoot 初始化 status）
+        // 默认启用（由基类 StatusAggregateRoot 初始化 status）
         this.sex = GenderEnum.UNKNOWN.getCode();
     }
 
@@ -65,19 +65,13 @@ public class User extends AggregateRoot {
      * @param username 用户名
      * @param password 密码值对象
      * @param nickname 昵称
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 用户聚合根
      */
     public static User create(
             String username,
             Password password,
-            String nickname,
-            Long creatorId,
-            String creatorName) {
-        User user = new User(username, password, nickname);
-        user.initCreator(creatorId, creatorName);
-        return user;
+            String nickname) {
+        return new User(username, password, nickname);
     }
 
     /**
@@ -170,7 +164,6 @@ public class User extends AggregateRoot {
      * @param remark 备注
      * @param deptId 部门ID
      * @param postIds 岗位ID列表
-     * @param updaterId 更新者ID
      */
     public void updateBasicInfo(
             String nickname,
@@ -179,8 +172,7 @@ public class User extends AggregateRoot {
             String mobile,
             String remark,
             Long deptId,
-            Set<Long> postIds,
-            Long updaterId) {
+            Set<Long> postIds) {
         if (nickname != null) {
             this.nickname = nickname;
         }
@@ -202,7 +194,6 @@ public class User extends AggregateRoot {
         if (postIds != null) {
             this.postIds = postIds;
         }
-        this.setUpdaterId(updaterId);
         this.setUpdateTime(LocalDateTime.now());
     }
 

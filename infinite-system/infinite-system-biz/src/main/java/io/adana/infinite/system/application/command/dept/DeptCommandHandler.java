@@ -26,9 +26,7 @@ public class DeptCommandHandler {
         Dept dept =
                 Dept.create(
                         command.getName(),
-                        command.getParentId(),
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        command.getParentId());
         dept.setSort(command.getSort());
         dept.setLeaderUserId(command.getLeaderUserId());
         dept.setPhone(command.getPhone());

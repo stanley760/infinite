@@ -32,10 +32,4 @@ public class PostCreateCommand implements Serializable {
 
     @Schema(description = "备注")
     private String remark;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

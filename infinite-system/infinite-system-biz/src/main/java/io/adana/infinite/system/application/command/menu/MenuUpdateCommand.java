@@ -43,10 +43,4 @@ public class MenuUpdateCommand implements Serializable {
 
     @Schema(description = "是否可见", example = "true")
     private Boolean visible;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

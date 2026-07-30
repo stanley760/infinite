@@ -33,9 +33,7 @@ public class MenuCommandHandler {
                 Menu.create(
                         command.getName(),
                         command.getParentId(),
-                        type,
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        type);
         menu.setPermission(command.getPermission());
         menu.setSort(command.getSort());
         menu.setPath(command.getPath());

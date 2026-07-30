@@ -36,6 +36,7 @@
         <module>infinite-spring-boot-starter-zookeeper</module>
         <module>infinite-spring-boot-starter-etcd</module>
         <module>infinite-spring-boot-starter-data-permission</module>
+        <module>infinite-spring-boot-starter-mybatisflex</module>
     </modules>
 
     <build>

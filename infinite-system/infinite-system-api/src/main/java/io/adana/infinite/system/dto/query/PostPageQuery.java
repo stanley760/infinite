@@ -1,22 +1,17 @@
 package io.adana.infinite.system.dto.query;
 
+import io.adana.infinite.framework.common.domain.po.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.Serial;
-import java.io.Serializable;
 import lombok.Data;
 
-/** 岗位分页查询 */
+/**
+ * 岗位分页查询
+ *
+ * @author ss
+ */
 @Data
 @Schema(description = "岗位分页查询")
-public class PostPageQuery implements Serializable {
-
-    @Serial private static final long serialVersionUID = 1L;
-
-    @Schema(description = "页码", example = "1")
-    private Integer pageNum = 1;
-
-    @Schema(description = "每页大小", example = "10")
-    private Integer pageSize = 10;
+public class PostPageQuery extends PageParam {
 
     @Schema(description = "岗位名称（模糊查询）")
     private String name;

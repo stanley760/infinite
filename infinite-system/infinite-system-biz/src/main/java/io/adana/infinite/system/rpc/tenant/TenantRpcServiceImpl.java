@@ -4,9 +4,9 @@ import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
-import io.adana.infinite.system.constant.UserConstant;
-import io.adana.infinite.system.application.query.TenantQueryHandler;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
+import io.adana.infinite.system.application.query.TenantQueryHandler;
+import io.adana.infinite.system.constant.UserConstant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

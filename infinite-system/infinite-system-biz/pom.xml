@@ -26,6 +26,10 @@
         </dependency>
         <dependency>
             <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-mybatisflex</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-rpc</artifactId>
         </dependency>
         <dependency>

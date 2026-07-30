@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.domain.po;
+package io.adana.infinite.framework.mybatisflex.domain;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.core.activerecord.Model;

@@ -32,16 +32,12 @@ public class UserDomainService {
      * @param username 用户名
      * @param plainPassword 明文密码
      * @param nickname 昵称
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 用户聚合根
      */
     public User createUser(
             String username,
             String plainPassword,
-            String nickname,
-            Long creatorId,
-            String creatorName) {
+            String nickname) {
         // 验证用户名唯一性
         Asserts.isFalse(userRepository.existsByUsername(username), username)
                 .throwException(UserDomainException.USER_NAME_SAME_ERROR);
@@ -50,7 +46,7 @@ public class UserDomainService {
         Password password = new Password(plainPassword, passwordEncryptionService);
 
         // 创建用户聚合根（ID 由持久化层自动生成）
-        return User.create(username, password, nickname, creatorId, creatorName);
+        return User.create(username, password, nickname);
     }
 
     /**

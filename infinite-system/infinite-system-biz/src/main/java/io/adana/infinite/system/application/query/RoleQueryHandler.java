@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 /**
  * CQRS 查询端 — 角色所有读操作
@@ -37,21 +38,8 @@ public class RoleQueryHandler {
 
     /** 分页查询角色 */
     public RolePageResponse findPage(RolePageQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
 
-        if (query.getName() != null && !query.getName().isEmpty()) {
-            queryWrapper.and("name LIKE {0}", "%" + query.getName() + "%");
-        }
-        if (query.getCode() != null && !query.getCode().isEmpty()) {
-            queryWrapper.and("code LIKE {0}", "%" + query.getCode() + "%");
-        }
-        if (query.getStatus() != null) {
-            queryWrapper.and("status = {0}", query.getStatus());
-        }
-        queryWrapper.orderBy("sort", true);
-
-        Page<RoleEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        Page<RoleEntity> result = roleMapper.paginate(page, queryWrapper);
+        Page<RoleEntity> result = roleMapper.findPage(query);
 
         List<RoleResponse> responses =
                 result.getRecords().stream()
@@ -81,6 +69,9 @@ public class RoleQueryHandler {
         }
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", roleIds);
         List<RoleEntity> entities = roleMapper.selectListByQuery(queryWrapper);
+        if (CollectionUtils.isEmpty(entities)) {
+            return List.of();
+        }
         return entities.stream().map(roleConverter::toResponse).collect(Collectors.toList());
     }
 

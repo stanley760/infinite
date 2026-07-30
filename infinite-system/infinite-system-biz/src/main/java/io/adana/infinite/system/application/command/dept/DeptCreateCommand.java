@@ -7,7 +7,8 @@ import java.io.Serial;
 import java.io.Serializable;
 import lombok.Data;
 
-/** 创建部门命令 */
+/** 创建部门命令
+ * @author sakura*/
 @Data
 @Schema(description = "创建部门命令")
 public class DeptCreateCommand implements Serializable {
@@ -33,10 +34,4 @@ public class DeptCreateCommand implements Serializable {
 
     @Schema(description = "邮箱", example = "dev@example.com")
     private String email;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

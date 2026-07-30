@@ -1,10 +1,10 @@
 package io.adana.infinite.security.tenant;
 
+import io.adana.infinite.framework.common.context.TenantContextHolder;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.ServletUtil;
-import io.adana.infinite.framework.web.config.tenant.TenantProperties;
-import io.adana.infinite.framework.common.context.TenantContextHolder;
+import io.adana.infinite.framework.common.domain.po.TenantProperties;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
@@ -67,8 +67,10 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         tenantId,
                         request.getRequestURI(),
                         request.getMethod());
-                ServletUtil.writeJSON(response,
-                        BaseResponse.error(ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据"));
+                ServletUtil.writeJSON(
+                        response,
+                        BaseResponse.error(
+                                ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), "您无权访问该租户的数据"));
                 return;
             }
         }
@@ -80,16 +82,20 @@ public class TenantSecurityWebFilter extends OncePerRequestFilter {
                         "[TenantSecurityWebFilter][URL({}/{}) 未传递租户编号]",
                         request.getRequestURI(),
                         request.getMethod());
-                ServletUtil.writeJSON(response,
-                        BaseResponse.error(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传"));
+                ServletUtil.writeJSON(
+                        response,
+                        BaseResponse.error(
+                                ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "请求的租户标识未传"));
                 return;
             }
             try {
                 tenantFrameworkService.validTenant(tenantId);
             } catch (Throwable ex) {
                 log.error("[TenantSecurityWebFilter][租户({}) 校验失败]", tenantId, ex);
-                ServletUtil.writeJSON(response,
-                        BaseResponse.error(ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), ex.getMessage()));
+                ServletUtil.writeJSON(
+                        response,
+                        BaseResponse.error(
+                                ResultCodeEnum.RESOURCE_FORBIDDEN.getCode(), ex.getMessage()));
                 return;
             }
         } else {

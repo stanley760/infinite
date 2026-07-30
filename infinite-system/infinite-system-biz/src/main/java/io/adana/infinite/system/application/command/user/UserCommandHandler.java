@@ -33,9 +33,7 @@ public class UserCommandHandler {
                 userDomainService.createUser(
                         command.getUsername(),
                         command.getPassword(),
-                        command.getNickName(),
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        command.getNickName());
 
         // 设置额外信息
         user.updateBasicInfo(
@@ -45,8 +43,7 @@ public class UserCommandHandler {
                 command.getMobile(),
                 command.getRemark(),
                 command.getDeptId(),
-                command.getPostIds(),
-                command.getOperatorId());
+                command.getPostIds());
 
         userRepository.save(user);
 
@@ -66,8 +63,7 @@ public class UserCommandHandler {
                 command.getMobile(),
                 command.getRemark(),
                 command.getDeptId(),
-                command.getPostIds(),
-                command.getOperatorId());
+                command.getPostIds());
         return userRepository.save(user);
     }
 

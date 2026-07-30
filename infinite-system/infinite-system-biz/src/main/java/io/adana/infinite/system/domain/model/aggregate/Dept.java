@@ -14,14 +14,14 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class Dept extends AggregateRoot {
+public class Dept extends StatusAggregateRoot {
 
     // ===== 标识 =====
     private DeptId deptId;
 
     // ===== 基本属性 =====
     private String name;
-    private Long parentId;
+    private final Long parentId;
     private Integer sort;
     private Long leaderUserId;
     private String phone;
@@ -37,7 +37,7 @@ public class Dept extends AggregateRoot {
         this.name = name;
         this.parentId = parentId != null ? parentId : 0L;
         this.sort = 0;
-        // 默认启用（由基类 AggregateRoot 初始化 status）
+        // 默认启用（由基类 StatusAggregateRoot 初始化 status）
         this.children = new ArrayList<>();
     }
 
@@ -51,14 +51,11 @@ public class Dept extends AggregateRoot {
      *
      * @param name 部门名称
      * @param parentId 父部门ID
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 部门聚合根
      */
-    public static Dept create(String name, Long parentId, Long creatorId, String creatorName) {
-        Dept dept = new Dept(name, parentId);
-        dept.initCreator(creatorId, creatorName);
-        return dept;
+    public static Dept create(String name, Long parentId) {
+
+        return new Dept(name, parentId);
     }
 
     /**
@@ -80,11 +77,21 @@ public class Dept extends AggregateRoot {
     /** 更新部门基本信息 */
     public void updateBasicInfo(
             String name, Integer sort, Long leaderUserId, String phone, String email) {
-        if (name != null) this.name = name;
-        if (sort != null) this.sort = sort;
-        if (leaderUserId != null) this.leaderUserId = leaderUserId;
-        if (phone != null) this.phone = phone;
-        if (email != null) this.email = email;
+        if (name != null) {
+            this.name = name;
+        }
+        if (sort != null) {
+            this.sort = sort;
+        }
+        if (leaderUserId != null) {
+            this.leaderUserId = leaderUserId;
+        }
+        if (phone != null) {
+            this.phone = phone;
+        }
+        if (email != null) {
+            this.email = email;
+        }
         this.setUpdateTime(LocalDateTime.now());
     }
 

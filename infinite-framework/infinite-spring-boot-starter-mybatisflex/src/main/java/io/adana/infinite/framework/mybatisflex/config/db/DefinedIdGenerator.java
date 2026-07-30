@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.config.mybatisflex;
+package io.adana.infinite.framework.mybatisflex.config.db;
 
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.keygen.IKeyGenerator;

@@ -47,10 +47,4 @@ public class MenuCreateCommand implements Serializable {
 
     @Schema(description = "组件名称", example = "UserManagement")
     private String componentName;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

@@ -3,5 +3,4 @@ io.adana.infinite.security.config.security.SecurityRpcContextAutoConfiguration
 io.adana.infinite.security.config.security.InfiniteSecurityAutoConfiguration
 io.adana.infinite.security.config.security.InfiniteWebSecurityConfigurerAdapter
 io.adana.infinite.security.config.operatelog.OperateLogConfiguration
-io.adana.infinite.security.config.operatelog.OperateLogRpcAutoConfiguration
 io.adana.infinite.security.tenant.TenantSecurityAutoConfiguration

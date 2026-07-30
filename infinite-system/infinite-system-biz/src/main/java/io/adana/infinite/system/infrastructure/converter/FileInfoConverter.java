@@ -37,7 +37,6 @@ public interface FileInfoConverter {
                         entity.getMd5(),
                         entity.getCreatorId(),
                         entity.getCreatorName());
-        fileInfo.setStatus(entity.getStatus());
         fileInfo.clearDomainEvents();
         return fileInfo;
     }

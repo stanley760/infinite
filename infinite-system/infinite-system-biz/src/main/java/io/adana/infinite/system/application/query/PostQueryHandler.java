@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 /**
  * CQRS 查询端 — 岗位所有读操作
@@ -37,21 +38,8 @@ public class PostQueryHandler {
 
     /** 分页查询岗位 */
     public PostPageResponse findPage(PostPageQuery query) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
 
-        if (query.getName() != null && !query.getName().isEmpty()) {
-            queryWrapper.and("name LIKE {0}", "%" + query.getName() + "%");
-        }
-        if (query.getCode() != null && !query.getCode().isEmpty()) {
-            queryWrapper.and("code LIKE {0}", "%" + query.getCode() + "%");
-        }
-        if (query.getStatus() != null) {
-            queryWrapper.and("status = {0}", query.getStatus());
-        }
-        queryWrapper.orderBy("sort", true);
-
-        Page<PostEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
-        Page<PostEntity> result = postMapper.paginate(page, queryWrapper);
+        Page<PostEntity> result = postMapper.findPage(query);
 
         List<PostResponse> responses =
                 result.getRecords().stream()
@@ -81,6 +69,9 @@ public class PostQueryHandler {
         }
         QueryWrapper queryWrapper = QueryWrapper.create().where("id IN (?)", postIds);
         List<PostEntity> entities = postMapper.selectListByQuery(queryWrapper);
+        if (CollectionUtils.isEmpty(entities)) {
+            return List.of();
+        }
         return entities.stream().map(postConverter::toResponse).collect(Collectors.toList());
     }
 

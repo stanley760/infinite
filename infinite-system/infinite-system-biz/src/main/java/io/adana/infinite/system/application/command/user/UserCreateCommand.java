@@ -51,10 +51,4 @@ public class UserCreateCommand implements Serializable {
 
     @Schema(description = "岗位编号数组", example = "1")
     private Set<Long> postIds;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.domain.po;
+package io.adana.infinite.framework.mybatisflex.domain;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Id;
@@ -6,6 +6,7 @@ import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.core.activerecord.Model;
 import java.io.Serial;
 import java.time.LocalDateTime;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -32,9 +33,6 @@ public class BaseEntity<T extends Model<T>> extends Model<T> {
     @Column(value = "creator_id")
     protected Long creatorId;
 
-    /** the creator's name */
-    @Column(value = "creator_name")
-    protected String creatorName;
 
     /** the dateTime which generated the updater update the record. */
     @Column(value = "update_time", onUpdateValue = "now()")
@@ -43,10 +41,6 @@ public class BaseEntity<T extends Model<T>> extends Model<T> {
     /** the identification of the updater. */
     @Column(value = "updater_id")
     protected Long updaterId;
-
-    /** the updater's name */
-    @Column(value = "updater_name")
-    protected String updaterName;
 
     /**
      * the primary key identification. Uses custom distributed ID generator from

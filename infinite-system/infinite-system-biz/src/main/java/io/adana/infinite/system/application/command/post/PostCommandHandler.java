@@ -33,9 +33,7 @@ public class PostCommandHandler {
         Post post =
                 Post.create(
                         command.getCode(),
-                        command.getName(),
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        command.getName());
         post.setSort(command.getSort());
         if (command.getStatus() != null) {
             post.setStatus(command.getStatus());

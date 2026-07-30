@@ -9,11 +9,9 @@ import org.springframework.context.annotation.Bean;
 @AutoConfiguration
 public class InfiniteSecurityRpcAutoConfiguration {
 
-    @DubboReference
-    private OAuth2TokenCommonApi oauth2TokenApi;
+    @DubboReference private OAuth2TokenCommonApi oauth2TokenApi;
 
-    @DubboReference
-    private PermissionCommonApi permissionApi;
+    @DubboReference private PermissionCommonApi permissionApi;
 
     @Bean
     public OAuth2TokenCommonApi oauth2TokenCommonApi() {

@@ -34,10 +34,4 @@ public class FileInfoCreateCommand implements Serializable {
     @Schema(description = "文件MD5", example = "d41d8cd98f00b204e9800998ecf8427e")
     @Size(max = 64, message = "MD5长度不能超过64个字符")
     private String md5;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

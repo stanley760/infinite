@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.config.mybatisflex;
+package io.adana.infinite.framework.mybatisflex.domain;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

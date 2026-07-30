@@ -15,7 +15,7 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class Role extends AggregateRoot {
+public class Role extends StatusAggregateRoot {
 
     // ===== 标识 =====
     private RoleId roleId;
@@ -37,7 +37,7 @@ public class Role extends AggregateRoot {
         this.name = name;
         this.sort = 0;
         this.dataScope = DataScopeEnum.SELF;
-        // 默认启用（由基类 AggregateRoot 初始化 status）
+        // 默认启用（由基类 StatusAggregateRoot 初始化 status）
         // 2-自定义
         this.type = 2;
     }
@@ -52,14 +52,10 @@ public class Role extends AggregateRoot {
      *
      * @param code 角色编码
      * @param name 角色名称
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 角色聚合根
      */
-    public static Role create(String code, String name, Long creatorId, String creatorName) {
-        Role role = new Role(code, name);
-        role.initCreator(creatorId, creatorName);
-        return role;
+    public static Role create(String code, String name) {
+        return new Role(code, name);
     }
 
     /**

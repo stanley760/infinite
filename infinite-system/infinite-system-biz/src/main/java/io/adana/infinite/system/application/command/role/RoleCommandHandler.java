@@ -5,8 +5,10 @@ import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
+import io.adana.infinite.system.dto.enums.RoleTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.stereotype.Component;
 
 /**
@@ -31,11 +33,9 @@ public class RoleCommandHandler {
         Role role =
                 Role.create(
                         command.getCode(),
-                        command.getName(),
-                        command.getOperatorId(),
-                        command.getOperatorName());
+                        command.getName());
         role.setSort(command.getSort());
-        role.setType(command.getType());
+        role.setType(ObjectUtils.getIfNull(command.getType(), RoleTypeEnum.CUSTOM.getType()));
         if (command.getDataScope() != null) {
             role.setDataScope(DataScopeEnum.fromCode(command.getDataScope()));
         }

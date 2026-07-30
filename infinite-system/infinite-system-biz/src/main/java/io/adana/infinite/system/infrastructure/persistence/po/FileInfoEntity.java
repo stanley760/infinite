@@ -32,8 +32,4 @@ public class FileInfoEntity extends TenantBaseEntity<FileInfoEntity> {
 
     @Column("md5")
     private String md5;
-
-    /** 状态：{@link io.adana.infinite.framework.common.domain.enums.CommonStatusEnum} */
-    @Column("status")
-    private Integer status;
 }

@@ -1,0 +1,3 @@
+io.adana.infinite.framework.mybatisflex.config.db.MybatisFlexConfig
+io.adana.infinite.framework.mybatisflex.config.db.DatabaseInitConfig
+io.adana.infinite.framework.mybatisflex.config.tenant.TenantMybatisAutoConfiguration

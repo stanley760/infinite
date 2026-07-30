@@ -17,8 +17,8 @@ public class FileInfo extends AggregateRoot {
     private FileInfoId fileInfoId;
 
     // ===== 基本属性 =====
-    private String fileName;
-    private String filePath;
+    private final String fileName;
+    private final String filePath;
     private long fileSize;
     private String fileExt;
     private String md5;
@@ -44,8 +44,6 @@ public class FileInfo extends AggregateRoot {
      * @param fileSize 文件大小(字节)
      * @param fileExt 文件扩展名
      * @param md5 文件MD5
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 文件信息聚合根
      */
     public static FileInfo create(
@@ -53,12 +51,8 @@ public class FileInfo extends AggregateRoot {
             String filePath,
             long fileSize,
             String fileExt,
-            String md5,
-            Long creatorId,
-            String creatorName) {
-        FileInfo fileInfo = new FileInfo(fileName, filePath, fileSize, fileExt, md5);
-        fileInfo.initCreator(creatorId, creatorName);
-        return fileInfo;
+            String md5) {
+        return new FileInfo(fileName, filePath, fileSize, fileExt, md5);
     }
 
     /**
@@ -89,11 +83,6 @@ public class FileInfo extends AggregateRoot {
 
     public FileInfo setMd5(String md5) {
         this.md5 = md5;
-        return this;
-    }
-
-    public FileInfo setStatus(Integer status) {
-        this.status = status;
         return this;
     }
 }

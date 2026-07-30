@@ -5,6 +5,9 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import jakarta.validation.Valid;
 import org.springframework.scheduling.annotation.Async;
 
+/**
+ * @author ss
+ */
 public interface ApiAccessLogCommonApi {
 
     BaseResponse<Boolean> createApiAccessLog(@Valid ApiAccessLogCreateReqDTO createDTO);

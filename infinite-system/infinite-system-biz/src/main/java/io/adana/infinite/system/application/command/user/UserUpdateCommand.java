@@ -42,10 +42,4 @@ public class UserUpdateCommand implements Serializable {
 
     @Schema(description = "岗位ID列表")
     private Set<Long> postIds;
-
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
 }

@@ -12,7 +12,7 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class Post extends AggregateRoot {
+public class Post extends StatusAggregateRoot {
 
     // ===== 标识 =====
     private PostId postId;
@@ -30,7 +30,7 @@ public class Post extends AggregateRoot {
         this.code = code;
         this.name = name;
         this.sort = 0;
-        // 默认启用（由基类 AggregateRoot 初始化 status）
+        // 默认启用（由基类 StatusAggregateRoot 初始化 status）
     }
 
     // ===== 工厂方法 =====
@@ -43,14 +43,10 @@ public class Post extends AggregateRoot {
      *
      * @param code 岗位编码
      * @param name 岗位名称
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 岗位聚合根
      */
-    public static Post create(String code, String name, Long creatorId, String creatorName) {
-        Post post = new Post(code, name);
-        post.initCreator(creatorId, creatorName);
-        return post;
+    public static Post create(String code, String name) {
+        return new Post(code, name);
     }
 
     /**

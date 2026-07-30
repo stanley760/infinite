@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.web.config.tenant;
+package io.adana.infinite.framework.common.domain.po;
 
 import java.util.Collections;
 import java.util.HashSet;

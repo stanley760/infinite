@@ -425,6 +425,11 @@
             </dependency>
             <dependency>
                 <groupId>io.adana</groupId>
+                <artifactId>infinite-spring-boot-starter-mybatisflex</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
                 <artifactId>infinite-spring-boot-starter-web</artifactId>
                 <version>${revision}</version>
             </dependency>

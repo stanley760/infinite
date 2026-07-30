@@ -1,6 +1,7 @@
 package io.adana.infinite.framework.web.config.tenant;
 
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
+import io.adana.infinite.framework.common.domain.po.TenantProperties;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
 import io.adana.infinite.framework.web.aspect.TenantIgnoreAspect;
 import io.adana.infinite.framework.web.aspect.job.TenantJobAspect;
@@ -15,6 +16,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
+/**
+ * @author stanley
+ */
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "infinite.tenant", value = "enable", matchIfMissing = true)
 @EnableConfigurationProperties(TenantProperties.class)

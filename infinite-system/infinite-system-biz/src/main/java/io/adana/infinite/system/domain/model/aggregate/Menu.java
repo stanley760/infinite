@@ -15,7 +15,7 @@ import lombok.Getter;
  * @author stanley
  */
 @Getter
-public class Menu extends AggregateRoot {
+public class Menu extends StatusAggregateRoot {
 
     // ===== 标识 =====
     private MenuId menuId;
@@ -23,7 +23,7 @@ public class Menu extends AggregateRoot {
     // ===== 基本属性 =====
     private String name;
     private String permission;
-    private MenuTypeEnum type;
+    private final MenuTypeEnum type;
     private Integer sort;
     private Long parentId;
 
@@ -49,7 +49,7 @@ public class Menu extends AggregateRoot {
         this.parentId = parentId != null ? parentId : 0L;
         this.type = type;
         this.sort = 0;
-        // 默认启用（由基类 AggregateRoot 初始化 status）
+        // 默认启用（由基类 StatusAggregateRoot 初始化 status）
         this.visible = true;
         this.keepAlive = true;
         this.alwaysShow = true;
@@ -67,15 +67,11 @@ public class Menu extends AggregateRoot {
      * @param name 菜单名称
      * @param parentId 父菜单ID
      * @param type 菜单类型
-     * @param creatorId 创建者ID
-     * @param creatorName 创建者名称
      * @return 菜单聚合根
      */
     public static Menu create(
-            String name, Long parentId, MenuTypeEnum type, Long creatorId, String creatorName) {
-        Menu menu = new Menu(name, parentId, type);
-        menu.initCreator(creatorId, creatorName);
-        return menu;
+            String name, Long parentId, MenuTypeEnum type) {
+        return new Menu(name, parentId, type);
     }
 
     /**
