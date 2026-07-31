@@ -1,5 +1,7 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
+import io.adana.infinite.framework.web.domain.valueobject.LongId;
+
 /**
  * @author stanley
  * @version 1.0

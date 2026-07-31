@@ -1,6 +1,7 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
 import io.adana.infinite.framework.common.exception.Asserts;
+import io.adana.infinite.framework.web.domain.aggregate.StatusAggregateRoot;
 import io.adana.infinite.system.domain.event.PasswordChangedEvent;
 import io.adana.infinite.system.domain.event.UserCreatedEvent;
 import io.adana.infinite.system.domain.exception.UserDomainException;

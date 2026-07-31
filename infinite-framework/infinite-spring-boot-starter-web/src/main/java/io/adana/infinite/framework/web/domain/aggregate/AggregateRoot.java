@@ -1,12 +1,13 @@
-package io.adana.infinite.system.domain.model.aggregate;
+package io.adana.infinite.framework.web.domain.aggregate;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.apache.commons.lang3.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import lombok.Getter;
-import lombok.Setter;
-import org.apache.commons.lang3.ObjectUtils;
 
 /**
  * 聚合根基类

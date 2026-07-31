@@ -1,5 +1,7 @@
 package io.adana.infinite.system.domain.model.valueobject;
 
+import io.adana.infinite.framework.web.domain.valueobject.LongId;
+
 /**
  * 菜单ID值对象
  *

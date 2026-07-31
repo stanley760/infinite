@@ -7,6 +7,7 @@ import io.adana.infinite.framework.cache.util.CacheConfigUtil;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import lombok.Setter;
+import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.aop.ClassFilter;
@@ -14,10 +15,21 @@ import org.springframework.aop.support.StaticMethodMatcherPointcut;
 import org.springframework.asm.Type;
 
 /**
+ * AOP pointcut that determines which classes and methods should be woven with cache advice.
+ *
+ * <p>Class-level matching is based on configured base packages, excluding JDK classes,
+ * Spring internals, and CGLIB-generated proxies. Interface and superclass hierarchies
+ * are traversed recursively so that cache annotations declared on parent types are
+ * respected.
+ *
+ * <p>Method-level matching resolves the {@link CacheInvokeConfig} for each method by
+ * parsing cache-related annotations (cached, invalidate, update) found on the method
+ * itself and on corresponding methods in the target class's interface and superclass
+ * hierarchy. Results are cached in the shared {@link ConfigMap} to avoid repeated
+ * reflection on subsequent invocations.
+ *
  * @author stanley
- * @description:
- * @date 2025-06-19 17:26
- * @version 1.0
+ * @since 1.0
  */
 public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements ClassFilter {
 
@@ -32,6 +44,7 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
     }
 
     @Override
+    @NullMarked
     public boolean matches(Class<?> clazz) {
         boolean b = matchesImpl(clazz);
         logger.trace("check class match {}: {}", b, clazz);
@@ -88,6 +101,7 @@ public class CachePointcut<K, V> extends StaticMethodMatcherPointcut implements 
     }
 
     @Override
+    @NullMarked
     public boolean matches(Method method, Class<?> targetClass) {
         boolean b = matchesImpl(method, targetClass);
         if (b) {

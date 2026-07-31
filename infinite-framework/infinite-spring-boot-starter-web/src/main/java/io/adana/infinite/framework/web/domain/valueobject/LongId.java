@@ -1,4 +1,4 @@
-package io.adana.infinite.system.domain.model.valueobject;
+package io.adana.infinite.framework.web.domain.valueobject;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -32,8 +32,12 @@ public abstract class LongId implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         LongId that = (LongId) o;
         return Objects.equals(value, that.value);
     }

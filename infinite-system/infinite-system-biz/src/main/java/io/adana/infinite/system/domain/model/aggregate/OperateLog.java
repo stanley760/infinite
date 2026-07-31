@@ -1,5 +1,6 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
+import io.adana.infinite.framework.web.domain.aggregate.AggregateRoot;
 import io.adana.infinite.system.domain.model.valueobject.OperateLogId;
 import lombok.Getter;
 import lombok.Setter;
