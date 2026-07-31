@@ -34,12 +34,7 @@ public interface RoleConverter {
         if (entity == null) {
             return null;
         }
-        Role role =
-                Role.create(
-                        entity.getCode(),
-                        entity.getName(),
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+        Role role = Role.create(entity.getCode(), entity.getName());
         role.setSort(entity.getSort());
         role.setDataScope(
                 entity.getDataScope() != null

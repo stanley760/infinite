@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.common.domain.consts;
 
 /**
+ * 文件常量类
+ *
  * @author stanley
- * @description: 文件常量类
  * @date 2025-02-26 15:26
  * @version 1.0
  */

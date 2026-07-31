@@ -5,9 +5,10 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
+ * get the environment information
+ *
  * @author stanley
  * @version 1.0
- * @description get the environment information
  * @date 2026-06-11 10:05
  */
 @Component

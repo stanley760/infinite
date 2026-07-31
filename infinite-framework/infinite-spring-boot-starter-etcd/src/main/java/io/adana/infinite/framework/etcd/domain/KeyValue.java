@@ -8,8 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * etcd key-value pair wrapper
+ *
  * @author sakura
- * @description etcd key-value pair wrapper
  * @date 2024-02-11
  */
 @Data

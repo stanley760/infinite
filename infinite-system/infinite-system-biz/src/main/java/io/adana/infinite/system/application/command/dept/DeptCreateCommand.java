@@ -7,8 +7,11 @@ import java.io.Serial;
 import java.io.Serializable;
 import lombok.Data;
 
-/** 创建部门命令
- * @author sakura*/
+/**
+ * 创建部门命令
+ *
+ * @author sakura
+ */
 @Data
 @Schema(description = "创建部门命令")
 public class DeptCreateCommand implements Serializable {

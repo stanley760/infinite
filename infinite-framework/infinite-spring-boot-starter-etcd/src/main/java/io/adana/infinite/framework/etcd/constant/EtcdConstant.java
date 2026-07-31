@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.etcd.constant;
 
 /**
+ * etcd constant
+ *
  * @author sakura
- * @description etcd constant
  * @date 2024-02-11
  */
 public class EtcdConstant {

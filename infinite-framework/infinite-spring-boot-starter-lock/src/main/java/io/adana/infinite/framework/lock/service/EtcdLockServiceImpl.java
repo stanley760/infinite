@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Service;
 
@@ -153,7 +153,7 @@ public class EtcdLockServiceImpl implements DistributedLockService<Long> {
             KeyValue existingNode = etcdClientApi.get(lockPath).get();
             if (existingNode != null) {
                 String existingValue = existingNode.getValue();
-                if (StringUtils.equals(existingValue, value)) {
+                if (Strings.CS.equals(existingValue, value)) {
                     // 验证值匹配后删除节点
                     etcdClientApi.delete(lockPath).get();
                     // 撤销租约

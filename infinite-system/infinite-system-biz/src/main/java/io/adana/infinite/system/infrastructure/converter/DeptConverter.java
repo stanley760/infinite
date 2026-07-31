@@ -31,12 +31,7 @@ public interface DeptConverter {
         if (entity == null) {
             return null;
         }
-        Dept dept =
-                Dept.create(
-                        entity.getName(),
-                        entity.getParentId(),
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+        Dept dept = Dept.create(entity.getName(), entity.getParentId());
         dept.setSort(entity.getSort());
         dept.setLeaderUserId(entity.getLeaderUserId());
         dept.setPhone(entity.getPhone());

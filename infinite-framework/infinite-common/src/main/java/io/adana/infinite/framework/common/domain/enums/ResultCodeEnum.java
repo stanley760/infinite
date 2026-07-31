@@ -3,8 +3,9 @@ package io.adana.infinite.framework.common.domain.enums;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 
 /**
- * @author vega-yang
- * @description 统一返回接口状态代码
+ * 统一返回接口状态代码
+ *
+ * @author vega
  * @date 2020-07-22 01:09
  */
 public enum ResultCodeEnum {

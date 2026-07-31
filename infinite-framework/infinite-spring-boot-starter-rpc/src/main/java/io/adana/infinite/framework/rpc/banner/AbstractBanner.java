@@ -8,7 +8,8 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * @description generic banner
+ * generic banner
+ *
  * @author stanley
  * @date 2023/10/25 14:12:59
  * @version v1.0

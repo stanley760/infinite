@@ -6,8 +6,8 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 
 /**
+ * the util about aspect poincut
  * @author ywb
- * @description: the util about aspect poincut
  * @date 2023-10-20 17:47
  * @version 1.0
  */

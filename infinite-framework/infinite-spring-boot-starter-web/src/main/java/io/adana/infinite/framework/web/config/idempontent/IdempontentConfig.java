@@ -30,7 +30,6 @@ public class IdempontentConfig {
      * @return {@link Cache}
      */
     @Bean
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public Cache<String, String> idempotentCache(CacheManager<String, String> cacheManager) {
         return cacheManager.getOrCreateCache(
                 QuickJavaConfig.newBuilder("idempotent").expire(Duration.ofDays(1)).build());

@@ -30,10 +30,7 @@ public class RoleCommandHandler {
         }
 
         // 角色ID 由持久化层自动生成
-        Role role =
-                Role.create(
-                        command.getCode(),
-                        command.getName());
+        Role role = Role.create(command.getCode(), command.getName());
         role.setSort(command.getSort());
         role.setType(ObjectUtils.getIfNull(command.getType(), RoleTypeEnum.CUSTOM.getType()));
         if (command.getDataScope() != null) {

@@ -6,13 +6,11 @@ import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.core.activerecord.Model;
 import java.io.Serial;
 import java.time.LocalDateTime;
-
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
  * @author sakura
- * @description:
  *     <pre>
  *      the basic entity which is used as a parent class
  *  </pre>
@@ -32,7 +30,6 @@ public class BaseEntity<T extends Model<T>> extends Model<T> {
     /** the identification of the creator. */
     @Column(value = "creator_id")
     protected Long creatorId;
-
 
     /** the dateTime which generated the updater update the record. */
     @Column(value = "update_time", onUpdateValue = "now()")

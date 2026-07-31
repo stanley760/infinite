@@ -7,10 +7,11 @@ import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.stereotype.Component;
 
 /**
+ * ElasticJobProperties
+ *
  * @author sakura
  * @version 1.1
  * @date 2021-02-04 09:21
- * @description ElasticJobProperties
  */
 @Setter
 @Getter

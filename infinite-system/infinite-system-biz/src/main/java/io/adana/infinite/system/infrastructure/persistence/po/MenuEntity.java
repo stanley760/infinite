@@ -2,7 +2,7 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.framework.web.domain.po.BaseEntity;
+import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;

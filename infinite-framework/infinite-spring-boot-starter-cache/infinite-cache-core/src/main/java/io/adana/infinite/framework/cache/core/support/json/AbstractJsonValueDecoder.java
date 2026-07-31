@@ -7,7 +7,6 @@ import io.adana.infinite.framework.cache.core.support.message.CacheMessage;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-27 17:40
  * @version 1.0
  */

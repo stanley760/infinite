@@ -6,9 +6,10 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
+ * state information
+ *
  * @author stanley
  * @version v1.0
- * @description state information
  * @date 2025/06/14 14:15
  */
 @Setter

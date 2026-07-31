@@ -8,9 +8,9 @@ import java.util.Set;
 /**
  * 多租户DB 工厂（基于MyBatis-Flex实现
  *
- * <p>实现 {@link TenantFactory}，从 {@link TenantContextHolder} 获取当前租户编号�?配合 {@link
- * io.adana.infinite.framework.mybatisflex.domain.TenantBaseEntity} {@code tenantIdColumn} 实现 SQL 自动追加
- * {@code WHERE tenant_id = ?}
+ * <p>实现 {@link TenantFactory}，从 {@link TenantContextHolder} 获取当前租户编号并配合 {@link
+ * io.adana.infinite.framework.mybatisflex.domain.TenantBaseEntity} {@code tenantIdColumn} 实现 SQL
+ * 自动追加 {@code WHERE tenant_id = ?}
  *
  * @author stanley
  */
@@ -23,6 +23,7 @@ public class InfiniteTenantFactory implements TenantFactory {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     public Object[] getTenantIds() {
         // 1. 全局忽略
         if (TenantContextHolder.isIgnore()) {

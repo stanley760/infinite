@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-22 17:48
  * @version 1.0
  */

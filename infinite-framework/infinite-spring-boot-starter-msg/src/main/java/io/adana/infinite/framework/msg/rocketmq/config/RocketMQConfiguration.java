@@ -27,9 +27,10 @@ import org.springframework.messaging.converter.MessageConverter;
 import org.springframework.util.StringUtils;
 
 /**
+ * configure the type of LocalTime in java above 1.8 that cannot parse in rocketMQ
+ *
  * @author stanley
  * @version v1.0
- * @description configure the type of LocalTime in java above 1.8 that cannot parse in rocketMQ
  * @date 2025/12/05 00:00
  */
 @AutoConfiguration(after = RocketMQAutoConfiguration.class)

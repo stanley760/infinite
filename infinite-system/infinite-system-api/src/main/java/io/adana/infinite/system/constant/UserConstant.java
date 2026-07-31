@@ -1,8 +1,9 @@
 package io.adana.infinite.system.constant;
 
 /**
+ * 用户通用常量类
+ *
  * @author ywb
- * @description: 用户通用常量类
  * @date 2022-11-29 10:11
  * @version 1.0
  */

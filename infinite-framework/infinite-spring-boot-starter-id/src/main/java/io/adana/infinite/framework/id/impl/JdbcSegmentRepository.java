@@ -11,10 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * JDBC-based segment repository implementation Uses connection from configured JDBC URL
+ * JDBC segment repository implementation
  *
  * @author stanley
  * @version v1.0
- * @description JDBC segment repository implementation
  * @date 2025/04/18 00:13
  */
 @Slf4j

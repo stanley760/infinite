@@ -7,6 +7,9 @@ import org.apache.dubbo.common.constants.CommonConstants;
 import org.apache.dubbo.common.extension.Activate;
 import org.apache.dubbo.rpc.*;
 
+/**
+ * @author ss
+ */
 @Slf4j
 @Activate(group = CommonConstants.PROVIDER, order = -9000)
 public class ContextPropagationProviderFilter implements Filter, BaseFilter.Listener {

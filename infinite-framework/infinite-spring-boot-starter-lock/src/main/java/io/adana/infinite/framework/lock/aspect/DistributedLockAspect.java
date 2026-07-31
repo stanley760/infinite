@@ -23,7 +23,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * @author sakura
- * @description:
  * @date 2023-03-28 17:03
  * @version 1.0
  */
@@ -52,7 +51,7 @@ public class DistributedLockAspect {
         if (!Objects.equals(target, type)) {
             return joinPoint.proceed();
         }
-        DistributedLockInfo lockInfo = null;
+        DistributedLockInfo<?> lockInfo = null;
         try {
             // the lock's name can be assembled from the configuration.
             String prefixName = lockProperties.getName();

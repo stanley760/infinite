@@ -8,9 +8,10 @@ import lombok.experimental.Accessors;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
+ * parameters with uploading the file
+ *
  * @author stanley
  * @version v1.0
- * @description parameters with uploading the file
  * @date 2024/03/16 11:47
  */
 @Data
@@ -45,5 +46,5 @@ public class FileUploadRequestDTO {
     private String md5;
 
     /** 当前分片大小 */
-    private Long size = 0L;
+    @Builder.Default private Long size = 0L;
 }

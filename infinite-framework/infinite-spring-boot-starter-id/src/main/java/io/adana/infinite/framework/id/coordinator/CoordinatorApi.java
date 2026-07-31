@@ -3,9 +3,10 @@ package io.adana.infinite.framework.id.coordinator;
 import java.util.List;
 
 /**
+ * Abstract coordinator interface for distributed coordination This avoids
+ *     compile-time dependencies on specific implementations
+ *
  * @author sakura
- * @description Abstract coordinator interface for distributed coordination This avoids compile-time
- *     dependencies on specific implementations
  * @date 2024-02-11
  */
 public interface CoordinatorApi {

@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.support.embedded.LinkedHashMapCach
 
 /**
  * @author ywb
- * @description:
  * @date 2025-05-21 9:45
  * @version 1.0
  */

@@ -8,9 +8,10 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
+ * implementing idempotence for the interface
+ *
  * @author sakura
  * @version v1.0
- * @description implementing idempotence for the interface
  * @date 2023-10-18 11:37
  */
 @Target({ElementType.METHOD})

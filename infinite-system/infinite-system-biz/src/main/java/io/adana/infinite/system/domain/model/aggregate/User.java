@@ -67,10 +67,7 @@ public class User extends StatusAggregateRoot {
      * @param nickname 昵称
      * @return 用户聚合根
      */
-    public static User create(
-            String username,
-            Password password,
-            String nickname) {
+    public static User create(String username, Password password, String nickname) {
         return new User(username, password, nickname);
     }
 
@@ -128,7 +125,8 @@ public class User extends StatusAggregateRoot {
     @Override
     protected void validateStatus(Integer status) {
         if (status != null) {
-            UserStatusEnum.fromCode(status); // 非法值会抛 IllegalArgumentException
+            // 非法值会抛 IllegalArgumentException
+            UserStatusEnum.fromCode(status);
         }
     }
 

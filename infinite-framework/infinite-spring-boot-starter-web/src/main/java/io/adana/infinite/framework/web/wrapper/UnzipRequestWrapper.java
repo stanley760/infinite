@@ -9,8 +9,9 @@ import java.io.*;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * 将二进制文件解压后还原成json字符串返回response body中.
+ *
  * @author sakura
- * @description: 将二进制文件解压后还原成json字符串返回response body中.
  * @date 2022-12-01 14:50
  * @version 1.0
  */

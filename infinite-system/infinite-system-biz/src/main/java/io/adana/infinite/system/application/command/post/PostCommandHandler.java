@@ -30,10 +30,7 @@ public class PostCommandHandler {
         }
 
         // 岗位ID 由持久化层自动生成
-        Post post =
-                Post.create(
-                        command.getCode(),
-                        command.getName());
+        Post post = Post.create(command.getCode(), command.getName());
         post.setSort(command.getSort());
         if (command.getStatus() != null) {
             post.setStatus(command.getStatus());

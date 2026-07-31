@@ -26,10 +26,11 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * ElasticJobConfig
+ *
  * @author sakura
  * @version 1.1
  * @date 2020-12-12 19:00
- * @description ElasticJobConfig
  */
 @ComponentScan(basePackageClasses = ElasticJobConfig.class)
 @Configuration

@@ -3,8 +3,9 @@ package io.adana.infinite.framework.common.function;
 import io.adana.infinite.framework.common.exception.ResultCode;
 
 /**
+ * Exception functional interface.
+ *
  * @author sakura
- * @description: Exception functional interface.
  * @date 2022-11-16 9:29
  * @version 1.0
  */

@@ -28,8 +28,9 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * 异步编排实现缓存刷新
+ *
  * @author stanley
- * @description: 异步编排实现缓存刷新
  * @date 2025-05-22 11:25
  * @version 1.0
  */

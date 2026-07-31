@@ -4,7 +4,6 @@ import io.adana.infinite.framework.cache.core.exception.CacheException;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-27 14:42
  * @version 1.0
  */

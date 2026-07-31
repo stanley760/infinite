@@ -7,8 +7,9 @@ import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.data.Stat;
 
 /**
+ * Adapter for ZooKeeper to implement CoordinatorApi
+ *
  * @author sakura
- * @description Adapter for ZooKeeper to implement CoordinatorApi
  * @date 2024-02-11
  */
 @RequiredArgsConstructor

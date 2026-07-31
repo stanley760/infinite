@@ -13,8 +13,9 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 /**
+ * Sentinel 限流/熔断统一响应处理
+ *
  * @author stanley
- * @description Sentinel 限流/熔断统一响应处理
  */
 @Component
 public class GatewayGlobalException implements BlockRequestHandler {

@@ -6,8 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
+ * etcd exception
+ *
  * @author sakura
- * @description etcd exception
  * @date 2024-02-11
  */
 @Getter

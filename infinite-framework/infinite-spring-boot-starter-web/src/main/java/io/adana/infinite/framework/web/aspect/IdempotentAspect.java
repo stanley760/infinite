@@ -22,8 +22,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
+ * the aspector of implementing idempotence
+ *
  * @author ywb
- * @description: the aspector of implementing idempotence
  * @date 2023-10-18 17:50
  * @version 1.0
  */

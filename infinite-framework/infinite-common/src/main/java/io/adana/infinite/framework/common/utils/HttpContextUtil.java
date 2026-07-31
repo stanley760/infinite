@@ -6,9 +6,10 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
+ * 获取request相关内容
+ *
  * @author sakura
  * @date 2020-12-07 18:58
- * @description 获取request相关内容
  */
 public class HttpContextUtil {
     public static HttpServletRequest getHttpServletRequest() {

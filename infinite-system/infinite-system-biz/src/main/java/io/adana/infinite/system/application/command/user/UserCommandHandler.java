@@ -31,9 +31,7 @@ public class UserCommandHandler {
         // 创建用户（包含用户名唯一性校验 + 密码加密，ID 由持久化层自动生成）
         User user =
                 userDomainService.createUser(
-                        command.getUsername(),
-                        command.getPassword(),
-                        command.getNickName());
+                        command.getUsername(), command.getPassword(), command.getNickName());
 
         // 设置额外信息
         user.updateBasicInfo(

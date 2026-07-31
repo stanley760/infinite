@@ -9,6 +9,8 @@ import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
+import java.util.Map;
+import java.util.function.Predicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -23,9 +25,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
-import java.util.Map;
-import java.util.function.Predicate;
 
 /**
  * @author ss

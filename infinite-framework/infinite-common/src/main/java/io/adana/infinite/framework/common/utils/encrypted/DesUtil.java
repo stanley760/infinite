@@ -11,10 +11,11 @@ import javax.crypto.KeyGenerator;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * encode by DES and base64
+ *
  * @author simon
  * @email merin@outlook.com
  * @date 2019/2/27
- * @description encode by DES and base64
  */
 @Slf4j
 public class DesUtil {

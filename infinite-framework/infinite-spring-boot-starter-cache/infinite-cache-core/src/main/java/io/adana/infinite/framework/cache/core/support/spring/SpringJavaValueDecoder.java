@@ -8,7 +8,6 @@ import org.springframework.core.ConfigurableObjectInputStream;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-27 15:16
  * @version 1.0
  */

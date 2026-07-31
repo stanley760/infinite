@@ -6,8 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * etcd watch event representing changes to keys
+ *
  * @author stanley
- * @description etcd watch event representing changes to keys
  * @date 2026-06-03
  */
 @Data

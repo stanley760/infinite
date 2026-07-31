@@ -34,8 +34,8 @@ public class OperateLogRpcServiceImpl implements OperateLogCommonApi {
 
     @Override
     public BaseResponse<Long> createOperateLog(@Valid OperateLogCreateReqDTO dto) {
-        OperateLogCreateCommand command = BeanCopyConverUtil.convertTo(dto, OperateLogCreateCommand::new);
-        // todo creatorId 和 creatorName
+        OperateLogCreateCommand command =
+                BeanCopyConverUtil.convertTo(dto, OperateLogCreateCommand::new);
         Long id = commandHandler.handleCreate(command);
         return BaseResponse.success(id);
     }

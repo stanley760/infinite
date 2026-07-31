@@ -5,8 +5,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * the struct of upload data.
+ *
  * @author sakura
- * @description the struct of upload data.
  */
 @Data
 @NoArgsConstructor

@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-02-28 17:16
  * @version 1.0
  */

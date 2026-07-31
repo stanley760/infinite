@@ -6,8 +6,9 @@ import java.nio.ByteBuffer;
 /**
  * Created on 2017/4/28.
  *
- * @authorss
+ * @author ss
  */
+@SuppressWarnings("unchecked")
 public class LettuceRedisCacheCodec<K, V> implements RedisCodec<K, V> {
 
     @Override

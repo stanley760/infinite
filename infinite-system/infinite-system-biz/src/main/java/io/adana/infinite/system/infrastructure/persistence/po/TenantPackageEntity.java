@@ -2,15 +2,15 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
+import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
-import io.adana.infinite.framework.web.domain.po.BaseEntity;
 import java.util.Set;
 import lombok.*;
 
 /**
- * 租户套餐 DO
+ * 租户Entity
  *
- * @author 芋道源码
+ * @author ss
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

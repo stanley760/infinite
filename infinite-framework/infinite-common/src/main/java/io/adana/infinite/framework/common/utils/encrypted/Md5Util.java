@@ -13,8 +13,7 @@ import org.apache.logging.log4j.util.Strings;
 /**
  * @author simon
  * @email merin@outlook.com
- * @date 2019/2/27
- * @description Encode by md5
+ * @date 2019/2/27 Encode by md5
  */
 @Slf4j
 public class Md5Util {

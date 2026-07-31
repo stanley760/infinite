@@ -8,8 +8,9 @@ import java.io.Serializable;
 import lombok.Data;
 
 /**
+ * 分页传入参数
+ *
  * @author sakura
- * @description: 分页传入参数
  * @date 2022-11-29 17:15
  * @version 1.0
  */

@@ -7,8 +7,9 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 
 /**
+ * Adapter for etcd to implement CoordinatorApi
+ *
  * @author sakura
- * @description Adapter for etcd to implement CoordinatorApi
  * @date 2024-02-11
  */
 @RequiredArgsConstructor

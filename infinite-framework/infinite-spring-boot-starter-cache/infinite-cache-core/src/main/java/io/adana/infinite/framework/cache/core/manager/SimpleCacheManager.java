@@ -23,8 +23,9 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * the implements class of CacheManager
+ *
  * @author stanley
- * @description: the implements class of CacheManager
  * @date 2025-05-22 17:32
  * @version 1.0
  */

@@ -2,9 +2,9 @@ package io.adana.infinite.security.tenant;
 
 import io.adana.infinite.framework.common.context.TenantContextHolder;
 import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
+import io.adana.infinite.framework.common.domain.po.TenantProperties;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.ServletUtil;
-import io.adana.infinite.framework.common.domain.po.TenantProperties;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;

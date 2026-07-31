@@ -8,8 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * @author stanley.yang
- * @description: 返回文件上传结果的DTO
+ * 返回文件上传结果的DTO
+ *
+ * @author stanley
  * @date 2025-02-26 11:03
  * @version 1.0
  */

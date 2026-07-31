@@ -10,8 +10,8 @@ import org.apache.dubbo.rpc.*;
 /**
  * Dubbo Provider 侧数据权限过滤器
  *
- * <p>当其他微服务通过 Dubbo RPC 调用本服务时，Consumer 侧的 {@link ContextPropagationConsumerFilter}
- * 会将数据权限禁用标记写入 RPC Attachment 传递过来。本过滤器在 Provider 侧激活，负责：
+ * <p>当其他微服务通过 Dubbo RPC 调用本服务时，Consumer 侧的 {@link ContextPropagationConsumerFilter} 会将数据权限禁用标记写入
+ * RPC Attachment 传递过来。本过滤器在 Provider 侧激活，负责：
  *
  * <ol>
  *   <li>从 Invocation Attachment 中读取 {@code data-permission-disable} 标记

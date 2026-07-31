@@ -16,8 +16,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 /**
+ * zookeeper global configuration.
+ *
  * @author sakura
- * @description zookeeper global configuration.
  */
 @AutoConfiguration
 @ConditionalOnProperty(value = "infinite.zookeeper.enable", havingValue = "true")

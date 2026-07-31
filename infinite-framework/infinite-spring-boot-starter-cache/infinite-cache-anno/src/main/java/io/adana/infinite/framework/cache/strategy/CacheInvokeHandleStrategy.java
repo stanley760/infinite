@@ -17,11 +17,11 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-06-19 14:09
  * @version 1.0
  */
 @Slf4j
+@SuppressWarnings("unchecked")
 public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V> {
 
     private final CacheResolver<K, V> cacheResolver;
@@ -83,10 +83,10 @@ public class CacheInvokeHandleStrategy<K, V> implements CacheHandleStrategy<K, V
                     CacheEvent.createPutEvent(cache, duration, key, (V) value, resp);
             // 发布事件逻辑
             while (cache instanceof ProxyCache) {
-                cache = ((ProxyCache) cache).getTargetCache();
+                cache = ((ProxyCache<K, V>) cache).getTargetCache();
             }
             if (cache instanceof AbstractCache) {
-                ((AbstractCache) cache).notify(event);
+                ((AbstractCache<K, V>) cache).notify(event);
             }
         }
         return value;

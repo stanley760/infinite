@@ -8,8 +8,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
 
 /**
+ * java encoder
+ *
  * @author stanley
- * @description: java encoder
  * @date 2025-05-27 10:23
  * @version 1.0
  */

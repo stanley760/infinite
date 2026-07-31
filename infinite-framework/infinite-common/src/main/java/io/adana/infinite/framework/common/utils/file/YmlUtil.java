@@ -6,8 +6,9 @@ import java.util.Map;
 import org.yaml.snakeyaml.Yaml;
 
 /**
+ * parase the type of yml file
+ *
  * @author stanley
- * @description: parase the type of yml file
  * @date 2025-02-27 16:50
  * @version 1.0
  */

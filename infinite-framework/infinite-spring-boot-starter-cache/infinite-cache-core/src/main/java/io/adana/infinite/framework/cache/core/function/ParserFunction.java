@@ -4,14 +4,13 @@ import java.util.function.Function;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-10 17:03
  * @version 1.0
  */
-public record ParserFunction<Object>(String value) implements Function<Object, Object> {
+public record ParserFunction<T, R>(String value) implements Function<T, R> {
 
     @Override
-    public Object apply(Object t) {
+    public R apply(T t) {
         throw new UnsupportedOperationException();
     }
 }

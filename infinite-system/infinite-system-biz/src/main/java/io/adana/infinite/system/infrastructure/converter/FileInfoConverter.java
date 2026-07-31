@@ -34,9 +34,7 @@ public interface FileInfoConverter {
                         entity.getFilePath(),
                         entity.getFileSize() != null ? entity.getFileSize() : 0L,
                         entity.getFileExt(),
-                        entity.getMd5(),
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+                        entity.getMd5());
         fileInfo.clearDomainEvents();
         return fileInfo;
     }

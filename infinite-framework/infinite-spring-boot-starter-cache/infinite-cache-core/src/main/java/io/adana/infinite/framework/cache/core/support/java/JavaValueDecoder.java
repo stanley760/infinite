@@ -7,8 +7,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 
 /**
+ * decode context with java serialization
+ *
  * @author stanley
- * @description: decode context with java serialization
  * @date 2025-05-27 14:10
  * @version 1.0
  */

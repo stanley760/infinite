@@ -38,8 +38,6 @@ public class FileInfoCommonApiImpl implements FileInfoCommonApi {
         command.setFileSize(reqDTO.getFileSize());
         command.setFileExt(reqDTO.getFileExt());
         command.setMd5(reqDTO.getMd5());
-        command.setOperatorId(0L);
-        command.setOperatorName("system");
         Long fileInfoId = fileInfoCommandHandler.handleCreate(command);
         return success(fileInfoId);
     }

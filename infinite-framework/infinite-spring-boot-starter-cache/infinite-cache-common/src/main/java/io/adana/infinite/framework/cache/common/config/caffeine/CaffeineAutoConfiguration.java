@@ -10,9 +10,9 @@ import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
 /**
+ * caffeine autoConfiguration class
  * @author stanley
  * @version v1.0
- * @description caffeine autoConfiguration class
  * @date 2025/05/07 10:57
  */
 @Component

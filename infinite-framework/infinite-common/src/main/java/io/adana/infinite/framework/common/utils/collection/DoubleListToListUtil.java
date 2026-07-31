@@ -4,9 +4,10 @@ import java.util.*;
 import java.util.function.Function;
 
 /**
+ * convert double layout of list to a list with each one field.
+ *
  * @author stanley
  * @version v1.0
- * @description convert double layout of list to a list with each one field.
  * @date 2023/10/31 23:18
  */
 public class DoubleListToListUtil {

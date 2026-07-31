@@ -7,10 +7,11 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
+ * ZookeeperProperties
+ *
  * @author sakura
  * @version 1.1
  * @date 2021-02-04 09:21
- * @description ZookeeperProperties
  */
 @Data
 @ConfigurationProperties(prefix = ZookeeperConstant.INFINITE_ZK_PREFIX_NAME)

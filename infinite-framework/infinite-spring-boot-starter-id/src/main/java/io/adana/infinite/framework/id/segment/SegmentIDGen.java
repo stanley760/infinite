@@ -27,8 +27,7 @@ import lombok.extern.slf4j.Slf4j;
  * </ul>
  *
  * @author stanley
- * @version v1.0
- * @description segment ID generator
+ * @version v1.0 segment ID generator
  * @date 2025/04/18 00:14
  */
 @Slf4j

@@ -10,8 +10,9 @@ import io.adana.infinite.framework.cache.core.util.ObjectPool;
 import lombok.Getter;
 
 /**
+ * encoder by the way of kryo5
+ *
  * @author stanley
- * @description: encoder by the way of kryo5
  * @date 2025-05-27 14:40
  * @version 1.0
  */

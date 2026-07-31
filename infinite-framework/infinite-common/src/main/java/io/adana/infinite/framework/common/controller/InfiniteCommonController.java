@@ -4,10 +4,11 @@ import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 
 /**
+ * CommonInfController
+ *
  * @author sakura
  * @version 1.1
  * @date 2021-02-09 11:41
- * @description CommonInfController
  */
 public abstract class InfiniteCommonController<T> {
 

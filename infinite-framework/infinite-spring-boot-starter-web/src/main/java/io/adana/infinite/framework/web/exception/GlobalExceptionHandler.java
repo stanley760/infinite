@@ -48,9 +48,10 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
+ * the function of intercepted Exception within the back-end
+ *
  * @author sakura
- * @date 2020/7/22 16:33
- * @description the function of intercepted Exception within the back-end
+ * @date 2020/7/22 16:
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

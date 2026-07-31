@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.rpc.domain;
 
 /**
+ * dubbo constant class
+ *
  * @author ywb
- * @description: dubbo constant class
  * @date 2023-10-17 15:54
  * @version 1.0
  */

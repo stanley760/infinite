@@ -8,6 +8,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.security.MessageDigest;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -15,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-02-26 14:10
  * @version 1.0
  */
@@ -33,14 +33,14 @@ public class FileUtil {
         boolean existHeadDiagonal = path.startsWith(SymbolConstant.SYMBOL_FORWARDSLASH);
         boolean existTailDiagonal = path.endsWith(SymbolConstant.SYMBOL_FORWARDSLASH);
         if (existHeadDiagonal && existTailDiagonal) {
-            start = StringUtils.indexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH, 0) + 1;
-            end = StringUtils.lastIndexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH);
+            start = Strings.CI.indexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH, 0) + 1;
+            end = Strings.CI.lastIndexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH);
             return StringUtils.substring(path, start, end);
         } else if (existHeadDiagonal) {
-            start = StringUtils.indexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH, 0) + 1;
+            start = Strings.CI.indexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH, 0) + 1;
             return StringUtils.substring(path, start);
         } else if (existTailDiagonal) {
-            end = StringUtils.lastIndexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH);
+            end = Strings.CI.lastIndexOf(path, SymbolConstant.SYMBOL_FORWARDSLASH);
             return StringUtils.substring(path, 0, end);
         }
         return path;
@@ -145,12 +145,12 @@ public class FileUtil {
     public static String getExtension(String fileName) {
 
         if (StringUtils.INDEX_NOT_FOUND
-                == StringUtils.indexOf(fileName, SymbolConstant.SYMBOL_DOT)) {
+                == Strings.CI.indexOf(fileName, SymbolConstant.SYMBOL_DOT)) {
             return StringUtils.EMPTY;
         }
         String ext =
                 StringUtils.substring(
-                        fileName, StringUtils.lastIndexOf(fileName, SymbolConstant.SYMBOL_DOT) + 1);
+                        fileName, Strings.CI.lastIndexOf(fileName, SymbolConstant.SYMBOL_DOT) + 1);
         return StringUtils.trimToEmpty(ext);
     }
 }

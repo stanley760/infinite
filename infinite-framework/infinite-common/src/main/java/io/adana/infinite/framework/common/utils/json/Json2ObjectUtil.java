@@ -10,8 +10,9 @@ import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
 /**
+ * the wrapper Object for BaseResponse which convert to the original Object.
+ *
  * @author sakura
- * @description: the wrapper Object for BaseResponse which convert to the original Object.
  * @date 2023-02-21 16:19
  * @version 1.0
  */

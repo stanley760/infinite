@@ -23,10 +23,7 @@ public class DeptCommandHandler {
     private final DeptRepository deptRepository;
 
     public Long handleCreate(DeptCreateCommand command) {
-        Dept dept =
-                Dept.create(
-                        command.getName(),
-                        command.getParentId());
+        Dept dept = Dept.create(command.getName(), command.getParentId());
         dept.setSort(command.getSort());
         dept.setLeaderUserId(command.getLeaderUserId());
         dept.setPhone(command.getPhone());

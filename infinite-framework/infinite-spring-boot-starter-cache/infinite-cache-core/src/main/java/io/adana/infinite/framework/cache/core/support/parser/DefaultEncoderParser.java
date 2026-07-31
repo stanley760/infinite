@@ -16,9 +16,10 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
+ * default encoder
+ *
  * @author stanley
  * @version v1.0
- * @description default encoder
  * @date 2025/06/14 22:52
  */
 public class DefaultEncoderParser implements EncoderParser {

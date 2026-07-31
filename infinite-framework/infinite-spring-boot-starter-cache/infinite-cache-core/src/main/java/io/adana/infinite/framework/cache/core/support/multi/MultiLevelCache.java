@@ -11,8 +11,9 @@ import java.util.concurrent.TimeUnit;
 import lombok.Getter;
 
 /**
+ * combine with embedded cache and external cache, and it gets a multi-level cache.
+ *
  * @author stanley
- * @description: combine with embedded cache and external cache, and it gets a multi-level cache.
  * @date 2025-05-28 15:51
  * @version 1.0
  */

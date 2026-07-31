@@ -8,8 +8,8 @@ import java.util.function.Supplier;
 import org.springframework.beans.BeanUtils;
 
 /**
+ * the function of which is used for Copyed Value in two different Objects.
  * @author sakura
- * @description the function of which is used for Copyed Value in two different Objects.
  * @date 2022-08-12 15:00
  */
 public class BeanCopyConverUtil extends BeanUtils {

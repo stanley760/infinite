@@ -11,9 +11,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * @author sakura
- * @description etcd configuration properties with validation Following internet company standards
+ * etcd configuration properties with validation Following internet company standards
  *     for configuration management
+ *
+ * @author sakura
  * @date 2024-02-11
  */
 @Data

@@ -6,7 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * @description security exception class
+ * security exception class
+ *
  * @author stanley
  * @date 2023/11/05 21:31
  * @version v1.0

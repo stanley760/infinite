@@ -6,10 +6,9 @@ import io.adana.infinite.framework.common.function.ReverseConditionalFunction;
 import io.adana.infinite.framework.common.function.RightConditionalFunction;
 
 /**
- * TODO 功能待完善
+ * the class of using functionalInterface.
  *
  * @author sakura
- * @description: the class of using functionalInterface.
  * @date 2022-11-16 11:06
  * @version 1.0
  */

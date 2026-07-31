@@ -21,22 +21,20 @@ public interface OperateLogConverter {
         if (entity == null) {
             return null;
         }
-        OperateLog operateLog = OperateLog.create(
-                entity.getTraceId(),
-                entity.getUserId(),
-                entity.getUserType(),
-                entity.getType(),
-                entity.getSubType(),
-                entity.getBizId(),
-                entity.getAction(),
-                entity.getExtra(),
-                entity.getRequestMethod(),
-                entity.getRequestUrl(),
-                entity.getUserIp(),
-                entity.getUserAgent(),
-                entity.getCreatorId(),
-                entity.getCreatorName()
-                );
+        OperateLog operateLog =
+                OperateLog.create(
+                        entity.getTraceId(),
+                        entity.getUserId(),
+                        entity.getUserType(),
+                        entity.getType(),
+                        entity.getSubType(),
+                        entity.getBizId(),
+                        entity.getAction(),
+                        entity.getExtra(),
+                        entity.getRequestMethod(),
+                        entity.getRequestUrl(),
+                        entity.getUserIp(),
+                        entity.getUserAgent());
         operateLog.clearDomainEvents();
         return operateLog;
     }

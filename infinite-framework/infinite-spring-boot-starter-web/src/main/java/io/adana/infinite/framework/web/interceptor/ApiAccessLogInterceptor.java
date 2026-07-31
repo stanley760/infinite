@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StopWatch;
 import org.springframework.web.method.HandlerMethod;
@@ -47,7 +48,7 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
         }
 
         // 打印 request 日志
-        if (!StringUtils.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
+        if (!Strings.CI.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
             Map<String, String> queryString = ServletUtil.getParamMap(request);
             String requestBody =
                     ServletUtil.isJsonRequest(request) ? ServletUtil.getBody(request) : null;
@@ -76,7 +77,7 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
             Object handler,
             Exception ex) {
         // 打印 response 日志
-        if (!StringUtils.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
+        if (!Strings.CI.equals(SpringEnvUtil.getActiveProfile(), "prod")) {
             StopWatch stopWatch = (StopWatch) request.getAttribute(ATTRIBUTE_STOP_WATCH);
             stopWatch.stop();
             log.info(

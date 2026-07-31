@@ -11,10 +11,11 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationContext;
 
 /**
+ * ElasticJobService
+ *
  * @author sakura
  * @version 1.1
  * @date 2021-02-04 11:52
- * @description ElasticJobService
  */
 public class ElasticJobService implements InitializingBean {
 

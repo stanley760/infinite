@@ -7,8 +7,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * Sentinel Gateway 初始化配置，注册自定义限流响应处理器
+ *
  * @author stanley
- * @description Sentinel Gateway 初始化配置，注册自定义限流响应处理器
  */
 @Slf4j
 @Configuration

@@ -4,9 +4,10 @@ import io.adana.infinite.framework.common.domain.consts.CommonConstant;
 import java.util.Objects;
 
 /**
+ * common Message template
+ *
  * @author sakura
  * @date 2021-01-04 00:08
- * @description common Message template
  */
 public enum CommonMsgEnum {
     // show forbidden, code: 403

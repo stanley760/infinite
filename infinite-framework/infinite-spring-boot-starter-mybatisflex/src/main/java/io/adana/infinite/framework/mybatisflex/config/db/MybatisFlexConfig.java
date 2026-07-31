@@ -13,13 +13,12 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
- * @author stanley
  * MyBatis-Flex 配置类
  *
+ * @author stanley
  * @date 2024-03-25 11:33
  * @version 1.0
  */
@@ -42,7 +41,6 @@ public class MybatisFlexConfig implements MyBatisFlexCustomizer {
     public DefinedIdGenerator definedIdGenerator() {
         return new DefinedIdGenerator(distributedIdApi);
     }
-
 
     @Bean
     public FieldFillOnInsertListener fieldFillOnInsertListener() {

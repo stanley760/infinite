@@ -16,8 +16,7 @@ import org.apache.commons.lang3.StringUtils;
  * Segment ID Service - implements IdGenerator interface Follows Meituan Leaf's segment pattern
  *
  * @author stanley
- * @version v1.0
- * @description identity generator with segment.
+ * @version v1.0 identity generator with segment.
  * @date 2025/04/18 00:18
  */
 @Slf4j

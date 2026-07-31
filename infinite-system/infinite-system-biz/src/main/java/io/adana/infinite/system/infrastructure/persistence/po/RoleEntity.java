@@ -3,7 +3,7 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
-import io.adana.infinite.framework.web.domain.po.TenantBaseEntity;
+import io.adana.infinite.framework.mybatisflex.domain.TenantBaseEntity;
 import java.util.Set;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

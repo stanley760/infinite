@@ -8,7 +8,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -57,7 +57,7 @@ public class RedisLockServiceImpl implements DistributedLockService<String> {
         // the condition that is the variable of result must be equaled with "ok" and expiration
         // date is -1.
         FunctionUtils.right(
-                        StringUtils.equals(result, DistributedLockConstant.FLAG_LOCK_SUCCESS)
+                        Strings.CI.equals(result, DistributedLockConstant.FLAG_LOCK_SUCCESS)
                                 && (expireTime == -1))
                 .handle(() -> renew(expire, key, value));
 

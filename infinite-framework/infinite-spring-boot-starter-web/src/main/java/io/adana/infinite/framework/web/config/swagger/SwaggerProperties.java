@@ -5,8 +5,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
+ * 配置swagger
+ *
  * @author ywb
- * @description: 配置swagger
  * @date 2025-02-25 15:11
  * @version 1.0
  */

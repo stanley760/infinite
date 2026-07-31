@@ -13,10 +13,10 @@ import redis.clients.jedis.util.Pool;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-11 9:29
  * @version 1.0
  */
+@SuppressWarnings({"unchecked", "rawtypes"})
 public class JedisCacheBuilder extends ExternalCacheBuilder<JedisCacheBuilder> {
 
     public static JedisCacheBuilder newBuilder() {

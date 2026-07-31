@@ -11,8 +11,7 @@ import lombok.NoArgsConstructor;
  * Represents a segment allocation from database
  *
  * @author stanley
- * @version v1.0
- * @description segment allocation domain object
+ * @version v1.0 segment allocation domain object
  * @date 2025/04/18 00:11
  */
 @Data

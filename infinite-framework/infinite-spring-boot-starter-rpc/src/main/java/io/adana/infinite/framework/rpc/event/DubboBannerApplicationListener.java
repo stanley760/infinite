@@ -14,6 +14,7 @@ import org.springframework.core.annotation.Order;
 
 /**
  * dubbo banner's event
+ *
  * @author sakura
  * @date 2023/10/16 17:38
  * @version v1.0

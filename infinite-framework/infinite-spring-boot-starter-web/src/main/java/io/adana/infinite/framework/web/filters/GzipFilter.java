@@ -5,12 +5,13 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Component;
 
 /**
+ * gzip filter
+ *
  * @author ywb
- * @description: gzip filter
  * @date 2022-12-01 14:35
  * @version 1.0
  */
@@ -33,7 +34,7 @@ public class GzipFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
 
         String type = req.getHeader(CONTENT_ENCODING);
-        if (StringUtils.equals(CONTENT_ENCODING_TYPE, type)) {
+        if (Strings.CI.equals(CONTENT_ENCODING_TYPE, type)) {
             UnzipRequestWrapper requestWrapper = new UnzipRequestWrapper(req);
             chain.doFilter(requestWrapper, response);
         } else {

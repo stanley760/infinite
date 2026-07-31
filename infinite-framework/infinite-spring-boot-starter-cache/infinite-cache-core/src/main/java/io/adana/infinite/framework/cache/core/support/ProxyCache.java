@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.cache.core.support;
 
 /**
+ * defined ProxyCache interface
+ *
  * @author stanley
- * @description: defined ProxyCache interface
  * @date 2025-05-21 11:50
  * @version 1.0
  */

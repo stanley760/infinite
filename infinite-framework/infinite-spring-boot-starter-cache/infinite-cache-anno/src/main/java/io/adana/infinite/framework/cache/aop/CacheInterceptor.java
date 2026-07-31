@@ -24,12 +24,14 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 
 /**
+ * cache Interceptor.
+ *
  * @author stanley
- * @description: cache Interceptor.
  * @date 2025-06-19 16:30
  * @version 1.0
  */
 @Slf4j
+@SuppressWarnings("unchecked")
 public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationContextAware {
 
     @Setter private ConfigMap<K, V> configMap;

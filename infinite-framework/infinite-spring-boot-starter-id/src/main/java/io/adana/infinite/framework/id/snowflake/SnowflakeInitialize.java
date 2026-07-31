@@ -30,8 +30,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.util.CollectionUtils;
 
 /**
+ * initializing to generate identification
+ *
  * @author sakura
- * @description initializing to generate identification
  * @date 2023-04-16 19:06
  */
 @Slf4j
@@ -452,7 +453,7 @@ public class SnowflakeInitialize {
         ScheduledExecutorService executorService =
                 new ScheduledThreadPoolExecutor(
                         1,
-                        new BasicThreadFactory.Builder()
+                        BasicThreadFactory.builder()
                                 .namingPattern("schedule-upload-time")
                                 .daemon(true)
                                 .build());

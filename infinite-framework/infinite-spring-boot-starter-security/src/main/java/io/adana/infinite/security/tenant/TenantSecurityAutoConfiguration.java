@@ -1,8 +1,8 @@
 package io.adana.infinite.security.tenant;
 
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
-import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.framework.common.domain.po.TenantProperties;
+import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import java.util.HashSet;
 import java.util.Map;

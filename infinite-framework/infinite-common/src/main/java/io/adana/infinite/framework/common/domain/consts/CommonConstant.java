@@ -1,9 +1,10 @@
 package io.adana.infinite.framework.common.domain.consts;
 
 /**
+ * common-constant class
+ *
  * @author sakura
  * @version 1.0
- * @description common-constant class
  * @date 2020/12/21 11:22
  */
 public class CommonConstant {

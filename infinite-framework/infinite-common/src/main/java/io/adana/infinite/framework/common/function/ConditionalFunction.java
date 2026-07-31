@@ -2,7 +2,6 @@ package io.adana.infinite.framework.common.function;
 
 /**
  * @author sakura
- * @description:
  * @date 2022-11-16 10:45
  * @version 1.0
  */

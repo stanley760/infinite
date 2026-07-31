@@ -2,7 +2,7 @@ package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
-import io.adana.infinite.framework.web.domain.po.BaseEntity;
+import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.Data;
@@ -13,7 +13,6 @@ import org.apache.ibatis.type.StringTypeHandler;
 /**
  * @author stanley
  * @version 1.0
- * @description
  * @date 2026-07-23 17:07
  */
 @Data

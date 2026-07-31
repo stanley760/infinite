@@ -6,8 +6,8 @@ import org.springframework.aop.framework.AopProxy;
 import org.springframework.aop.support.AopUtils;
 
 /**
+ * 能获取JDK动态代理/CGLIB代理对象代理的目标对象。
  * @author admin
- * @description: 能获取JDK动态代理/CGLIB代理对象代理的目标对象。
  * @date 2020-12-07 18:57
  */
 public class AopTargetUtil {

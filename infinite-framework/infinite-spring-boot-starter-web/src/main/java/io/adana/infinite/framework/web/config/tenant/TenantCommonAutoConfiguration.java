@@ -24,8 +24,7 @@ import org.springframework.context.annotation.Bean;
 @EnableConfigurationProperties(TenantProperties.class)
 public class TenantCommonAutoConfiguration {
 
-    @DubboReference
-    private TenantCommonApi tenantCommonApi;
+    @DubboReference private TenantCommonApi tenantCommonApi;
 
     @Bean
     @ConditionalOnMissingBean(TenantFrameworkService.class)

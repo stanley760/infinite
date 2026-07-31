@@ -5,8 +5,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
+ * Global User center application
+ *
  * @author stanley
- * @description: Global User center application
  * @date 2026-02-11 11:28
  * @version 1.0
  */

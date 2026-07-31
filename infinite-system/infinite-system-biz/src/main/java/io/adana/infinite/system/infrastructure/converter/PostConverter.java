@@ -29,12 +29,7 @@ public interface PostConverter {
      */
     default Post toDomain(PostEntity entity) {
         if (entity == null) return null;
-        Post post =
-                Post.create(
-                        entity.getCode(),
-                        entity.getName(),
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+        Post post = Post.create(entity.getCode(), entity.getName());
         post.setSort(entity.getSort());
         post.setStatus(entity.getStatus());
         post.setRemark(entity.getRemark());

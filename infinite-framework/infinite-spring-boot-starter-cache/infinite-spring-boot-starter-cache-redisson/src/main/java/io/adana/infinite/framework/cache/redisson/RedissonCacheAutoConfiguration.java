@@ -6,9 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 
 /**
+ * cache initializing autoConfiguration class.
+ *
  * @author stanley
  * @version v1.0
- * @description cache initializing autoConfiguration class.
  * @date 2025/05/07 10:28
  */
 @AutoConfiguration

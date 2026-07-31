@@ -14,11 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-19 16:05
  * @version 1.0
  */
 @Slf4j
+@SuppressWarnings("unchecked")
 public class CacheUpdateHandleStrategy<K, V> implements CacheHandleStrategy<K, V> {
 
     private final CacheResolver<K, V> cacheResolver;

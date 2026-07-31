@@ -12,8 +12,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 /**
+ * 自定义分布式 ID 生成器 根据实体类的 @Table 注解中的表名动态生成 ID key 如果实体类没有 @Table 注解或表名为空，则使用默认的 key
+ *
  * @author sakura
- * @description: 自定义分布式 ID 生成器 根据实体类的 @Table 注解中的表名动态生成 ID key 如果实体类没有 @Table 注解或表名为空，则使用默认的 key
  */
 @Slf4j
 @RequiredArgsConstructor

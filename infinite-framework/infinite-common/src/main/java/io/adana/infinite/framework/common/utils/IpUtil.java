@@ -13,9 +13,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 /**
+ * get the ip address and mac address
+ *
  * @author simon
  * @date 2019/2/27
- * @description get the ip address and mac address
  */
 @Slf4j
 public class IpUtil {

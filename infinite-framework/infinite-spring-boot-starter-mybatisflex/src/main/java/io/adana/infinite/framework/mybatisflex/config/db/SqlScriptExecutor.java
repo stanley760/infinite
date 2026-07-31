@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.mybatisflex.config.db;
 
+import io.adana.infinite.framework.mybatisflex.domain.DatabaseInitializerProperties;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -8,8 +9,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-
-import io.adana.infinite.framework.mybatisflex.domain.DatabaseInitializerProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;

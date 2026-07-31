@@ -1,51 +1,34 @@
 package io.adana.infinite.framework.web.config;
 
-import com.fasterxml.jackson.databind.BeanDescription;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.SerializationConfig;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import io.adana.infinite.framework.common.utils.type.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.converter.HttpMessageConverter;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.BeanDescription;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.SerializationConfig;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.databind.ser.BeanSerializerFactory;
+import tools.jackson.databind.ser.ValueSerializerModifier;
 
 /**
+ * webmvc 配置类
+ *
  * @author sakura
- * @description webmvc 配置类
  */
 @EnableWebMvc
 @Configuration
 @ComponentScan(basePackages = "io.adana.infinite.framework.web.**")
 public class WebMvcConfig implements WebMvcConfigurer {
 
-    /**
-     * 处理时间的格式
-     *
-     * @return LocalDateTimeSerializer
-     */
-    @Bean
-    public LocalDateTimeSerializer localDateTimeSerializer() {
-        return new LocalDateTimeSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-    }
-
-    /**
-     * 跨域请求过滤器
-     *
-     * @param registry
-     */
+    /** 跨域请求过滤器 */
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
@@ -67,50 +50,49 @@ public class WebMvcConfig implements WebMvcConfigurer {
     /**
      * 配置转化消息
      *
-     * @param converters List
+     * @param builder Server builder
      */
     @Override
-    public void configureMessageConverters(List<HttpMessageConverter<?>> converters) {
-        ObjectMapper build =
-                new Jackson2ObjectMapperBuilder()
+    public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+        JsonMapper build =
+                JsonMapper.builder()
                         .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
-                        .serializerByType(LocalDateTime.class, localDateTimeSerializer())
+                        // 处理Null
+                        .serializerFactory(
+                                BeanSerializerFactory.instance.withSerializerModifier(
+                                        new ValueSerializerModifier() {
+                                            @Override
+                                            public List<BeanPropertyWriter> changeProperties(
+                                                    SerializationConfig config,
+                                                    BeanDescription.Supplier beanDesc,
+                                                    List<BeanPropertyWriter> beanProperties) {
+                                                for (BeanPropertyWriter beanProperty :
+                                                        beanProperties) {
+
+                                                    TypeDealContext arrayCtx =
+                                                            new TypeDealContext(new ArrayType());
+                                                    TypeDealContext boolCtx =
+                                                            new TypeDealContext(new BoolType());
+                                                    TypeDealContext dateCtx =
+                                                            new TypeDealContext(new DateTimeType());
+                                                    TypeDealContext mapCtx =
+                                                            new TypeDealContext(new MapType());
+                                                    TypeDealContext numbCtx =
+                                                            new TypeDealContext(new NumberType());
+                                                    TypeDealContext strCtx =
+                                                            new TypeDealContext(new StringType());
+
+                                                    arrayCtx.dealType(beanProperty);
+                                                    boolCtx.dealType(beanProperty);
+                                                    dateCtx.dealType(beanProperty);
+                                                    mapCtx.dealType(beanProperty);
+                                                    numbCtx.dealType(beanProperty);
+                                                    strCtx.dealType(beanProperty);
+                                                }
+                                                return beanProperties;
+                                            }
+                                        }))
                         .build();
-        // 处理Null
-        build.setSerializerFactory(
-                build.getSerializerFactory()
-                        .withSerializerModifier(
-                                new BeanSerializerModifier() {
-                                    @Override
-                                    public List<BeanPropertyWriter> changeProperties(
-                                            SerializationConfig config,
-                                            BeanDescription beanDesc,
-                                            List<BeanPropertyWriter> beanProperties) {
-                                        for (BeanPropertyWriter beanProperty : beanProperties) {
-
-                                            TypeDealContext arrayCtx =
-                                                    new TypeDealContext(new ArrayType());
-                                            TypeDealContext boolCtx =
-                                                    new TypeDealContext(new BoolType());
-                                            TypeDealContext dateCtx =
-                                                    new TypeDealContext(new DateTimeType());
-                                            TypeDealContext mapCtx =
-                                                    new TypeDealContext(new MapType());
-                                            TypeDealContext numbCtx =
-                                                    new TypeDealContext(new NumberType());
-                                            TypeDealContext strCtx =
-                                                    new TypeDealContext(new StringType());
-
-                                            arrayCtx.dealType(beanProperty);
-                                            boolCtx.dealType(beanProperty);
-                                            dateCtx.dealType(beanProperty);
-                                            mapCtx.dealType(beanProperty);
-                                            numbCtx.dealType(beanProperty);
-                                            strCtx.dealType(beanProperty);
-                                        }
-                                        return beanProperties;
-                                    }
-                                }));
-        converters.add(new MappingJackson2HttpMessageConverter(build));
+        builder.addCustomConverter(new JacksonJsonHttpMessageConverter(build));
     }
 }

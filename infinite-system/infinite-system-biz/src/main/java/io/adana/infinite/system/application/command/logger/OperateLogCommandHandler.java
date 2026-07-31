@@ -19,22 +19,22 @@ public class OperateLogCommandHandler {
     private final OperateLogRepository operateLogRepository;
 
     public Long handleCreate(OperateLogCreateCommand command) {
-        OperateLog operateLog = OperateLog.create(command.getTraceId(),
-                command.getUserId(),
-                command.getUserType(),
-                command.getType(),
-                command.getSubType(),
-                command.getBizId(),
-                command.getAction(),
-                command.getExtra(),
-                command.getRequestMethod(),
-                command.getRequestUrl(),
-                command.getUserIp(),
-                command.getUserAgent());
+        OperateLog operateLog =
+                OperateLog.create(
+                        command.getTraceId(),
+                        command.getUserId(),
+                        command.getUserType(),
+                        command.getType(),
+                        command.getSubType(),
+                        command.getBizId(),
+                        command.getAction(),
+                        command.getExtra(),
+                        command.getRequestMethod(),
+                        command.getRequestUrl(),
+                        command.getUserIp(),
+                        command.getUserAgent());
         operateLogRepository.save(operateLog);
-        log.info(
-                "[handleCreate] operateLogId={}",
-                operateLog.getLogId().getValue());
+        log.info("[handleCreate] operateLogId={}", operateLog.getLogId().getValue());
         return operateLog.getLogId().getValue();
     }
 }

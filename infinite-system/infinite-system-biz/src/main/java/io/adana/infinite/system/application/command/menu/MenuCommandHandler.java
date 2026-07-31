@@ -29,11 +29,7 @@ public class MenuCommandHandler {
                         ? MenuTypeEnum.fromCode(command.getType())
                         : MenuTypeEnum.MENU;
         // 菜单ID 由持久化层自动生成
-        Menu menu =
-                Menu.create(
-                        command.getName(),
-                        command.getParentId(),
-                        type);
+        Menu menu = Menu.create(command.getName(), command.getParentId(), type);
         menu.setPermission(command.getPermission());
         menu.setSort(command.getSort());
         menu.setPath(command.getPath());

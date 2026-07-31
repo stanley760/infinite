@@ -13,8 +13,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 /**
+ * abstract class implements the pattern of builder
+ *
  * @author stanley
- * @description: abstract class implements the pattern of builder
  * @date 2025-05-20 17:16
  * @version 1.0
  */

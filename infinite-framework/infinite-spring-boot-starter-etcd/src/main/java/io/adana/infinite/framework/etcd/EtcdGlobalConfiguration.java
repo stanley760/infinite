@@ -11,8 +11,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 /**
+ * etcd global configuration
+ *
  * @author sakura
- * @description etcd global configuration
  * @date 2024-02-11
  */
 @AutoConfiguration

@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.common.utils.system;
 
 /**
+ * system utils class
+ *
  * @author ywb
- * @description: system utils class
  * @date 2025-02-26 12:46
  * @version 1.0
  */

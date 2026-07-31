@@ -5,8 +5,8 @@ import io.adana.infinite.framework.cache.core.support.Cache;
 import java.util.function.Function;
 
 /**
+ * build cache method by abstractly.
  * @author stanley
- * @description: build cache method by abstractly.
  * @date 2025-05-08 17:17
  * @version 1.0
  */

@@ -3,10 +3,9 @@ package io.adana.infinite.framework.mybatisflex.listener;
 import com.mybatisflex.annotation.InsertListener;
 import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDateTime;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
 /**
  * @author stanley

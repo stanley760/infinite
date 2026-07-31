@@ -14,7 +14,6 @@ import java.util.function.Function;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-21 17:00
  * @version 1.0
  */

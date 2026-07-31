@@ -47,11 +47,7 @@ public class FileInfo extends AggregateRoot {
      * @return 文件信息聚合根
      */
     public static FileInfo create(
-            String fileName,
-            String filePath,
-            long fileSize,
-            String fileExt,
-            String md5) {
+            String fileName, String filePath, long fileSize, String fileExt, String md5) {
         return new FileInfo(fileName, filePath, fileSize, fileExt, md5);
     }
 

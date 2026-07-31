@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.lock.service;
 
 /**
+ * logic interface class that call the implementation of related.
+ *
  * @author sakura
- * @description logic interface class that call the implementation of related.
  * @date 2023/3/15 16:07
  */
 public interface DistributedLockService<T> {

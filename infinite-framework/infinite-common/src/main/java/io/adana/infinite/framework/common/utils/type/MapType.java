@@ -1,16 +1,15 @@
 package io.adana.infinite.framework.common.utils.type;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
-import java.io.IOException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.ser.BeanPropertyWriter;
 
 /**
  * @author sakura
- * @date 2025/02/25 15:46
  * @version 1.0
+ * @date 2025/02/25 15:46
  */
 public class MapType implements TypeStrategy {
     @Override
@@ -18,13 +17,12 @@ public class MapType implements TypeStrategy {
         JavaType type = beanProperty.getType();
         if (type.isMapLikeType()) {
             beanProperty.assignNullSerializer(
-                    new JsonSerializer<>() {
+                    new ValueSerializer<>() {
                         @Override
                         public void serialize(
                                 Object o,
                                 JsonGenerator jsonGenerator,
-                                SerializerProvider serializerProvider)
-                                throws IOException {
+                                SerializationContext serializerProvider) {
                             jsonGenerator.writeStartObject();
                             jsonGenerator.writeEndObject();
                         }

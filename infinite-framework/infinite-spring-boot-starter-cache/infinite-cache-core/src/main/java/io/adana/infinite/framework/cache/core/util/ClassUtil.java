@@ -8,7 +8,6 @@ import org.objectweb.asm.Type;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-17 17:44
  * @version 1.0
  */

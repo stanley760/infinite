@@ -12,10 +12,10 @@ import java.util.Map;
 import javax.crypto.Cipher;
 
 /**
+ * encode by algorithm RSA
+ *
  * @author simon
- * @email merin@outlook.com
  * @date 2019/2/27
- * @description encode by algorithm RSA
  */
 public class RsaUtil {
     /**

@@ -3,12 +3,13 @@ package io.adana.infinite.framework.mybatisflex.config.tenant;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.boot.MyBatisFlexCustomizer;
 import io.adana.infinite.framework.common.domain.po.TenantProperties;
+import io.adana.infinite.framework.mybatisflex.factory.InfiniteTenantFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import io.adana.infinite.framework.mybatisflex.factory.InfiniteTenantFactory;
+
 /**
  * 多租户 MyBatis-Flex 自动配置
  *

@@ -14,7 +14,6 @@ import lombok.Setter;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-20 16:08
  * @version 1.0
  */
@@ -61,7 +60,7 @@ public class CacheConfig<K, V> implements Cloneable {
     }
 
     @Override
-    @SuppressWarnings("rawtypes")
+    @SuppressWarnings({"rawtypes"})
     public CacheConfig clone() {
         try {
             CacheConfig copy = (CacheConfig) super.clone();

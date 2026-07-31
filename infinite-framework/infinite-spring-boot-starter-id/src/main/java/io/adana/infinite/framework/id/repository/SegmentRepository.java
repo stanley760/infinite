@@ -6,8 +6,7 @@ import io.adana.infinite.framework.id.domain.segment.SegmentAlloc;
  * Repository for segment allocation from database Follows DDD pattern like UserRepository
  *
  * @author stanley
- * @version v1.0
- * @description segment repository interface
+ * @version v1.0 segment repository interface
  * @date 2025/04/18 00:12
  */
 public interface SegmentRepository {

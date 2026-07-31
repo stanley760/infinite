@@ -1,6 +1,5 @@
 package io.adana.infinite.system.domain.model.aggregate;
 
-import com.alibaba.nacos.common.utils.StringUtils;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;

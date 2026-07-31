@@ -38,13 +38,7 @@ public interface UserConverter {
         Integer status = entity.getStatus();
 
         // 使用工厂方法创建用户
-        User user =
-                User.create(
-                        entity.getUsername(),
-                        password,
-                        nickname,
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+        User user = User.create(entity.getUsername(), password, nickname);
 
         // 恢复其他属性
         user.setRemark(entity.getRemark());

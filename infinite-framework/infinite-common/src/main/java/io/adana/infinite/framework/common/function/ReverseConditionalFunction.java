@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.common.function;
 
 /**
+ * on the condition of the expression is false.
+ *
  * @author sakura
- * @description on the condition of the expression is false.
  * @date 2023-03-20 14:16
  */
 public interface ReverseConditionalFunction {

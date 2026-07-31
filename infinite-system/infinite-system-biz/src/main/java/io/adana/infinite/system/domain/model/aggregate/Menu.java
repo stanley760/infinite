@@ -69,8 +69,7 @@ public class Menu extends StatusAggregateRoot {
      * @param type 菜单类型
      * @return 菜单聚合根
      */
-    public static Menu create(
-            String name, Long parentId, MenuTypeEnum type) {
+    public static Menu create(String name, Long parentId, MenuTypeEnum type) {
         return new Menu(name, parentId, type);
     }
 

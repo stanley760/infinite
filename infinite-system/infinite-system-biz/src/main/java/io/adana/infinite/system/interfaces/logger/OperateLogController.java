@@ -1,17 +1,9 @@
 package io.adana.infinite.system.interfaces.logger;
 
-import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.logger.OperateLogCommandHandler;
-import io.adana.infinite.system.application.command.logger.OperateLogCreateCommand;
-import io.adana.infinite.system.application.command.role.RoleCreateCommand;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,5 +20,4 @@ import org.springframework.web.bind.annotation.RestController;
 public class OperateLogController {
 
     private final OperateLogCommandHandler commandHandler;
-
 }

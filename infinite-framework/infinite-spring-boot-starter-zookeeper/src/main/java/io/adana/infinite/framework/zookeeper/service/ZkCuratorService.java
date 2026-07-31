@@ -20,9 +20,10 @@ import org.apache.zookeeper.data.Stat;
 import org.springframework.core.env.Environment;
 
 /**
+ * zookeeper operations using curator.
+ *
  * @author sakura
  * @date 2023-04-14 17:30
- * @description zookeeper operations using curator.
  */
 @Slf4j
 @RequiredArgsConstructor

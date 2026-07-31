@@ -10,8 +10,9 @@ import org.springframework.context.ApplicationContextAware;
 import org.springframework.stereotype.Component;
 
 /**
+ * 获取bean对象
+ *
  * @author ywb
- * @description: 获取bean对象
  * @date 2023-06-06 9:57
  * @version 1.0
  */

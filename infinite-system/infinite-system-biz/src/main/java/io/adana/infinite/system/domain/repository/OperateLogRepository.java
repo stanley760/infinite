@@ -2,7 +2,6 @@ package io.adana.infinite.system.domain.repository;
 
 import io.adana.infinite.system.domain.model.aggregate.OperateLog;
 import io.adana.infinite.system.domain.model.valueobject.OperateLogId;
-
 import java.util.Optional;
 
 /**
@@ -21,5 +20,4 @@ public interface OperateLogRepository {
      * @return 操作日志
      */
     Optional<OperateLog> findById(OperateLogId logId);
-
 }

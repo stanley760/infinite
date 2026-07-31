@@ -4,8 +4,9 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
+ * 数据库初始化配置属性
+ *
  * @author ywb
- * @description: 数据库初始化配置属性
  * @date 2024-03-25 14:00
  * @version 1.0
  */

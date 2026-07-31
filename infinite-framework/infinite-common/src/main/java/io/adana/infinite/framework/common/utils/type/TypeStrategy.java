@@ -1,6 +1,6 @@
 package io.adana.infinite.framework.common.utils.type;
 
-import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
+import tools.jackson.databind.ser.BeanPropertyWriter;
 
 /**
  * @author sakura

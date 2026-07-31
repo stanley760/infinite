@@ -12,9 +12,10 @@ import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 /**
+ * cors-original factory
+ *
  * @author stanley
  * @version v1.0
- * @description cors-original factory
  * @date 2023/10/29 17:27
  */
 @Component

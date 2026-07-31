@@ -11,7 +11,6 @@ import lombok.Getter;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-05-21 9:55
  * @version 1.0
  */

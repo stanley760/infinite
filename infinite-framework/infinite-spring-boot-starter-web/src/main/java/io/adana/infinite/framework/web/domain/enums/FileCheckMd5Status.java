@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-02-28 11:14
  * @version 1.0
  */

@@ -1,12 +1,11 @@
 package io.adana.infinite.framework.mybatisflex.config.db;
 
+import io.adana.infinite.framework.mybatisflex.domain.DatabaseInitializerProperties;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import javax.sql.DataSource;
-
-import io.adana.infinite.framework.mybatisflex.domain.DatabaseInitializerProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -21,10 +20,11 @@ import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
+ * 数据库初始化配置类 自动扫描并执行各个模块 resources 目录下的 SQL 脚本
+ *     <p>核心特性： - 只在第一次启动时执行 SQL 脚本 - 通过数据库表记录已执行的脚本，避免重复执行 - 支持脚本内容变更检测 - 不会清空已有数据
+ *
  * @author ywb
  * @version 1.0
- * @description: 数据库初始化配置类 自动扫描并执行各个模块 resources 目录下的 SQL 脚本
- *     <p>核心特性： - 只在第一次启动时执行 SQL 脚本 - 通过数据库表记录已执行的脚本，避免重复执行 - 支持脚本内容变更检测 - 不会清空已有数据
  * @date 2024-03-25 14:00
  */
 @Slf4j

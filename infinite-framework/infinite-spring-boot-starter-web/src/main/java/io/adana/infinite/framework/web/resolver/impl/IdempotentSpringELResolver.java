@@ -12,8 +12,9 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 /**
+ * implementing idempotent which it bases on springEL expression
+ *
  * @author ywb
- * @description: implementing idempotent which it bases on springEL expression
  * @date 2023-10-18 17:41
  * @version 1.0
  */

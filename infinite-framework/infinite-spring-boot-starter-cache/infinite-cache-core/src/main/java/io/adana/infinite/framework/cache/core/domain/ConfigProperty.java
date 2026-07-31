@@ -10,8 +10,9 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.util.Assert;
 
 /**
+ * parse some config properties from the spring class named ConfigurableEnvironment
+ *
  * @author stanley
- * @description: parse some config properties from the spring class named ConfigurableEnvironment
  * @date 2025-05-14 14:44
  * @version 1.0
  */

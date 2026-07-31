@@ -4,7 +4,6 @@ import java.util.function.Supplier;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-19 9:22
  * @version 1.0
  */

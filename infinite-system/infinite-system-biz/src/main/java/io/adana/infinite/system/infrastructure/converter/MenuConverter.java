@@ -45,9 +45,7 @@ public interface MenuConverter {
                 Menu.create(
                         entity.getName(),
                         entity.getParentId(),
-                        entity.getType() != null ? MenuTypeEnum.fromCode(entity.getType()) : null,
-                        entity.getCreatorId(),
-                        entity.getCreatorName());
+                        entity.getType() != null ? MenuTypeEnum.fromCode(entity.getType()) : null);
         menu.setPermission(entity.getPermission());
         menu.setSort(entity.getSort());
         menu.setPath(entity.getPath());

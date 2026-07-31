@@ -12,7 +12,6 @@ import java.util.function.Supplier;
 
 /**
  * @author sakura
- * @description:
  * @date 2023-03-02 17:14
  * @version 1.0
  */

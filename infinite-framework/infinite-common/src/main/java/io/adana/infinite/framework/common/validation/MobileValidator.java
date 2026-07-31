@@ -6,8 +6,9 @@ import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.lang3.StringUtils;
 
 /**
+ * valid the parameter which is required the mobile or not.
+ *
  * @author ywb
- * @description: valid the parameter which is required the mobile or not.
  * @date 2022-12-08 14:23
  * @version 1.0
  */

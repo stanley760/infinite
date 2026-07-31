@@ -7,7 +7,6 @@ import io.adana.infinite.framework.cache.core.function.ParserFunction;
 
 /**
  * @author stanley
- * @description:
  * @date 2026-02-10 11:18
  * @version 1.0
  */
@@ -19,10 +18,10 @@ public abstract class ExternalCacheAutoInitialize<T extends ExternalCacheBuilder
         builder.setKeyPrefix(ct.getProperty("keyPrefix"));
         builder.setBroadcastChannel(parseBroadcastChannel(ct));
         builder.setValueEncoder(
-                new ParserFunction(
+                new ParserFunction<>(
                         ct.getProperty("valueEncoder", CacheConstant.DEFAULT_SERIAL_POLICY)));
         builder.setValueDecoder(
-                new ParserFunction(
+                new ParserFunction<>(
                         ct.getProperty("valueDecoder", CacheConstant.DEFAULT_SERIAL_POLICY)));
     }
 

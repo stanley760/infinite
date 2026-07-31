@@ -34,10 +34,7 @@ public class UserDomainService {
      * @param nickname 昵称
      * @return 用户聚合根
      */
-    public User createUser(
-            String username,
-            String plainPassword,
-            String nickname) {
+    public User createUser(String username, String plainPassword, String nickname) {
         // 验证用户名唯一性
         Asserts.isFalse(userRepository.existsByUsername(username), username)
                 .throwException(UserDomainException.USER_NAME_SAME_ERROR);

@@ -56,6 +56,12 @@
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
         </dependency>
+        <!-- Swagger 注解（编译时解析 infinite-common 中 @Schema.RequiredMode，避免"未知的枚举常量"警告） -->
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- Prometheus 监控 -->
         <dependency>

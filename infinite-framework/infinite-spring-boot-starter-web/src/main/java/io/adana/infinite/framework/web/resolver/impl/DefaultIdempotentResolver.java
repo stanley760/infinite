@@ -9,8 +9,9 @@ import java.util.stream.Collectors;
 import org.aspectj.lang.JoinPoint;
 
 /**
+ * the system default
+ *
  * @author ywb
- * @description: the system default
  * @date 2023-10-18 17:22
  * @version 1.0
  */

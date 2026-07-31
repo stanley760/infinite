@@ -32,6 +32,7 @@
         <!--    middleware    -->
         <!--    api-doc       -->
         <springdoc.version>3.0.3</springdoc.version>
+        <swagger.v3.version>2.2.47</swagger.v3.version>
         <knife4j.version>4.5.0</knife4j.version>
         <!-- third party dependencies -->
         <vavr.version>0.11.0</vavr.version>
@@ -148,6 +149,11 @@
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
                 <version>${springdoc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>${swagger.v3.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>

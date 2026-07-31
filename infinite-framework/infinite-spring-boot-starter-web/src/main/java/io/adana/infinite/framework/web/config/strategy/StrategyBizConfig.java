@@ -7,8 +7,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * 策略模式配置类
+ *
  * @author sakura
- * @description: 策略模式配置类
  * @date 2025-02-27 17:27
  * @version 1.0
  */

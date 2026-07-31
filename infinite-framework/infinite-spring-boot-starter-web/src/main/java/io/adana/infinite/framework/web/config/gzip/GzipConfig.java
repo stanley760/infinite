@@ -7,8 +7,9 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
 /**
+ * gzip's configuration
+ *
  * @author sakura
- * @description: gzip's configuration
  * @date 2022-12-01 15:09
  * @version 1.0
  */

@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.common.domain.consts;
 
 /**
+ * common constant class for configuration.
+ *
  * @author sakura
- * @description common constant class for configuration.
  * @date 2023-03-25 15:51
  */
 public class CommonConfigConstant {

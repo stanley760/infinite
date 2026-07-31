@@ -12,9 +12,9 @@ import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
+ * defined a general common configuration
+ * applicationContextInitializer for some middlewares
  * @author sakura
- * @description: defined a general common configuration applicationContextInitializer for some
- *     middlewares
  * @date 2022-08-30 15:13
  * @version 1.0
  */

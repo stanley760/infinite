@@ -2,12 +2,11 @@ package io.adana.infinite.framework.mybatisflex.listener;
 
 import com.mybatisflex.annotation.UpdateListener;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.springframework.stereotype.Component;
-
-import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
  * @author stanley
@@ -32,10 +31,7 @@ public class FieldFillOnUpdateListener implements UpdateListener {
                 FieldUtils.writeField(entity, "updaterId", userId, true);
             }
         } catch (IllegalAccessException e) {
-            log.error("getter or setter the field's value using by reflect, error:",e);
+            log.error("getter or setter the field's value using by reflect, error:", e);
         }
-
-
-
     }
 }

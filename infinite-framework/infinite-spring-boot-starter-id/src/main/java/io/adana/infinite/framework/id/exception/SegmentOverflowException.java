@@ -6,8 +6,7 @@ import io.adana.infinite.framework.common.domain.enums.ResultCodeEnum;
  * Segment overflow exception - thrown when segment capacity is exceeded
  *
  * @author stanley
- * @version v1.0
- * @description segment overflow exception
+ * @version v1.0 segment overflow exception
  * @date 2025/04/18 00:10
  */
 public class SegmentOverflowException extends RuntimeException {
