@@ -3,6 +3,7 @@ package io.adana.infinite.framework.cache.core.support.parser;
 import io.adana.infinite.framework.cache.core.constant.SerialPolicy;
 import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.function.EncoderParser;
+import io.adana.infinite.framework.cache.core.support.encoder.ValueEncoderFactory;
 import io.adana.infinite.framework.cache.core.support.java.JavaValueDecoder;
 import io.adana.infinite.framework.cache.core.support.java.JavaValueEncoder;
 import io.adana.infinite.framework.cache.core.support.json.Fastjson2ValueEncoder;
@@ -50,13 +51,13 @@ public class DefaultEncoderParser implements EncoderParser {
         valueEncoder = uri.getPath();
         boolean useIdentityNumber = isUseIdentityNumber(uri);
         if (SerialPolicy.KRYO.equalsIgnoreCase(valueEncoder)) {
-            return new KryoValueEncoder(useIdentityNumber);
+            return ValueEncoderFactory.getInstance().getKryoEncoder(useIdentityNumber);
         } else if (SerialPolicy.JAVA.equalsIgnoreCase(valueEncoder)) {
-            return new JavaValueEncoder(useIdentityNumber);
+            return ValueEncoderFactory.getInstance().getJavaEncoder(useIdentityNumber);
         } else if (SerialPolicy.KRYO5.equalsIgnoreCase(valueEncoder)) {
-            return new Kryo5ValueEncoder(useIdentityNumber);
+            return ValueEncoderFactory.getInstance().getKryo5Encoder(useIdentityNumber);
         } else if (SerialPolicy.FASTJSON2.equalsIgnoreCase(valueEncoder)) {
-            return new Fastjson2ValueEncoder(useIdentityNumber);
+            return ValueEncoderFactory.getInstance().getFastjson2Encoder(useIdentityNumber);
         } else {
             throw new CacheConfigException("not supported:" + valueEncoder);
         }

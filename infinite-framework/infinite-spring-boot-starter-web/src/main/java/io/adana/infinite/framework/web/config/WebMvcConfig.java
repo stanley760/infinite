@@ -2,6 +2,8 @@ package io.adana.infinite.framework.web.config;
 
 import io.adana.infinite.framework.common.utils.type.*;
 import java.util.List;
+
+import io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverters;
@@ -45,7 +47,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
     }
 
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {}
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new ApiAccessLogInterceptor());
+    }
 
     /**
      * 配置转化消息

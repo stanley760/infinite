@@ -15,6 +15,7 @@
         <module>infinite-system</module>
         <module>infinite-gateway</module>
         <module>infinite-sentinel</module>
+        <module>infinite-infrabase</module>
     </modules>
 
     <properties>

@@ -1,11 +1,13 @@
 package io.adana.infinite.framework.web.config;
 
 import com.google.common.collect.Maps;
+import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
 import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
+import io.adana.infinite.framework.web.filters.ApiAccessLogFilter;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
@@ -13,6 +15,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
@@ -130,5 +133,14 @@ public class InfiniteAutoConfiguration {
     public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
         return createFilterBean(
                 new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
+    }
+
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.access-log", value = "enable", matchIfMissing = true)
+    public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(WebProperties webProperties,
+                                                                         @Value("${spring.application.name}") String applicationName,
+                                                                         ApiAccessLogCommonApi apiAccessLogApi) {
+        ApiAccessLogFilter filter = new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
+        return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
     }
 }
