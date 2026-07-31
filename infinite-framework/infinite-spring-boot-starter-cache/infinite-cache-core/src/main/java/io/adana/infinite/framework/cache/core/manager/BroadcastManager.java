@@ -47,7 +47,6 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
         }
     }
 
-    // TODO "jedis"、lettuce、redisson
     public abstract CacheResp publish(CacheMessage cacheMessage);
 
     public abstract void startSubscribe();

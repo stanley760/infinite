@@ -18,9 +18,9 @@ infinite:
   web:
     admin-api:
       prefix: /admin-api
-      controller: "**.controller.admin.**"
+      controller: "**.interface.admin.**"
     app-api:
       prefix: /app-api
-      controller: "**.controller.app.**"
+      controller: "**.interface.app.**"
     admin-ui:
       url: http://localhost:8080

@@ -27,9 +27,7 @@ public class BaseUser{
 }
 ```
 具体实现原理查看源码MobileValidator
-##### @RateLimit 限流接口
 
-###### TODO
 
 #### 2.2 AbstractApplicationContextInitializer 初始化启动器
 

@@ -64,7 +64,7 @@
         <!--    message queue    -->
         <xxl-job.version>2.4.2</xxl-job.version>
         <!--    job    -->
-        <elastic-job.version>3.0.1</elastic-job.version>
+        <elastic-job.version>3.0.4</elastic-job.version>
         <spring-boot-admin.version>3.5.8</spring-boot-admin.version>
         <spring.context.support.version>1.0.11</spring.context.support.version>
         <fastexcel.version>1.3.0</fastexcel.version>
@@ -147,6 +147,11 @@
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
             <dependency>
