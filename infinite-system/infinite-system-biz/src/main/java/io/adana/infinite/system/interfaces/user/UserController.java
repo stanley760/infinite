@@ -50,7 +50,7 @@ public class UserController {
     @PreAuthorize("@ss.hasPermission('system::user:delete')")
     public BaseResponse<Boolean> deleteUser(
             @Parameter(description = "用户ID") @PathVariable Long userId) {
-        UserDeleteCommand command = new UserDeleteCommand(userId, null, null);
+        UserDeleteCommand command = new UserDeleteCommand(userId);
         return BaseResponse.of(
                 userCommandHandler.handleDelete(command), "删除用户id:" + userId + " 操作失败");
     }

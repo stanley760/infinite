@@ -3,8 +3,9 @@ package io.adana.infinite.framework.common.function;
 import java.util.function.Function;
 
 /**
- * the class is different from the class ConditionalFunction which returns values and
- *     uses the functionalInterface Function as the parameter.
+ * the class is different from the class ConditionalFunction which returns values and uses the
+ * functionalInterface Function as the parameter.
+ *
  * @author sakura
  * @date 2022-11-16 11:11
  * @version 1.0

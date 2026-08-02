@@ -52,7 +52,7 @@ public class DeptCommandHandler {
 
     public Boolean handleDelete(Long deptId) {
         Dept dept = deptRepository.findOrThrow(new DeptId(deptId));
-        dept.delete(0L, "system");
+        dept.delete();
         return deptRepository.delete(dept);
     }
 

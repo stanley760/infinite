@@ -17,16 +17,14 @@ import org.springframework.asm.Type;
 /**
  * AOP pointcut that determines which classes and methods should be woven with cache advice.
  *
- * <p>Class-level matching is based on configured base packages, excluding JDK classes,
- * Spring internals, and CGLIB-generated proxies. Interface and superclass hierarchies
- * are traversed recursively so that cache annotations declared on parent types are
- * respected.
+ * <p>Class-level matching is based on configured base packages, excluding JDK classes, Spring
+ * internals, and CGLIB-generated proxies. Interface and superclass hierarchies are traversed
+ * recursively so that cache annotations declared on parent types are respected.
  *
- * <p>Method-level matching resolves the {@link CacheInvokeConfig} for each method by
- * parsing cache-related annotations (cached, invalidate, update) found on the method
- * itself and on corresponding methods in the target class's interface and superclass
- * hierarchy. Results are cached in the shared {@link ConfigMap} to avoid repeated
- * reflection on subsequent invocations.
+ * <p>Method-level matching resolves the {@link CacheInvokeConfig} for each method by parsing
+ * cache-related annotations (cached, invalidate, update) found on the method itself and on
+ * corresponding methods in the target class's interface and superclass hierarchy. Results are
+ * cached in the shared {@link ConfigMap} to avoid repeated reflection on subsequent invocations.
  *
  * @author stanley
  * @since 1.0

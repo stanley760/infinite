@@ -1,13 +1,12 @@
 package io.adana.infinite.infrabase.biz;
 
 import io.adana.infinite.framework.rpc.annotation.SpringDubboApplication;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Environment;
-
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 
 /**
  * @author stanley

@@ -3,9 +3,9 @@ package io.adana.infinite.system.application.query;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.dto.query.RolePageQuery;
-import io.adana.infinite.system.dto.response.RolePageResponse;
 import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.dto.response.RoleSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.RoleConverter;
@@ -14,7 +14,6 @@ import io.adana.infinite.system.infrastructure.persistence.po.RoleEntity;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -37,22 +36,9 @@ public class RoleQueryHandler {
     private final RoleConverter roleConverter;
 
     /** 分页查询角色 */
-    public RolePageResponse findPage(RolePageQuery query) {
-
+    public PageResult<RoleResponse> findPage(RolePageQuery query) {
         Page<RoleEntity> result = roleMapper.findPage(query);
-
-        List<RoleResponse> responses =
-                result.getRecords().stream()
-                        .map(roleConverter::toResponse)
-                        .collect(Collectors.toList());
-
-        return RolePageResponse.builder()
-                .pageNum((int) result.getPageNumber())
-                .pageSize((int) result.getPageSize())
-                .total(result.getTotalRow())
-                .pages((int) result.getTotalPage())
-                .records(responses)
-                .build();
+        return PageResult.of(result, roleConverter::toResponse);
     }
 
     /** 根据ID查询角色 */
@@ -72,7 +58,7 @@ public class RoleQueryHandler {
         if (CollectionUtils.isEmpty(entities)) {
             return List.of();
         }
-        return entities.stream().map(roleConverter::toResponse).collect(Collectors.toList());
+        return entities.stream().map(roleConverter::toResponse).toList();
     }
 
     /** 获取启用角色的精简列表（用于下拉选择） */
@@ -80,7 +66,7 @@ public class RoleQueryHandler {
         return roleRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .sorted(Comparator.comparing(role -> role.getSort() != null ? role.getSort() : 0))
                 .map(this::toSimpleResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private RoleSimpleResponse toSimpleResponse(

@@ -71,7 +71,7 @@ public class UserCommandHandler {
             return userRepository.deleteByIds(userIds);
         } else if (command.getUserId() != null) {
             User user = userRepository.findOrThrow(new UserId(command.getUserId()));
-            user.delete(command.getOperatorId(), command.getOperatorName());
+            user.delete();
             return userRepository.delete(user);
         }
         throw new ServerException("传入参数userId/userIds不能为空");

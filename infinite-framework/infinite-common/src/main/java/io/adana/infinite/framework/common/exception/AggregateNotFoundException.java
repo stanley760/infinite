@@ -1,7 +1,5 @@
-package io.adana.infinite.system.domain.exception;
+package io.adana.infinite.framework.common.exception;
 
-import io.adana.infinite.framework.common.exception.ResultCode;
-import io.adana.infinite.framework.common.exception.ServerException;
 import java.text.MessageFormat;
 
 /**

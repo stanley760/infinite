@@ -10,8 +10,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * JDBC-based segment repository implementation Uses connection from configured JDBC URL
- * JDBC segment repository implementation
+ * JDBC-based segment repository implementation Uses connection from configured JDBC URL JDBC
+ * segment repository implementation
  *
  * @author stanley
  * @version v1.0

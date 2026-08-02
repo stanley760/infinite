@@ -31,8 +31,8 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * etcd client service implementation with async-first design Following internet
- *     company standards: async, observable, resilient
+ * etcd client service implementation with async-first design Following internet company standards:
+ * async, observable, resilient
  *
  * @author stanley
  * @date 2026-06-02

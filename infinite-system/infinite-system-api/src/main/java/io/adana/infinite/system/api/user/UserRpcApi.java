@@ -1,9 +1,9 @@
 package io.adana.infinite.system.api.user;
 
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
-import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
 import java.util.List;
@@ -69,7 +69,7 @@ public interface UserRpcApi {
      * @param query 分页查询条件
      * @return 用户分页响应
      */
-    UserPageResponse queryUserPage(UserPageQuery query);
+    PageResult<UserResponse> queryUserPage(UserPageQuery query);
 
     /**
      * 获取简单用户列表（用于下拉选择等场景）

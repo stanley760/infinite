@@ -65,7 +65,7 @@ public class PostCommandHandler {
 
     public Boolean handleDelete(Long postId) {
         Post post = postRepository.findOrThrow(new PostId(postId));
-        post.delete(0L, "system");
+        post.delete();
         return postRepository.delete(post);
     }
 

@@ -1,9 +1,9 @@
 package io.adana.infinite.system.interfaces.role;
 
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.query.RoleQueryHandler;
 import io.adana.infinite.system.dto.query.RolePageQuery;
-import io.adana.infinite.system.dto.response.RolePageResponse;
 import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.dto.response.RoleSimpleResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +34,7 @@ public class RoleQueryController {
     @PostMapping("/page")
     @Operation(summary = "分页查询角色")
     @PreAuthorize("@ss.hasPermission('system::role:query')")
-    public BaseResponse<RolePageResponse> queryRolePage(@RequestBody RolePageQuery query) {
+    public BaseResponse<PageResult<RoleResponse>> queryRolePage(@RequestBody RolePageQuery query) {
         return BaseResponse.success(roleQueryHandler.findPage(query));
     }
 

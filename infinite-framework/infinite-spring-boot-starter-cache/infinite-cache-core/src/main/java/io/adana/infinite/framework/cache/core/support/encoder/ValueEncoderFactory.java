@@ -12,14 +12,14 @@ import java.util.function.Function;
 /**
  * Factory for creating {@link AbstractValueEncoder} instances based on serialization type.
  *
- * <p>Maintains a registry of encoder creators keyed by serialization type identifier (e.g.
- * {@link SerialPolicy#JAVA}, {@link SerialPolicy#KRYO}, {@link SerialPolicy#KRYO5},
- * {@link SerialPolicy#FASTJSON2}). Built-in encoders are registered at construction time;
- * additional encoders can be added at runtime via {@link #registerEncoder(String, Function)}.
+ * <p>Maintains a registry of encoder creators keyed by serialization type identifier (e.g. {@link
+ * SerialPolicy#JAVA}, {@link SerialPolicy#KRYO}, {@link SerialPolicy#KRYO5}, {@link
+ * SerialPolicy#FASTJSON2}). Built-in encoders are registered at construction time; additional
+ * encoders can be added at runtime via {@link #registerEncoder(String, Function)}.
  *
  * <p>This factory is a singleton accessed through {@link #getInstance()}. It is typically used by
- * cache infrastructure that needs to serialize cache values before writing them to an external store
- * (e.g. Redis). The corresponding decode side is handled by {@code ValueDecoderFactory}.
+ * cache infrastructure that needs to serialize cache values before writing them to an external
+ * store (e.g. Redis). The corresponding decode side is handled by {@code ValueDecoderFactory}.
  *
  * @author stanley
  * @date 2025-05-27 17:30

@@ -25,11 +25,10 @@ import lombok.Getter;
 @Getter
 public class User extends StatusAggregateRoot {
 
-    // ===== 标识 =====
-    private UserId userId;
-
     // ===== 基本属性 =====
     private final String username;
+    // ===== 标识 =====
+    private UserId userId;
     private Password password;
     private String nickname;
     private String remark;
@@ -219,8 +218,8 @@ public class User extends StatusAggregateRoot {
 
     /** 逻辑删除 */
     @Override
-    public void delete(Long deletorId, String deletorName) {
-        super.delete(deletorId, deletorName);
+    public void delete() {
+        super.delete();
     }
 
     // ===== 从数据库恢复时使用的设置方法 =====

@@ -8,7 +8,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.logging.log4j.util.Strings;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * @author simon
@@ -34,7 +34,7 @@ public class Md5Util {
             return Base64.getEncoder().encodeToString(digest);
         } catch (NoSuchAlgorithmException e) {
             log.error("*********It occurred a exception which is ", e.getCause());
-            return Strings.EMPTY;
+            return StringUtils.EMPTY;
         }
     }
 
@@ -47,7 +47,7 @@ public class Md5Util {
             return new BigInteger(1, digest).toString(radix);
         } catch (NoSuchAlgorithmException e) {
             log.error("*********It occurred a exception which is ", e.getCause());
-            return Strings.EMPTY;
+            return StringUtils.EMPTY;
         }
     }
 }

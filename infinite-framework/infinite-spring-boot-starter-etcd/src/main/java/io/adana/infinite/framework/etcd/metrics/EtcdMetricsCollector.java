@@ -6,8 +6,8 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * etcd client metrics collector for monitoring and observability Following internet
- *     company standards for production-grade metrics
+ * etcd client metrics collector for monitoring and observability Following internet company
+ * standards for production-grade metrics
  *
  * @author sakura
  * @date 2024-02-11

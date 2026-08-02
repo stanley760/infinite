@@ -65,7 +65,7 @@ public class MenuCommandHandler {
 
     public Boolean handleDelete(Long menuId) {
         Menu menu = menuRepository.findOrThrow(new MenuId(menuId));
-        menu.delete(0L, "system");
+        menu.delete();
         return menuRepository.delete(menu);
     }
 

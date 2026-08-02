@@ -6,6 +6,7 @@ import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.support.CacheHandleExecutor;
 import io.adana.infinite.framework.cache.support.ConfigProvider;
 import io.adana.infinite.framework.cache.support.GlobalCacheConfig;
+import java.lang.reflect.Method;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -15,22 +16,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import java.lang.reflect.Method;
-
 /**
  * AOP aspect that intercepts methods annotated with cache annotations ({@code @Cached},
- * {@code @CacheUpdate}, {@code @CacheInvalidate}) and delegates execution to the
- * {@link CacheHandleExecutor}.
+ * {@code @CacheUpdate}, {@code @CacheInvalidate}) and delegates execution to the {@link
+ * CacheHandleExecutor}.
  *
- * <p>On each intercepted invocation the aspect looks up the pre-computed
- * {@link CacheInvokeConfig} from the shared {@link ConfigMap}, builds a
- * {@link CacheInvokeContext} carrying the target object, method, arguments, and
- * the proceed lambda, then hands off to {@link CacheHandleExecutor#execute} which
- * handles cache read/write/invalidate logic according to the resolved config.
+ * <p>On each intercepted invocation the aspect looks up the pre-computed {@link CacheInvokeConfig}
+ * from the shared {@link ConfigMap}, builds a {@link CacheInvokeContext} carrying the target
+ * object, method, arguments, and the proceed lambda, then hands off to {@link
+ * CacheHandleExecutor#execute} which handles cache read/write/invalidate logic according to the
+ * resolved config.
  *
  * <p>If method-level caching is disabled globally ({@link GlobalCacheConfig#isEnableMethodCache()})
- * or no cache config is found for the method, the join point proceeds without any
- * cache interaction.
+ * or no cache config is found for the method, the join point proceeds without any cache
+ * interaction.
  *
  * @author stanley
  * @since 1.0

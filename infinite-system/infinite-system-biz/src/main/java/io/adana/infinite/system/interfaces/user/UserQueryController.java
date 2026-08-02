@@ -1,9 +1,9 @@
 package io.adana.infinite.system.interfaces.user;
 
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.query.UserQueryHandler;
 import io.adana.infinite.system.dto.query.UserPageQuery;
-import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,7 +32,7 @@ public class UserQueryController {
     @PostMapping("/page")
     @Operation(summary = "分页查询用户")
     @PreAuthorize("@ss.hasPermission('system::user:query')")
-    public BaseResponse<UserPageResponse> queryUserPage(@RequestBody UserPageQuery query) {
+    public BaseResponse<PageResult<UserResponse>> queryUserPage(@RequestBody UserPageQuery query) {
         return BaseResponse.success(userQueryHandler.findPage(query));
     }
 

@@ -31,15 +31,7 @@ public class UserDeleteCommand implements Serializable {
     @Schema(description = "用户ID列表（批量删除）")
     private List<Long> userIds;
 
-    @Schema(description = "操作者ID", hidden = true)
-    private Long operatorId;
-
-    @Schema(description = "操作者名称", hidden = true)
-    private String operatorName;
-
-    public UserDeleteCommand(Long userId, Long operatorId, String operatorName) {
+    public UserDeleteCommand(Long userId) {
         this.userId = userId;
-        this.operatorId = operatorId;
-        this.operatorName = operatorName;
     }
 }

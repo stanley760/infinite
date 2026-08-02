@@ -9,12 +9,6 @@ import lombok.Data;
 @Schema(description = "用户分页查询")
 public class UserPageQuery extends PageParam {
 
-    @Schema(description = "页码", example = "1")
-    private Integer pageNum = 1;
-
-    @Schema(description = "每页大小", example = "10")
-    private Integer pageSize = 10;
-
     @Schema(description = "用户名（模糊查询）")
     private String username;
 

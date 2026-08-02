@@ -1,6 +1,6 @@
 package io.adana.infinite.system.domain.repository;
 
-import io.adana.infinite.system.domain.exception.AggregateNotFoundException;
+import io.adana.infinite.framework.common.exception.AggregateNotFoundException;
 import io.adana.infinite.system.domain.exception.UserDomainException;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;

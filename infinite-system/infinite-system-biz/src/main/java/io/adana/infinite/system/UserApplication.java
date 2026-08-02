@@ -1,13 +1,12 @@
 package io.adana.infinite.system;
 
 import io.adana.infinite.framework.rpc.annotation.SpringDubboApplication;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Environment;
-
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 
 /**
  * Global User center application
@@ -21,8 +20,7 @@ import java.net.UnknownHostException;
 public class UserApplication {
     public static void main(String[] args) throws UnknownHostException {
 
-        ConfigurableApplicationContext context =
-                SpringApplication.run(UserApplication.class, args);
+        ConfigurableApplicationContext context = SpringApplication.run(UserApplication.class, args);
         Environment env = context.getEnvironment();
         String appName = env.getProperty("spring.application.name");
         String port = env.getProperty("server.port");

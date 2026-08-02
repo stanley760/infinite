@@ -7,8 +7,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
- * etcd client API - provides etcd-native operations for distributed coordination
- *     Following internet company standards: clean separation, async-first, extensible
+ * etcd client API - provides etcd-native operations for distributed coordination Following internet
+ * company standards: clean separation, async-first, extensible
  *
  * @author sakura
  * @date 2024-02-11

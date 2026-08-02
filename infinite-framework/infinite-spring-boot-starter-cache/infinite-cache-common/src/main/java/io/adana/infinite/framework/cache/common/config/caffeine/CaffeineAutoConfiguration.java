@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * caffeine autoConfiguration class
+ *
  * @author stanley
  * @version v1.0
  * @date 2025/05/07 10:57

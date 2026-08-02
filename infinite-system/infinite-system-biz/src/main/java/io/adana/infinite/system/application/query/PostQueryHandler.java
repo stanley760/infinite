@@ -3,9 +3,9 @@ package io.adana.infinite.system.application.query;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.domain.repository.PostRepository;
 import io.adana.infinite.system.dto.query.PostPageQuery;
-import io.adana.infinite.system.dto.response.PostPageResponse;
 import io.adana.infinite.system.dto.response.PostResponse;
 import io.adana.infinite.system.dto.response.PostSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.PostConverter;
@@ -14,7 +14,6 @@ import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -37,22 +36,9 @@ public class PostQueryHandler {
     private final PostConverter postConverter;
 
     /** 分页查询岗位 */
-    public PostPageResponse findPage(PostPageQuery query) {
-
+    public PageResult<PostResponse> findPage(PostPageQuery query) {
         Page<PostEntity> result = postMapper.findPage(query);
-
-        List<PostResponse> responses =
-                result.getRecords().stream()
-                        .map(postConverter::toResponse)
-                        .collect(Collectors.toList());
-
-        return PostPageResponse.builder()
-                .pageNum((int) result.getPageNumber())
-                .pageSize((int) result.getPageSize())
-                .total(result.getTotalRow())
-                .pages((int) result.getTotalPage())
-                .records(responses)
-                .build();
+        return PageResult.of(result, postConverter::toResponse);
     }
 
     /** 根据ID查询岗位 */
@@ -72,7 +58,7 @@ public class PostQueryHandler {
         if (CollectionUtils.isEmpty(entities)) {
             return List.of();
         }
-        return entities.stream().map(postConverter::toResponse).collect(Collectors.toList());
+        return entities.stream().map(postConverter::toResponse).toList();
     }
 
     /** 获取启用岗位的精简列表（用于下拉选择） */
@@ -80,7 +66,7 @@ public class PostQueryHandler {
         return postRepository.findByStatus(CommonStatusEnum.ENABLE.getStatus()).stream()
                 .sorted(Comparator.comparing(post -> post.getSort() != null ? post.getSort() : 0))
                 .map(this::toSimpleResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private PostSimpleResponse toSimpleResponse(

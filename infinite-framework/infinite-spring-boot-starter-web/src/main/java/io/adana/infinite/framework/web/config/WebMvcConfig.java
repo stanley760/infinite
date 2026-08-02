@@ -1,9 +1,8 @@
 package io.adana.infinite.framework.web.config;
 
 import io.adana.infinite.framework.common.utils.type.*;
-import java.util.List;
-
 import io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor;
+import java.util.List;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverters;

@@ -35,7 +35,7 @@ public interface UserMapper extends BaseMapper<UserEntity> {
         }
         queryWrapper.orderBy("create_time", false);
 
-        Page<UserEntity> page = new Page<>(query.getPageNum(), query.getPageSize());
+        Page<UserEntity> page = new Page<>(query.getPage(), query.getSize());
         return this.paginate(page, queryWrapper);
     }
 }

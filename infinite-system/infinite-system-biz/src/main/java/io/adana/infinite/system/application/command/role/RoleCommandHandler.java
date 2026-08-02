@@ -70,7 +70,7 @@ public class RoleCommandHandler {
 
     public void handleDelete(Long roleId) {
         Role role = roleRepository.findOrThrow(new RoleId(roleId));
-        role.delete(0L, "system");
+        role.delete();
         roleRepository.delete(role);
     }
 
@@ -80,7 +80,7 @@ public class RoleCommandHandler {
                     .findById(new RoleId(roleId))
                     .ifPresent(
                             role -> {
-                                role.delete(0L, "system");
+                                role.delete();
                                 roleRepository.save(role);
                             });
         }

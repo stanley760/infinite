@@ -137,10 +137,12 @@ public class InfiniteAutoConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "infinite.access-log", value = "enable", matchIfMissing = true)
-    public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(WebProperties webProperties,
-                                                                         @Value("${spring.application.name}") String applicationName,
-                                                                         ApiAccessLogCommonApi apiAccessLogApi) {
-        ApiAccessLogFilter filter = new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
+    public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(
+            WebProperties webProperties,
+            @Value("${spring.application.name}") String applicationName,
+            ApiAccessLogCommonApi apiAccessLogApi) {
+        ApiAccessLogFilter filter =
+                new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
         return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
     }
 }

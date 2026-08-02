@@ -1,5 +1,6 @@
 package io.adana.infinite.system.rpc.system;
 
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.api.user.UserRpcApi;
 import io.adana.infinite.system.application.query.UserQueryHandler;
 import io.adana.infinite.system.constant.UserConstant;
@@ -7,7 +8,6 @@ import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;
 import io.adana.infinite.system.dto.response.UserDetailResponse;
-import io.adana.infinite.system.dto.response.UserPageResponse;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.dto.response.UserSimpleResponse;
 import java.util.List;
@@ -75,7 +75,7 @@ public class UserRpcServiceImpl implements UserRpcApi {
     }
 
     @Override
-    public UserPageResponse queryUserPage(UserPageQuery query) {
+    public PageResult<UserResponse> queryUserPage(UserPageQuery query) {
         log.info("RPC call: queryUserPage");
         return userQueryHandler.findPage(query);
     }

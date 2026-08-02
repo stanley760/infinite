@@ -1,6 +1,6 @@
 package io.adana.infinite.system.domain.repository;
 
-import io.adana.infinite.system.domain.exception.AggregateNotFoundException;
+import io.adana.infinite.framework.common.exception.AggregateNotFoundException;
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import java.util.List;

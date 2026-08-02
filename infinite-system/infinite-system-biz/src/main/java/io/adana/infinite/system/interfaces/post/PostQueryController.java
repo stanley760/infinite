@@ -1,8 +1,8 @@
 package io.adana.infinite.system.interfaces.post;
 
+import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.application.query.PostQueryHandler;
 import io.adana.infinite.system.dto.query.PostPageQuery;
-import io.adana.infinite.system.dto.response.PostPageResponse;
 import io.adana.infinite.system.dto.response.PostResponse;
 import io.adana.infinite.system.dto.response.PostSimpleResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,7 +33,7 @@ public class PostQueryController {
     @PostMapping("/page")
     @Operation(summary = "分页查询岗位")
     @PreAuthorize("@ss.hasPermission('system::post:query')")
-    public PostPageResponse queryPostPage(@RequestBody PostPageQuery query) {
+    public PageResult<PostResponse> queryPostPage(@RequestBody PostPageQuery query) {
         return postQueryHandler.findPage(query);
     }
 

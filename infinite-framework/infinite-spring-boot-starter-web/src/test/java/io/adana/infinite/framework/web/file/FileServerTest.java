@@ -1,7 +1,5 @@
 package io.adana.infinite.framework.web.file;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.enums.UploadMode;
@@ -11,15 +9,17 @@ import io.adana.infinite.framework.web.service.strategy.StrategyHandleService;
 import io.adana.infinite.framework.web.strategy.file.MappedByteBufferStrategy;
 import io.adana.infinite.framework.web.strategy.file.RandomFileUploadStrategy;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
 
 /**
  * @author ywb
+ * @version 1.0
  * @description:
  * @date 2025-02-28 14:36
- * @version 1.0
  */
 public class FileServerTest {
 
@@ -45,6 +45,6 @@ public class FileServerTest {
         StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> randomFileUpload =
                 businessHandlerChooser.businessHandleChooser(UploadMode.RANDOM_ACCESS.getValue());
 
-        assertInstanceOf(RandomFileUploadStrategy.class, randomFileUpload);
+        Assertions.assertInstanceOf(RandomFileUploadStrategy.class, randomFileUpload);
     }
 }

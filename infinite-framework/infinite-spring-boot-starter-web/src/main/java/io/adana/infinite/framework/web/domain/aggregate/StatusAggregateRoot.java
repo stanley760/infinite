@@ -1,16 +1,15 @@
 package io.adana.infinite.framework.web.domain.aggregate;
 
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
-import lombok.Getter;
-
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import lombok.Getter;
 
 /**
  * 带状态管理的聚合根基类
  *
- * <p>在 {@link AggregateRoot} 基础上增加通用状态字段及状态变更模板方法。
- * 不需要 status 的聚合根（如 OperateLog）应直接继承 {@link AggregateRoot}。
+ * <p>在 {@link AggregateRoot} 基础上增加通用状态字段及状态变更模板方法。 不需要 status 的聚合根（如 OperateLog）应直接继承 {@link
+ * AggregateRoot}。
  *
  * <ul>
  *   <li>状态管理：status、validateStatus、onStatusChanging、changeStatus、isEnabled

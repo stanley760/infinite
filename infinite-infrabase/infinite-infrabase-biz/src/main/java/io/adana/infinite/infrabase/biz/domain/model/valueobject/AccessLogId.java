@@ -9,8 +9,7 @@ import io.adana.infinite.framework.web.domain.valueobject.LongId;
  */
 public class AccessLogId extends LongId {
 
-
-    protected AccessLogId(Long value) {
+    public AccessLogId(Long value) {
         super(value);
     }
 }

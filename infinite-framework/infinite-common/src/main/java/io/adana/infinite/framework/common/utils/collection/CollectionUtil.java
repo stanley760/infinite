@@ -81,9 +81,9 @@ public class CollectionUtil {
 
     public static <T, U> PageResult<U> convertPage(PageResult<T> from, Function<T, U> func) {
         if (CommonUtil.isEmpty(from)) {
-            return new PageResult<>(from.getTotal());
+            return new PageResult<>(from.getTotalRow());
         }
-        return new PageResult<>(convertList(from.getList(), func), from.getTotal());
+        return new PageResult<>(convertList(from.getRecords(), func), from.getTotalRow());
     }
 
     public static <T, U> List<U> convertListByFlatMap(

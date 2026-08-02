@@ -8,8 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * etcd transaction builder for compare-and-swap operations Supports atomic
- *     multi-key operations with conditional logic
+ * etcd transaction builder for compare-and-swap operations Supports atomic multi-key operations
+ * with conditional logic
  *
  * @author stanley
  * @date 2024-02-11

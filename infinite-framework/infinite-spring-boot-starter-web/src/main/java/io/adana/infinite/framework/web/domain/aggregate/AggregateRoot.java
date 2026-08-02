@@ -1,13 +1,11 @@
 package io.adana.infinite.framework.web.domain.aggregate;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.apache.commons.lang3.ObjectUtils;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 聚合根基类
@@ -47,13 +45,9 @@ public abstract class AggregateRoot {
      * 逻辑删除
      *
      * <p>子类可覆写此方法添加业务守卫（如 Role 检查系统角色保护），然后调用 super.delete()
-     *
-     * @param deletorId 删除者ID
-     * @param deletorName 删除者名称
      */
-    public void delete(Long deletorId, String deletorName) {
+    public void delete() {
         this.delFlag = 1;
-        this.updaterId = ObjectUtils.getIfNull(deletorId, 0L);
         this.updateTime = LocalDateTime.now();
     }
 

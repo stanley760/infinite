@@ -18,10 +18,9 @@ import lombok.Getter;
 @Getter
 public class Role extends StatusAggregateRoot {
 
+    private final String code;
     // ===== 标识 =====
     private RoleId roleId;
-    private final String code;
-
     // ===== 基本属性 =====
     private String name;
     private Integer sort;
@@ -100,11 +99,11 @@ public class Role extends StatusAggregateRoot {
 
     /** 逻辑删除 */
     @Override
-    public void delete(Long deletorId, String deletorName) {
+    public void delete() {
         if (this.type == 1) {
             throw new IllegalStateException("系统内置角色不能删除");
         }
-        super.delete(deletorId, deletorName);
+        super.delete();
     }
 
     /** 检查是否为系统内置角色 */
