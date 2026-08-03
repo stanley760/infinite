@@ -2,8 +2,6 @@ package io.adana.infinite.framework.common.exception;
 
 /**
  * @author sakura
- * @descprition
- * @function ResultCode
  * @date 2022/7/18 10:14
  */
 public interface ResultCode {

@@ -15,10 +15,15 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ApiAccessLogException implements ResultCode {
-    ID_OR_IDS_NOT_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "id or ids cannot be empty"),
+    ID_OR_IDS_NOT_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR, "id or ids cannot be empty"),
     ;
 
     private final int code;
 
     private final String msg;
+
+    ApiAccessLogException(ResultCodeEnum resultCode, String msg) {
+        this.code = resultCode.getCode();
+        this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();
+    }
 }

@@ -2,20 +2,22 @@ package io.adana.infinite.infrabase.biz.application.command.logger;
 
 import com.mybatisflex.core.paginate.Page;
 import io.adana.infinite.framework.common.domain.po.PageResult;
-import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.infrabase.api.domain.dto.ApiAccessLogResponse;
 import io.adana.infinite.infrabase.api.domain.dto.query.ApiAccessLogPageQuery;
+import io.adana.infinite.infrabase.biz.common.exception.ApiAccessLogException;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.ApiAccessLog;
 import io.adana.infinite.infrabase.biz.domain.model.valueobject.*;
 import io.adana.infinite.infrabase.biz.domain.repository.ApiAccessLogRepository;
 import io.adana.infinite.infrabase.biz.infrastucture.converter.ApiAccessLogConverter;
 import io.adana.infinite.infrabase.biz.infrastucture.mapper.ApiAccessLogMapper;
 import io.adana.infinite.infrabase.biz.infrastucture.persistence.po.ApiAccessLogEntity;
-import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * API 访问日志命令处理器
@@ -95,13 +97,17 @@ public class ApiAccessLogCommandHandler {
     }
 
     public Boolean handleDelete(ApiAccessLogDeleteCommand command) {
-        if (command.getLogId() != null && !command.getLogIds().isEmpty()) {
+        Asserts.error(command.getLogId() == null && command.getLogIds().isEmpty(),
+                ApiAccessLogException.ID_OR_IDS_NOT_EMPTY);
+
+        if (command.getLogId() == null && !command.getLogIds().isEmpty()) {
             List<Long> userIds = command.getLogIds();
             return handleBatchDelete(userIds);
         } else if (command.getLogId() != null) {
             return handleDelete(command.getLogId());
+        } else {
+            return false;
         }
-        throw new ServerException("传入参数logId/logIds不能为空");
     }
 
     public PageResult<ApiAccessLogResponse> handlePage(ApiAccessLogPageQuery query) {

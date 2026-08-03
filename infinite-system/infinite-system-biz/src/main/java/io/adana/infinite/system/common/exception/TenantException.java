@@ -15,13 +15,19 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum TenantException implements ResultCode {
-    TENANT_NOT_EXISTS(ResultCodeEnum.RESULT_NOT_FOUND.getCode(), "the tenant is not found."),
+    TENANT_NOT_EXISTS(ResultCodeEnum.RESULT_NOT_FOUND, "the tenant is not found."),
 
-    TENANT_DISABLE(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "名字为【{0}】的租户已被禁用"),
-    TENANT_EXPIRE(ResultCodeEnum.REQUEST_PARAM_ERROR.getCode(), "名字为【{0}】的租户已过期"),
+    TENANT_DISABLE(ResultCodeEnum.REQUEST_PARAM_ERROR, "名字为【{0}】的租户已被禁用"),
+    TENANT_EXPIRE(ResultCodeEnum.REQUEST_PARAM_ERROR, "名字为【{0}】的租户已过期"),
     ;
 
     private final int code;
 
     private final String msg;
+
+
+    TenantException(ResultCodeEnum resultCode, String msg) {
+        this.code = resultCode.getCode();
+        this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();
+    }
 }

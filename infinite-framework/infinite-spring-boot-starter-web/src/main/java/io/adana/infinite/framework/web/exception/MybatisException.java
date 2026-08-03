@@ -14,13 +14,18 @@ public enum MybatisException implements ResultCode {
 
     /** get the data must not be empty. */
     GET_NEXT_ID_ERROR(
-            ResultCodeEnum.SYSTEM_ERROR.getCode(),
+            ResultCodeEnum.SYSTEM_ERROR,
             "the id must not be empty by calling the interface of which named getNextId."),
 
     /** the bean name must not be empty. */
-    GET_BEAN_NAME_ERROR(ResultCodeEnum.SYSTEM_ERROR.getCode(), "the bean name must not be empty.");
+    GET_BEAN_NAME_ERROR(ResultCodeEnum.SYSTEM_ERROR, "the bean name must not be empty.");
 
     private final int code;
 
     private final String msg;
+
+    MybatisException(ResultCodeEnum resultCode, String msg) {
+        this.code = resultCode.getCode();
+        this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();
+    }
 }

@@ -13,12 +13,17 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum FileException implements ResultCode {
-    FILE_NOT_EMPTY(ResultCodeEnum.FILE_UPLOAD_NOT_EMPTY.getCode(), "the file is not empty"),
+    FILE_NOT_EMPTY(ResultCodeEnum.FILE_UPLOAD_NOT_EMPTY, "the file is not empty"),
 
-    FILE_UPLOADING_ERROR(ResultCodeEnum.FILE_UPLOAD_ERROR.getCode(), "the file is not exist"),
+    FILE_UPLOADING_ERROR(ResultCodeEnum.FILE_UPLOAD_ERROR, "the file is not exist"),
     ;
 
     private final int code;
 
     private final String msg;
+
+    FileException(ResultCodeEnum resultCode, String msg) {
+        this.code = resultCode.getCode();
+        this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();
+    }
 }

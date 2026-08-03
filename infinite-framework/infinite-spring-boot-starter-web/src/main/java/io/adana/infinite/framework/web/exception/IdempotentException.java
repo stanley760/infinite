@@ -12,10 +12,15 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum IdempotentException implements ResultCode {
     IMPLEMENTATION_NOT_NULL(
-            ResultCodeEnum.RESULT_NOT_FOUND.getCode(),
+            ResultCodeEnum.RESULT_NOT_FOUND,
             "the implementation class of idempotent must not be null");
 
     private final int code;
 
     private final String msg;
+
+    IdempotentException(ResultCodeEnum resultCode, String msg) {
+        this.code = resultCode.getCode();
+        this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();
+    }
 }
