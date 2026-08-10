@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.common.domain.enums;
 
-import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import lombok.Getter;
 
 /**
@@ -11,7 +10,7 @@ import lombok.Getter;
  */
 @Getter
 public enum ResultCodeEnum {
-    //===============permission =================
+    // ===============permission =================
     PERMISSION_NOT_FOUND(1001, "权限不存在"),
 
     /** 权限编码已存在 */
@@ -39,9 +38,7 @@ public enum ResultCodeEnum {
     FILE_UPLOAD_NOT_EMPTY(1200, "the file is empty"),
     FILE_UPLOAD_ERROR(1201, "the file errors"),
     // ============== user ==================
-    LOGIN_PARAMS_ERROR(2000
-            ,
-            "params errors in which login.For detail,look the api doc"),
+    LOGIN_PARAMS_ERROR(2000, "params errors in which login.For detail,look the api doc"),
     LOGIN_ERROR(2001, "the sign-on service errors"),
     LOGIN_CAPTCHA(2002, "the verification code errors"),
     USER_LOCKED(2003, "the account is locked"),
@@ -56,10 +53,9 @@ public enum ResultCodeEnum {
     RESULT_EXIST(9990, "the recode exists"),
     REQUEST_REPEATE_ERROR(9999, "request repeat, try it again"),
     RESULT_OK(0, "success"),
-    // ============== service ===============
+// ============== service ===============
 
-
-    ;
+;
     private final int code;
     private final String msg;
 
@@ -67,5 +63,4 @@ public enum ResultCodeEnum {
         this.code = code;
         this.msg = msg;
     }
-
 }

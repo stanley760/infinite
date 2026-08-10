@@ -46,7 +46,6 @@
 
         <easyexcel.verion>3.3.3</easyexcel.verion>
 
-        <fastjson.version>1.2.83</fastjson.version>
         <!--    config encryption    -->
         <jasypt.version>3.0.5</jasypt.version>
         <ip2region.version>2.7.0</ip2region.version>
@@ -112,6 +111,22 @@
                 <version>${spring.cloud.alibaba.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- fastjson 安全收敛：统一管控 fastjson1 兼容桥 + fastjson2 内核/扩展，覆盖 sentinel/rocketmq 传递依赖 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>2.0.64</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>2.0.64</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension</artifactId>
+                <version>2.0.64</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>
@@ -220,12 +235,6 @@
                 <groupId>org.apache.velocity</groupId>
                 <artifactId>velocity-engine-core</artifactId>
                 <version>${velocity.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.alibaba</groupId>
-                <artifactId>fastjson</artifactId>
-                <version>${fastjson.version}</version>
             </dependency>
 
             <dependency>

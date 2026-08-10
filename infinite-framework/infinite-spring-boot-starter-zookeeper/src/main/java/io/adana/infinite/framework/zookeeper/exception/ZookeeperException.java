@@ -16,7 +16,7 @@ public enum ZookeeperException implements ResultCode {
 
     /** data not be null */
     DATA_NOT_BE_EMPTY(ResultCodeEnum.REQUEST_PARAM_ERROR, "data must not be null"),
-;
+    ;
 
     private final int code;
 

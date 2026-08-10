@@ -25,7 +25,6 @@ public enum TenantException implements ResultCode {
 
     private final String msg;
 
-
     TenantException(ResultCodeEnum resultCode, String msg) {
         this.code = resultCode.getCode();
         this.msg = msg != null && !msg.trim().isEmpty() ? msg : resultCode.getMsg();

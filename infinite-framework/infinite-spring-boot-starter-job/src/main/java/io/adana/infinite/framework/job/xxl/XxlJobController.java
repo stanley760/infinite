@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.job.xxl;
 
-import com.alibaba.fastjson.JSON;
 import com.google.common.hash.Hashing;
 import com.xxl.job.core.biz.ExecutorBiz;
 import com.xxl.job.core.biz.client.ExecutorBizClient;
@@ -12,6 +11,7 @@ import io.adana.infinite.framework.common.controller.InfiniteCommonController;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.utils.CommonUtil;
 import io.adana.infinite.framework.common.utils.IpUtil;
+import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @author ywb
- * @description:
  * @date 2025-03-04 17:36
  * @version 1.0
  */
@@ -43,7 +42,7 @@ public class XxlJobController extends InfiniteCommonController<Void> {
         String accessToken = xxlJobProperty.getAccessToken();
         ExecutorBiz executorBiz = new ExecutorBizClient(adminClientAddressUrl, accessToken);
         ReturnT<String> retval = executorBiz.run(getTriggerParam(name, params));
-        log.info("retval:{}", JSON.toJSONString(retval));
+        log.info("retval:{}", JacksonUtil.toJsonString(retval));
         // 200 表示正常、其他失败
         if (retval.getCode() == 200) {
             return success();

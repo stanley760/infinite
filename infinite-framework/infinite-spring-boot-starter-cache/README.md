@@ -124,7 +124,7 @@ infinite:
       default: # 缓存组名称
         type: caffeine          # 本地缓存类型：caffeine / linkedHashMap
         limit: 100              # 最大元素数量
-        keyConvertor: fastjson  # key转换器：fastjson / fastjson2 / jackson / none
+        keyConvertor: fastjson2  # key转换器：fastjson2 / jackson / none
         expireAfterWrite: 1000  # 写入后过期时间（毫秒）
         expireAfterAccess: 5000 # 访问后过期时间（毫秒）
 ```
@@ -152,7 +152,7 @@ infinite:
         type: jedis
         keyPrefix: defaultKeyPrefix
         keyConvertor: fastjson
-        valueEncode: java        # 序列化策略：java / kryo / kryo5 / fastjson / fastjson2
+        valueEncode: java        # 序列化策略：java / kryo / kryo5 / fastjson2
         valueDecode: java
         expireAfterWrite: 1000
         expireAfterAccess: 5000
@@ -299,8 +299,8 @@ infinite:
 | 属性                  | 说明          | 可选值                                                                          |
 |---------------------|-------------|------------------------------------------------------------------------------|
 | `type`              | 缓存实现类型      | `caffeine`、`linkedHashMap`（本地）；`jedis`、`lettuce`、`redisson`、`springdata`（远程） |
-| `keyConvertor`      | Key转换器      | `fastjson`、`fastjson2`、`jackson`、`none`                                      |
-| `valueEncode`       | 值编码策略       | `java`、`kryo`、`kryo5`、`fastjson`、`fastjson2`                                 |
+| `keyConvertor`      | Key转换器      | `fastjson2`、`jackson`、`none`                                                 |
+| `valueEncode`       | 值编码策略       | `java`、`kryo`、`kryo5`、 `fastjson2`                                           |
 | `valueDecode`       | 值解码策略       | 同 `valueEncode`                                                              |
 | `expireAfterWrite`  | 写入后过期时间（毫秒） | 正整数                                                                          |
 | `expireAfterAccess` | 访问后过期时间（毫秒） | 正整数                                                                          |
@@ -349,8 +349,8 @@ public class UserService {
 | `localExpire`    | int       | `Integer.MIN_VALUE` | 本地缓存过期时间（仅 cacheType=MIXED 时有效），未指定时使用 expire      |
 | `localLimit`     | int       | `Integer.MIN_VALUE` | 本地缓存最大元素数量，未指定时使用全局配置                              |
 | `syncLocal`      | boolean   | `false`             | 是否同步本地缓存（MIXED模式下，缓存更新后广播使其他节点本地缓存失效）              |
-| `serialPolicy`   | String    | `$$undefined$$`     | 序列化策略：`JAVA`、`KRYO`、`KRYO5`、`FASTJSON`、`FASTJSON2` |
-| `keyConvertor`   | String    | `$$undefined$$`     | key转换器：`FASTJSON`、`FASTJSON2`、`JACKSON`、`NONE`     |
+| `serialPolicy`   | String    | `$$undefined$$`     | 序列化策略：`JAVA`、`KRYO`、`KRYO5`、 `FASTJSON2`           |
+| `keyConvertor`   | String    | `$$undefined$$`     | key转换器： `FASTJSON2`、`JACKSON`、`NONE`               |
 | `key`            | String    | `$$undefined$$`     | 自定义key表达式，未指定时使用所有方法参数生成                           |
 | `cacheNullValue` | boolean   | `false`             | 是否缓存null值                                          |
 | `enabled`        | boolean   | `true`              | 是否启用缓存。设为false时可通过 `@annotation.EnableCache` 临时启用  |
@@ -1537,14 +1537,12 @@ public class ProductService {
 | `JAVA`      | `SerialPolicy.JAVA`      | Java原生序列化    | 一般 | 最好  |
 | `KRYO`      | `SerialPolicy.KRYO`      | Kryo4序列化     | 好  | 一般  |
 | `KRYO5`     | `SerialPolicy.KRYO5`     | Kryo5序列化     | 最好 | 一般  |
-| `FASTJSON`  | `SerialPolicy.FASTJSON`  | FastJson序列化  | 好  | 好   |
 | `FASTJSON2` | `SerialPolicy.FASTJSON2` | FastJson2序列化 | 好  | 好   |
 
 ### Key转换器
 
 | 转换器         | 常量值                      | 说明          | 性能 |
 |-------------|--------------------------|-------------|----|
-| `FASTJSON`  | `KeyConvertor.FASTJSON`  | FastJson转换  | 好  |
 | `FASTJSON2` | `KeyConvertor.FASTJSON2` | FastJson2转换 | 好  |
 | `JACKSON`   | `KeyConvertor.JACKSON`   | Jackson转换   | 一般 |
 | `NONE`      | `KeyConvertor.NONE`      | 不转换，直接使用原对象 | 最好 |

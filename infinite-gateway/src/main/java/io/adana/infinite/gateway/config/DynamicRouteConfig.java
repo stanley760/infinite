@@ -1,10 +1,10 @@
 package io.adana.infinite.gateway.config;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.nacos.api.NacosFactory;
 import com.alibaba.nacos.api.config.ConfigService;
 import com.alibaba.nacos.api.config.listener.Listener;
 import com.alibaba.nacos.api.exception.NacosException;
+import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.gateway.context.DynamicRouterRefresh;
 import jakarta.annotation.PostConstruct;
 import java.util.*;
@@ -154,7 +154,7 @@ public class DynamicRouteConfig {
 
         try {
             List<RouteDefinition> definitionList =
-                    JSON.parseArray(configInfo, RouteDefinition.class);
+                    JacksonUtil.parseToList(configInfo, RouteDefinition.class);
 
             if (routeProperties.isEnableValidation()) {
                 if (definitionList != null

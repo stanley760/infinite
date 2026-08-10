@@ -9,6 +9,7 @@ import lombok.Getter;
  * 权限领域异常
  *
  * <p>定义权限相关的业务异常
+ *
  * @author ss
  */
 @Getter

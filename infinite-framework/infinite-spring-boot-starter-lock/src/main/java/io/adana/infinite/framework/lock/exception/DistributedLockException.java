@@ -21,20 +21,16 @@ public enum DistributedLockException implements ResultCode {
     INSTANCE_NOT_NULL(ResultCodeEnum.REQUEST_PARAM_ERROR, "获取锁对象实例不存在"),
 
     /** zk 客户端未被启动 */
-    CURATOR_INSTANCE_NOT_STARTED(
-            ResultCodeEnum.SYSTEM_ERROR, "zookeeper client实例对象在获取锁前未被开启"),
+    CURATOR_INSTANCE_NOT_STARTED(ResultCodeEnum.SYSTEM_ERROR, "zookeeper client实例对象在获取锁前未被开启"),
 
     /** distributedLockProperties对象不能为空 */
-    PROPERITIES_NOT_BE_NULL(
-            ResultCodeEnum.SYSTEM_ERROR, "配置信息不允许为空, 检查配置文件是否存在,并被注入spring中"),
+    PROPERITIES_NOT_BE_NULL(ResultCodeEnum.SYSTEM_ERROR, "配置信息不允许为空, 检查配置文件是否存在,并被注入spring中"),
 
     /** 加锁失败,检查加锁过程 */
-    ACQUIRE_LOCK_FAILURE(
-            ResultCodeEnum.SYSTEM_ERROR, "acquire the lock failed, and check itself."),
+    ACQUIRE_LOCK_FAILURE(ResultCodeEnum.SYSTEM_ERROR, "acquire the lock failed, and check itself."),
 
     /** 释放锁失败，检查释放锁 */
-    RELEASE_LOCK_FAILURE(
-            ResultCodeEnum.SYSTEM_ERROR, "release the lock failed, and check itself."),
+    RELEASE_LOCK_FAILURE(ResultCodeEnum.SYSTEM_ERROR, "release the lock failed, and check itself."),
 
     /** 获取锁超时时间必须大于0 */
     ACQUIRE_TIMEOUT_NOT_BE_LEAST_ZERO(
@@ -63,8 +59,7 @@ public enum DistributedLockException implements ResultCode {
 
     /** 当前的锁实现类不能为空 */
     CURRENT_LOCK_IMPLEMENTATION_NOT_BE_EMPTY(
-            ResultCodeEnum.REQUEST_PARAM_ERROR,
-            "current lock's implementation must not be null."),
+            ResultCodeEnum.REQUEST_PARAM_ERROR, "current lock's implementation must not be null."),
     ;
 
     /** code */

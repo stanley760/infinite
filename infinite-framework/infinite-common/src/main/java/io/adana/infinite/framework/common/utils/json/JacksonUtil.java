@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.vavr.control.Try;
 import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -168,7 +166,20 @@ public class JacksonUtil {
                     json, getCollectionType(OBJECT_MAPPER, List.class, clazz));
         } catch (DatabindException e) {
             logger.error("the exception happened in parseToList is:", e.getCause());
-            throw new RuntimeException();
+            return new ArrayList<>();
+        }
+    }
+
+    public static <T> List<T> parseToList(String json, Class<T> elementClass) {
+        try {
+            JavaType type =
+                    OBJECT_MAPPER
+                            .getTypeFactory()
+                            .constructCollectionType(List.class, elementClass);
+            return OBJECT_MAPPER.readValue(json, type);
+        } catch (DatabindException e) {
+            logger.error("the exception happened in parseToList is:", e.getCause());
+            return new ArrayList<>();
         }
     }
 
@@ -186,7 +197,7 @@ public class JacksonUtil {
                     json, getCollectionType(OBJECT_MAPPER, Set.class, classes));
         } catch (DatabindException e) {
             logger.error(" the exception happened in parseToSet is:", e.getCause());
-            throw new RuntimeException();
+            return new HashSet<>();
         }
     }
 
@@ -204,7 +215,7 @@ public class JacksonUtil {
                     json, getCollectionType(OBJECT_MAPPER, Collection.class, classes));
         } catch (DatabindException e) {
             logger.error(" the exception happened in parseToCollection is:", e.getCause());
-            throw new RuntimeException();
+            return null;
         }
     }
 
@@ -235,7 +246,7 @@ public class JacksonUtil {
             return OBJECT_MAPPER.readTree(text);
         } catch (JacksonException e) {
             logger.error("json parse err,json:{}", text, e);
-            throw new RuntimeException(e);
+            return null;
         }
     }
 

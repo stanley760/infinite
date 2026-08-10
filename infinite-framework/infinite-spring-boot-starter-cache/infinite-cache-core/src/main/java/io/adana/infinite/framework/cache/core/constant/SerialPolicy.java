@@ -16,8 +16,6 @@ public interface SerialPolicy {
 
     String KRYO5 = "KRYO5";
 
-    String FASTJSON = "FASTJSON";
-
     String FASTJSON2 = "FASTJSON2";
 
     int IDENTITY_NUMBER_JAVA = 0x4A953A80;

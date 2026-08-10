@@ -1,13 +1,12 @@
 package io.adana.infinite.framework.common.utils.json;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONValidator;
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 /**
  * the wrapper Object for BaseResponse which convert to the original Object.
@@ -33,7 +32,7 @@ public class Json2ObjectUtil {
         boolean jsonFlag = checkIsValidJson(data);
 
         if (jsonFlag) {
-            return JSON.parseObject(data, clazz);
+            return JacksonUtil.parseToObject(data, clazz);
         } else {
             return (T) data;
         }
@@ -50,16 +49,16 @@ public class Json2ObjectUtil {
     public static <T> List<T> covert2List(BaseResponse<?> response, Class<T> clazz) {
         String data = getResponseBody(response);
         boolean jsonArrayFlag;
-        try (JSONValidator validator = JSONValidator.from(data)) {
-            JSONValidator.Type type = validator.getType();
-            jsonArrayFlag = type == JSONValidator.Type.Array;
+        try {
+            JsonNode node = JacksonUtil.parseTree(data);
+            jsonArrayFlag = node.isArray();
         } catch (Exception e) {
             log.error("json格式错误", e);
             jsonArrayFlag = false;
         }
 
         if (jsonArrayFlag) {
-            return JSON.parseArray(data, clazz);
+            return JacksonUtil.parseToList(data, clazz);
         } else {
             throw new ServerException("json格式错误");
         }
@@ -79,7 +78,7 @@ public class Json2ObjectUtil {
 
         boolean dataTypeFlag = data instanceof Map || data instanceof Map.Entry;
         if (jsonFlag && dataTypeFlag) {
-            return JSON.parseObject(body, Map.class);
+            return JacksonUtil.parseToObject(body, Map.class);
         } else {
             throw new ServerException("json格式错误");
         }
@@ -87,9 +86,9 @@ public class Json2ObjectUtil {
 
     private static boolean checkIsValidJson(String body) {
         boolean jsonFlag;
-        try (JSONValidator validator = JSONValidator.from(body)) {
-            JSONValidator.Type type = validator.getType();
-            jsonFlag = type == JSONValidator.Type.Object;
+        try {
+            JsonNode node = JacksonUtil.parseTree(body);
+            jsonFlag = node.isObject();
         } catch (Exception e) {
             log.error("判断json格式错误", e);
             jsonFlag = false;
@@ -107,6 +106,6 @@ public class Json2ObjectUtil {
         if (response == null || response.getCode() != CommonBizConstant.SERVER_SUCCESS_CODE) {
             throw new ServerException("请求错误,检查接口数据是否正确");
         }
-        return JSON.toJSONString(response.getData());
+        return JacksonUtil.toJsonString(response.getData());
     }
 }

@@ -12,12 +12,11 @@ import io.adana.infinite.infrabase.biz.domain.repository.ApiAccessLogRepository;
 import io.adana.infinite.infrabase.biz.infrastucture.converter.ApiAccessLogConverter;
 import io.adana.infinite.infrabase.biz.infrastucture.mapper.ApiAccessLogMapper;
 import io.adana.infinite.infrabase.biz.infrastucture.persistence.po.ApiAccessLogEntity;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
-import java.util.Objects;
 
 /**
  * API 访问日志命令处理器
@@ -97,7 +96,8 @@ public class ApiAccessLogCommandHandler {
     }
 
     public Boolean handleDelete(ApiAccessLogDeleteCommand command) {
-        Asserts.error(command.getLogId() == null && command.getLogIds().isEmpty(),
+        Asserts.error(
+                command.getLogId() == null && command.getLogIds().isEmpty(),
                 ApiAccessLogException.ID_OR_IDS_NOT_EMPTY);
 
         if (command.getLogId() == null && !command.getLogIds().isEmpty()) {
