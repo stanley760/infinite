@@ -1,12 +1,12 @@
-package io.adana.infinite.system.infrastructure.repository;
+package io.adana.infinite.infrabase.biz.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
-import io.adana.infinite.system.domain.model.aggregate.FileInfo;
-import io.adana.infinite.system.domain.model.valueobject.FileInfoId;
-import io.adana.infinite.system.domain.repository.FileInfoRepository;
-import io.adana.infinite.system.infrastructure.converter.FileInfoConverter;
-import io.adana.infinite.system.infrastructure.mapper.FileInfoMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.FileInfoEntity;
+import io.adana.infinite.infrabase.biz.domain.model.aggregate.FileInfo;
+import io.adana.infinite.infrabase.biz.domain.model.valueobject.FileInfoId;
+import io.adana.infinite.infrabase.biz.domain.repository.FileInfoRepository;
+import io.adana.infinite.infrabase.biz.infrastructure.converter.FileInfoConverter;
+import io.adana.infinite.infrabase.biz.infrastructure.mapper.FileInfoMapper;
+import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.FileInfoEntity;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

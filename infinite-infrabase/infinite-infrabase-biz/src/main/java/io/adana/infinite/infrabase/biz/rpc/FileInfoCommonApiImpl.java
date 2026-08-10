@@ -1,13 +1,13 @@
-package io.adana.infinite.system.rpc.file;
+package io.adana.infinite.infrabase.biz.rpc;
 
 import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.file.FileInfoCommonApi;
 import io.adana.infinite.framework.common.system.file.dto.FileInfoCreateReqDTO;
-import io.adana.infinite.system.application.command.fileinfo.FileInfoCommandHandler;
-import io.adana.infinite.system.application.command.fileinfo.FileInfoCreateCommand;
-import io.adana.infinite.system.constant.UserConstant;
+import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCommandHandler;
+import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCreateCommand;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,8 +19,8 @@ import org.apache.dubbo.config.annotation.DubboService;
  */
 @Slf4j
 @DubboService(
-        version = UserConstant.SERVICE_VERSION,
-        group = UserConstant.SERVICE_GROUP,
+        version = RpcConstant.INFRABASE_VERSION,
+        group = RpcConstant.INFRABASE_GROUP,
         timeout = 5000,
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)

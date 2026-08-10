@@ -1,4 +1,4 @@
-package io.adana.infinite.infrabase.biz.infrastucture.controller;
+package io.adana.infinite.infrabase.biz.infrastructure.controller;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;
@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * @author stanley
  * @version v1.0
- * @description
  * @date 2026/08/02 16:52
  */
 @RestController

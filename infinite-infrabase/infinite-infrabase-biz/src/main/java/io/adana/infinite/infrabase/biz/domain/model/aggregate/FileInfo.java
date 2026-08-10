@@ -1,7 +1,7 @@
-package io.adana.infinite.system.domain.model.aggregate;
+package io.adana.infinite.infrabase.biz.domain.model.aggregate;
 
 import io.adana.infinite.framework.web.domain.aggregate.AggregateRoot;
-import io.adana.infinite.system.domain.model.valueobject.FileInfoId;
+import io.adana.infinite.infrabase.biz.domain.model.valueobject.FileInfoId;
 import lombok.Getter;
 
 /**

@@ -2,21 +2,24 @@ package io.adana.infinite.system.rpc.tenant;
 
 import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.system.application.query.TenantQueryHandler;
-import io.adana.infinite.system.constant.UserConstant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
+/**
+ * @author stanley
+ */
 @Slf4j
 @DubboService(
-        version = UserConstant.SERVICE_VERSION,
-        group = UserConstant.SERVICE_GROUP,
+        version = RpcConstant.SYSTEM_VERSION,
+        group = RpcConstant.SYSTEM_GROUP,
         timeout = 5000,
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)

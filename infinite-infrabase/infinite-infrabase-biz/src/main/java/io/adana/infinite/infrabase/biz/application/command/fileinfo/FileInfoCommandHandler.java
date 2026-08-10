@@ -1,7 +1,7 @@
-package io.adana.infinite.system.application.command.fileinfo;
+package io.adana.infinite.infrabase.biz.application.command.fileinfo;
 
-import io.adana.infinite.system.domain.model.aggregate.FileInfo;
-import io.adana.infinite.system.domain.repository.FileInfoRepository;
+import io.adana.infinite.infrabase.biz.domain.model.aggregate.FileInfo;
+import io.adana.infinite.infrabase.biz.domain.repository.FileInfoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

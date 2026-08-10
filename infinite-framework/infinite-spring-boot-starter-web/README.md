@@ -33,39 +33,3 @@ public class BaseUser{
 
 详细例子查看registercenter,使用范围为各类中间件封装
 
-
-#### 2.3 BaseEntity 标准基类
-
-```java
-public class UserEntity extends BaseEntity<UserEntity> {
-    // 只需继承BaseEntity即可
-}
-```
-
-#### 2.4 自定义id生成器
-
-```java
-import com.mybatisflex.annotation.Id;
-
-public class User {
-
-    @Id
-    private Long id;
-}
-
-```
-
-#### 2.5 自定义模板sql方法注入器
-
-```
-DefinedSqlInjector
-```
-
-```java
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
-public class UserMapper extends BaseMapper<UserEntity> {
-    int insertBatch(@Param("list")List<UserEntity> records);
-}
-
-```

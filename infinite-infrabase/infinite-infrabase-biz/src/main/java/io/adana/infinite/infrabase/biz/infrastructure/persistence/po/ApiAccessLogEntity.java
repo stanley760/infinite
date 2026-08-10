@@ -1,4 +1,4 @@
-package io.adana.infinite.infrabase.biz.infrastucture.persistence.po;
+package io.adana.infinite.infrabase.biz.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.mybatisflex.domain.TenantBaseEntity;

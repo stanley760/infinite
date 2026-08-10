@@ -218,6 +218,9 @@
                 <nacos.server-addr>127.0.0.1:8848</nacos.server-addr>
                 <nacos.server.username>ENC(kjOE2jTzx+9l1HQo/sreOPK4I69X/JPsIPSKfnUir5Y8mpMnFkr0qaQxtCVOSinK)</nacos.server.username>
                 <nacos.server.password>ENC(cVhorEZzAsvo7g3rxPvKEv/xwo2oN3Aiy5o4Z9v5iflCN2pjkC8s3Y0nM/paGb+P)</nacos.server.password>
+                <mysql.url>ENC(rSPER/DvZCk2Byu7JUj7ubT55q63r9t3h4o8posuNxBP6lMHkrpbOgY2jf0s5rTGYNwwL6hNrFET3G7g/63baUFmTQpI31MZTaOoGAOMDSh02PBxLEapoYV6oKGUTxB6sLkElpRKbS0t2M4YPm9Sd1xz9SumfhECjqjJU8+jT0QHR400Hm2ogMTME1sLGPnQ)</mysql.url>
+                <mysql.username>ENC(GMTuTRWxcUClmgHipU8kB86lxZ7XYqHEKYxx7Fsi/uAyHF27jtmCX5+bHCk0Fm7i)</mysql.username>
+                <mysql.password>ENC(Jf6iMusUqY6PJdI+U1M63oUHLY8e6bLo77rpV9hzkH4hu/Mv+c1SL44WyegBO5hL)</mysql.password>
             </properties>
             <activation>
                 <!-- 默认环境 -->

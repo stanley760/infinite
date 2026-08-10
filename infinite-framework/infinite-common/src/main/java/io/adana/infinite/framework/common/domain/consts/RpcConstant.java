@@ -18,4 +18,12 @@ public interface RpcConstant {
 
     /** 多租户的请求 Header */
     String HEADER_TENANT_ID = "tenant-id";
+
+    String INFRABASE_VERSION = "1.0.0";
+
+    String INFRABASE_GROUP = "infinite_infrabase_group";
+
+    String SYSTEM_VERSION = "1.0.0";
+
+    String SYSTEM_GROUP = "infinite_system_group";
 }

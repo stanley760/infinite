@@ -1,8 +1,8 @@
 package io.adana.infinite.system.rpc.system;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.system.api.dept.DeptRpcApi;
 import io.adana.infinite.system.application.query.DeptQueryHandler;
-import io.adana.infinite.system.constant.UserConstant;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.dto.response.DeptResponse;
 import io.adana.infinite.system.dto.response.DeptSimpleResponse;
@@ -22,8 +22,8 @@ import org.apache.dubbo.config.annotation.DubboService;
  */
 @Slf4j
 @DubboService(
-        version = UserConstant.SERVICE_VERSION,
-        group = UserConstant.SERVICE_GROUP,
+        version = RpcConstant.SYSTEM_VERSION,
+        group = RpcConstant.SYSTEM_GROUP,
         timeout = 5000,
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)

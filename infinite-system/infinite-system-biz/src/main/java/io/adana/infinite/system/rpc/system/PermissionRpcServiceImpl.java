@@ -2,11 +2,11 @@ package io.adana.infinite.system.rpc.system;
 
 import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.permission.PermissionCommonApi;
 import io.adana.infinite.framework.common.system.permission.dto.DeptDataPermissionRespDTO;
 import io.adana.infinite.system.api.permission.PermissionRpcApi;
-import io.adana.infinite.system.constant.UserConstant;
 import io.adana.infinite.system.domain.repository.RoleMenuRepository;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import java.util.Collection;
@@ -18,10 +18,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
+/**
+ * @author ss
+ */
 @Slf4j
 @DubboService(
-        version = UserConstant.SERVICE_VERSION,
-        group = UserConstant.SERVICE_GROUP,
+        version = RpcConstant.SYSTEM_VERSION,
+        group = RpcConstant.SYSTEM_GROUP,
         timeout = 5000,
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)

@@ -1,8 +1,8 @@
-package io.adana.infinite.system.domain.repository;
+package io.adana.infinite.infrabase.biz.domain.repository;
 
 import io.adana.infinite.framework.common.exception.AggregateNotFoundException;
-import io.adana.infinite.system.domain.model.aggregate.FileInfo;
-import io.adana.infinite.system.domain.model.valueobject.FileInfoId;
+import io.adana.infinite.infrabase.biz.domain.model.aggregate.FileInfo;
+import io.adana.infinite.infrabase.biz.domain.model.valueobject.FileInfoId;
 import java.util.Optional;
 
 /**

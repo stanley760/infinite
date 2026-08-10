@@ -1,4 +1,4 @@
-package io.adana.infinite.infrabase.biz.infrastucture.converter;
+package io.adana.infinite.infrabase.biz.infrastructure.converter;
 
 import io.adana.infinite.infrabase.api.domain.dto.ApiAccessLogResponse;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.ApiAccessLog;
@@ -7,7 +7,7 @@ import io.adana.infinite.infrabase.biz.domain.model.valueobject.RequestContext;
 import io.adana.infinite.infrabase.biz.domain.model.valueobject.RequestInfo;
 import io.adana.infinite.infrabase.biz.domain.model.valueobject.ResultInfo;
 import io.adana.infinite.infrabase.biz.domain.model.valueobject.TimeProfile;
-import io.adana.infinite.infrabase.biz.infrastucture.persistence.po.ApiAccessLogEntity;
+import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiAccessLogEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

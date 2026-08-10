@@ -2,8 +2,8 @@ package io.adana.infinite.infrabase.biz.rpc;
 
 import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.dto.ApiAccessLogCreateReqDTO;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.infrabase.api.domain.constant.CommonConstant;
 import io.adana.infinite.infrabase.biz.application.command.logger.ApiAccessLogCommandHandler;
 import io.adana.infinite.infrabase.biz.application.command.logger.ApiAccessLogCreateCommand;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +21,8 @@ import org.apache.dubbo.config.annotation.DubboService;
 @Slf4j
 @RequiredArgsConstructor
 @DubboService(
-        version = CommonConstant.SERVICE_VERSION,
-        group = CommonConstant.SERVICE_GROUP,
+        version = RpcConstant.INFRABASE_VERSION,
+        group = RpcConstant.INFRABASE_GROUP,
         timeout = 5000,
         retries = 2,
         loadbalance = LoadbalanceRules.ROUND_ROBIN)

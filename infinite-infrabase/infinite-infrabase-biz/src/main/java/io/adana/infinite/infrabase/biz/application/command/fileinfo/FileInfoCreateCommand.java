@@ -1,4 +1,4 @@
-package io.adana.infinite.system.application.command.fileinfo;
+package io.adana.infinite.infrabase.biz.application.command.fileinfo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;

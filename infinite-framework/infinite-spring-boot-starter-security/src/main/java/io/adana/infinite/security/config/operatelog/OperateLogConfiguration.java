@@ -1,6 +1,7 @@
 package io.adana.infinite.security.config.operatelog;
 
 import com.mzt.logapi.service.ILogRecordService;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.system.logger.OperateLogCommonApi;
 import io.adana.infinite.security.service.operatelog.OperateLogRecordServiceImpl;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -16,7 +17,8 @@ import org.springframework.context.annotation.Primary;
 @AutoConfiguration
 public class OperateLogConfiguration {
 
-    @DubboReference private OperateLogCommonApi operateLogCommonApi;
+    @DubboReference(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
+    private OperateLogCommonApi operateLogCommonApi;
 
     @Bean
     public OperateLogCommonApi operateLogCommonApi() {

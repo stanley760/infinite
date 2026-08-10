@@ -1,10 +1,10 @@
-package io.adana.infinite.infrabase.biz.infrastucture.mapper;
+package io.adana.infinite.infrabase.biz.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.infrabase.api.domain.dto.query.ApiAccessLogPageQuery;
-import io.adana.infinite.infrabase.biz.infrastucture.persistence.po.ApiAccessLogEntity;
+import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiAccessLogEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

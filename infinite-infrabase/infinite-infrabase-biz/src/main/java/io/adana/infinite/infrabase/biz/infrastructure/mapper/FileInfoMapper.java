@@ -1,4 +1,4 @@
-package io.adana.infinite.system.infrastructure.mapper;
+package io.adana.infinite.infrabase.biz.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
 import io.adana.infinite.system.infrastructure.persistence.po.FileInfoEntity;

@@ -3,6 +3,7 @@ package io.adana.infinite.framework.web.config;
 import com.google.common.collect.Maps;
 import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
@@ -13,6 +14,7 @@ import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
 import java.util.Map;
 import java.util.function.Predicate;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -39,6 +41,9 @@ public class InfiniteAutoConfiguration {
     /** 应用名 */
     @Value("${spring.application.name}")
     private String applicationName;
+
+    @DubboReference(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
+    private ApiAccessLogCommonApi apiAccessLogApi;
 
     public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(
             T filter, Integer order) {
@@ -139,8 +144,7 @@ public class InfiniteAutoConfiguration {
     @ConditionalOnProperty(prefix = "infinite.access-log", value = "enable", matchIfMissing = true)
     public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(
             WebProperties webProperties,
-            @Value("${spring.application.name}") String applicationName,
-            ApiAccessLogCommonApi apiAccessLogApi) {
+            @Value("${spring.application.name}") String applicationName) {
         ApiAccessLogFilter filter =
                 new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
         return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);

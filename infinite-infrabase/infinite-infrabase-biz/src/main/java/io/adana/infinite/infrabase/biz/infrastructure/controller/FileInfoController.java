@@ -1,8 +1,8 @@
-package io.adana.infinite.system.interfaces.fileinfo;
+package io.adana.infinite.infrabase.biz.infrastructure.controller;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.system.application.command.fileinfo.FileInfoCommandHandler;
-import io.adana.infinite.system.application.command.fileinfo.FileInfoCreateCommand;
+import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCommandHandler;
+import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCreateCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

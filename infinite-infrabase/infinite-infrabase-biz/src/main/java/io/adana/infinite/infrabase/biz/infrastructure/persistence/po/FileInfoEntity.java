@@ -1,4 +1,4 @@
-package io.adana.infinite.system.infrastructure.persistence.po;
+package io.adana.infinite.infrabase.biz.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;

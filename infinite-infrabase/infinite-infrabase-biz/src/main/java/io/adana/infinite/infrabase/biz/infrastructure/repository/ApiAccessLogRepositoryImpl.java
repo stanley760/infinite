@@ -1,12 +1,12 @@
-package io.adana.infinite.infrabase.biz.infrastucture.repository;
+package io.adana.infinite.infrabase.biz.infrastructure.repository;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.ApiAccessLog;
 import io.adana.infinite.infrabase.biz.domain.model.valueobject.AccessLogId;
 import io.adana.infinite.infrabase.biz.domain.repository.ApiAccessLogRepository;
-import io.adana.infinite.infrabase.biz.infrastucture.converter.ApiAccessLogConverter;
-import io.adana.infinite.infrabase.biz.infrastucture.mapper.ApiAccessLogMapper;
-import io.adana.infinite.infrabase.biz.infrastucture.persistence.po.ApiAccessLogEntity;
+import io.adana.infinite.infrabase.biz.infrastructure.converter.ApiAccessLogConverter;
+import io.adana.infinite.infrabase.biz.infrastructure.mapper.ApiAccessLogMapper;
+import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiAccessLogEntity;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;

@@ -162,13 +162,15 @@ public abstract class SliceUploadTemplate
     /**
      * 保存文件元数据到数据库
      *
-     * <p>通过 SpringContextUtil 获取 FileInfoCommandHandler Bean 并调用， 避免 web 模块对 system-biz 模块的编译时依赖。
+     * <p>通过 SpringContextUtil 获取 FileInfoCommandHandler Bean 并调用， 避免 web 模块对 infrabase-biz
+     * 模块的编译时依赖。
      *
      * @param fileName 原始文件名
      * @param fileUploadDTO 文件上传结果
      */
     private void saveFileInfoToDb(String fileName, FileUploadDTO fileUploadDTO) {
         try {
+            // TODO 改为dubbo rpc
             FileInfoCommonApi fileInfoCommonApi =
                     SpringContextUtil.getBean(FileInfoCommonApi.class);
             FileInfoCreateReqDTO reqDTO =

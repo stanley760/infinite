@@ -1,7 +1,7 @@
-package io.adana.infinite.system.infrastructure.converter;
+package io.adana.infinite.infrabase.biz.infrastructure.converter;
 
-import io.adana.infinite.system.domain.model.aggregate.FileInfo;
-import io.adana.infinite.system.infrastructure.persistence.po.FileInfoEntity;
+import io.adana.infinite.infrabase.biz.domain.model.aggregate.FileInfo;
+import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.FileInfoEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
