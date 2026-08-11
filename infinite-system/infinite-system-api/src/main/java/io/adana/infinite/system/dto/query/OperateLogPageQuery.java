@@ -1,6 +1,7 @@
 package io.adana.infinite.system.dto.query;
 
 import io.adana.infinite.framework.common.domain.po.PageParam;
+import io.adana.infinite.framework.common.utils.DateUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -31,6 +32,6 @@ public class OperateLogPageQuery extends PageParam {
     private String action;
 
     @Schema(description = "开始时间", example = "[2022-07-01 00:00:00,2022-07-01 23:59:59]")
-    @DateTimeFormat(pattern = "YYYY-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = DateUtil.DATE_TIME_PATTERN)
     private LocalDateTime[] createTime;
 }

@@ -1,14 +1,21 @@
 package io.adana.infinite.framework.web.config;
 
+import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
+import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.common.utils.type.*;
+import io.adana.infinite.framework.web.filters.ApiAccessLogFilter;
 import io.adana.infinite.framework.web.interceptor.ApiAccessLogInterceptor;
-import java.util.List;
+import jakarta.servlet.Filter;
+import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.HttpMessageConverters;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import tools.jackson.databind.BeanDescription;
@@ -19,37 +26,41 @@ import tools.jackson.databind.ser.BeanPropertyWriter;
 import tools.jackson.databind.ser.BeanSerializerFactory;
 import tools.jackson.databind.ser.ValueSerializerModifier;
 
+import java.util.List;
+
 /**
  * webmvc 配置类
  *
  * @author sakura
  */
-@EnableWebMvc
-@Configuration
+@AutoConfiguration(after = InfiniteAutoConfiguration.class)
 @ComponentScan(basePackages = "io.adana.infinite.framework.web.**")
 public class WebMvcConfig implements WebMvcConfigurer {
 
-    /** 跨域请求过滤器 */
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                // config all origins visited.
-                .allowedOrigins("*")
-                // allow cookies to visit
-                .allowCredentials(true)
-                // allow all type method
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                // config the white list of header settings.
-                .allowedHeaders("*")
-                // the max time out.(the unit in seconds, that is one hour)
-                .maxAge(3600);
-    }
+    @DubboReference(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
+    private ApiAccessLogCommonApi apiAccessLogApi;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new ApiAccessLogInterceptor());
     }
 
+    @Bean
+    @ConditionalOnProperty(prefix = "infinite.access-log", value = "enable", matchIfMissing = true)
+    public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(
+            WebProperties webProperties,
+            @Value("${spring.application.name}") String applicationName) {
+        ApiAccessLogFilter filter =
+                new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
+        return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
+    }
+
+    public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(
+            T filter, Integer order) {
+        FilterRegistrationBean<T> bean = new FilterRegistrationBean<>(filter);
+        bean.setOrder(order);
+        return bean;
+    }
     /**
      * 配置转化消息
      *

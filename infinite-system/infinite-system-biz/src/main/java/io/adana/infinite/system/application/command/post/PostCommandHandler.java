@@ -9,6 +9,7 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 /**
@@ -69,6 +70,7 @@ public class PostCommandHandler {
         return postRepository.delete(post);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(java.util.List<Long> postIds) {
 
         if (CollectionUtils.isEmpty(postIds)) {

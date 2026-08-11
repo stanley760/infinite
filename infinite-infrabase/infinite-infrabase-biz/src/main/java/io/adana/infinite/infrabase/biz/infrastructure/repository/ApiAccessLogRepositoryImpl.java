@@ -52,15 +52,13 @@ public class ApiAccessLogRepositoryImpl implements ApiAccessLogRepository {
 
     @Override
     public Boolean deleteByIds(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) return false;
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
         return apiAccessLogMapper.deleteBatchByIds(ids) > 0;
     }
 
     private ApiAccessLog toApiAccesslog(ApiAccessLogEntity entity) {
-        ApiAccessLog apiAccessLog = apiAccessLogConverter.toDomain(entity);
-        if (apiAccessLog != null) {
-            apiAccessLog.clearDomainEvents();
-        }
-        return apiAccessLog;
+        return apiAccessLogConverter.toDomain(entity);
     }
 }

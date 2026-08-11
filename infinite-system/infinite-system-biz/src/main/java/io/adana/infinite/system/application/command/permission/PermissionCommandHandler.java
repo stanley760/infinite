@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CQRS 命令端 — 权限写操作
@@ -30,6 +31,7 @@ public class PermissionCommandHandler {
     private final UserRoleRepository userRoleRepository;
 
     /** 赋予角色菜单 */
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleAssignRoleMenu(RoleMenuAssignCommand command) {
         // 先删后插策略同步角色-菜单关联
         Boolean delete = roleMenuRepository.deleteByRoleId(command.getRoleId());
@@ -64,6 +66,7 @@ public class PermissionCommandHandler {
     }
 
     /** 赋予用户角色 */
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleAssignUserRole(UserRoleAssignCommand command) {
         // 先删后插策略同步用户-角色关联
         Boolean result = userRoleRepository.deleteByUserId(command.getUserId());

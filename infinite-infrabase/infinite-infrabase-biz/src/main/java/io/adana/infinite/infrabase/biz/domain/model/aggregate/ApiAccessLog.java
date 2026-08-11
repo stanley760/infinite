@@ -44,6 +44,9 @@ public class ApiAccessLog extends AggregateRoot {
     /** 请求信息 */
     private RequestInfo requestInfo;
 
+    /** 响应结果 */
+    private String responseBody;
+
     /** 请求上下文 */
     private RequestContext requestContext;
 
@@ -64,6 +67,7 @@ public class ApiAccessLog extends AggregateRoot {
             Integer userType,
             String applicationName,
             RequestInfo requestInfo,
+            String responseBody,
             RequestContext requestContext,
             OperateInfo operateInfo,
             TimeProfile timeProfile,
@@ -75,6 +79,7 @@ public class ApiAccessLog extends AggregateRoot {
         this.userType = userType;
         this.applicationName = applicationName;
         this.requestInfo = requestInfo;
+        this.responseBody = responseBody;
         this.requestContext = requestContext;
         this.operateInfo = operateInfo;
         this.timeProfile = timeProfile;
@@ -103,6 +108,7 @@ public class ApiAccessLog extends AggregateRoot {
             Integer userType,
             String applicationName,
             RequestInfo requestInfo,
+            String responseBody,
             RequestContext requestContext,
             OperateInfo operateInfo,
             TimeProfile timeProfile,
@@ -114,10 +120,29 @@ public class ApiAccessLog extends AggregateRoot {
                 userType,
                 applicationName,
                 requestInfo,
+                responseBody,
                 requestContext,
                 operateInfo,
                 timeProfile,
                 resultInfo);
+    }
+
+    public static ApiAccessLog reconstitute(
+            AccessLogId logId,
+            String traceId,
+            Long userId,
+            Integer userType,
+            String applicationName,
+            RequestInfo requestInfo,
+            String responseBody,
+            RequestContext requestContext,
+            OperateInfo operateInfo,
+            TimeProfile timeProfile,
+            ResultInfo resultInfo) {
+        return new ApiAccessLog(
+                logId, traceId, userId, userType, applicationName,
+                requestInfo, responseBody, requestContext,
+                operateInfo, timeProfile, resultInfo);
     }
 
     /**

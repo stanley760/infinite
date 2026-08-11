@@ -13,9 +13,7 @@ public record RequestInfo(
         /** 访问地址 */
         String requestUrl,
         /** 请求参数（query string 或 request body） */
-        String requestParams,
-        /** 响应结果 */
-        String responseBody) {
+        String requestParams) {
 
     /** {@link #requestParams} 的最大长度 */
     public static final int REQUEST_PARAMS_MAX_LENGTH = 8000;

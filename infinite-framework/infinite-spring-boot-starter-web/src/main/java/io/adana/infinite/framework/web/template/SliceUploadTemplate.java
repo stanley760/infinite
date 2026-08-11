@@ -2,6 +2,7 @@ package io.adana.infinite.framework.web.template;
 
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.common.domain.consts.FileConstant;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.system.file.FileInfoCommonApi;
 import io.adana.infinite.framework.common.system.file.dto.FileInfoCreateReqDTO;
@@ -20,6 +21,7 @@ import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.dubbo.config.annotation.DubboReference;
 
 /**
  * @author ywb
@@ -29,6 +31,9 @@ import org.apache.commons.lang3.StringUtils;
 @Slf4j
 public abstract class SliceUploadTemplate
         implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {
+
+    @DubboReference(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
+    protected FileInfoCommonApi fileInfoCommonApi;
 
     public abstract boolean upload(FileUploadRequestDTO param);
 
@@ -170,9 +175,6 @@ public abstract class SliceUploadTemplate
      */
     private void saveFileInfoToDb(String fileName, FileUploadDTO fileUploadDTO) {
         try {
-            // TODO 改为dubbo rpc
-            FileInfoCommonApi fileInfoCommonApi =
-                    SpringContextUtil.getBean(FileInfoCommonApi.class);
             FileInfoCreateReqDTO reqDTO =
                     FileInfoCreateReqDTO.builder()
                             .fileName(fileName)

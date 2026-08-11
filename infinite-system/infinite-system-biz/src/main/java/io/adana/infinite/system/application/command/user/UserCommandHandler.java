@@ -11,6 +11,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CQRS 命令端 — 用户所有写操作
@@ -65,6 +66,7 @@ public class UserCommandHandler {
         return userRepository.save(user);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleDelete(UserDeleteCommand command) {
         if (command.getUserIds() != null && !command.getUserIds().isEmpty()) {
             List<Long> userIds = command.getUserIds();

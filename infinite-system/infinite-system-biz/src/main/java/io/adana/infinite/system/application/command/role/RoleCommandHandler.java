@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CQRS 命令端 — 角色写操作
@@ -74,6 +75,7 @@ public class RoleCommandHandler {
         roleRepository.delete(role);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void handleBatchDelete(java.util.List<Long> roleIds) {
         for (Long roleId : roleIds) {
             roleRepository

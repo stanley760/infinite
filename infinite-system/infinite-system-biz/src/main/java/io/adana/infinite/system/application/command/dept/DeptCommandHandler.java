@@ -8,6 +8,7 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 /**
@@ -56,6 +57,7 @@ public class DeptCommandHandler {
         return deptRepository.delete(dept);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(java.util.List<Long> deptIds) {
         if (CollectionUtils.isEmpty(deptIds)) {
             return false;

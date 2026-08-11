@@ -2,12 +2,17 @@ package io.adana.infinite.framework.common.biz.logger.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
+
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import lombok.Data;
 
 @Schema(description = "RPC 服务 - API 错误日志创建 Request DTO")
 @Data
-public class ApiErrorLogCreateReqDTO {
+public class ApiErrorLogCreateReqDTO implements Serializable {
+
+    @Serial private static final long serialVersionUID = 8784489004543812943L;
 
     @Schema(description = "链路追踪编号", example = "89aca178-a370-411c-ae02-3f0d672be4ab")
     private String traceId;

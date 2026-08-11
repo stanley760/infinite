@@ -43,7 +43,7 @@ public class InfiniteAutoConfiguration {
     private String applicationName;
 
     @DubboReference(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
-    private ApiAccessLogCommonApi apiAccessLogApi;
+    private ApiErrorLogCommonApi apiErrorLogApi;
 
     public static <T extends Filter> FilterRegistrationBean<T> createFilterBean(
             T filter, Integer order) {
@@ -95,7 +95,7 @@ public class InfiniteAutoConfiguration {
 
     @Bean
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public GlobalExceptionHandler globalExceptionHandler(ApiErrorLogCommonApi apiErrorLogApi) {
+    public GlobalExceptionHandler globalExceptionHandler() {
         return new GlobalExceptionHandler(applicationName, apiErrorLogApi);
     }
 
@@ -140,13 +140,5 @@ public class InfiniteAutoConfiguration {
                 new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
     }
 
-    @Bean
-    @ConditionalOnProperty(prefix = "infinite.access-log", value = "enable", matchIfMissing = true)
-    public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(
-            WebProperties webProperties,
-            @Value("${spring.application.name}") String applicationName) {
-        ApiAccessLogFilter filter =
-                new ApiAccessLogFilter(webProperties, applicationName, apiAccessLogApi);
-        return createFilterBean(filter, WebFilterOrderEnum.API_ACCESS_LOG_FILTER);
-    }
+
 }

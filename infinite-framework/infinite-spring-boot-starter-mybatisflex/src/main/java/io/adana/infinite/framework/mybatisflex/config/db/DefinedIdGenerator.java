@@ -45,7 +45,7 @@ public class DefinedIdGenerator implements IKeyGenerator {
                 .throwException(MybatisException.GET_NEXT_ID_ERROR);
 
         log.debug("Generated ID for table [{}]: {}", idKey, data);
-        return data;
+        return Long.valueOf(data);
     }
 
     /**

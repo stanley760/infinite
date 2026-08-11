@@ -2,11 +2,7 @@ package io.adana.infinite.infrabase.biz.infrastructure.converter;
 
 import io.adana.infinite.infrabase.api.domain.dto.ApiAccessLogResponse;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.ApiAccessLog;
-import io.adana.infinite.infrabase.biz.domain.model.valueobject.OperateInfo;
-import io.adana.infinite.infrabase.biz.domain.model.valueobject.RequestContext;
-import io.adana.infinite.infrabase.biz.domain.model.valueobject.RequestInfo;
-import io.adana.infinite.infrabase.biz.domain.model.valueobject.ResultInfo;
-import io.adana.infinite.infrabase.biz.domain.model.valueobject.TimeProfile;
+import io.adana.infinite.infrabase.biz.domain.model.valueobject.*;
 import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiAccessLogEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -34,8 +30,8 @@ public interface ApiAccessLogConverter {
         RequestInfo requestInfo =
                 new RequestInfo(
                         entity.getRequestMethod(), entity.getRequestUrl(),
-                        entity.getRequestParams(), entity.getResponseBody());
-
+                        entity.getRequestParams());
+        String responseBody = entity.getResponseBody();
         RequestContext requestContext =
                 new RequestContext(entity.getUserIp(), entity.getUserAgent());
 
@@ -49,14 +45,13 @@ public interface ApiAccessLogConverter {
                 new TimeProfile(entity.getBeginTime(), entity.getEndTime(), entity.getDuration());
 
         ResultInfo resultInfo = new ResultInfo(entity.getResultCode(), entity.getResultMsg());
-        return new Result(requestInfo, requestContext, operateInfo, timeProfile, resultInfo);
+        return new Result(requestInfo, requestContext, operateInfo, responseBody, timeProfile, resultInfo);
     }
 
     @Mapping(source = "logId.value", target = "id")
     @Mapping(source = "requestInfo.requestMethod", target = "requestMethod")
     @Mapping(source = "requestInfo.requestUrl", target = "requestUrl")
     @Mapping(source = "requestInfo.requestParams", target = "requestParams")
-    @Mapping(source = "requestInfo.responseBody", target = "responseBody")
     @Mapping(source = "requestContext.userIp", target = "userIp")
     @Mapping(source = "requestContext.userAgent", target = "userAgent")
     @Mapping(source = "operateInfo.operateModule", target = "operateModule")
@@ -71,12 +66,14 @@ public interface ApiAccessLogConverter {
 
     default ApiAccessLog toDomain(ApiAccessLogEntity entity) {
         Result result = getResult(entity);
-        return ApiAccessLog.create(
+        return ApiAccessLog.reconstitute(
+                new AccessLogId(entity.getId()),
                 entity.getTraceId(),
                 entity.getUserId(),
                 entity.getUserType(),
                 entity.getApplicationName(),
                 result.requestInfo(),
+                result.responseBody(),
                 result.requestContext(),
                 result.operateInfo(),
                 result.timeProfile(),
@@ -89,6 +86,7 @@ public interface ApiAccessLogConverter {
             RequestInfo requestInfo,
             RequestContext requestContext,
             OperateInfo operateInfo,
+            String responseBody,
             TimeProfile timeProfile,
             ResultInfo resultInfo) {}
 }

@@ -17,6 +17,7 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * API 访问日志命令处理器
@@ -55,8 +56,8 @@ public class ApiAccessLogCommandHandler {
         RequestInfo requestInfo =
                 new RequestInfo(
                         cmd.getRequestMethod(), cmd.getRequestUrl(),
-                        cmd.getRequestParams(), cmd.getResponseBody());
-
+                        cmd.getRequestParams());
+        String responseBody = cmd.getResponseBody();
         RequestContext requestContext = new RequestContext(cmd.getUserIp(), cmd.getUserAgent());
 
         OperateInfo operateInfo =
@@ -75,6 +76,7 @@ public class ApiAccessLogCommandHandler {
                         cmd.getUserType(),
                         cmd.getApplicationName(),
                         requestInfo,
+                        responseBody,
                         requestContext,
                         operateInfo,
                         timeProfile,
@@ -88,10 +90,15 @@ public class ApiAccessLogCommandHandler {
         return apiAccessLogRepository.delete(apiLog);
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(List<Long> logIds) {
-        if (logIds == null || logIds.isEmpty()) return false;
+        if (logIds == null || logIds.isEmpty()) {
+            return false;
+        }
         List<Long> ids = logIds.stream().filter(Objects::nonNull).toList();
-        if (ids.isEmpty()) return false;
+        if (ids.isEmpty()) {
+            return false;
+        }
         return apiAccessLogRepository.deleteByIds(logIds);
     }
 
