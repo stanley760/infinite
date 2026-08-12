@@ -37,6 +37,7 @@
         <module>infinite-spring-boot-starter-etcd</module>
         <module>infinite-spring-boot-starter-data-permission</module>
         <module>infinite-spring-boot-starter-mybatisflex</module>
+        <module>infinite-spring-boot-starter-dtp</module>
     </modules>
 
     <build>

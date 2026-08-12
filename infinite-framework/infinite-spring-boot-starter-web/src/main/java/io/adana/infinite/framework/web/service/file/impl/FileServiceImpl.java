@@ -74,8 +74,7 @@ public class FileServiceImpl implements FileService {
     @Override
     public FileUploadDTO upload(FileUploadRequestDTO params) throws IOException {
         if (Objects.isNull(params.getFile())) {
-            throw new ServerException(
-                    FileException.FILE_NOT_EMPTY.getMsg(), FileException.FILE_NOT_EMPTY.getCode());
+            throw new ServerException(FileException.FILE_NOT_EMPTY);
         }
         params.setPath(FileUtil.trimDiagonal(params.getPath()));
         String md5 = FileUtil.getFileMd5(params.getFile());
@@ -113,9 +112,7 @@ public class FileServiceImpl implements FileService {
             return completionService.take().get();
         } catch (InterruptedException | ExecutionException e) {
             log.error(e.getMessage(), e);
-            throw new ServerException(
-                    FileException.FILE_UPLOADING_ERROR.getMsg(),
-                    FileException.FILE_UPLOADING_ERROR.getCode());
+            throw new ServerException(FileException.FILE_UPLOADING_ERROR);
         }
     }
 

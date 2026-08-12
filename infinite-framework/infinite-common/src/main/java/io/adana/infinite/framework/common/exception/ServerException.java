@@ -5,6 +5,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.text.MessageFormat;
+
 /**
  * @author Lenovo
  * @date 2020/7/22 16:38
@@ -47,4 +49,11 @@ public class ServerException extends RuntimeException {
         this.msg = msg;
         this.code = code;
     }
+
+    public ServerException(ResultCode rc, Object... args) {
+        super(MessageFormat.format(rc.getMsg(), args));
+        this.msg = super.getMessage();
+        this.code = rc.getCode();
+    }
+
 }
