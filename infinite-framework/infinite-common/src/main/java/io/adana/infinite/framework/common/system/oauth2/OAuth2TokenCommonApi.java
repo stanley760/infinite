@@ -22,6 +22,8 @@ public interface OAuth2TokenCommonApi {
 
     BaseResponse<OAuth2AccessTokenCheckRespDTO> checkAccessToken(String accessToken);
 
+    BaseResponse<Boolean> removeAccessToken(Long userId, Integer userType);
+
     BaseResponse<OAuth2AccessTokenRespDTO> removeAccessToken(String accessToken);
 
     BaseResponse<OAuth2AccessTokenRespDTO> refreshAccessToken(String refreshToken, String clientId);

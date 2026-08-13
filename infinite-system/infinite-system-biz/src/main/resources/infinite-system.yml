@@ -15,6 +15,7 @@ infinite:
     permit-all-urls:
       - /admin-api/system/auth/login
       - /admin-api/system/auth/logout
+      - /admin-api/system/auth/refresh-token
   web:
     admin-api:
       prefix: /admin-api

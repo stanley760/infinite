@@ -1,0 +1,102 @@
+package io.adana.infinite.system.interfaces.auth;
+
+import io.adana.infinite.framework.common.exception.BaseResponse;
+import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.security.config.security.SecurityProperties;
+import io.adana.infinite.security.util.SecurityFrameworkUtil;
+import io.adana.infinite.system.application.command.auth.AuthCommandHandler;
+import io.adana.infinite.system.application.query.AuthQueryHandler;
+import io.adana.infinite.system.domain.exception.AuthException;
+import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
+import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO;
+import io.adana.infinite.system.interfaces.auth.vo.AuthLoginReqVO;
+import io.adana.infinite.system.interfaces.auth.vo.AuthLoginRespVO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.PermitAll;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 认证控制器
+ *
+ * <p>提供管理后台登录、注销、刷新令牌、获取权限信息接口。 路径前缀 {@code /admin-api/system/auth} 与 {@code
+ * infinite.security.permit-all-urls} 中声明的免登录地址一致。
+ *
+ * @author stanley
+ */
+@Slf4j
+@RestController
+@RequestMapping("/admin-api/system/auth")
+@RequiredArgsConstructor
+@Tag(name = "认证管理", description = "登录/注销/刷新令牌/权限信息")
+public class AuthController {
+
+    private final AuthCommandHandler authCommandHandler;
+    private final AuthQueryHandler authQueryHandler;
+    private final SecurityProperties securityProperties;
+
+    @PostMapping("/login")
+    @PermitAll
+    @Operation(summary = "账号密码登录")
+    public BaseResponse<AuthLoginRespVO> login(@Valid @RequestBody AuthLoginReqVO reqVO, HttpServletRequest request) {
+        OAuth2AccessToken token =
+                authCommandHandler.handleLogin(reqVO.getUsername(), reqVO.getPassword(), request.getRemoteAddr());
+        return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @PostMapping("/logout")
+    @PermitAll
+    @Operation(summary = "注销")
+    public BaseResponse<Boolean> logout(HttpServletRequest request) {
+        String token =
+                SecurityFrameworkUtil.obtainAuthorization(
+                        request,
+                        securityProperties.getTokenHeader(),
+                        securityProperties.getTokenParameter());
+        if (token != null && !token.isEmpty()) {
+            authCommandHandler.handleLogout(token);
+        }
+        return BaseResponse.success(true);
+    }
+
+    @PostMapping("/refresh-token")
+    @PermitAll
+    @Operation(summary = "刷新访问令牌")
+    public BaseResponse<AuthLoginRespVO> refreshToken(
+            @Parameter(description = "刷新令牌") @RequestParam("refreshToken") String refreshToken) {
+        OAuth2AccessToken token = authCommandHandler.handleRefreshToken(refreshToken);
+        return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @GetMapping("/get-permission-info")
+    @Operation(summary = "获取当前用户权限信息")
+    public BaseResponse<AuthPermissionInfoRespVO> getPermissionInfo() {
+        Long userId = SecurityFrameworkUtil.getLoginUserId();
+        if (userId == null) {
+            throw new ServerException(AuthException.AUTH_TOKEN_INVALID.getMsg(), AuthException.AUTH_TOKEN_INVALID.getCode());
+        }
+        return BaseResponse.success(
+                authQueryHandler
+                        .getPermissionInfo(userId)
+                        .orElse(null));
+    }
+
+    private AuthLoginRespVO toLoginRespVO(OAuth2AccessToken token) {
+        AuthLoginRespVO respVO = new AuthLoginRespVO();
+        respVO.setUserId(token.getUserId());
+        respVO.setAccessToken(token.getAccessToken());
+        respVO.setRefreshToken(token.getRefreshToken());
+        respVO.setExpiresTime(token.getExpiresTime());
+        return respVO;
+    }
+}

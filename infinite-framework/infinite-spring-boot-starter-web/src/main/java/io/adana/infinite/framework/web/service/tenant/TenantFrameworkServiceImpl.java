@@ -38,8 +38,7 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
                     new CacheLoader<>() {
                         @Override
                         public Boolean load(Long id) {
-                            tenantCommonApi.validTenant(id);
-                            return true;
+                            return tenantCommonApi.validTenant(id).getCheckedData();
                         }
                     });
 
