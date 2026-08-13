@@ -55,10 +55,10 @@ public class InfiniteJasyptAutoConfiguration {
                 algorithm,
                 properties.getPrefix(),
                 properties.getSuffix());
-
+        int iterations = properties.getKeyObtentionIterations();
         PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
         encryptor.setPoolSize(2);
-        encryptor.setConfig(buildConfig(effectivePassword, algorithm));
+        encryptor.setConfig(buildConfig(effectivePassword, algorithm, iterations));
 
         return encryptor;
     }
@@ -75,11 +75,11 @@ public class InfiniteJasyptAutoConfiguration {
         return password;
     }
 
-    private SimpleStringPBEConfig buildConfig(String password, String algorithm) {
+    private SimpleStringPBEConfig buildConfig(String password, String algorithm, int iterations) {
         SimpleStringPBEConfig config = new SimpleStringPBEConfig();
         config.setPassword(password);
         config.setAlgorithm(algorithm);
-        config.setKeyObtentionIterations("1000");
+        config.setKeyObtentionIterations(String.valueOf(iterations));
         config.setProviderName("SunJCE");
         config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
         config.setStringOutputType("base64");

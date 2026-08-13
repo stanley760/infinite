@@ -14,6 +14,7 @@ public interface RpcConstant {
     String SYSTEM_API_PREFIX = RPC_API_PREFIX + "/system";
 
     String INFRABASE_API_PREFIX = RPC_API_PREFIX + "/infra";
+
     /** 多租户的请求 Header */
     String HEADER_TENANT_ID = "tenant-id";
 

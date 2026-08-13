@@ -30,6 +30,7 @@ public class JasyptUtil {
 
     private static final String DEFAULT_ALGORITHM = "PBEWITHHMACSHA512ANDAES_256";
     private static final String FALLBACK_ALGORITHM = "PBEWithMD5AndDES";
+    private static final int DEFAULT_ITERATIONS = 600000;
 
     private JasyptUtil() {}
 
@@ -40,8 +41,8 @@ public class JasyptUtil {
      * @param password 加密密钥
      * @return 密文（Base64 编码）
      */
-    public static String encrypt(String plainText, String password) {
-        return encrypt(plainText, password, DEFAULT_ALGORITHM);
+    public static String encrypt(String plainText, String password, int iterations) {
+        return encrypt(plainText, password, DEFAULT_ALGORITHM, iterations);
     }
 
     /**
@@ -52,9 +53,10 @@ public class JasyptUtil {
      * @param algorithm 加密算法
      * @return 密文（Base64 编码）
      */
-    public static String encrypt(String plainText, String password, String algorithm) {
+    public static String encrypt(
+            String plainText, String password, String algorithm, int iterations) {
         try {
-            StringEncryptor encryptor = createEncryptor(password, algorithm);
+            StringEncryptor encryptor = createEncryptor(password, algorithm, iterations);
             return encryptor.encrypt(plainText);
         } catch (Exception e) {
             if (DEFAULT_ALGORITHM.equals(algorithm)) {
@@ -62,7 +64,7 @@ public class JasyptUtil {
                         "[JasyptUtil] Algorithm {} not available, falling back to {}",
                         algorithm,
                         FALLBACK_ALGORITHM);
-                return encrypt(plainText, password, FALLBACK_ALGORITHM);
+                return encrypt(plainText, password, FALLBACK_ALGORITHM, iterations);
             }
             throw new RuntimeException("Encryption failed: " + e.getMessage(), e);
         }
@@ -76,7 +78,11 @@ public class JasyptUtil {
      * @return 明文
      */
     public static String decrypt(String cipherText, String password) {
-        return decrypt(cipherText, password, DEFAULT_ALGORITHM);
+        return decrypt(cipherText, password, DEFAULT_ALGORITHM, DEFAULT_ITERATIONS);
+    }
+
+    public static String decrypt(String cipherText, String password, int iterations) {
+        return decrypt(cipherText, password, DEFAULT_ALGORITHM, iterations);
     }
 
     /**
@@ -87,9 +93,10 @@ public class JasyptUtil {
      * @param algorithm 加密算法
      * @return 明文
      */
-    public static String decrypt(String cipherText, String password, String algorithm) {
+    public static String decrypt(
+            String cipherText, String password, String algorithm, int iterations) {
         try {
-            StringEncryptor encryptor = createEncryptor(password, algorithm);
+            StringEncryptor encryptor = createEncryptor(password, algorithm, iterations);
             return encryptor.decrypt(cipherText);
         } catch (Exception e) {
             if (DEFAULT_ALGORITHM.equals(algorithm)) {
@@ -97,7 +104,7 @@ public class JasyptUtil {
                         "[JasyptUtil] Algorithm {} not available, falling back to {}",
                         algorithm,
                         FALLBACK_ALGORITHM);
-                return decrypt(cipherText, password, FALLBACK_ALGORITHM);
+                return decrypt(cipherText, password, FALLBACK_ALGORITHM, iterations);
             }
             throw new RuntimeException("Decryption failed: " + e.getMessage(), e);
         }
@@ -110,12 +117,13 @@ public class JasyptUtil {
      * @param algorithm 加密算法
      * @return StringEncryptor 实例
      */
-    private static StringEncryptor createEncryptor(String password, String algorithm) {
+    private static StringEncryptor createEncryptor(
+            String password, String algorithm, int iterations) {
         PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
         SimpleStringPBEConfig config = new SimpleStringPBEConfig();
         config.setPassword(password);
         config.setAlgorithm(algorithm);
-        config.setKeyObtentionIterations("1000");
+        config.setKeyObtentionIterations(String.valueOf(iterations));
         config.setPoolSize("1");
         config.setProviderName("SunJCE");
         config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
@@ -142,13 +150,13 @@ public class JasyptUtil {
 
         String plainText = "nacos";
         String password = Security.getProperty("infinite.encrypt.password");
-        String encrypted = encrypt(plainText, password);
+        String encrypted = encrypt(plainText, password, 600000);
         System.out.println("Plain text: " + plainText);
         System.out.println("Encrypted:  " + encrypted);
         System.out.println("YAML usage: ENC(" + encrypted + ")");
 
         // 验证解密
-        String decrypted = decrypt(encrypted, password);
+        String decrypted = decrypt(encrypted, password, 600000);
         System.out.println("Decrypted:  " + decrypted);
         System.out.println("Verify:     " + (plainText.equals(decrypted) ? "PASS" : "FAIL"));
     }

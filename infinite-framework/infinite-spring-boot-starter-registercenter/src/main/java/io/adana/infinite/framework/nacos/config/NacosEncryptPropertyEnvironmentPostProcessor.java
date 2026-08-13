@@ -97,7 +97,13 @@ public class NacosEncryptPropertyEnvironmentPostProcessor
         if (profile != null && !profile.isBlank()) {
             loadYamlProperties(resourceLoader, "application-" + profile + ".yml", allProps);
         }
-
+//        String algorithm = PropertiesUtil.getStringProperty(allProps, "infinite.encrypt.algorithm",
+//                "PBEWITHHMACSHA512ANDAES_256");
+//        int iterations = PropertiesUtil.getIntProperty(allProps,
+//                "infinite.encrypt.key-obtention-iterations", 1000);
+//
+//        log.info("[NacosEncryptPropertyEnvironmentPostProcessor] can get the value algorithm:{}, iterations: {}",
+//                algorithm, iterations);
         if (allProps.isEmpty()) {
             log.debug("[NacosEncryptDecrypt] No local YAML properties loaded, skip");
             return;

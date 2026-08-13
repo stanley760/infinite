@@ -30,6 +30,9 @@ public class InfiniteEncryptProperties {
     /** 加密密钥。优先从 JDK 安全属性或环境变量读取。 */
     private String password;
 
+    /** PBKDF2 迭代次数，默认 1000（兼容旧密文），建议生产环境设为 600000 */
+    private int keyObtentionIterations = 1000;
+
     /** 加密算法，默认 PBEWITHHMACSHA512ANDAES_256。 */
     private String algorithm = "PBEWITHHMACSHA512ANDAES_256";
 

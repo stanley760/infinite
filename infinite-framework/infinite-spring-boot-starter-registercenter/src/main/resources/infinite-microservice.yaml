@@ -1,7 +1,0 @@
-# Sentinel 通用配置（Servlet 微服务和 Gateway 通用部分）
-spring:
-  cloud:
-    sentinel:
-      transport:
-        dashboard: localhost:8080
-        port: 8719

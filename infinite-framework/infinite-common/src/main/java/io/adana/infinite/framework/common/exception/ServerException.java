@@ -1,16 +1,14 @@
 package io.adana.infinite.framework.common.exception;
 
 import io.adana.infinite.framework.common.domain.consts.CommonBizConstant;
+import java.text.MessageFormat;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.text.MessageFormat;
-
 /**
  * @author Lenovo
  * @date 2020/7/22 16:38
- * @description
  */
 @Setter
 @Getter
@@ -55,5 +53,4 @@ public class ServerException extends RuntimeException {
         this.msg = super.getMessage();
         this.code = rc.getCode();
     }
-
 }
