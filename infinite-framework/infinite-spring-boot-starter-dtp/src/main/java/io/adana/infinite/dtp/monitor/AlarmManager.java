@@ -125,10 +125,7 @@ public class AlarmManager {
         long now = System.currentTimeMillis();
         Long lastAlarm = alarmContext.get(key);
         int silencePeriod = item.getSilencePeriod() > 0 ? item.getSilencePeriod() : 120;
-        if (lastAlarm != null && (now - lastAlarm) < silencePeriod * 1000L) {
-            return false;
-        }
-        return true;
+        return lastAlarm == null || (now - lastAlarm) >= silencePeriod * 1000L;
     }
 
     /**

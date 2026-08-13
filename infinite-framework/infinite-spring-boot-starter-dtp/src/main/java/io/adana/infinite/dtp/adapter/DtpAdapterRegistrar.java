@@ -68,10 +68,9 @@ public class DtpAdapterRegistrar {
      * 若为 RocketMqAdapter，从容器中查找消费者 Bean 绑定。
      */
     private void bindRocketMqConsumer(DtpAdapter adapter) {
-        if (!(adapter instanceof RocketMqAdapter)) {
+        if (!(adapter instanceof RocketMqAdapter rocketMqAdapter)) {
             return;
         }
-        RocketMqAdapter rocketMqAdapter = (RocketMqAdapter) adapter;
         try {
             // 尝试获取 DefaultMQPushConsumer Bean（用户项目中定义）
             ObjectProvider<?> consumerProvider = applicationContext
@@ -105,15 +104,11 @@ public class DtpAdapterRegistrar {
      * 从全局配置中获取对应适配器的参数。
      */
     private DtpExecutorProps resolveAdapterProps(DtpAdapter adapter) {
-        switch (adapter.name()) {
-            case "tomcat":
-                return dtpProperties.getTomcatTp();
-            case "dubbo":
-                return dtpProperties.getDubboTp();
-            case "rocketMq":
-                return dtpProperties.getRocketMqTp();
-            default:
-                return null;
-        }
+        return switch (adapter.name()) {
+            case "tomcat" -> dtpProperties.getTomcatTp();
+            case "dubbo" -> dtpProperties.getDubboTp();
+            case "rocketMq" -> dtpProperties.getRocketMqTp();
+            default -> null;
+        };
     }
 }

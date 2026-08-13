@@ -1,5 +1,6 @@
 package io.adana.infinite.dtp.queque;
 
+import java.io.Serial;
 import java.util.AbstractQueue;
 import java.util.Collection;
 import java.util.concurrent.BlockingQueue;
@@ -28,7 +29,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         implements BlockingQueue<E>, java.io.Serializable {
 
 
-    private static final long serialVersionUID = 5824932221268555622L;
+    @Serial private static final long serialVersionUID = 5824932221268555622L;
 
     /**
      * 队列节点
@@ -107,7 +108,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
                 if (n == capacity) {
                     throw new IllegalStateException("Queue full");
                 }
-                enqueue(new Node<E>(e));
+                enqueue(new Node<>(e));
                 ++n;
             }
             count.set(n);

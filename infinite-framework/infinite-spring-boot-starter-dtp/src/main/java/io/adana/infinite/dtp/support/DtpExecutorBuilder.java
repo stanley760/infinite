@@ -71,19 +71,14 @@ public final class DtpExecutorBuilder {
         if (type == null) {
             type = "common";
         }
-        switch (type) {
-            case "eager":
-                return new EagerDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
-            case "scheduled":
-                return new ScheduledDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
-            case "ordered":
-                return new OrderedDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
-            case "priority":
-                return new PriorityDtpExecutor(core, max, keepAlive, unit,
-                        (PriorityBlockingQueue<Runnable>) workQueue, threadFactory, handler);
-            default:
-                return new DtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
-        }
+        return switch (type) {
+            case "eager" -> new EagerDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
+            case "scheduled" -> new ScheduledDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
+            case "ordered" -> new OrderedDtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
+            case "priority" -> new PriorityDtpExecutor(core, max, keepAlive, unit,
+                    (PriorityBlockingQueue<Runnable>) workQueue, threadFactory, handler);
+            default -> new DtpExecutor(core, max, keepAlive, unit, workQueue, threadFactory, handler);
+        };
     }
 
     /**

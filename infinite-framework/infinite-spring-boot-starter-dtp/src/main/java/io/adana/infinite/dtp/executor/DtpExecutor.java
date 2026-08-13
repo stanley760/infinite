@@ -60,7 +60,7 @@ public class DtpExecutor extends ThreadPoolExecutor {
     private boolean notifyEnabled = true;
 
     /**
-     * Notify items, see {@link NotifyItemEnum}.
+     * Notify items, see {@link io.adana.infinite.dtp.notifier.NotifyItemEnum}.
      */
     private List<NotifyItem> notifyItems;
 

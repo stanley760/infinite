@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Collection;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
@@ -57,7 +56,6 @@ public class RocketMqAdapter implements DtpAdapter {
      * 路径: DefaultMQPushConsumer.defaultMQPushConsumerImpl.consumeMessageService.consumeExecutor
      * </p>
      */
-    @SuppressWarnings("unchecked")
     private ThreadPoolExecutor resolveConsumeExecutor(Object consumer) throws Exception {
         // 尝试获取 defaultMQPushConsumerImpl
         Method getImpl = findMethod(consumer.getClass(), "getDefaultMQPushConsumerImpl");

@@ -55,7 +55,7 @@ class DtpRegistryRefreshTest {
     private static void unregister(String name) {
         ExecutorWrapper removed = DtpRegistry.getAllExecutors().remove(name);
         if (removed != null && removed.getExecutor() instanceof DtpExecutor) {
-            ((DtpExecutor) removed.getExecutor()).shutdownNow();
+            removed.getExecutor().shutdownNow();
         }
     }
 

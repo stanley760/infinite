@@ -3,8 +3,6 @@ package io.adana.infinite.dtp.adapter;
 import io.adana.infinite.dtp.config.DtpExecutorProps;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
 
-import java.util.concurrent.ThreadPoolExecutor;
-
 /**
  * 三方中间件线程池适配器接口。
  * <p>
