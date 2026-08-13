@@ -17,7 +17,7 @@
 
 package io.adana.infinite.dtp.executor.eager;
 
-import io.adana.infinite.dtp.queque.ResizableLinkedBlockingQueue;
+import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import lombok.NonNull;
 
 import java.util.concurrent.RejectedExecutionException;
@@ -30,7 +30,7 @@ import java.util.concurrent.TimeUnit;
  * @author yanhom
  * @since 1.0.3
  **/
-public class TaskQueue extends ResizableLinkedBlockingQueue<Runnable> {
+public class TaskQueue extends VariableLinkedBlockingQueue<Runnable> {
 
     private static final long serialVersionUID = -1L;
 

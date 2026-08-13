@@ -4,9 +4,10 @@ import io.adana.infinite.dtp.config.DtpExecutorProps;
 import io.adana.infinite.dtp.config.DtpProperties;
 import io.adana.infinite.dtp.executor.DtpExecutor;
 import io.adana.infinite.dtp.queque.MemorySafeLinkedBlockingQueue;
-import io.adana.infinite.dtp.queque.ResizableLinkedBlockingQueue;
+import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
 import io.adana.infinite.dtp.support.RejectHandlerGetter;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Collections;
@@ -28,18 +29,13 @@ import java.util.concurrent.ThreadPoolExecutor;
  * @date 2026-08-12
  */
 @Slf4j
+@NoArgsConstructor
 public class DtpRegistry {
 
     /**
      * 线程池注册表：threadPoolName -> ExecutorWrapper
      */
     private static final Map<String, ExecutorWrapper> EXECUTOR_REGISTRY = new ConcurrentHashMap<>();
-
-    private static DtpProperties dtpProperties;
-
-    public DtpRegistry(DtpProperties dtpProperties) {
-        DtpRegistry.dtpProperties = dtpProperties;
-    }
 
     /**
      * 获取所有线程池名称。
@@ -191,8 +187,7 @@ public class DtpRegistry {
      * 刷新队列容量：仅可变队列（ResizableLinkedBlockingQueue / MemorySafeLinkedBlockingQueue）支持。
      */
     private static void updateQueueProps(ThreadPoolExecutor executor, DtpExecutorProps props) {
-        if (executor.getQueue() instanceof ResizableLinkedBlockingQueue) {
-            ResizableLinkedBlockingQueue<Runnable> queue = (ResizableLinkedBlockingQueue<Runnable>) executor.getQueue();
+        if (executor.getQueue() instanceof VariableLinkedBlockingQueue<Runnable> queue) {
             int capacity = queue.size() + queue.remainingCapacity();
             if (capacity != props.getQueueCapacity()) {
                 queue.setCapacity(props.getQueueCapacity());
@@ -200,8 +195,7 @@ public class DtpRegistry {
                     ((DtpExecutor) executor).onRefreshQueueCapacity(props.getQueueCapacity());
                 }
             }
-        } else if (executor.getQueue() instanceof MemorySafeLinkedBlockingQueue) {
-            MemorySafeLinkedBlockingQueue<Runnable> queue = (MemorySafeLinkedBlockingQueue<Runnable>) executor.getQueue();
+        } else if (executor.getQueue() instanceof MemorySafeLinkedBlockingQueue<Runnable> queue) {
             queue.setMaxFreeMemory(props.getMaxFreeMemory() * 1024 * 1024);
         } else {
             log.warn("DtpRegistry refresh, queue capacity cannot be reset, poolName: {}, queueType: {}",

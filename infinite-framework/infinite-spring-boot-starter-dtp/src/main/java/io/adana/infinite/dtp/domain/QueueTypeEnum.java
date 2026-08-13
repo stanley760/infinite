@@ -19,13 +19,12 @@ package io.adana.infinite.dtp.domain;
 
 import io.adana.infinite.dtp.exception.DtpException;
 import io.adana.infinite.dtp.queque.MemorySafeLinkedBlockingQueue;
-import io.adana.infinite.dtp.queque.ResizableLinkedBlockingQueue;
+import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import io.adana.infinite.framework.common.exception.ServerException;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import java.text.MessageFormat;
 import java.util.Objects;
 import java.util.concurrent.*;
 
@@ -88,7 +87,7 @@ public enum QueueTypeEnum {
         } else if (Objects.equals(name, LINKED_BLOCKING_DEQUE.getName())) {
             blockingQueue = new LinkedBlockingDeque<>(capacity);
         } else if (Objects.equals(name, VARIABLE_LINKED_BLOCKING_QUEUE.getName())) {
-            blockingQueue = new ResizableLinkedBlockingQueue<>(capacity);
+            blockingQueue = new VariableLinkedBlockingQueue<>(capacity);
         } else if (Objects.equals(name, MEMORY_SAFE_LINKED_BLOCKING_QUEUE.getName())) {
             blockingQueue = new MemorySafeLinkedBlockingQueue<>(capacity, maxFreeMemory * 1024 * 1024);
         }
@@ -97,6 +96,7 @@ public enum QueueTypeEnum {
         }
 
         log.error("Cannot find specified BlockingQueue {}", name);
-        throw new ServerException(DtpException.QUEUE_TYPE_NOT_FOUND, name);
+        DtpException e = DtpException.QUEUE_TYPE_NOT_FOUND;
+        throw new ServerException(e.getMsg().replace("{0}", name), e.getCode());
     }
 }

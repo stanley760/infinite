@@ -17,11 +17,10 @@
 
 package io.adana.infinite.dtp.executor;
 
-import io.adana.infinite.dtp.aware.AwareManager;
 import io.adana.infinite.dtp.executor.support.ExecutorSelector;
 import io.adana.infinite.dtp.executor.support.HashedExecutorSelector;
 import io.adana.infinite.dtp.executor.support.Ordered;
-import io.adana.infinite.dtp.queque.ResizableLinkedBlockingQueue;
+import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -168,8 +167,8 @@ public class OrderedDtpExecutor extends DtpExecutor {
     public void onRefreshQueueCapacity(int capacity) {
         for (Executor executor : childExecutors) {
             ChildExecutor childExecutor = (ChildExecutor) executor;
-            if (childExecutor.getTaskQueue() instanceof ResizableLinkedBlockingQueue) {
-                ((ResizableLinkedBlockingQueue<Runnable>) childExecutor.getTaskQueue()).setCapacity(capacity);
+            if (childExecutor.getTaskQueue() instanceof VariableLinkedBlockingQueue) {
+                ((VariableLinkedBlockingQueue<Runnable>) childExecutor.getTaskQueue()).setCapacity(capacity);
             }
         }
     }
@@ -189,7 +188,7 @@ public class OrderedDtpExecutor extends DtpExecutor {
                 taskQueue = new SynchronousQueue<>();
                 return;
             }
-            taskQueue = new ResizableLinkedBlockingQueue<>(queueSize);
+            taskQueue = new VariableLinkedBlockingQueue<>(queueSize);
         }
 
         @Override
@@ -237,7 +236,7 @@ public class OrderedDtpExecutor extends DtpExecutor {
         }
 
         private void rejectedTaskIncrement(Runnable runnable) {
-            AwareManager.beforeReject(runnable, OrderedDtpExecutor.this);
+            OrderedDtpExecutor.this.getDtpStat().incRejectCount();
             rejectedTaskCount.increment();
         }
 

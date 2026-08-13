@@ -2,16 +2,11 @@ package io.adana.infinite.dtp.queque;
 
 import java.util.AbstractQueue;
 import java.util.Collection;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-import java.util.Spliterator;
-import java.util.Spliterators;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Consumer;
 /**
  * 可变容量的 LinkedBlockingQueue
  * <p>
@@ -29,7 +24,7 @@ import java.util.function.Consumer;
  * @version 1.0
  * @date 2026-08-12 9:41
  */
-public class ResizableLinkedBlockingQueue<E> extends AbstractQueue<E>
+public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         implements BlockingQueue<E>, java.io.Serializable {
 
 
@@ -87,11 +82,11 @@ public class ResizableLinkedBlockingQueue<E> extends AbstractQueue<E>
      */
     private final Condition notFull = putLock.newCondition();
 
-    public ResizableLinkedBlockingQueue() {
+    public VariableLinkedBlockingQueue() {
         this(Integer.MAX_VALUE);
     }
 
-    public ResizableLinkedBlockingQueue(int capacity) {
+    public VariableLinkedBlockingQueue(int capacity) {
         if (capacity <= 0) {
             throw new IllegalArgumentException();
         }
@@ -99,7 +94,7 @@ public class ResizableLinkedBlockingQueue<E> extends AbstractQueue<E>
         last = head = new Node<>(null);
     }
 
-    public ResizableLinkedBlockingQueue(Collection<? extends E> c) {
+    public VariableLinkedBlockingQueue(Collection<? extends E> c) {
         this(Integer.MAX_VALUE);
         final ReentrantLock putLock = this.putLock;
         putLock.lock();

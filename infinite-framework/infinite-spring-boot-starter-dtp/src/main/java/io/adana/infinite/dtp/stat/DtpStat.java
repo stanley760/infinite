@@ -5,7 +5,9 @@ import java.util.concurrent.atomic.LongAdder;
 /**
  * 单个线程池的运行统计计数器。
  * <p>
- * 通过 {@link io.adana.infinite.dtp.aware.AwareManager} 在任务生命周期钩子中累加，
+ * 由 {@link StatTaskWrapper}（排队/执行超时）与 {@link io.adana.infinite.dtp.support.RejectHandlerProxy}
+ * （拒绝次数）在任务生命周期内累加，持有于 {@link io.adana.infinite.dtp.executor.DtpExecutor}，
+ * 经 {@link io.adana.infinite.dtp.support.ExecutorWrapper#getDtpStat()} 暴露，
  * 供 {@link io.adana.infinite.dtp.monitor.AlarmManager} 周期性读取并重置。
  * </p>
  *

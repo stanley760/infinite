@@ -1,5 +1,7 @@
 package io.adana.infinite.dtp.config;
 
+import io.adana.infinite.dtp.domain.QueueTypeEnum;
+import io.adana.infinite.dtp.executor.ExecutorType;
 import io.adana.infinite.dtp.notifier.NotifyItem;
 import lombok.Data;
 
@@ -29,7 +31,7 @@ public class DtpExecutorProps {
     /**
      * 执行器类型：common / eager / ordered / scheduled / priority。
      */
-    private String executorType = "common";
+    private String executorType = ExecutorType.COMMON.getName();
 
     /**
      * 线程名前缀。
@@ -62,9 +64,9 @@ public class DtpExecutorProps {
     private int queueCapacity = 1024;
 
     /**
-     * 队列类型，见 {@link io.adana.infinite.dtp.domain.QueueTypeEnum}。
+     * 队列类型，见 {@link QueueTypeEnum}。
      */
-    private String queueType = "VariableLinkedBlockingQueue";
+    private String queueType = QueueTypeEnum.VARIABLE_LINKED_BLOCKING_QUEUE.getName();
 
     /**
      * 公平锁（仅 SynchronousQueue / LinkedBlockingQueue 的 fair 参数）。

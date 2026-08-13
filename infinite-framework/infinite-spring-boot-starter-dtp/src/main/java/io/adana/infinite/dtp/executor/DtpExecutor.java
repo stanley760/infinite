@@ -18,9 +18,10 @@
 package io.adana.infinite.dtp.executor;
 
 
-import io.adana.infinite.dtp.aware.AwareManager;
 import io.adana.infinite.dtp.notifier.NotifyHelper;
 import io.adana.infinite.dtp.notifier.NotifyItem;
+import io.adana.infinite.dtp.stat.DtpStat;
+import io.adana.infinite.dtp.stat.StatTaskWrapper;
 import io.adana.infinite.dtp.support.RejectHandlerGetter;
 import io.adana.infinite.dtp.support.TaskWrapper;
 import io.adana.infinite.dtp.util.ExecutorUtil;
@@ -74,14 +75,20 @@ public class DtpExecutor extends ThreadPoolExecutor {
     private List<TaskWrapper> taskWrappers = new ArrayList<>();
 
     /**
+     * 内置统计任务包装器，作为最内层包装器，覆盖排队超时/执行超时检测。
+     * 替代原 AwareManager 的 beforeExecute/afterExecute 钩子逻辑。
+     */
+    private final StatTaskWrapper statTaskWrapper = new StatTaskWrapper(this);
+
+    /**
+     * 运行统计计数器，记录拒绝/超时次数，供监控告警读取。
+     */
+    private final DtpStat dtpStat = new DtpStat();
+
+    /**
      * Plugin names.
      */
     private Set<String> pluginNames = new HashSet<>();
-
-    /**
-     * Aware names.
-     */
-    private Set<String> awareNames = new HashSet<>();
 
     /**
      * If pre start all core threads.
@@ -170,12 +177,19 @@ public class DtpExecutor extends ThreadPoolExecutor {
     }
 
     /**
-     * 使用当前线程池配置的 TaskWrapper 列表增强任务。
+     * 使用内置统计包装器 + 用户配置的 TaskWrapper 列表增强任务。
+     * <p>
+     * StatTaskWrapper 最先应用（最内层），精确测量执行时间；
+     * 用户 TaskWrapper 在其外层包裹，形成洋葱模型。
+     * </p>
      *
      * @param command 原始任务
      * @return 增强后的任务
      */
     public Runnable getEnhancedTask(Runnable command) {
+        // 内置统计包装器，最内层
+        command = statTaskWrapper.wrap(command);
+        // 用户自定义包装器，外层
         return getEnhancedTask(command, this.taskWrappers);
     }
 
@@ -219,41 +233,35 @@ public class DtpExecutor extends ThreadPoolExecutor {
 
     @Override
     public void execute(Runnable command) {
+        // 统计包装（排队/执行超时检测）+ 用户 TaskWrapper 增强在 getEnhancedTask 内完成
         command = getEnhancedTask(command);
-        command = AwareManager.execute(this, command);
         super.execute(command);
     }
 
     @Override
     protected void beforeExecute(Thread t, Runnable r) {
-        AwareManager.beforeExecute(this, t, r);
         super.beforeExecute(t, r);
     }
 
     @Override
     protected void afterExecute(Runnable r, Throwable t) {
         super.afterExecute(r, t);
-        AwareManager.afterExecute(this, r, t);
         ExecutorUtil.tryExecAfterExecute(r, t);
     }
 
     @Override
     public void shutdown() {
         super.shutdown();
-        AwareManager.shutdown(this);
     }
 
     @Override
     public List<Runnable> shutdownNow() {
-        val tasks = super.shutdownNow();
-        AwareManager.shutdownNow(this, tasks);
-        return tasks;
+        return super.shutdownNow();
     }
 
     @Override
     protected void terminated() {
         super.terminated();
-        AwareManager.terminated(this);
     }
 
     public void initialize() {
@@ -271,7 +279,7 @@ public class DtpExecutor extends ThreadPoolExecutor {
             setRejectedExecutionHandler(handler);
             return;
         }
-        setRejectedExecutionHandler(RejectHandlerGetter.getProxy(handler));
+        setRejectedExecutionHandler(RejectHandlerGetter.getProxy(handler, dtpStat));
     }
 
     public String getThreadPoolName() {
@@ -328,14 +336,6 @@ public class DtpExecutor extends ThreadPoolExecutor {
 
     public void setPluginNames(Set<String> pluginNames) {
         this.pluginNames = pluginNames;
-    }
-
-    public Set<String> getAwareNames() {
-        return awareNames;
-    }
-
-    public void setAwareNames(Set<String> awareNames) {
-        this.awareNames = awareNames;
     }
 
     public boolean isPreStartAllCoreThreads() {
@@ -400,6 +400,15 @@ public class DtpExecutor extends ThreadPoolExecutor {
 
     public void setAwaitTerminationSeconds(int awaitTerminationSeconds) {
         this.awaitTerminationSeconds = awaitTerminationSeconds;
+    }
+
+    /**
+     * 获取运行统计计数器，供 DtpMonitor / AlarmManager 读取。
+     *
+     * @return 统计计数器
+     */
+    public DtpStat getDtpStat() {
+        return dtpStat;
     }
 
     /**

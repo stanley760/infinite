@@ -1,6 +1,5 @@
 package io.adana.infinite.dtp.monitor;
 
-import io.adana.infinite.dtp.aware.AwareManager;
 import io.adana.infinite.dtp.config.DtpProperties;
 import io.adana.infinite.dtp.config.NotifyPlatform;
 import io.adana.infinite.dtp.notifier.AlarmMessage;
@@ -8,7 +7,6 @@ import io.adana.infinite.dtp.notifier.Notifier;
 import io.adana.infinite.dtp.notifier.NotifierFactory;
 import io.adana.infinite.dtp.notifier.NotifyItem;
 import io.adana.infinite.dtp.notifier.NotifyItemEnum;
-import io.adana.infinite.dtp.stat.DtpStat;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
 import lombok.extern.slf4j.Slf4j;
 
@@ -80,8 +78,7 @@ public class AlarmManager {
      * @param wrapper 线程池包装器
      */
     public void resetWindow(ExecutorWrapper wrapper) {
-        DtpStat stat = AwareManager.getStat(wrapper.getThreadPoolName());
-        stat.resetWindow();
+        wrapper.getDtpStat().resetWindow();
     }
 
     /**

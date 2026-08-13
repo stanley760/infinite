@@ -42,7 +42,7 @@ import java.util.concurrent.TimeUnit;
  * Can completely solve the OOM problem caused by {@link java.util.concurrent.LinkedBlockingQueue}.
  *
  */
-public class MemorySafeLinkedBlockingQueue<E> extends ResizableLinkedBlockingQueue<E> {
+public class MemorySafeLinkedBlockingQueue<E> extends VariableLinkedBlockingQueue<E> {
 
     private static final long serialVersionUID = 8032578371739960142L;
 

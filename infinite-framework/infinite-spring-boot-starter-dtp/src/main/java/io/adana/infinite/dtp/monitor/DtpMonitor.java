@@ -1,7 +1,7 @@
 package io.adana.infinite.dtp.monitor;
 
-import io.adana.infinite.dtp.aware.AwareManager;
 import io.adana.infinite.dtp.config.DtpProperties;
+import io.adana.infinite.dtp.metrics.MetricsCollector;
 import io.adana.infinite.dtp.registry.DtpRegistry;
 import io.adana.infinite.dtp.stat.DtpStat;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * 线程池监控器，定时采集所有注册线程池的指标快照，触发告警检查。
+ * 线程池监控器，定时采集所有注册线程池的指标快照，触发告警检查并推送指标到采集后端。
  * <p>
  * 由 {@link io.adana.infinite.dtp.config.DtpAutoConfiguration} 装配，
  * 容器启动后开始调度，周期为 {@code dtp.monitor-interval}（默认 5 秒）。
@@ -33,14 +33,18 @@ public class DtpMonitor {
 
     private final AlarmManager alarmManager;
 
+    /** 指标采集器（组合模式，可能为空表示不采集指标） */
+    private final MetricsCollector metricsCollector;
+
     private ScheduledExecutorService scheduler;
 
-    /** 采集次数计数，供后续指标采集器使用 */
+    /** 采集次数计数 */
     private final AtomicLong collectCount = new AtomicLong(0);
 
-    public DtpMonitor(DtpProperties dtpProperties, AlarmManager alarmManager) {
+    public DtpMonitor(DtpProperties dtpProperties, AlarmManager alarmManager, MetricsCollector metricsCollector) {
         this.dtpProperties = dtpProperties;
         this.alarmManager = alarmManager;
+        this.metricsCollector = metricsCollector;
     }
 
     /**
@@ -77,6 +81,9 @@ public class DtpMonitor {
                 ThreadPoolStats stats = collect(wrapper);
                 if (stats != null) {
                     alarmManager.checkAlarm(wrapper, stats);
+                    if (metricsCollector != null) {
+                        metricsCollector.collect(stats);
+                    }
                 }
                 alarmManager.resetWindow(wrapper);
             }
@@ -94,7 +101,7 @@ public class DtpMonitor {
      */
     public ThreadPoolStats collect(ExecutorWrapper wrapper) {
         java.util.concurrent.ThreadPoolExecutor executor = wrapper.getExecutor();
-        DtpStat stat = AwareManager.getStat(wrapper.getThreadPoolName());
+        DtpStat stat = wrapper.getDtpStat();
         int activeCount = executor.getActiveCount();
         int maximumPoolSize = executor.getMaximumPoolSize();
         int queueSize = executor.getQueue().size();

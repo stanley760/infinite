@@ -2,6 +2,7 @@ package io.adana.infinite.dtp.support;
 
 import io.adana.infinite.dtp.executor.DtpExecutor;
 import io.adana.infinite.dtp.notifier.NotifyItem;
+import io.adana.infinite.dtp.stat.DtpStat;
 import lombok.Data;
 
 import java.util.List;
@@ -64,6 +65,16 @@ public class ExecutorWrapper {
     private int awaitTerminationSeconds = 0;
 
     /**
+     * 运行统计计数器。
+     * <p>
+     * DtpExecutor 共用其内置的 {@link DtpStat}（由 StatTaskWrapper / RejectHandlerProxy 累加）；
+     * 三方普通 ThreadPoolExecutor 则持有独立实例，供监控告警读取（默认为零）。
+     * 替代原 AwareManager 的静态 STAT_REGISTRY。
+     * </p>
+     */
+    private DtpStat dtpStat;
+
+    /**
      * 是否为首次注册（用于是否需要触发参数变更通知）。
      */
     private boolean firstRegister = true;
@@ -78,11 +89,15 @@ public class ExecutorWrapper {
         this.rejectEnhanced = executor.isRejectEnhanced();
         this.waitForTasksToCompleteOnShutdown = executor.isWaitForTasksToCompleteOnShutdown();
         this.awaitTerminationSeconds = executor.getAwaitTerminationSeconds();
+        this.dtpStat = executor.getDtpStat();
     }
 
     public ExecutorWrapper(String threadPoolName, ThreadPoolExecutor executor) {
         this.threadPoolName = threadPoolName;
         this.executor = executor;
+        this.dtpStat = executor instanceof DtpExecutor
+                ? ((DtpExecutor) executor).getDtpStat()
+                : new DtpStat();
     }
 
     /**
