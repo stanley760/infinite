@@ -61,7 +61,7 @@
         <jedis-mock.version>1.0.13</jedis-mock.version>
         <mockito-inline.version>5.2.0</mockito-inline.version>
         <!--    message queue    -->
-        <xxl-job.version>2.4.2</xxl-job.version>
+        <xxl-job.version>3.4.2</xxl-job.version>
         <!--    job    -->
         <elastic-job.version>3.0.4</elastic-job.version>
         <spring-boot-admin.version>3.5.8</spring-boot-admin.version>

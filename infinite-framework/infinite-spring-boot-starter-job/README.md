@@ -93,64 +93,81 @@ public class TestJob implements SimpleJob {
 ```yml
 xxl-job:
   admin:    
-     addresses: http://127.0.0.1:8080/xxl-job-admin
+     address: http://127.0.0.1:8080/xxl-job-admin
   accesstoken: default_token
   executor:
     appname: job-executor-sample-simple
     ip: 127.0.0.1
     port: 9999
     logpath: /data/applogs/xxl-job/jobhandler
-    logretentiondays: 30
+    logrententiondays: 30
 ```
 #### 2.2.2 添加注解
 
+> xxl-job-core 3.x 移除了 `ReturnT`、`ShardingUtil`、`XxlJobLogger`，统一使用 `XxlJobHelper`：
+> - 返回值由 `ReturnT` 改为 `void`，执行结果通过 `XxlJobHelper.handleSuccess()` / `handleFail(msg)` 设置
+> - 任务参数不再通过方法入参注入，改用 `XxlJobHelper.getJobParam()` 获取
+> - 日志改用 `XxlJobHelper.log(...)`，分片改用 `XxlJobHelper.getShardIndex()` / `getShardTotal()`
+
 ```java
-import com.xxl.job.core.biz.model.ReturnT;
-import com.xxl.job.core.util.ShardingUtil;
-import com.xxl.job.core.log.XxlJobLogger;
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
 public class OrderJob {
 
     /**
-     * bean mode 
-     * @param param job参数，可空
-     * @return 执行结果
+     * bean mode
      */
     @XxlJob("orderJobHandler")
-    public ReturnT<String> orderJobHandler(String param) {
+    public void orderJobHandler() {
+        String param = XxlJobHelper.getJobParam();
         // 任务逻辑
-        return ReturnT.SUCCESS;
+        XxlJobHelper.handleSuccess();
     }
 
     /**
      * broadcast mode
      */
     @XxlJob("orderJobHandlerBroadcast")
-    public ReturnT<String> orderJobHandlerBroadcast() {
-        ShardingUtil.ShardingVO shardingVO = ShardingUtil.getShardingVo();
-        XxlJobLogger.log("分片参数：当前分片序号 = {}, 总分片数 = {}", shardingVO.getIndex(), shardingVO.getTotal());
-        for (int i = 0; i < shardingVO.getTotal(); i++) {
-            if (i == shardingVO.getIndex()) {
-                XxlJobLogger.log("第 {} 片, 命中分片开始处理", i);
+    public void orderJobHandlerBroadcast() {
+        int index = XxlJobHelper.getShardIndex();
+        int total = XxlJobHelper.getShardTotal();
+        XxlJobHelper.log("分片参数：当前分片序号 = {}, 总分片数 = {}", index, total);
+        for (int i = 0; i < total; i++) {
+            if (i == index) {
+                XxlJobHelper.log("第 {} 片, 命中分片开始处理", i);
             } else {
-                XxlJobLogger.log("第 {} 片, 忽略", i);
+                XxlJobHelper.log("第 {} 片, 忽略", i);
             }
         }
-
-        return ReturnT.SUCCESS;
+        XxlJobHelper.handleSuccess();
     }
 
     /**
-     * lifecycle mode 
+     * lifecycle mode
      */
     @XxlJob(value = "demoJobHandler2", init = "init", destroy = "destroy")
-    public ReturnT<String> demoJobHandler2(String param) throws Exception {
-        XxlJobLogger.log("XXL-JOB, Hello World.");
-        return ReturnT.SUCCESS;
+    public void demoJobHandler2() {
+        XxlJobHelper.log("XXL-JOB, Hello World.");
+        XxlJobHelper.handleSuccess();
+    }
+
+    /**
+     * 失败示例：标记任务失败并记录异常
+     */
+    @XxlJob("orderJobFailHandler")
+    public void orderJobFailHandler() {
+        try {
+            // 任务逻辑
+            XxlJobHelper.handleSuccess();
+        } catch (Exception e) {
+            XxlJobHelper.log(e);
+            XxlJobHelper.handleFail("任务执行失败: " + e.getMessage());
+        }
     }
 
     public void init() {
@@ -158,12 +175,14 @@ public class OrderJob {
     }
 
     public void destroy() {
-        log.info("destory");
+        log.info("destroy");
     }
 }
 ```
 ### 2.3 使用api手动触发指定任务执行
 
+接口路径为 `/xxlJob/handle/{name}/{params}`，`name` 为 `@XxlJob` 标注的 handler 名称，`params` 为任务参数（必填，无参数时传任意占位值）。
+
 ```
-GET http://localhost:8080/xxlJob/handle/testJob/
+GET http://localhost:8080/xxlJob/handle/testJob/param
 ```
