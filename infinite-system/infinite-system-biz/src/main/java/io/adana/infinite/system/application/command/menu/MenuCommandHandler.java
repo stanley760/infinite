@@ -4,13 +4,13 @@ import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.domain.repository.MenuRepository;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
-import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * CQRS 命令端 — 菜单写操作
@@ -70,7 +70,6 @@ public class MenuCommandHandler {
         return menuRepository.delete(menu);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(java.util.List<Long> menuIds) {
         if (CollectionUtils.isEmpty(menuIds)) {
             return false;

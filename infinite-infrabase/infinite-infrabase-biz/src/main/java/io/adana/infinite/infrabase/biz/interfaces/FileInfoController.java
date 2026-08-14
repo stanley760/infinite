@@ -1,4 +1,4 @@
-package io.adana.infinite.infrabase.biz.infrastructure.controller;
+package io.adana.infinite.infrabase.biz.interfaces;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCommandHandler;

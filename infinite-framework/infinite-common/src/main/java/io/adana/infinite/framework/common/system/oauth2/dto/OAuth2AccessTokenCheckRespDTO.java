@@ -10,7 +10,8 @@ import lombok.Data;
 @Schema(description = "RPC 服务 - OAuth2 访问令牌的校验 Response DTO")
 @Data
 public class OAuth2AccessTokenCheckRespDTO implements Serializable {
-
+    @Schema(description = "主键id")
+    private Long id;
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Long userId;
 

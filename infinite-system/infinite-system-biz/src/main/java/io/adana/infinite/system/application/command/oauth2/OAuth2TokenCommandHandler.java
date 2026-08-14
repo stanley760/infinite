@@ -38,12 +38,14 @@ public class OAuth2TokenCommandHandler {
                 command.getRefreshToken(), command.getClientId());
     }
 
-    /** 根据访问令牌字符串注销（返回被注销的令牌，便于记录日志） */
+    /** 根据访问令牌字符串注销（级联删除访问令牌与刷新令牌，需原子） */
+    @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleRemoveByToken(String accessToken) {
         return oAuth2TokenDomainService.removeAccessToken(accessToken);
     }
 
-    /** 根据用户注销其所有令牌（踢下线） */
+    /** 根据用户注销其所有令牌（踢下线）（删除 access + refresh，需原子） */
+    @Transactional(rollbackFor = Exception.class)
     public void handleRemoveByUser(Long userId, Integer userType) {
         oAuth2TokenDomainService.removeAccessToken(userId, userType);
     }

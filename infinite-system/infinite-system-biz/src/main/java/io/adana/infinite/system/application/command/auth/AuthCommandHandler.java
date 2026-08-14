@@ -82,7 +82,8 @@ public class AuthCommandHandler {
         return accessToken;
     }
 
-    /** 注销 */
+    /** 注销（级联删除访问令牌与刷新令牌，需原子） */
+    @Transactional(rollbackFor = Exception.class)
     public void handleLogout(String accessToken) {
         OAuth2AccessToken removed = oAuth2TokenDomainService.removeAccessToken(accessToken);
         if (removed != null) {

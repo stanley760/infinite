@@ -3,13 +3,13 @@ package io.adana.infinite.system.application.command.dept;
 import io.adana.infinite.system.domain.model.aggregate.Dept;
 import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import io.adana.infinite.system.domain.repository.DeptRepository;
-import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * CQRS 命令端 — 部门写操作
@@ -57,7 +57,6 @@ public class DeptCommandHandler {
         return deptRepository.delete(dept);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(java.util.List<Long> deptIds) {
         if (CollectionUtils.isEmpty(deptIds)) {
             return false;

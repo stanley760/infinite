@@ -4,13 +4,13 @@ import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.domain.repository.PostRepository;
-import java.util.List;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+
+import java.util.List;
+import java.util.Objects;
 
 /**
  * CQRS 命令端 — 岗位写操作
@@ -70,7 +70,6 @@ public class PostCommandHandler {
         return postRepository.delete(post);
     }
 
-    @Transactional(rollbackFor = Exception.class)
     public Boolean handleBatchDelete(java.util.List<Long> postIds) {
 
         if (CollectionUtils.isEmpty(postIds)) {

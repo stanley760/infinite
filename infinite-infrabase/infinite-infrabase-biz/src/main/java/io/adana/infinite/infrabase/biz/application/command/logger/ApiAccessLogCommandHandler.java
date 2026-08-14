@@ -83,14 +83,34 @@ public class ApiAccessLogCommandHandler {
         return apiAccessLogRepository.save(accessLog);
     }
 
-    public Boolean handleDelete(Long logId) {
+    /**
+     * 删除访问日志（单条/批量统一入口）
+     *
+     * @param command 删除命令
+     * @return 是否删除成功
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean handleDelete(ApiAccessLogDeleteCommand command) {
+        Asserts.error(
+                command.getLogId() == null && command.getLogIds().isEmpty(),
+                ApiAccessLogException.ID_OR_IDS_NOT_EMPTY);
+
+        if (command.getLogId() == null && !command.getLogIds().isEmpty()) {
+            return doBatchDelete(command.getLogIds());
+        } else if (command.getLogId() != null) {
+            return doDelete(command.getLogId());
+        } else {
+            return false;
+        }
+    }
+
+    private Boolean doDelete(Long logId) {
         ApiAccessLog apiLog = apiAccessLogRepository.findOrThrow(new AccessLogId(logId));
         apiLog.delete();
         return apiAccessLogRepository.delete(apiLog);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean handleBatchDelete(List<Long> logIds) {
+    private Boolean doBatchDelete(List<Long> logIds) {
         if (logIds == null || logIds.isEmpty()) {
             return false;
         }
@@ -99,21 +119,6 @@ public class ApiAccessLogCommandHandler {
             return false;
         }
         return apiAccessLogRepository.deleteByIds(logIds);
-    }
-
-    public Boolean handleDelete(ApiAccessLogDeleteCommand command) {
-        Asserts.error(
-                command.getLogId() == null && command.getLogIds().isEmpty(),
-                ApiAccessLogException.ID_OR_IDS_NOT_EMPTY);
-
-        if (command.getLogId() == null && !command.getLogIds().isEmpty()) {
-            List<Long> userIds = command.getLogIds();
-            return handleBatchDelete(userIds);
-        } else if (command.getLogId() != null) {
-            return handleDelete(command.getLogId());
-        } else {
-            return false;
-        }
     }
 
     public PageResult<ApiAccessLogResponse> handlePage(ApiAccessLogPageQuery query) {

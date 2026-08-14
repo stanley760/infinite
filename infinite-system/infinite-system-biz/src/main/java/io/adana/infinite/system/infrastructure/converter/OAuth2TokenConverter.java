@@ -1,5 +1,6 @@
 package io.adana.infinite.system.infrastructure.converter;
 
+import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2Client;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2RefreshToken;
@@ -51,7 +52,8 @@ public interface OAuth2TokenConverter {
         token.clearDomainEvents();
         return token;
     }
-
+    @Mapping(source = "accessTokenId.value", target = "id")
+    OAuth2AccessTokenCheckRespDTO toCheckDTO(OAuth2AccessToken token);
     // ===== 刷新令牌 =====
 
     @Mapping(source = "refreshTokenId.value", target = "id")
