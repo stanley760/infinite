@@ -39,6 +39,13 @@ public class MenuQueryController {
         return menuQueryHandler.findList(query);
     }
 
+    @GetMapping("/list-by-tenant")
+    @Operation(summary = "获取当前租户可用的菜单列表", description = "用于【菜单管理】界面，按租户套餐过滤")
+    @PreAuthorize("@ss.hasPermission('system::menu:query')")
+    public List<MenuResponse> getMenuListByTenant(MenuListQuery query) {
+        return menuQueryHandler.findListByTenant(query);
+    }
+
     @GetMapping("/{menuId}")
     @Operation(summary = "查询菜单详情")
     @PreAuthorize("@ss.hasPermission('system::menu:query')")

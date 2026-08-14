@@ -1,6 +1,8 @@
 package io.adana.infinite.system.application.query;
 
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
+import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.system.domain.exception.UserDomainException;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.dto.query.DeptListQuery;
 import io.adana.infinite.system.dto.response.DeptResponse;
@@ -8,6 +10,7 @@ import io.adana.infinite.system.dto.response.DeptSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.DeptConverter;
 import io.adana.infinite.system.infrastructure.mapper.DeptMapper;
 import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +57,30 @@ public class DeptQueryHandler {
         return deptRepository.findChildDepts(deptId).stream()
                 .map(this::toSimpleResponseFromDomain)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 校验部门列表中的部门均存在且处于启用状态。
+     *
+     * <p>用户创建/更新时调用，防止分配不存在或已禁用的部门。
+     *
+     * @param deptIds 部门ID集合（null 或空则跳过）
+     */
+    public void validateDeptList(Collection<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return;
+        }
+        for (Long deptId : deptIds) {
+            if (deptId == null) {
+                continue;
+            }
+            DeptEntity entity = deptMapper.selectOneById(deptId);
+            if (entity == null || !CommonStatusEnum.ENABLE.getStatus().equals(entity.getStatus())) {
+                throw new ServerException(
+                        UserDomainException.DEPT_NOT_FOUND_OR_DISABLED.getMsg(),
+                        UserDomainException.DEPT_NOT_FOUND_OR_DISABLED.getCode());
+            }
+        }
     }
 
     private DeptSimpleResponse toSimpleResponse(

@@ -27,6 +27,20 @@ public enum UserDomainException implements ResultCode {
 
     USER_NAME_SAME_ERROR(ResultCodeEnum.REQUEST_PARAM_ERROR, "Username already exists: {0}"),
 
+    /** 手机号已存在 */
+    USER_MOBILE_EXISTS(ResultCodeEnum.REQUEST_PARAM_ERROR, "Mobile already exists: {0}"),
+
+    /** 邮箱已存在 */
+    USER_EMAIL_EXISTS(ResultCodeEnum.REQUEST_PARAM_ERROR, "Email already exists: {0}"),
+
+    /** 部门不存在或未启用 */
+    DEPT_NOT_FOUND_OR_DISABLED(
+            ResultCodeEnum.REQUEST_PARAM_ERROR, "Department not found or disabled: {0}"),
+
+    /** 岗位不存在或未启用 */
+    POST_NOT_FOUND_OR_DISABLED(
+            ResultCodeEnum.REQUEST_PARAM_ERROR, "Post not found or disabled: {0}"),
+
     USER_STATUS_DISABLED_ERROR(ResultCodeEnum.REQUEST_PARAM_ERROR, "User is disabled"),
 
     USER_STATUS_LOCK_ERROR(ResultCodeEnum.REQUEST_PARAM_ERROR, "User is locked"),

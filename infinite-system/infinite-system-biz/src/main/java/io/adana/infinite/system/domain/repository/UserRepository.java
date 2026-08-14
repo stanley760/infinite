@@ -11,6 +11,8 @@ import java.util.Optional;
  * 用户仓储接口
  *
  * <p>定义用户聚合根的持久化操作
+ *
+ * @author ss
  */
 public interface UserRepository {
 
@@ -23,6 +25,18 @@ public interface UserRepository {
     boolean existsByUsername(String username);
 
     boolean existsByUsernameAndIdNot(String username, Long excludeUserId);
+
+    /** 校验手机号是否已存在（创建场景） */
+    boolean existsByMobile(String mobile);
+
+    /** 校验手机号是否已存在（更新场景，排除自身） */
+    boolean existsByMobileAndIdNot(String mobile, Long excludeUserId);
+
+    /** 校验邮箱是否已存在（创建场景） */
+    boolean existsByEmail(String email);
+
+    /** 校验邮箱是否已存在（更新场景，排除自身） */
+    boolean existsByEmailAndIdNot(String email, Long excludeUserId);
 
     boolean delete(User user);
 

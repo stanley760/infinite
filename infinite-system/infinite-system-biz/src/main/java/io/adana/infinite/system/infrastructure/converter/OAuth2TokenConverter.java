@@ -52,8 +52,10 @@ public interface OAuth2TokenConverter {
         token.clearDomainEvents();
         return token;
     }
+
     @Mapping(source = "accessTokenId.value", target = "id")
     OAuth2AccessTokenCheckRespDTO toCheckDTO(OAuth2AccessToken token);
+
     // ===== 刷新令牌 =====
 
     @Mapping(source = "refreshTokenId.value", target = "id")

@@ -37,6 +37,10 @@ public final class Asserts {
         return resultCode -> success(expression, resultCode);
     }
 
+    public static ThrowExceptionFunction isTrue(Boolean expression, Object... params) {
+        return resultCode -> success(expression, resultCode, params);
+    }
+
     /**
      * throw exception thought values of combining the expression and resultCode that result is
      * true.
@@ -60,6 +64,13 @@ public final class Asserts {
     public static void success(Boolean expression, Integer code, String msg) {
         if (Boolean.FALSE.equals(expression)) {
             throw new ServerException(msg, code);
+        }
+    }
+
+    public static void success(Boolean expression, ResultCode resultCode, Object... args) {
+        if (Boolean.FALSE.equals(expression)) {
+            throw new ServerException(
+                    MessageFormat.format(resultCode.getMsg(), args), resultCode.getCode());
         }
     }
 

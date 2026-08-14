@@ -1,5 +1,6 @@
 package io.adana.infinite.system.application.command.permission;
 
+import io.adana.infinite.system.application.query.TenantQueryHandler;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.model.entity.UserRole;
@@ -29,11 +30,17 @@ public class PermissionCommandHandler {
     private final RoleRepository roleRepository;
     private final RoleMenuRepository roleMenuRepository;
     private final UserRoleRepository userRoleRepository;
+    private final TenantQueryHandler tenantQueryHandler;
 
     /** 赋予角色菜单 */
     @Transactional(rollbackFor = Exception.class)
     public Boolean handleAssignRoleMenu(RoleMenuAssignCommand command) {
-        // 先删后插策略同步角色-菜单关联
+        // 1. 多租户场景：过滤掉超出当前租户套餐的菜单，防止越权分配
+        tenantQueryHandler.handleTenantMenu(
+                allowedMenuIds ->
+                        command.getMenuIds().removeIf(menuId -> !allowedMenuIds.contains(menuId)));
+
+        // 2. 先删后插策略同步角色-菜单关联
         Boolean delete = roleMenuRepository.deleteByRoleId(command.getRoleId());
         if (command.getMenuIds() != null && !command.getMenuIds().isEmpty()) {
             List<RoleMenu> roleMenus = new ArrayList<>();

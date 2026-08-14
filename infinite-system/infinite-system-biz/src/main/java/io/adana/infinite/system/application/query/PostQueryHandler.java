@@ -4,6 +4,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.framework.common.domain.enums.CommonStatusEnum;
 import io.adana.infinite.framework.common.domain.po.PageResult;
+import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.system.domain.exception.UserDomainException;
 import io.adana.infinite.system.domain.repository.PostRepository;
 import io.adana.infinite.system.dto.query.PostPageQuery;
 import io.adana.infinite.system.dto.response.PostResponse;
@@ -67,6 +69,31 @@ public class PostQueryHandler {
                 .sorted(Comparator.comparing(post -> post.getSort() != null ? post.getSort() : 0))
                 .map(this::toSimpleResponse)
                 .toList();
+    }
+
+    /**
+     * 校验岗位列表中的岗位均存在且处于启用状态。
+     *
+     * <p>用户创建/更新时调用，防止分配不存在或已禁用的岗位。
+     *
+     * @param postIds 岗位ID集合（null 或空则跳过）
+     */
+    public void validatePostList(Collection<Long> postIds) {
+        if (postIds == null || postIds.isEmpty()) {
+            return;
+        }
+        for (Long postId : postIds) {
+            if (postId == null) {
+                continue;
+            }
+            QueryWrapper queryWrapper = QueryWrapper.create().where("id = ?", postId);
+            PostEntity entity = postMapper.selectOneByQuery(queryWrapper);
+            if (entity == null || !CommonStatusEnum.ENABLE.getStatus().equals(entity.getStatus())) {
+                throw new ServerException(
+                        UserDomainException.POST_NOT_FOUND_OR_DISABLED.getMsg(),
+                        UserDomainException.POST_NOT_FOUND_OR_DISABLED.getCode());
+            }
+        }
     }
 
     private PostSimpleResponse toSimpleResponse(

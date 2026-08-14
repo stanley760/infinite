@@ -119,3 +119,48 @@ CREATE TABLE `t_oauth2_refresh_token` (
 INSERT IGNORE INTO `t_oauth2_client` (`id`, `client_id`, `secret`, `name`, `status`,
                                       `access_token_validity_seconds`, `refresh_token_validity_seconds`, `scopes`, `authorized_grant_types`)
 VALUES (1, 'default', '', '管理后台默认客户端', 1, 7200, 2592000, '[]', '["password","refresh_token"]');
+
+-- ========================================================================
+-- 租户表 (t_tenant)
+-- 全局表，不区分租户（租户表本身不能用 tenant_id 隔离自己）
+-- ========================================================================
+DROP TABLE IF EXISTS `t_tenant`;
+CREATE TABLE `t_tenant` (
+  `id`               BIGINT       NOT NULL              COMMENT '租户ID',
+  `name`             VARCHAR(30)  NOT NULL              COMMENT '租户名',
+  `contact_user_id`  BIGINT       DEFAULT NULL          COMMENT '联系人用户编号',
+  `contact_name`     VARCHAR(30)  NOT NULL DEFAULT ''   COMMENT '联系人',
+  `contact_mobile`   VARCHAR(11)  DEFAULT NULL          COMMENT '联系手机',
+  `status`           TINYINT      NOT NULL DEFAULT 1    COMMENT '租户状态：0-禁用，1-启用',
+  `websites`         VARCHAR(500) DEFAULT NULL          COMMENT '绑定域名列表(JSON数组)',
+  `package_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户套餐编号，0=系统内置租户',
+  `expire_time`      DATETIME     NOT NULL              COMMENT '过期时间',
+  `account_count`    INT          NOT NULL DEFAULT 0    COMMENT '账号数量上限',
+  `create_time`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `creator_id`       BIGINT       DEFAULT NULL          COMMENT '创建者ID',
+  `update_time`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `updater_id`       BIGINT       DEFAULT NULL          COMMENT '更新者ID',
+  `del_flag`         TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='租户表';
+
+-- ========================================================================
+-- 租户套餐表 (t_tenant_package)
+-- 全局表，不区分租户（套餐由 SaaS 平台统一定义，所有租户共享套餐池）
+-- ========================================================================
+DROP TABLE IF EXISTS `t_tenant_package`;
+CREATE TABLE `t_tenant_package` (
+  `id`           BIGINT       NOT NULL              COMMENT '套餐ID',
+  `name`         VARCHAR(30)  NOT NULL              COMMENT '套餐名',
+  `status`       TINYINT      NOT NULL DEFAULT 1    COMMENT '套餐状态：0-禁用，1-启用',
+  `remark`       VARCHAR(500) DEFAULT NULL          COMMENT '备注',
+  `menu_ids`     VARCHAR(2000) NOT NULL DEFAULT '[]' COMMENT '关联的菜单编号(JSON数组)',
+  `create_time`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `creator_id`   BIGINT       DEFAULT NULL          COMMENT '创建者ID',
+  `update_time`  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `updater_id`   BIGINT       DEFAULT NULL          COMMENT '更新者ID',
+  `del_flag`     TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='租户套餐表';

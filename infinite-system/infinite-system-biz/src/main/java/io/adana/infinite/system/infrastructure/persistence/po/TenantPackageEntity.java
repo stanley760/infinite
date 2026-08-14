@@ -1,6 +1,7 @@
 package io.adana.infinite.system.infrastructure.persistence.po;
 
 import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import com.mybatisflex.core.handler.JacksonTypeHandler;
 import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
 import io.adana.infinite.framework.web.annotation.TenantIgnore;
@@ -8,7 +9,9 @@ import java.util.Set;
 import lombok.*;
 
 /**
- * 租户Entity
+ * 租户套餐Entity
+ *
+ * <p>全局表（{@code @TenantIgnore}），不进行租户隔离：套餐是 SaaS 平台统一定义，所有租户共享套餐池。
  *
  * @author ss
  */
@@ -19,6 +22,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @TenantIgnore
+@Table(value = "t_tenant_package", schema = "infinite")
 public class TenantPackageEntity extends BaseEntity<TenantPackageEntity> {
 
     /** 套餐名，唯一 */

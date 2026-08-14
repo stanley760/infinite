@@ -19,6 +19,7 @@ public enum TenantException implements ResultCode {
 
     TENANT_DISABLE(ResultCodeEnum.REQUEST_PARAM_ERROR, "名字为【{0}】的租户已被禁用"),
     TENANT_EXPIRE(ResultCodeEnum.REQUEST_PARAM_ERROR, "名字为【{0}】的租户已过期"),
+    TENANT_USER_COUNT_MAX(ResultCodeEnum.REQUEST_PARAM_ERROR, "租户账号数量已达上限：{0}"),
     ;
 
     private final int code;

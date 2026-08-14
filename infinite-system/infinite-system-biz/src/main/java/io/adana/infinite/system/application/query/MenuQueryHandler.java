@@ -30,12 +30,29 @@ public class MenuQueryHandler {
     private final MenuMapper menuMapper;
     private final MenuRepository menuRepository;
     private final MenuConverter menuConverter;
+    private final TenantQueryHandler tenantQueryHandler;
 
     /** 获取菜单列表（用于菜单管理界面） */
     public List<MenuResponse> findList(MenuListQuery query) {
 
         List<MenuEntity> entities = menuMapper.findList(query);
         return entities.stream().map(menuConverter::toResponse).collect(Collectors.toList());
+    }
+
+    /**
+     * 获取当前租户可用的菜单列表（用于菜单管理界面，按租户套餐过滤）。
+     *
+     * <p>非租户模式不过滤，等价于 {@link #findList(MenuListQuery)}。
+     *
+     * @param query 菜单列表查询条件
+     * @return 过滤后的菜单响应列表
+     */
+    public List<MenuResponse> findListByTenant(MenuListQuery query) {
+        List<MenuResponse> menus = findList(query);
+        // 多租户场景：移除未开通的菜单
+        tenantQueryHandler.handleTenantMenu(
+                allowedMenuIds -> menus.removeIf(menu -> !allowedMenuIds.contains(menu.getId())));
+        return menus;
     }
 
     /** 获取启用菜单的精简列表（用于角色分配菜单等场景） */

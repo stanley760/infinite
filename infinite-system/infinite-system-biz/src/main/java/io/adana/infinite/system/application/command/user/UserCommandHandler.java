@@ -1,20 +1,27 @@
 package io.adana.infinite.system.application.command.user;
 
 import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.framework.data.permission.util.DataPermissionUtils;
+import io.adana.infinite.system.application.query.DeptQueryHandler;
+import io.adana.infinite.system.application.query.PostQueryHandler;
+import io.adana.infinite.system.application.query.TenantQueryHandler;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.domain.service.UserDomainService;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 /**
  * CQRS 命令端 — 用户所有写操作
+ *
+ * <p>所有写操作在校验阶段统一关闭数据权限（{@link DataPermissionUtils#executeIgnore}），避免操作者仅有部分数据权限时
+ * 无法查到其他部门/租户的数据，导致唯一性校验、用户存在性校验、部门/岗位校验漏判。
  *
  * @author stanley
  */
@@ -25,16 +32,37 @@ public class UserCommandHandler {
 
     private final UserDomainService userDomainService;
     private final UserRepository userRepository;
+    private final TenantQueryHandler tenantQueryHandler;
+    private final DeptQueryHandler deptQueryHandler;
+    private final PostQueryHandler postQueryHandler;
 
     // ===== 用户 CRUD =====
 
     public Long handleCreate(UserCreateCommand command) {
-        // 创建用户（包含用户名唯一性校验 + 密码加密，ID 由持久化层自动生成）
+        // 1. 校验租户账号配额（独立于 executeIgnore，使用 TenantManager 自动隔离）
+        tenantQueryHandler.validateTenantUserQuota();
+
+        // 2. 关闭数据权限，统一校验（用户唯一性 + 部门/岗位有效性）
+        DataPermissionUtils.executeIgnore(
+                () -> {
+                    // 2.1 用户名/手机号/邮箱唯一性校验（创建场景 id=null）
+                    userDomainService.validateUserUnique(
+                            null, command.getUsername(), command.getMobile(), command.getEmail());
+                    // 2.2 部门存在且启用
+                    if (command.getDeptId() != null) {
+                        deptQueryHandler.validateDeptList(
+                                Collections.singleton(command.getDeptId()));
+                    }
+                    // 2.3 岗位存在且启用
+                    postQueryHandler.validatePostList(command.getPostIds());
+                });
+
+        // 3. 创建用户（仅密码加密 + 创建聚合根，不再内联校验）
         User user =
                 userDomainService.createUser(
                         command.getUsername(), command.getPassword(), command.getNickName());
 
-        // 设置额外信息
+        // 4. 设置额外信息
         user.updateBasicInfo(
                 command.getNickName(),
                 command.getSex(),
@@ -54,7 +82,31 @@ public class UserCommandHandler {
     }
 
     public Boolean handleUpdate(UserUpdateCommand command) {
-        User user = userRepository.findOrThrow(new UserId(command.getUserId()));
+        // 1. 关闭数据权限，统一校验（用户存在 + 唯一性 + 部门/岗位有效性）
+        User user =
+                DataPermissionUtils.executeIgnore(
+                        () -> {
+                            // 1.1 校验用户存在（更新场景，跨部门可见）
+                            User existing =
+                                    userRepository.findOrThrow(new UserId(command.getUserId()));
+                            // 1.2 手机号/邮箱唯一性校验（排除自身）。
+                            //    username 不在 UserUpdateCommand 中（设计上不允许修改），传 null 跳过该项校验
+                            userDomainService.validateUserUnique(
+                                    command.getUserId(),
+                                    null,
+                                    command.getMobile(),
+                                    command.getEmail());
+                            // 1.3 部门存在且启用
+                            if (command.getDeptId() != null) {
+                                deptQueryHandler.validateDeptList(
+                                        Collections.singleton(command.getDeptId()));
+                            }
+                            // 1.4 岗位存在且启用
+                            postQueryHandler.validatePostList(command.getPostIds());
+                            return existing;
+                        });
+
+        // 2. 更新基本信息 + 持久化
         user.updateBasicInfo(
                 command.getNickName(),
                 command.getSex(),
@@ -67,12 +119,19 @@ public class UserCommandHandler {
     }
 
     public Boolean handleDelete(UserDeleteCommand command) {
+        // 关闭数据权限，确保跨部门删除可见
         if (command.getUserIds() != null && !command.getUserIds().isEmpty()) {
             List<Long> userIds = command.getUserIds();
-            return userRepository.deleteByIds(userIds);
+            return DataPermissionUtils.executeIgnore(() -> userRepository.deleteByIds(userIds));
         } else if (command.getUserId() != null) {
-            User user = userRepository.findOrThrow(new UserId(command.getUserId()));
-            user.delete();
+            User user =
+                    DataPermissionUtils.executeIgnore(
+                            () -> {
+                                User u =
+                                        userRepository.findOrThrow(new UserId(command.getUserId()));
+                                u.delete();
+                                return u;
+                            });
             return userRepository.delete(user);
         }
         throw new ServerException("传入参数userId/userIds不能为空");
@@ -81,30 +140,48 @@ public class UserCommandHandler {
     // ===== 密码管理 =====
 
     public boolean handlePasswordChange(UserPasswordChangeCommand command) {
-        User user = userRepository.findOrThrow(new UserId(command.getUserId()));
-        user.changePassword(
-                command.getOldPassword(),
-                command.getNewPassword(),
-                userDomainService.getPasswordEncryptionService());
+        // 关闭数据权限，确保跨部门操作可见
+        User user =
+                DataPermissionUtils.executeIgnore(
+                        () -> {
+                            User u = userRepository.findOrThrow(new UserId(command.getUserId()));
+                            u.changePassword(
+                                    command.getOldPassword(),
+                                    command.getNewPassword(),
+                                    userDomainService.getPasswordEncryptionService());
+                            return u;
+                        });
         return userRepository.save(user);
     }
 
     public boolean handleResetPassword(Long userId, String newPassword) {
-        User user = userRepository.findOrThrow(new UserId(userId));
-        user.resetPassword(newPassword, userDomainService.getPasswordEncryptionService());
+        // 关闭数据权限，确保跨部门操作可见
+        User user =
+                DataPermissionUtils.executeIgnore(
+                        () -> {
+                            User u = userRepository.findOrThrow(new UserId(userId));
+                            u.resetPassword(
+                                    newPassword, userDomainService.getPasswordEncryptionService());
+                            return u;
+                        });
         return userRepository.save(user);
     }
 
     // ===== 状态管理 =====
 
     public boolean handleStatusChange(UserStatusChangeCommand command) {
-        User user = userRepository.findOrThrow(new UserId(command.getUserId()));
-        UserStatusEnum newStatus = mapOperationToStatus(command.getOperation());
-        if (newStatus != null) {
-            user.changeStatus(newStatus.getCode());
-            return userRepository.save(user);
-        }
-        return false;
+        // 关闭数据权限，确保跨部门操作可见
+        User user =
+                DataPermissionUtils.executeIgnore(
+                        () -> {
+                            User u = userRepository.findOrThrow(new UserId(command.getUserId()));
+                            UserStatusEnum newStatus = mapOperationToStatus(command.getOperation());
+                            if (newStatus != null) {
+                                u.changeStatus(newStatus.getCode());
+                            }
+                            return u;
+                        });
+        return userRepository.save(user);
     }
 
     // ===== 工具方法 =====

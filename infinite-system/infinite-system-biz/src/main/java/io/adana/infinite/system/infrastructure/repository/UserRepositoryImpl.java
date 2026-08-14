@@ -88,6 +88,32 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public boolean existsByMobile(String mobile) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("mobile = ?", mobile);
+        return userMapper.selectCountByQuery(queryWrapper) > 0;
+    }
+
+    @Override
+    public boolean existsByMobileAndIdNot(String mobile, Long excludeUserId) {
+        QueryWrapper queryWrapper =
+                QueryWrapper.create().where("mobile = ?", mobile).and("id != ?", excludeUserId);
+        return userMapper.selectCountByQuery(queryWrapper) > 0;
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("email = ?", email);
+        return userMapper.selectCountByQuery(queryWrapper) > 0;
+    }
+
+    @Override
+    public boolean existsByEmailAndIdNot(String email, Long excludeUserId) {
+        QueryWrapper queryWrapper =
+                QueryWrapper.create().where("email = ?", email).and("id != ?", excludeUserId);
+        return userMapper.selectCountByQuery(queryWrapper) > 0;
+    }
+
+    @Override
     public boolean delete(User user) {
         UserEntity entity = userConverter.toEntity(user);
         // 必须继承BaseEntity 因为使用了逻辑删除字段
