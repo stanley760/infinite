@@ -5,9 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * 启动 Banner 打印器，容器就绪后输出 Infinite DTP 的 ASCII 图标、版本与仓库地址。
- * <p>
- * 通过 {@code dtp.enabled-banner=false} 关闭。
- * </p>
+ *
+ * <p>通过 {@code dtp.enabled-banner=false} 关闭。
  *
  * @author stanley
  * @version 1.0
@@ -20,7 +19,8 @@ public class DtpBannerPrinter {
 
     private static final String SITE = " :: https://github.com/stanley760 :: ";
 
-    private static final String BANNER = """
+    private static final String BANNER =
+            """
 
               ___      _     _       _____              ___        _  \s
              |_ _|_ __| |__ | | ___ |_   _|__ _ __ ___  / __|___ __| |__
@@ -35,9 +35,7 @@ public class DtpBannerPrinter {
         this.dtpProperties = dtpProperties;
     }
 
-    /**
-     * 打印 Banner，受 {@code dtp.enabled-banner} 控制。
-     */
+    /** 打印 Banner，受 {@code dtp.enabled-banner} 控制。 */
     public void print() {
         if (dtpProperties != null && !dtpProperties.isEnabledBanner()) {
             return;

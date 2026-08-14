@@ -1,14 +1,13 @@
 package io.adana.infinite.infrabase.api.domain.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serial;
+import java.io.Serializable;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.io.Serial;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * @author stanley
@@ -22,13 +21,15 @@ import java.time.LocalDateTime;
 @Schema(description = "访问错误日志响应对象")
 public class ApiErrorLogResponse implements Serializable {
 
-
     @Serial private static final long serialVersionUID = 1776276718913977031L;
 
     @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "66600cb6-7852-11eb-9439-0242ac130002")
+    @Schema(
+            description = "链路追踪编号",
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            example = "66600cb6-7852-11eb-9439-0242ac130002")
     private String traceId;
 
     @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
@@ -49,10 +50,16 @@ public class ApiErrorLogResponse implements Serializable {
     @Schema(description = "请求参数", requiredMode = Schema.RequiredMode.REQUIRED)
     private String requestParams;
 
-    @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
+    @Schema(
+            description = "用户 IP",
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            example = "127.0.0.1")
     private String userIp;
 
-    @Schema(description = "浏览器 UA", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
+    @Schema(
+            description = "浏览器 UA",
+            requiredMode = Schema.RequiredMode.REQUIRED,
+            example = "Mozilla/5.0")
     private String userAgent;
 
     @Schema(description = "异常发生时间", requiredMode = Schema.RequiredMode.REQUIRED)

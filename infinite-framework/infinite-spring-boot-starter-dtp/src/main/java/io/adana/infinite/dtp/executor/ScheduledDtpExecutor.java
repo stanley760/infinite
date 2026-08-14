@@ -17,32 +17,39 @@
 
 package io.adana.infinite.dtp.executor;
 
+import static java.util.concurrent.TimeUnit.NANOSECONDS;
+
 import io.adana.infinite.dtp.domain.JreEnum;
 import io.adana.infinite.dtp.executor.support.ScheduledThreadPoolExecutorProxy;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.*;
-
-import static java.util.concurrent.TimeUnit.NANOSECONDS;
 
 /**
  * Support ScheduledDtpExecutor.
  *
  * @author windsearcher
- **/
+ */
 public class ScheduledDtpExecutor extends DtpExecutor implements ScheduledExecutorService {
 
     private final ScheduledThreadPoolExecutorProxy delegate;
 
-    public ScheduledDtpExecutor(int corePoolSize,
-                                int maximumPoolSize,
-                                long keepAliveTime,
-                                TimeUnit unit,
-                                BlockingQueue<Runnable> workQueue,
-                                ThreadFactory threadFactory,
-                                RejectedExecutionHandler handler) {
-        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler);
+    public ScheduledDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory,
+            RejectedExecutionHandler handler) {
+        super(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                handler);
         // 如果是JDK8, corePoolSize为0时, ScheduledThreadPoolExecutor会导致"死循环", CPU100%
         // https://bugs.openjdk.org/browse/JDK-8065320
         if (JreEnum.JAVA_8.isCurrentVersion()) {
@@ -64,12 +71,14 @@ public class ScheduledDtpExecutor extends DtpExecutor implements ScheduledExecut
     }
 
     @Override
-    public ScheduledFuture<?> scheduleWithFixedDelay(Runnable command, long initialDelay, long delay, TimeUnit unit) {
+    public ScheduledFuture<?> scheduleWithFixedDelay(
+            Runnable command, long initialDelay, long delay, TimeUnit unit) {
         return delegate.scheduleWithFixedDelay(command, initialDelay, delay, unit);
     }
 
     @Override
-    public ScheduledFuture<?> scheduleAtFixedRate(Runnable command, long initialDelay, long period, TimeUnit unit) {
+    public ScheduledFuture<?> scheduleAtFixedRate(
+            Runnable command, long initialDelay, long period, TimeUnit unit) {
         return delegate.scheduleAtFixedRate(command, initialDelay, period, unit);
     }
 
@@ -94,18 +103,21 @@ public class ScheduledDtpExecutor extends DtpExecutor implements ScheduledExecut
     }
 
     @Override
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks) throws InterruptedException {
+    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks)
+            throws InterruptedException {
         return delegate.invokeAll(tasks);
     }
 
     @Override
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit)
+    public <T> List<Future<T>> invokeAll(
+            Collection<? extends Callable<T>> tasks, long timeout, TimeUnit unit)
             throws InterruptedException {
         return delegate.invokeAll(tasks, timeout, unit);
     }
 
     @Override
-    public <T> T invokeAny(Collection<? extends Callable<T>> tasks) throws InterruptedException, ExecutionException {
+    public <T> T invokeAny(Collection<? extends Callable<T>> tasks)
+            throws InterruptedException, ExecutionException {
         return delegate.invokeAny(tasks);
     }
 

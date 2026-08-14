@@ -5,11 +5,9 @@ import io.adana.infinite.dtp.support.ExecutorWrapper;
 
 /**
  * 三方中间件线程池适配器接口。
- * <p>
- * 各中间件（Tomcat / Dubbo / RocketMQ）内部维护自己的线程池，
- * 适配器负责将其纳管到 {@link io.adana.infinite.dtp.registry.DtpRegistry}，
- * 统一监控告警，并在配置变更时刷新其参数。
- * </p>
+ *
+ * <p>各中间件（Tomcat / Dubbo / RocketMQ）内部维护自己的线程池， 适配器负责将其纳管到 {@link
+ * io.adana.infinite.dtp.registry.DtpRegistry}， 统一监控告警，并在配置变更时刷新其参数。
  *
  * @author stanley
  * @version 1.0
@@ -26,9 +24,8 @@ public interface DtpAdapter {
 
     /**
      * 获取三方中间件内部的线程池实例，包装为 ExecutorWrapper 纳管到注册中心。
-     * <p>
-     * 若当前环境未引入对应中间件，应返回 null。
-     * </p>
+     *
+     * <p>若当前环境未引入对应中间件，应返回 null。
      *
      * @return 包装器，不存在则 null
      */
@@ -36,10 +33,8 @@ public interface DtpAdapter {
 
     /**
      * 刷新三方中间件内部线程池参数。
-     * <p>
-     * 由于中间件线程池不一定是标准 ThreadPoolExecutor（如 Tomcat 的 StandardThreadExecutor），
-     * 各适配器需自行实现反射刷新逻辑。
-     * </p>
+     *
+     * <p>由于中间件线程池不一定是标准 ThreadPoolExecutor（如 Tomcat 的 StandardThreadExecutor）， 各适配器需自行实现反射刷新逻辑。
      *
      * @param props 最新配置
      */

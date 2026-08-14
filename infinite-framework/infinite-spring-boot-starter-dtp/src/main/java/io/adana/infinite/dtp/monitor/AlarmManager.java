@@ -8,21 +8,19 @@ import io.adana.infinite.dtp.notifier.NotifierFactory;
 import io.adana.infinite.dtp.notifier.NotifyItem;
 import io.adana.infinite.dtp.notifier.NotifyItemEnum;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
-import lombok.extern.slf4j.Slf4j;
-
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 告警管理器，检查各线程池的报警项阈值，处理静默期后触发通知。
- * <p>
- * 每个检测周期由 {@link DtpMonitor} 调用 {@link #checkAlarm(ExecutorWrapper, ThreadPoolStats)}，
+ *
+ * <p>每个检测周期由 {@link DtpMonitor} 调用 {@link #checkAlarm(ExecutorWrapper, ThreadPoolStats)}，
  * 命中阈值且超过静默期则推送告警，检测结束后由 {@link #resetWindow(ExecutorWrapper)} 重置窗口计数。
- * </p>
  *
  * @author stanley
  * @version 1.0
@@ -51,7 +49,7 @@ public class AlarmManager {
      * 检查单个线程池的报警项。
      *
      * @param wrapper 线程池包装器
-     * @param stats   指标快照
+     * @param stats 指标快照
      */
     public void checkAlarm(ExecutorWrapper wrapper, ThreadPoolStats stats) {
         if (!wrapper.isNotifyEnabled() || wrapper.getNotifyItems() == null) {
@@ -81,19 +79,25 @@ public class AlarmManager {
         wrapper.getDtpStat().resetWindow();
     }
 
-    /**
-     * 判断是否命中阈值，返回报警描述（未命中返回 null）。
-     */
+    /** 判断是否命中阈值，返回报警描述（未命中返回 null）。 */
     private String buildDesc(NotifyItemEnum type, ThreadPoolStats stats, NotifyItem item) {
         switch (type) {
             case LIVENESS:
                 if (stats.getCurrentLoad() >= item.getThreshold()) {
-                    return "活跃度告警，当前 " + stats.getCurrentLoad() + "% >= 阈值 " + item.getThreshold() + "%";
+                    return "活跃度告警，当前 "
+                            + stats.getCurrentLoad()
+                            + "% >= 阈值 "
+                            + item.getThreshold()
+                            + "%";
                 }
                 break;
             case CAPACITY:
                 if (stats.getQueueCapacityUsage() >= item.getThreshold()) {
-                    return "队列容量告警，当前 " + stats.getQueueCapacityUsage() + "% >= 阈值 " + item.getThreshold() + "%";
+                    return "队列容量告警，当前 "
+                            + stats.getQueueCapacityUsage()
+                            + "% >= 阈值 "
+                            + item.getThreshold()
+                            + "%";
                 }
                 break;
             case REJECT:
@@ -108,7 +112,10 @@ public class AlarmManager {
                 break;
             case QUEUE_TIMEOUT:
                 if (stats.getQueueTimeoutCount() >= item.getCount()) {
-                    return "排队超时告警，当前 " + stats.getQueueTimeoutCount() + " >= 阈值 " + item.getCount();
+                    return "排队超时告警，当前 "
+                            + stats.getQueueTimeoutCount()
+                            + " >= 阈值 "
+                            + item.getCount();
                 }
                 break;
             default:
@@ -117,9 +124,7 @@ public class AlarmManager {
         return null;
     }
 
-    /**
-     * 判断是否应触发报警：检查静默期。
-     */
+    /** 判断是否应触发报警：检查静默期。 */
     private boolean shouldAlarm(ExecutorWrapper wrapper, NotifyItem item, NotifyItemEnum type) {
         String key = wrapper.getThreadPoolName() + ":" + type.getValue();
         long now = System.currentTimeMillis();
@@ -128,31 +133,34 @@ public class AlarmManager {
         return lastAlarm == null || (now - lastAlarm) >= silencePeriod * 1000L;
     }
 
-    /**
-     * 触发报警：构建消息并推送到关联平台。
-     */
-    private void triggerAlarm(ExecutorWrapper wrapper, ThreadPoolStats stats, NotifyItem item,
-                              NotifyItemEnum type, String desc) {
+    /** 触发报警：构建消息并推送到关联平台。 */
+    private void triggerAlarm(
+            ExecutorWrapper wrapper,
+            ThreadPoolStats stats,
+            NotifyItem item,
+            NotifyItemEnum type,
+            String desc) {
         String key = wrapper.getThreadPoolName() + ":" + type.getValue();
         alarmContext.put(key, System.currentTimeMillis());
-        AlarmMessage message = AlarmMessage.builder()
-                .notifyType(type.getValue())
-                .threadPoolName(wrapper.getThreadPoolName())
-                .threadPoolAliasName(wrapper.getThreadPoolAliasName())
-                .content(desc)
-                .corePoolSize(stats.getCorePoolSize())
-                .maximumPoolSize(stats.getMaximumPoolSize())
-                .activeCount(stats.getActiveCount())
-                .queueSize(stats.getQueueSize())
-                .queueCapacity(stats.getQueueCapacity())
-                .queueCapacityUsage(stats.getQueueCapacityUsage())
-                .currentLoad(stats.getCurrentLoad())
-                .rejectCount(stats.getRejectCount())
-                .runTimeoutCount(stats.getRunTimeoutCount())
-                .queueTimeoutCount(stats.getQueueTimeoutCount())
-                .host(host)
-                .alarmTime(System.currentTimeMillis())
-                .build();
+        AlarmMessage message =
+                AlarmMessage.builder()
+                        .notifyType(type.getValue())
+                        .threadPoolName(wrapper.getThreadPoolName())
+                        .threadPoolAliasName(wrapper.getThreadPoolAliasName())
+                        .content(desc)
+                        .corePoolSize(stats.getCorePoolSize())
+                        .maximumPoolSize(stats.getMaximumPoolSize())
+                        .activeCount(stats.getActiveCount())
+                        .queueSize(stats.getQueueSize())
+                        .queueCapacity(stats.getQueueCapacity())
+                        .queueCapacityUsage(stats.getQueueCapacityUsage())
+                        .currentLoad(stats.getCurrentLoad())
+                        .rejectCount(stats.getRejectCount())
+                        .runTimeoutCount(stats.getRunTimeoutCount())
+                        .queueTimeoutCount(stats.getQueueTimeoutCount())
+                        .host(host)
+                        .alarmTime(System.currentTimeMillis())
+                        .build();
         List<NotifyPlatform> platforms = resolvePlatforms(wrapper);
         for (NotifyPlatform platform : platforms) {
             Notifier notifier = notifierFactory.getNotifier(platform);
@@ -164,9 +172,7 @@ public class AlarmManager {
         }
     }
 
-    /**
-     * 解析线程池关联的报警平台，platformIds 为空时回退到全局所有平台。
-     */
+    /** 解析线程池关联的报警平台，platformIds 为空时回退到全局所有平台。 */
     private List<NotifyPlatform> resolvePlatforms(ExecutorWrapper wrapper) {
         List<NotifyPlatform> all = dtpProperties.getPlatforms();
         if (all == null || all.isEmpty()) {

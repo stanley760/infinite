@@ -10,8 +10,7 @@ import lombok.Getter;
 /**
  * OAuth2 访问令牌聚合根
  *
- * <p>令牌为不透明 UUID 字符串，校验时通过 {@code accessToken} 字符串查表。
- * 令牌与刷新令牌成对创建，刷新时复用同一刷新令牌、签发新的访问令牌。
+ * <p>令牌为不透明 UUID 字符串，校验时通过 {@code accessToken} 字符串查表。 令牌与刷新令牌成对创建，刷新时复用同一刷新令牌、签发新的访问令牌。
  *
  * @author stanley
  */

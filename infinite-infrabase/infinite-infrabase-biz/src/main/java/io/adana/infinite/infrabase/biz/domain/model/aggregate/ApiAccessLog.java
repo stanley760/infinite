@@ -140,9 +140,17 @@ public class ApiAccessLog extends AggregateRoot {
             TimeProfile timeProfile,
             ResultInfo resultInfo) {
         return new ApiAccessLog(
-                logId, traceId, userId, userType, applicationName,
-                requestInfo, responseBody, requestContext,
-                operateInfo, timeProfile, resultInfo);
+                logId,
+                traceId,
+                userId,
+                userType,
+                applicationName,
+                requestInfo,
+                responseBody,
+                requestContext,
+                operateInfo,
+                timeProfile,
+                resultInfo);
     }
 
     /**

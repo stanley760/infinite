@@ -1,16 +1,14 @@
 package io.adana.infinite.infrabase.api.domain.dto.query;
 
+import static io.adana.infinite.framework.common.utils.DateUtil.DATE_TIME_PATTERN;
+
 import io.adana.infinite.framework.common.domain.po.PageParam;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
-
-import static io.adana.infinite.framework.common.utils.DateUtil.DATE_TIME_PATTERN;
-
 /**
- *
  * @author stanley
  * @version 1.0
  * @date 2026-08-11 9:30
@@ -18,7 +16,6 @@ import static io.adana.infinite.framework.common.utils.DateUtil.DATE_TIME_PATTER
 @Data
 @Schema(description = "访问错误日志分页请求参数实体")
 public class ApiErrorLogPageQuery extends PageParam {
-
 
     @Schema(description = "用户编号", example = "666")
     private Long userId;

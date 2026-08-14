@@ -10,7 +10,6 @@ import lombok.Getter;
  */
 @Getter
 public enum AuthException implements ResultCode {
-
     AUTH_LOGIN_BAD_CREDENTIALS(4001, "用户名或密码错误"),
     AUTH_LOGIN_USER_DISABLED(4002, "用户已被禁用，无法登录"),
     AUTH_LOGIN_USER_LOCKED(4003, "用户已被锁定，无法登录"),

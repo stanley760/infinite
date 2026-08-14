@@ -1,24 +1,21 @@
 package io.adana.infinite.dtp;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import io.adana.infinite.dtp.executor.DtpExecutor;
 import io.adana.infinite.dtp.executor.NamedThreadFactory;
 import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import io.adana.infinite.dtp.registry.DtpRegistry;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
-import org.junit.jupiter.api.Test;
-
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 /**
  * DtpRegistry 基本操作单元测试：注册、查询、反注册。
- * <p>
- * 刷新逻辑与 Spring 上下文耦合较深，由集成测试覆盖；
- * 本类仅验证注册表的增删查语义。
- * </p>
+ *
+ * <p>刷新逻辑与 Spring 上下文耦合较深，由集成测试覆盖； 本类仅验证注册表的增删查语义。
  *
  * @author stanley
  * @version 1.0
@@ -40,9 +37,15 @@ class DtpRegistryRefreshTest {
      */
     private static DtpExecutor newDtpExecutor(String name) {
         BlockingQueue<Runnable> queue = new VariableLinkedBlockingQueue<>(16);
-        DtpExecutor executor = new DtpExecutor(
-                1, 2, 60, java.util.concurrent.TimeUnit.SECONDS,
-                queue, new NamedThreadFactory(name), new ThreadPoolExecutor.AbortPolicy());
+        DtpExecutor executor =
+                new DtpExecutor(
+                        1,
+                        2,
+                        60,
+                        java.util.concurrent.TimeUnit.SECONDS,
+                        queue,
+                        new NamedThreadFactory(name),
+                        new ThreadPoolExecutor.AbortPolicy());
         executor.setThreadPoolName(name);
         return executor;
     }
@@ -89,13 +92,15 @@ class DtpRegistryRefreshTest {
 
     @Test
     void testGetExecutorNotFoundThrows() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> DtpRegistry.getExecutor("nonexistent-" + System.nanoTime()));
     }
 
     @Test
     void testGetDtpExecutorNotFoundThrows() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> DtpRegistry.getDtpExecutor("nonexistent-" + System.nanoTime()));
     }
 

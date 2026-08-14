@@ -22,8 +22,8 @@ import org.apache.dubbo.config.annotation.DubboService;
 /**
  * OAuth2 令牌 RPC 服务实现
  *
- * <p>实现框架级 {@link OAuth2TokenCommonApi}，供其它微服务（经 {@code @DubboReference}）校验/创建/移除/刷新令牌。 命令委托
- * {@link OAuth2TokenCommandHandler}，查询委托 {@link OAuth2TokenQueryHandler}。
+ * <p>实现框架级 {@link OAuth2TokenCommonApi}，供其它微服务（经 {@code @DubboReference}）校验/创建/移除/刷新令牌。 命令委托 {@link
+ * OAuth2TokenCommandHandler}，查询委托 {@link OAuth2TokenQueryHandler}。
  *
  * @author stanley
  */
@@ -43,7 +43,10 @@ public class OAuth2TokenRpcServiceImpl implements OAuth2TokenCommonApi {
     @Override
     public BaseResponse<OAuth2AccessTokenRespDTO> createAccessToken(
             OAuth2AccessTokenCreateReqDTO reqDTO) {
-        log.info("RPC call: createAccessToken, userId={}, clientId={}", reqDTO.getUserId(), reqDTO.getClientId());
+        log.info(
+                "RPC call: createAccessToken, userId={}, clientId={}",
+                reqDTO.getUserId(),
+                reqDTO.getClientId());
         AccessTokenCreateCommand command = new AccessTokenCreateCommand();
         command.setUserId(reqDTO.getUserId());
         command.setUserType(reqDTO.getUserType());
@@ -82,7 +85,10 @@ public class OAuth2TokenRpcServiceImpl implements OAuth2TokenCommonApi {
     @Override
     public BaseResponse<OAuth2AccessTokenRespDTO> refreshAccessToken(
             String refreshToken, String clientId) {
-        log.info("RPC call: refreshAccessToken, refreshToken={}, clientId={}", refreshToken, clientId);
+        log.info(
+                "RPC call: refreshAccessToken, refreshToken={}, clientId={}",
+                refreshToken,
+                clientId);
         AccessTokenRefreshCommand command = new AccessTokenRefreshCommand();
         command.setRefreshToken(refreshToken);
         command.setClientId(clientId);

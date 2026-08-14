@@ -5,9 +5,8 @@ import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.infrabase.api.domain.dto.query.ApiErrorLogPageQuery;
 import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiErrorLogEntity;
-import org.apache.ibatis.annotations.Mapper;
-
 import java.time.LocalDateTime;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
  * @author stanley
@@ -15,7 +14,7 @@ import java.time.LocalDateTime;
  * @date 2026-08-10 17:20
  */
 @Mapper
-public interface ApiErrorLogMapper  extends BaseMapper<ApiErrorLogEntity> {
+public interface ApiErrorLogMapper extends BaseMapper<ApiErrorLogEntity> {
 
     /**
      * 获得 API 错误日志分页
@@ -39,7 +38,10 @@ public interface ApiErrorLogMapper  extends BaseMapper<ApiErrorLogEntity> {
             wrapper.like(ApiErrorLogEntity::getRequestUrl, query.getRequestUrl());
         }
         if (query.getExceptionTime() != null && query.getExceptionTime().length > 1) {
-            wrapper.between(ApiErrorLogEntity::getExceptionTime, query.getExceptionTime()[0], query.getExceptionTime()[1]);
+            wrapper.between(
+                    ApiErrorLogEntity::getExceptionTime,
+                    query.getExceptionTime()[0],
+                    query.getExceptionTime()[1]);
         }
         if (query.getProcessStatus() != null) {
             wrapper.ge(ApiErrorLogEntity::getProcessStatus, query.getProcessStatus());
@@ -47,13 +49,14 @@ public interface ApiErrorLogMapper  extends BaseMapper<ApiErrorLogEntity> {
 
         wrapper.orderBy("id", false);
         return this.paginate(page, wrapper);
-
     }
 
     default Integer deleteByCreateTimeLt(LocalDateTime expireDate, Integer deleteLimit) {
-        QueryWrapper wrapper = QueryWrapper.create()
-                .where(ApiErrorLogEntity::getCreateTime).lt(expireDate)
-                .limit(deleteLimit);
+        QueryWrapper wrapper =
+                QueryWrapper.create()
+                        .where(ApiErrorLogEntity::getCreateTime)
+                        .lt(expireDate)
+                        .limit(deleteLimit);
         return this.deleteByQuery(wrapper);
     }
 }

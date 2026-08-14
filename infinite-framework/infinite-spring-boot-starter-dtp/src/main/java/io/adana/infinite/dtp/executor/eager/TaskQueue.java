@@ -18,19 +18,17 @@
 package io.adana.infinite.dtp.executor.eager;
 
 import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
-import lombok.NonNull;
-
 import java.io.Serial;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import lombok.NonNull;
 
 /**
- * TaskQueue in the EagerDtpExecutor。
- * Mainly used in io intensive scenario.
+ * TaskQueue in the EagerDtpExecutor。 Mainly used in io intensive scenario.
  *
  * @author yanhom
  * @since 1.0.3
- **/
+ */
 public class TaskQueue extends VariableLinkedBlockingQueue<Runnable> {
 
     @Serial private static final long serialVersionUID = -1L;

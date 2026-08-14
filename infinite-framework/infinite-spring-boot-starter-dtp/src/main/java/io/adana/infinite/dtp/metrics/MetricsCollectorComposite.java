@@ -1,9 +1,8 @@
 package io.adana.infinite.dtp.metrics;
 
 import io.adana.infinite.dtp.monitor.ThreadPoolStats;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 组合采集器，按配置的 collector-types 聚合多个 {@link MetricsCollector} 同时执行。
@@ -32,8 +31,11 @@ public class MetricsCollectorComposite implements MetricsCollector {
             try {
                 collector.collect(stats);
             } catch (Exception e) {
-                log.error("MetricsCollector [{}] collect failed, tpName: {}",
-                        collector.type(), stats.getThreadPoolName(), e);
+                log.error(
+                        "MetricsCollector [{}] collect failed, tpName: {}",
+                        collector.type(),
+                        stats.getThreadPoolName(),
+                        e);
             }
         }
     }

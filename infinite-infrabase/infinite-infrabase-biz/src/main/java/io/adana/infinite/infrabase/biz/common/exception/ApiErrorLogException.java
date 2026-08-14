@@ -8,7 +8,6 @@ import lombok.Getter;
 /**
  * @author ss
  */
-
 @Getter
 @AllArgsConstructor
 public enum ApiErrorLogException implements ResultCode {

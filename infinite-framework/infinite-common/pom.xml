@@ -51,6 +51,12 @@
             <optional>true</optional>
         </dependency>
         <dependency>
+            <!-- 提供 JsonMapperBuilderCustomizer：运行期由各 web/webflux 应用自带，此处仅供编译期可见 -->
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-commons</artifactId>
         </dependency>

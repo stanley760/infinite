@@ -1,58 +1,26 @@
 package io.adana.infinite.gateway.config;
 
-import io.adana.infinite.framework.common.utils.json.JacksonUtil;
-import io.adana.infinite.framework.common.utils.json.NumberSerializer;
-import io.adana.infinite.framework.common.utils.json.TimestampLocalDateTimeDeserializer;
-import io.adana.infinite.framework.common.utils.json.TimestampLocalDateTimeSerializer;
-import java.time.LocalDateTime;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.http.codec.CodecCustomizer;
-import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.codec.json.JacksonJsonDecoder;
 import org.springframework.http.codec.json.JacksonJsonEncoder;
-import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.module.SimpleModule;
 
+/**
+ * 网关 Jackson 配置。
+ *
+ * <p>核心 Jackson 约定（命名、时间戳、Long、inclusion、特性、{@code JacksonUtil} 初始化）已由 {@code
+ * InfiniteJacksonAutoConfiguration} 以 {@code JacksonModule} + {@code JsonMapperBuilderCustomizer}
+ * Bean 统一提供并自动应用，本类不再重复声明。这里仅做 WebFlux 专属的一件事：强制编解码器使用同一个 主 {@link JsonMapper}，保证 WebFlux 的 JSON
+ * 编解码与 {@code JacksonUtil} 完全一致。
+ *
+ * @author stanley
+ */
 @Configuration
 public class GatewayJacksonConfiguration {
 
-    private final Logger logger = LoggerFactory.getLogger(this.getClass());
-
-    /** 从 Builder 源头定制，通过 JsonMapperBuilderCustomizer 注册自定义 Module */
-    @Bean
-    public JsonMapperBuilderCustomizer ldtEpochMillisCustomizer() {
-        return builder -> builder.addModule(timestampSupportModuleBean());
-    }
-
-    /**
-     * 以 Bean 形式暴露 JacksonModule（Boot 会自动注册到所有 JsonMapper）
-     *
-     * <p>Jackson 3 中 SimpleModule 继承 JacksonModule（替代 Jackson 2 的 Module 接口）
-     */
-    @Bean
-    public JacksonModule timestampSupportModuleBean() {
-        SimpleModule m = new SimpleModule("TimestampSupportModule");
-        m.addSerializer(Long.class, NumberSerializer.INSTANCE);
-        m.addSerializer(Long.TYPE, NumberSerializer.INSTANCE);
-        m.addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE);
-        m.addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
-        return m;
-    }
-
-    /** 初始化全局 JsonUtils，直接使用主 JsonMapper */
-    @Bean
-    @SuppressWarnings("InstantiationOfUtilityClass")
-    public JacksonUtil jsonUtils(JsonMapper jsonMapper) {
-        JacksonUtil.init(jsonMapper);
-        logger.info("[init][初始化 JsonUtils 成功]");
-        return new JacksonUtil();
-    }
-
-    /** WebFlux 场景：强制默认编解码器使用同一个 JsonMapper */
+    /** WebFlux 场景：强制默认编解码器使用同一个主 JsonMapper，与 JacksonUtil 保持一致。 */
     @Bean
     public CodecCustomizer unifyJackson(JsonMapper mapper) {
         return configurer -> {

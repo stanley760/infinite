@@ -29,7 +29,8 @@ public interface ApiAccessLogConverter {
     private static Result getResult(ApiAccessLogEntity entity) {
         RequestInfo requestInfo =
                 new RequestInfo(
-                        entity.getRequestMethod(), entity.getRequestUrl(),
+                        entity.getRequestMethod(),
+                        entity.getRequestUrl(),
                         entity.getRequestParams());
         String responseBody = entity.getResponseBody();
         RequestContext requestContext =
@@ -45,7 +46,8 @@ public interface ApiAccessLogConverter {
                 new TimeProfile(entity.getBeginTime(), entity.getEndTime(), entity.getDuration());
 
         ResultInfo resultInfo = new ResultInfo(entity.getResultCode(), entity.getResultMsg());
-        return new Result(requestInfo, requestContext, operateInfo, responseBody, timeProfile, resultInfo);
+        return new Result(
+                requestInfo, requestContext, operateInfo, responseBody, timeProfile, resultInfo);
     }
 
     @Mapping(source = "logId.value", target = "id")

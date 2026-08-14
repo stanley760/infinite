@@ -13,8 +13,7 @@ public final class JsonUtils {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private JsonUtils() {
-    }
+    private JsonUtils() {}
 
     /**
      * 对象序列化为 JSON 字符串。

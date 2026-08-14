@@ -12,7 +12,6 @@ import lombok.Getter;
  */
 @Getter
 public enum OAuth2DomainException implements ResultCode {
-
     OAUTH2_CLIENT_NOT_EXISTS(3001, "OAuth2 客户端不存在"),
     OAUTH2_CLIENT_DISABLED(3002, "OAuth2 客户端已禁用"),
     OAUTH2_ACCESS_TOKEN_NOT_EXISTS(3003, "访问令牌不存在"),

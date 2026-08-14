@@ -1,10 +1,8 @@
 package io.adana.infinite.framework.common.config;
 
+import io.adana.infinite.framework.common.utils.encrypted.JasyptUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jasypt.encryption.StringEncryptor;
-import org.jasypt.encryption.pbe.PooledPBEStringEncryptor;
-import org.jasypt.encryption.pbe.config.SimpleStringPBEConfig;
-import org.jasypt.iv.RandomIvGenerator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -55,12 +53,11 @@ public class InfiniteJasyptAutoConfiguration {
                 algorithm,
                 properties.getPrefix(),
                 properties.getSuffix());
-        int iterations = properties.getKeyObtentionIterations();
-        PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
-        encryptor.setPoolSize(2);
-        encryptor.setConfig(buildConfig(effectivePassword, algorithm, iterations));
-
-        return encryptor;
+        return JasyptUtil.createEncryptor(
+                effectivePassword,
+                properties.getAlgorithm(),
+                properties.getKeyObtentionIterations(),
+                2);
     }
 
     private String resolvePassword(InfiniteEncryptProperties properties) {
@@ -73,20 +70,5 @@ public class InfiniteJasyptAutoConfiguration {
             return "";
         }
         return password;
-    }
-
-    private SimpleStringPBEConfig buildConfig(String password, String algorithm, int iterations) {
-        SimpleStringPBEConfig config = new SimpleStringPBEConfig();
-        config.setPassword(password);
-        config.setAlgorithm(algorithm);
-        config.setKeyObtentionIterations(String.valueOf(iterations));
-        config.setProviderName("SunJCE");
-        config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
-        config.setStringOutputType("base64");
-        // AES-256 算法需要 IV Generator
-        if (algorithm.contains("AES")) {
-            config.setIvGeneratorClassName(RandomIvGenerator.class.getName());
-        }
-        return config;
     }
 }

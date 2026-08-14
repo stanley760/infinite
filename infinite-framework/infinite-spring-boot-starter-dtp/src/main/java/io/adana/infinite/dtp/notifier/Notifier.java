@@ -22,7 +22,7 @@ public interface Notifier {
      * 发送告警消息到指定平台。
      *
      * @param platform 平台配置
-     * @param message  告警消息
+     * @param message 告警消息
      */
     void send(NotifyPlatform platform, AlarmMessage message);
 }

@@ -1,14 +1,12 @@
 package io.adana.infinite.framework.web.config;
 
 import com.google.common.collect.Maps;
-import io.adana.infinite.framework.common.biz.logger.ApiAccessLogCommonApi;
 import io.adana.infinite.framework.common.biz.logger.ApiErrorLogCommonApi;
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
 import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
-import io.adana.infinite.framework.web.filters.ApiAccessLogFilter;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
@@ -17,7 +15,6 @@ import java.util.function.Predicate;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
@@ -139,6 +136,4 @@ public class InfiniteAutoConfiguration {
         return createFilterBean(
                 new CacheRequestBodyFilter(), WebFilterOrderEnum.REQUEST_BODY_CACHE_FILTER);
     }
-
-
 }

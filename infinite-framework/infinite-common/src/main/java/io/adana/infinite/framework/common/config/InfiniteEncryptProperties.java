@@ -31,7 +31,7 @@ public class InfiniteEncryptProperties {
     private String password;
 
     /** PBKDF2 迭代次数，默认 1000（兼容旧密文），建议生产环境设为 600000 */
-    private int keyObtentionIterations = 1000;
+    private int keyObtentionIterations = 600000;
 
     /** 加密算法，默认 PBEWITHHMACSHA512ANDAES_256。 */
     private String algorithm = "PBEWITHHMACSHA512ANDAES_256";

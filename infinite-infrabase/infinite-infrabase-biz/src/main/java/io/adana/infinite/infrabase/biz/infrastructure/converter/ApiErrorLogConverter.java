@@ -18,7 +18,6 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ApiErrorLogConverter {
 
-
     ApiErrorLogResponse toResponse(ApiErrorLogEntity entity);
 
     @Mapping(source = "errorId.value", target = "id")
@@ -30,7 +29,9 @@ public interface ApiErrorLogConverter {
     @Mapping(source = "exceptionInfo.exceptionTime", target = "exceptionTime")
     @Mapping(source = "exceptionInfo.exceptionName", target = "exceptionName")
     @Mapping(source = "exceptionInfo.exceptionMessage", target = "exceptionMessage")
-    @Mapping(source = "exceptionInfo.exceptionRootCauseMessage", target = "exceptionRootCauseMessage")
+    @Mapping(
+            source = "exceptionInfo.exceptionRootCauseMessage",
+            target = "exceptionRootCauseMessage")
     @Mapping(source = "exceptionInfo.exceptionStackTrace", target = "exceptionStackTrace")
     @Mapping(source = "exceptionInfo.exceptionClassName", target = "exceptionClassName")
     @Mapping(source = "exceptionInfo.exceptionFileName", target = "exceptionFileName")
@@ -41,24 +42,34 @@ public interface ApiErrorLogConverter {
     @Mapping(source = "processInfo.processUserId", target = "processUserId")
     ApiErrorLogEntity toEntity(ApiErrorLog errorLog);
 
-
     default ApiErrorLog toDomain(ApiErrorLogEntity entity) {
         RequestInfo requestInfo =
                 new RequestInfo(
-                        entity.getRequestMethod(), entity.getRequestUrl(),
+                        entity.getRequestMethod(),
+                        entity.getRequestUrl(),
                         entity.getRequestParams());
 
         RequestContext requestContext =
                 new RequestContext(entity.getUserIp(), entity.getUserAgent());
 
-        ExceptionInfo exceptionInfo = new ExceptionInfo(entity.getExceptionTime(), entity.getExceptionName(),
-                entity.getExceptionMessage(), entity.getExceptionRootCauseMessage(),
-                entity.getExceptionStackTrace(), entity.getExceptionClassName(),
-                entity.getExceptionFileName(), entity.getExceptionMethodName(),
-                entity.getExceptionLineNumber());
-        ProcessInfo processInfo = new ProcessInfo(entity.getProcessStatus(), entity.getProcessTime(),
-                entity.getProcessUserId());
-        return ApiErrorLog.reconstitute(new ErrorLogId(entity.getId()),
+        ExceptionInfo exceptionInfo =
+                new ExceptionInfo(
+                        entity.getExceptionTime(),
+                        entity.getExceptionName(),
+                        entity.getExceptionMessage(),
+                        entity.getExceptionRootCauseMessage(),
+                        entity.getExceptionStackTrace(),
+                        entity.getExceptionClassName(),
+                        entity.getExceptionFileName(),
+                        entity.getExceptionMethodName(),
+                        entity.getExceptionLineNumber());
+        ProcessInfo processInfo =
+                new ProcessInfo(
+                        entity.getProcessStatus(),
+                        entity.getProcessTime(),
+                        entity.getProcessUserId());
+        return ApiErrorLog.reconstitute(
+                new ErrorLogId(entity.getId()),
                 entity.getTraceId(),
                 entity.getUserId(),
                 entity.getUserType(),

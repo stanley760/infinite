@@ -1,4 +1,3 @@
-
 package io.adana.infinite.dtp.executor.priority;
 
 import lombok.Getter;
@@ -13,8 +12,7 @@ public class PriorityRunnable implements Priority, Runnable {
 
     private final Runnable runnable;
 
-    @Getter
-    private final int priority;
+    @Getter private final int priority;
 
     private PriorityRunnable(Runnable runnable, int priority) {
         this.runnable = runnable;
@@ -29,5 +27,4 @@ public class PriorityRunnable implements Priority, Runnable {
     public static PriorityRunnable of(Runnable runnable, int priority) {
         return new PriorityRunnable(runnable, priority);
     }
-
 }

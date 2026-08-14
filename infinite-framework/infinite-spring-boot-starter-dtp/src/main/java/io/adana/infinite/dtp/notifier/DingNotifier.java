@@ -3,7 +3,6 @@ package io.adana.infinite.dtp.notifier;
 import io.adana.infinite.dtp.config.NotifyPlatform;
 import io.adana.infinite.dtp.util.DingSignUtil;
 import io.adana.infinite.dtp.util.JsonUtils;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 

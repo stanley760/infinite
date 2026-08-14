@@ -1,9 +1,9 @@
 package io.adana.infinite.dtp.task.runnable;
 
+import static io.adana.infinite.framework.common.domain.consts.TraceConstants.TRACE_ID;
+
 import lombok.Getter;
 import org.slf4j.MDC;
-
-import static io.adana.infinite.framework.common.domain.consts.TraceConstants.TRACE_ID;
 
 /**
  * @author stanley
@@ -32,5 +32,4 @@ public class DtpRunnable implements Runnable {
     public void run() {
         runnable.run();
     }
-
 }

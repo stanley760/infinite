@@ -26,9 +26,7 @@ public interface OAuth2TokenConverter {
     @Mapping(source = "accessTokenId.value", target = "id")
     OAuth2AccessTokenEntity toAccessTokenEntity(OAuth2AccessToken token);
 
-    /**
-     * 访问令牌领域模型 ← 持久化对象（手动实现：需 create() 工厂 + clearDomainEvents）
-     */
+    /** 访问令牌领域模型 ← 持久化对象（手动实现：需 create() 工厂 + clearDomainEvents） */
     default OAuth2AccessToken toAccessToken(OAuth2AccessTokenEntity entity) {
         if (entity == null) {
             return null;

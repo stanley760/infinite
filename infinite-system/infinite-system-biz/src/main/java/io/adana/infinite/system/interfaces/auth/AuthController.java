@@ -48,9 +48,11 @@ public class AuthController {
     @PostMapping("/login")
     @PermitAll
     @Operation(summary = "账号密码登录")
-    public BaseResponse<AuthLoginRespVO> login(@Valid @RequestBody AuthLoginReqVO reqVO, HttpServletRequest request) {
+    public BaseResponse<AuthLoginRespVO> login(
+            @Valid @RequestBody AuthLoginReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token =
-                authCommandHandler.handleLogin(reqVO.getUsername(), reqVO.getPassword(), request.getRemoteAddr());
+                authCommandHandler.handleLogin(
+                        reqVO.getUsername(), reqVO.getPassword(), request.getRemoteAddr());
         return BaseResponse.success(toLoginRespVO(token));
     }
 
@@ -83,12 +85,11 @@ public class AuthController {
     public BaseResponse<AuthPermissionInfoRespVO> getPermissionInfo() {
         Long userId = SecurityFrameworkUtil.getLoginUserId();
         if (userId == null) {
-            throw new ServerException(AuthException.AUTH_TOKEN_INVALID.getMsg(), AuthException.AUTH_TOKEN_INVALID.getCode());
+            throw new ServerException(
+                    AuthException.AUTH_TOKEN_INVALID.getMsg(),
+                    AuthException.AUTH_TOKEN_INVALID.getCode());
         }
-        return BaseResponse.success(
-                authQueryHandler
-                        .getPermissionInfo(userId)
-                        .orElse(null));
+        return BaseResponse.success(authQueryHandler.getPermissionInfo(userId).orElse(null));
     }
 
     private AuthLoginRespVO toLoginRespVO(OAuth2AccessToken token) {

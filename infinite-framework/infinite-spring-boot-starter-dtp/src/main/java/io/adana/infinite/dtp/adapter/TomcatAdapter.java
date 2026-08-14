@@ -2,23 +2,20 @@ package io.adana.infinite.dtp.adapter;
 
 import io.adana.infinite.dtp.config.DtpExecutorProps;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
+import java.lang.reflect.Method;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEvent;
 import org.springframework.context.event.EventListener;
 
-import java.lang.reflect.Method;
-
 /**
  * Tomcat 内部线程池适配器。
- * <p>
- * Tomcat 使用 {@code org.apache.catalina.core.StandardThreadExecutor}（非标准 ThreadPoolExecutor），
- * 通过反射获取其 maxThreads / minSpareThreads 属性，在配置变更时调用
- * {@code setMaxThreads} / {@code setMinSpareThreads} 实时刷新。
- * </p>
- * <p>
- * 通过反射监听 {@code WebServerInitializedEvent}（避免编译期依赖 spring-boot-web-server 模块），
- * 事件触发时从 webServer 反射拿到 Tomcat 内部线程池。
- * </p>
+ *
+ * <p>Tomcat 使用 {@code org.apache.catalina.core.StandardThreadExecutor}（非标准 ThreadPoolExecutor），
+ * 通过反射获取其 maxThreads / minSpareThreads 属性，在配置变更时调用 {@code setMaxThreads} / {@code
+ * setMinSpareThreads} 实时刷新。
+ *
+ * <p>通过反射监听 {@code WebServerInitializedEvent}（避免编译期依赖 spring-boot-web-server 模块）， 事件触发时从 webServer
+ * 反射拿到 Tomcat 内部线程池。
  *
  * @author stanley
  * @version 1.0
@@ -27,8 +24,10 @@ import java.lang.reflect.Method;
 @Slf4j
 public class TomcatAdapter implements DtpAdapter {
 
-    private static final String TOMCAT_THREAD_EXECUTOR = "org.apache.catalina.core.StandardThreadExecutor";
-    private static final String WEB_SERVER_EVENT = "org.springframework.boot.web.context.WebServerInitializedEvent";
+    private static final String TOMCAT_THREAD_EXECUTOR =
+            "org.apache.catalina.core.StandardThreadExecutor";
+    private static final String WEB_SERVER_EVENT =
+            "org.springframework.boot.web.context.WebServerInitializedEvent";
     private static final String NAME = "tomcat";
 
     private volatile Object tomcatExecutor;
@@ -63,9 +62,9 @@ public class TomcatAdapter implements DtpAdapter {
 
     /**
      * 从 WebServer 反射拿到 Tomcat 内部线程池。
-     * <p>
-     * 路径: TomcatWebServer -> Tomcat -> Server -> Service[] -> Connector[] -> ProtocolHandler -> executor
-     * </p>
+     *
+     * <p>路径: TomcatWebServer -> Tomcat -> Server -> Service[] -> Connector[] -> ProtocolHandler ->
+     * executor
      */
     private Object resolveTomcatExecutor(Object webServer) throws Exception {
         if (webServer == null) {
@@ -94,7 +93,8 @@ public class TomcatAdapter implements DtpAdapter {
                 Object protocolHandler = getProtocol.invoke(connector);
                 Method getExecutor = protocolHandler.getClass().getMethod("getExecutor");
                 Object executor = getExecutor.invoke(protocolHandler);
-                if (executor != null && executor.getClass().getName().equals(TOMCAT_THREAD_EXECUTOR)) {
+                if (executor != null
+                        && executor.getClass().getName().equals(TOMCAT_THREAD_EXECUTOR)) {
                     return executor;
                 }
             }
@@ -139,11 +139,14 @@ public class TomcatAdapter implements DtpAdapter {
                 setMax.invoke(tomcatExecutor, props.getMaximumPoolSize());
             }
             if (props.getCorePoolSize() > 0) {
-                Method setMin = tomcatExecutor.getClass().getMethod("setMinSpareThreads", int.class);
+                Method setMin =
+                        tomcatExecutor.getClass().getMethod("setMinSpareThreads", int.class);
                 setMin.invoke(tomcatExecutor, props.getCorePoolSize());
             }
-            log.info("TomcatAdapter refresh done, maxThreads: {}, minSpareThreads: {}",
-                    props.getMaximumPoolSize(), props.getCorePoolSize());
+            log.info(
+                    "TomcatAdapter refresh done, maxThreads: {}, minSpareThreads: {}",
+                    props.getMaximumPoolSize(),
+                    props.getCorePoolSize());
         } catch (Exception e) {
             log.error("TomcatAdapter refresh failed", e);
         }

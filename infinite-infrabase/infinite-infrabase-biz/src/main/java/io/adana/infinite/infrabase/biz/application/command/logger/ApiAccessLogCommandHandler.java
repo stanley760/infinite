@@ -55,8 +55,7 @@ public class ApiAccessLogCommandHandler {
         // 1. Command → 值对象（校验逻辑内聚在值对象中）
         RequestInfo requestInfo =
                 new RequestInfo(
-                        cmd.getRequestMethod(), cmd.getRequestUrl(),
-                        cmd.getRequestParams());
+                        cmd.getRequestMethod(), cmd.getRequestUrl(), cmd.getRequestParams());
         String responseBody = cmd.getResponseBody();
         RequestContext requestContext = new RequestContext(cmd.getUserIp(), cmd.getUserAgent());
 

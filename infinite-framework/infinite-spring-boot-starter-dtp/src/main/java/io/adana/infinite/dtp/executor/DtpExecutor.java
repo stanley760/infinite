@@ -17,7 +17,6 @@
 
 package io.adana.infinite.dtp.executor;
 
-
 import io.adana.infinite.dtp.notifier.NotifyHelper;
 import io.adana.infinite.dtp.notifier.NotifyItem;
 import io.adana.infinite.dtp.stat.DtpStat;
@@ -25,151 +24,146 @@ import io.adana.infinite.dtp.stat.StatTaskWrapper;
 import io.adana.infinite.dtp.support.RejectHandlerGetter;
 import io.adana.infinite.dtp.support.TaskWrapper;
 import io.adana.infinite.dtp.util.ExecutorUtil;
-import lombok.extern.slf4j.Slf4j;
-import lombok.val;
-
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Dynamic ThreadPoolExecutor, extending ThreadPoolExecutor, implements some new features
  *
  * @author yanhom
  * @since 1.0.0
- **/
+ */
 @Slf4j
 public class DtpExecutor extends ThreadPoolExecutor {
 
-    /**
-     * The name of the thread pool.
-     */
+    /** The name of the thread pool. */
     protected String threadPoolName;
 
-    /**
-     * Simple Business alias Name of Dynamic ThreadPool. Use for notify.
-     */
+    /** Simple Business alias Name of Dynamic ThreadPool. Use for notify. */
     private String threadPoolAliasName;
 
-    /**
-     * If enable notify.
-     */
+    /** If enable notify. */
     private boolean notifyEnabled = true;
 
-    /**
-     * Notify items, see {@link io.adana.infinite.dtp.notifier.NotifyItemEnum}.
-     */
+    /** Notify items, see {@link io.adana.infinite.dtp.notifier.NotifyItemEnum}. */
     private List<NotifyItem> notifyItems;
 
-    /**
-     * Notify platform ids.
-     */
+    /** Notify platform ids. */
     private List<String> platformIds;
 
-    /**
-     * Task wrappers, do sth enhanced.
-     */
+    /** Task wrappers, do sth enhanced. */
     private List<TaskWrapper> taskWrappers = new ArrayList<>();
 
-    /**
-     * 内置统计任务包装器，作为最内层包装器，覆盖排队超时/执行超时检测。
-     * 替代原 AwareManager 的 beforeExecute/afterExecute 钩子逻辑。
-     */
+    /** 内置统计任务包装器，作为最内层包装器，覆盖排队超时/执行超时检测。 替代原 AwareManager 的 beforeExecute/afterExecute 钩子逻辑。 */
     private final StatTaskWrapper statTaskWrapper = new StatTaskWrapper(this);
 
-    /**
-     * 运行统计计数器，记录拒绝/超时次数，供监控告警读取。
-     */
+    /** 运行统计计数器，记录拒绝/超时次数，供监控告警读取。 */
     private final DtpStat dtpStat = new DtpStat();
 
-    /**
-     * Plugin names.
-     */
+    /** Plugin names. */
     private Set<String> pluginNames = new HashSet<>();
 
-    /**
-     * If pre start all core threads.
-     */
+    /** If pre start all core threads. */
     private boolean preStartAllCoreThreads;
 
-    /**
-     * RejectHandler type.
-     */
+    /** RejectHandler type. */
     private String rejectHandlerType;
 
-    /**
-     * If enhance reject.
-     */
+    /** If enhance reject. */
     private boolean rejectEnhanced = true;
 
-    /**
-     * for manual builder thread pools only
-     */
+    /** for manual builder thread pools only */
     private long runTimeout = 0;
 
-    /**
-     * for manual builder thread pools only
-     */
+    /** for manual builder thread pools only */
     private boolean tryInterrupt = false;
 
-    /**
-     * for manual builder thread pools only
-     */
+    /** for manual builder thread pools only */
     private long queueTimeout = 0;
 
     /**
-     * Whether to wait for scheduled tasks to complete on shutdown,
-     * not interrupting running tasks and executing all tasks in the queue.
+     * Whether to wait for scheduled tasks to complete on shutdown, not interrupting running tasks
+     * and executing all tasks in the queue.
      */
     protected boolean waitForTasksToCompleteOnShutdown = false;
 
     /**
-     * The maximum number of seconds that this executor is supposed to block
-     * on shutdown in order to wait for remaining tasks to complete their execution
-     * before the rest of the container continues to shut down.
+     * The maximum number of seconds that this executor is supposed to block on shutdown in order to
+     * wait for remaining tasks to complete their execution before the rest of the container
+     * continues to shut down.
      */
     protected int awaitTerminationSeconds = 0;
 
-    public DtpExecutor(int corePoolSize,
-                       int maximumPoolSize,
-                       long keepAliveTime,
-                       TimeUnit unit,
-                       BlockingQueue<Runnable> workQueue) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                Executors.defaultThreadFactory(), new AbortPolicy());
+    public DtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                new AbortPolicy());
     }
 
-    public DtpExecutor(int corePoolSize,
-                       int maximumPoolSize,
-                       long keepAliveTime,
-                       TimeUnit unit,
-                       BlockingQueue<Runnable> workQueue,
-                       ThreadFactory threadFactory) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                threadFactory, new AbortPolicy());
+    public DtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                new AbortPolicy());
     }
 
-    public DtpExecutor(int corePoolSize,
-                       int maximumPoolSize,
-                       long keepAliveTime,
-                       TimeUnit unit,
-                       BlockingQueue<Runnable> workQueue,
-                       RejectedExecutionHandler handler) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                Executors.defaultThreadFactory(), handler);
+    public DtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            RejectedExecutionHandler handler) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                handler);
     }
 
-    public DtpExecutor(int corePoolSize,
-                       int maximumPoolSize,
-                       long keepAliveTime,
-                       TimeUnit unit,
-                       BlockingQueue<Runnable> workQueue,
-                       ThreadFactory threadFactory,
-                       RejectedExecutionHandler handler) {
-        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler);
+    public DtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory,
+            RejectedExecutionHandler handler) {
+        super(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                handler);
     }
 
     public ThreadPoolExecutor getOriginal() {
@@ -178,10 +172,8 @@ public class DtpExecutor extends ThreadPoolExecutor {
 
     /**
      * 使用内置统计包装器 + 用户配置的 TaskWrapper 列表增强任务。
-     * <p>
-     * StatTaskWrapper 最先应用（最内层），精确测量执行时间；
-     * 用户 TaskWrapper 在其外层包裹，形成洋葱模型。
-     * </p>
+     *
+     * <p>StatTaskWrapper 最先应用（最内层），精确测量执行时间； 用户 TaskWrapper 在其外层包裹，形成洋葱模型。
      *
      * @param command 原始任务
      * @return 增强后的任务
@@ -196,7 +188,7 @@ public class DtpExecutor extends ThreadPoolExecutor {
     /**
      * 使用指定的 TaskWrapper 列表增强任务。
      *
-     * @param command      原始任务
+     * @param command 原始任务
      * @param taskWrappers 任务包装器列表
      * @return 增强后的任务
      */

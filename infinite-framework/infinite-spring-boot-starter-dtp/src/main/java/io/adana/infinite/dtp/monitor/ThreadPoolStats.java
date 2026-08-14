@@ -4,8 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 线程池运行指标快照，由 {@link DtpMonitor} 周期性采集，
- * 供 {@link AlarmManager} 检查阈值，后续指标采集器读取对接 Grafana。
+ * 线程池运行指标快照，由 {@link DtpMonitor} 周期性采集， 供 {@link AlarmManager} 检查阈值，后续指标采集器读取对接 Grafana。
  *
  * @author stanley
  * @version 1.0

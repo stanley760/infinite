@@ -1,16 +1,14 @@
 package io.adana.infinite.dtp.support;
 
 import io.adana.infinite.dtp.stat.DtpStat;
-
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 拒绝策略代理，在委托原始拒绝策略前累计拒绝次数。
- * <p>
- * 由 {@link RejectHandlerGetter#getProxy(RejectedExecutionHandler, DtpStat)} 包装，
- * 替代原 AwareManager.beforeReject 的拒绝计数逻辑。
- * </p>
+ *
+ * <p>由 {@link RejectHandlerGetter#getProxy(RejectedExecutionHandler, DtpStat)} 包装， 替代原
+ * AwareManager.beforeReject 的拒绝计数逻辑。
  *
  * @author stanley
  * @version 1.0

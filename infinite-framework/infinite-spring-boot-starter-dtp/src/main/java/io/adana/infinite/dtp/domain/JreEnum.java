@@ -1,4 +1,3 @@
-
 package io.adana.infinite.dtp.domain;
 
 import lombok.extern.slf4j.Slf4j;
@@ -13,9 +12,7 @@ import org.apache.commons.lang3.reflect.MethodUtils;
 @Slf4j
 public enum JreEnum {
 
-    /**
-     * JRE version
-     */
+    /** JRE version */
     JAVA_8,
 
     JAVA_17,
@@ -84,5 +81,4 @@ public enum JreEnum {
     public static boolean lessThan(JreEnum targetVersion) {
         return getJre().ordinal() < targetVersion.ordinal();
     }
-
 }

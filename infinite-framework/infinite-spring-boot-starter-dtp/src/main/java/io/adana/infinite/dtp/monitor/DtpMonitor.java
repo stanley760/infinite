@@ -5,8 +5,6 @@ import io.adana.infinite.dtp.metrics.MetricsCollector;
 import io.adana.infinite.dtp.registry.DtpRegistry;
 import io.adana.infinite.dtp.stat.DtpStat;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Collection;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -14,13 +12,13 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 线程池监控器，定时采集所有注册线程池的指标快照，触发告警检查并推送指标到采集后端。
- * <p>
- * 由 {@link io.adana.infinite.dtp.config.DtpAutoConfiguration} 装配，
- * 容器启动后开始调度，周期为 {@code dtp.monitor-interval}（默认 5 秒）。
- * </p>
+ *
+ * <p>由 {@link io.adana.infinite.dtp.config.DtpAutoConfiguration} 装配， 容器启动后开始调度，周期为 {@code
+ * dtp.monitor-interval}（默认 5 秒）。
  *
  * @author stanley
  * @version 1.0
@@ -41,29 +39,29 @@ public class DtpMonitor {
     /** 采集次数计数 */
     private final AtomicLong collectCount = new AtomicLong(0);
 
-    public DtpMonitor(DtpProperties dtpProperties, AlarmManager alarmManager, MetricsCollector metricsCollector) {
+    public DtpMonitor(
+            DtpProperties dtpProperties,
+            AlarmManager alarmManager,
+            MetricsCollector metricsCollector) {
         this.dtpProperties = dtpProperties;
         this.alarmManager = alarmManager;
         this.metricsCollector = metricsCollector;
     }
 
-    /**
-     * 启动监控调度。
-     */
+    /** 启动监控调度。 */
     public void start() {
         if (!dtpProperties.isEnabledCollect()) {
             log.info("DtpMonitor collect disabled, skip start");
             return;
         }
-        int interval = dtpProperties.getMonitorInterval() <= 0 ? 5 : dtpProperties.getMonitorInterval();
+        int interval =
+                dtpProperties.getMonitorInterval() <= 0 ? 5 : dtpProperties.getMonitorInterval();
         scheduler = Executors.newSingleThreadScheduledExecutor(new MonitorThreadFactory());
         scheduler.scheduleWithFixedDelay(this::run, interval, interval, TimeUnit.SECONDS);
         log.info("DtpMonitor started, monitor interval: {}s", interval);
     }
 
-    /**
-     * 停止监控调度。
-     */
+    /** 停止监控调度。 */
     public void stop() {
         if (scheduler != null) {
             scheduler.shutdownNow();
@@ -71,9 +69,7 @@ public class DtpMonitor {
         }
     }
 
-    /**
-     * 执行一轮采集与告警检查。
-     */
+    /** 执行一轮采集与告警检查。 */
     private void run() {
         try {
             Collection<ExecutorWrapper> wrappers = DtpRegistry.getAllExecutors().values();
@@ -105,9 +101,10 @@ public class DtpMonitor {
         int activeCount = executor.getActiveCount();
         int maximumPoolSize = executor.getMaximumPoolSize();
         int queueSize = executor.getQueue().size();
-        int queueCapacity = wrapper.isDtpExecutor()
-                ? ((io.adana.infinite.dtp.executor.DtpExecutor) executor).getQueueCapacity()
-                : (queueSize + executor.getQueue().remainingCapacity());
+        int queueCapacity =
+                wrapper.isDtpExecutor()
+                        ? ((io.adana.infinite.dtp.executor.DtpExecutor) executor).getQueueCapacity()
+                        : (queueSize + executor.getQueue().remainingCapacity());
         int queueRemainingCapacity = executor.getQueue().remainingCapacity();
         int currentLoad = maximumPoolSize == 0 ? 0 : (int) (activeCount * 100.0 / maximumPoolSize);
         int queueUsage = queueCapacity <= 0 ? 0 : (int) (queueSize * 100.0 / queueCapacity);
@@ -133,9 +130,7 @@ public class DtpMonitor {
                 .build();
     }
 
-    /**
-     * 监控线程工厂。
-     */
+    /** 监控线程工厂。 */
     private static class MonitorThreadFactory implements ThreadFactory {
         private final AtomicInteger counter = new AtomicInteger(0);
 

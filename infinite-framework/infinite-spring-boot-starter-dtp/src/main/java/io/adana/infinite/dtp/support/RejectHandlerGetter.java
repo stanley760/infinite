@@ -1,16 +1,13 @@
 package io.adana.infinite.dtp.support;
 
 import io.adana.infinite.dtp.stat.DtpStat;
-
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 拒绝策略获取器。
- * <p>
- * 根据名称构建 JDK 内置拒绝策略或自定义拒绝策略实例；
- * {@link #getProxy} 包装拒绝策略以支持拒绝次数统计。
- * </p>
+ *
+ * <p>根据名称构建 JDK 内置拒绝策略或自定义拒绝策略实例； {@link #getProxy} 包装拒绝策略以支持拒绝次数统计。
  *
  * @author stanley
  * @version 1.0
@@ -18,12 +15,10 @@ import java.util.concurrent.ThreadPoolExecutor;
  */
 public final class RejectHandlerGetter {
 
-    private RejectHandlerGetter() {
-    }
+    private RejectHandlerGetter() {}
 
     /**
-     * 根据拒绝策略名称构建实例。
-     * 支持简单名（AbortPolicy 等）和全限定类名。
+     * 根据拒绝策略名称构建实例。 支持简单名（AbortPolicy 等）和全限定类名。
      *
      * @param name 拒绝策略名称
      * @return 拒绝策略实例
@@ -58,16 +53,16 @@ public final class RejectHandlerGetter {
 
     /**
      * 包装拒绝策略以支持拒绝次数统计。
-     * <p>
-     * 返回 {@link RejectHandlerProxy}，在委托原始拒绝策略前累计拒绝次数到 {@link DtpStat}。
-     * 替代原 AwareManager.beforeReject 的拒绝计数逻辑。
-     * </p>
+     *
+     * <p>返回 {@link RejectHandlerProxy}，在委托原始拒绝策略前累计拒绝次数到 {@link DtpStat}。 替代原
+     * AwareManager.beforeReject 的拒绝计数逻辑。
      *
      * @param handler 原始拒绝策略
      * @param dtpStat 统计计数器
      * @return 包装后的拒绝策略
      */
-    public static RejectedExecutionHandler getProxy(RejectedExecutionHandler handler, DtpStat dtpStat) {
+    public static RejectedExecutionHandler getProxy(
+            RejectedExecutionHandler handler, DtpStat dtpStat) {
         if (handler instanceof RejectHandlerProxy) {
             return handler;
         }

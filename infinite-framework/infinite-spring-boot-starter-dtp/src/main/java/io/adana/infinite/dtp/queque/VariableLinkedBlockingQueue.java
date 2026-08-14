@@ -8,17 +8,15 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * 可变容量的 LinkedBlockingQueue
- * <p>
- * 基于 JDK LinkedBlockingQueue 改造，将 capacity 从 final 改为可变，
- * 新增 {@link #setCapacity(int)} 方法，支持运行时动态调整队列容量。
- * </p>
- * <p>
- * 这是美团线程池实践中"动态调整队列容量"的核心：JDK 原生 LinkedBlockingQueue
- * 的 capacity 是 final 的，一旦创建无法修改，导致队列容量无法动态调整。
+ *
+ * <p>基于 JDK LinkedBlockingQueue 改造，将 capacity 从 final 改为可变， 新增 {@link #setCapacity(int)}
+ * 方法，支持运行时动态调整队列容量。
+ *
+ * <p>这是美团线程池实践中"动态调整队列容量"的核心：JDK 原生 LinkedBlockingQueue 的 capacity 是 final 的，一旦创建无法修改，导致队列容量无法动态调整。
  * 本类通过克隆 JDK 源码并修改 capacity 字段解决了此问题。
- * </p>
  *
  * @param <E> 元素类型
  * @author stanley
@@ -28,12 +26,9 @@ import java.util.concurrent.locks.ReentrantLock;
 public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         implements BlockingQueue<E>, java.io.Serializable {
 
-
     @Serial private static final long serialVersionUID = 5824932221268555622L;
 
-    /**
-     * 队列节点
-     */
+    /** 队列节点 */
     static class Node<E> {
         E item;
         Node<E> next;
@@ -43,44 +38,28 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
     }
 
-    /**
-     * 容量上限，非 final，可通过 setCapacity 动态修改
-     */
+    /** 容量上限，非 final，可通过 setCapacity 动态修改 */
     private int capacity;
 
-    /**
-     * 当前元素数量
-     */
+    /** 当前元素数量 */
     private final AtomicInteger count = new AtomicInteger();
 
-    /**
-     * 链表头
-     */
+    /** 链表头 */
     transient Node<E> head;
 
-    /**
-     * 链表尾
-     */
+    /** 链表尾 */
     private transient Node<E> last;
 
-    /**
-     * 出队锁
-     */
+    /** 出队锁 */
     private final ReentrantLock takeLock = new ReentrantLock();
 
-    /**
-     * 非空条件
-     */
+    /** 非空条件 */
     private final Condition notEmpty = takeLock.newCondition();
 
-    /**
-     * 入队锁
-     */
+    /** 入队锁 */
     private final ReentrantLock putLock = new ReentrantLock();
 
-    /**
-     * 非满条件
-     */
+    /** 非满条件 */
     private final Condition notFull = putLock.newCondition();
 
     public VariableLinkedBlockingQueue() {
@@ -116,9 +95,8 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
             putLock.unlock();
         }
     }
-    /**
-     * 唤醒等待非空的消费者
-     */
+
+    /** 唤醒等待非空的消费者 */
     private void signalNotEmpty() {
         final ReentrantLock takeLock = this.takeLock;
         takeLock.lock();
@@ -129,9 +107,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
     }
 
-    /**
-     * 唤醒等待非满的生产者
-     */
+    /** 唤醒等待非满的生产者 */
     private void signalNotFull() {
         final ReentrantLock putLock = this.putLock;
         putLock.lock();
@@ -142,16 +118,12 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
     }
 
-    /**
-     * 入队操作
-     */
+    /** 入队操作 */
     private void enqueue(Node<E> node) {
         last = last.next = node;
     }
 
-    /**
-     * 出队操作
-     */
+    /** 出队操作 */
     private E dequeue() {
         Node<E> h = head;
         Node<E> first = h.next;
@@ -162,17 +134,13 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         return x;
     }
 
-    /**
-     * 同时加两把锁
-     */
+    /** 同时加两把锁 */
     void fullyLock() {
         putLock.lock();
         takeLock.lock();
     }
 
-    /**
-     * 同时释放两把锁
-     */
+    /** 同时释放两把锁 */
     void fullyUnlock() {
         takeLock.unlock();
         putLock.unlock();
@@ -180,9 +148,8 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
 
     /**
      * 动态修改队列容量
-     * <p>
-     * 核心方法：当容量扩大时，唤醒因队列满而阻塞的生产者线程。
-     * </p>
+     *
+     * <p>核心方法：当容量扩大时，唤醒因队列满而阻塞的生产者线程。
      *
      * @param capacity 新的容量
      */
@@ -394,6 +361,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
             takeLock.unlock();
         }
     }
+
     void unlink(Node<E> p, Node<E> trail) {
         // assert isFullyLocked();
         // p.next is not changed, to allow iterators that are
@@ -415,9 +383,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
         fullyLock();
         try {
-            for (Node<E> trail = head, p = trail.next;
-                 p != null;
-                 trail = p, p = p.next) {
+            for (Node<E> trail = head, p = trail.next; p != null; trail = p, p = p.next) {
                 if (o.equals(p.item)) {
                     unlink(p, trail);
                     return true;
@@ -470,7 +436,10 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         try {
             int size = count.get();
             if (a.length < size) {
-                a = (T[]) java.lang.reflect.Array.newInstance(a.getClass().getComponentType(), size);
+                a =
+                        (T[])
+                                java.lang.reflect.Array.newInstance(
+                                        a.getClass().getComponentType(), size);
             }
 
             int k = 0;
@@ -497,7 +466,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
 
             StringBuilder sb = new StringBuilder();
             sb.append('[');
-            for (;;) {
+            for (; ; ) {
                 E e = p.item;
                 sb.append(e == this ? "(this Collection)" : e);
                 p = p.next;
@@ -527,8 +496,6 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
             fullyUnlock();
         }
     }
-
-
 
     @Override
     public int drainTo(java.util.Collection<? super E> c) {
@@ -634,9 +601,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
             try {
                 Node<E> node = lastRet;
                 lastRet = null;
-                for (Node<E> trail = head, p = trail.next;
-                     p != null;
-                     trail = p, p = p.next) {
+                for (Node<E> trail = head, p = trail.next; p != null; trail = p, p = p.next) {
                     if (p == node) {
                         unlink(p, trail);
                         break;
@@ -648,7 +613,7 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
 
         private Node<E> nextNode(Node<E> p) {
-            for (;;) {
+            for (; ; ) {
                 Node<E> s = p.next;
                 if (s == p) {
                     return head.next;
@@ -661,4 +626,3 @@ public class VariableLinkedBlockingQueue<E> extends AbstractQueue<E>
         }
     }
 }
-

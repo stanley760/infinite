@@ -43,16 +43,14 @@ public class OAuth2AccessTokenRepositoryImpl implements OAuth2AccessTokenReposit
 
     @Override
     public Optional<OAuth2AccessToken> findByAccessToken(String accessToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("access_token = ?", accessToken);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("access_token = ?", accessToken);
         OAuth2AccessTokenEntity entity = oAuth2AccessTokenMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(converter::toAccessToken);
     }
 
     @Override
     public List<OAuth2AccessToken> findByRefreshToken(String refreshToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("refresh_token = ?", refreshToken);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("refresh_token = ?", refreshToken);
         List<OAuth2AccessTokenEntity> entities =
                 oAuth2AccessTokenMapper.selectListByQuery(queryWrapper);
         return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
@@ -63,9 +61,7 @@ public class OAuth2AccessTokenRepositoryImpl implements OAuth2AccessTokenReposit
     @Override
     public List<OAuth2AccessToken> findByUserIdAndUserType(Long userId, Integer userType) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("user_id = ?", userId)
-                        .and("user_type = ?", userType);
+                QueryWrapper.create().where("user_id = ?", userId).and("user_type = ?", userType);
         List<OAuth2AccessTokenEntity> entities =
                 oAuth2AccessTokenMapper.selectListByQuery(queryWrapper);
         return CollectionOptional.ofNullable(entities).orElseGet(List::of).stream()
@@ -75,8 +71,7 @@ public class OAuth2AccessTokenRepositoryImpl implements OAuth2AccessTokenReposit
 
     @Override
     public Boolean deleteByAccessToken(String accessToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("access_token = ?", accessToken);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("access_token = ?", accessToken);
         return oAuth2AccessTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
 
@@ -87,17 +82,14 @@ public class OAuth2AccessTokenRepositoryImpl implements OAuth2AccessTokenReposit
 
     @Override
     public Boolean deleteByRefreshToken(String refreshToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("refresh_token = ?", refreshToken);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("refresh_token = ?", refreshToken);
         return oAuth2AccessTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
 
     @Override
     public Boolean deleteByUserIdAndUserType(Long userId, Integer userType) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("user_id = ?", userId)
-                        .and("user_type = ?", userType);
+                QueryWrapper.create().where("user_id = ?", userId).and("user_type = ?", userType);
         return oAuth2AccessTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
 }

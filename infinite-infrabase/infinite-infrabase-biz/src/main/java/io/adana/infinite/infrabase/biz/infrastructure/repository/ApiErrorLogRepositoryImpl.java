@@ -11,12 +11,11 @@ import io.adana.infinite.infrabase.biz.domain.repository.ApiErrorLogRepository;
 import io.adana.infinite.infrabase.biz.infrastructure.converter.ApiErrorLogConverter;
 import io.adana.infinite.infrabase.biz.infrastructure.mapper.ApiErrorLogMapper;
 import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.ApiErrorLogEntity;
+import java.time.LocalDateTime;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
 
 /**
  * @author stanley
@@ -59,7 +58,8 @@ public class ApiErrorLogRepositoryImpl implements ApiErrorLogRepository {
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {
         ApiErrorLogEntity errorLog = apiErrorLogMapper.selectOneById(id);
         Asserts.error(errorLog == null, ApiErrorLogException.API_ERROR_LOG_NOT_FOUND);
-        Asserts.success(ApiErrorLogProcessStatusEnum.INIT.getStatus().equals(errorLog.getProcessStatus()),
+        Asserts.success(
+                ApiErrorLogProcessStatusEnum.INIT.getStatus().equals(errorLog.getProcessStatus()),
                 ApiErrorLogException.API_ERROR_LOG_PROCESSED);
 
         ApiErrorLogEntity entity = new ApiErrorLogEntity();

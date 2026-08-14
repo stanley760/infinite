@@ -21,28 +21,24 @@ import io.adana.infinite.dtp.exception.DtpException;
 import io.adana.infinite.dtp.queque.MemorySafeLinkedBlockingQueue;
 import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import io.adana.infinite.framework.common.exception.ServerException;
+import java.util.Objects;
+import java.util.concurrent.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-
-import java.util.Objects;
-import java.util.concurrent.*;
-
 
 /**
  * QueueTypeEnum related
  *
  * @author yanhom
  * @since 1.0.0
- **/
+ */
 @Slf4j
 @Getter
 @AllArgsConstructor
 public enum QueueTypeEnum {
 
-    /**
-     * BlockingQueue type.
-     */
+    /** BlockingQueue type. */
     ARRAY_BLOCKING_QUEUE(1, "ArrayBlockingQueue"),
 
     LINKED_BLOCKING_QUEUE(2, "LinkedBlockingQueue"),
@@ -70,7 +66,8 @@ public enum QueueTypeEnum {
     }
 
     @SuppressWarnings("all")
-    public static BlockingQueue<Runnable> buildLbq(String name, int capacity, boolean fair, int maxFreeMemory) {
+    public static BlockingQueue<Runnable> buildLbq(
+            String name, int capacity, boolean fair, int maxFreeMemory) {
         BlockingQueue<Runnable> blockingQueue = null;
         if (Objects.equals(name, ARRAY_BLOCKING_QUEUE.getName())) {
             blockingQueue = new ArrayBlockingQueue<>(capacity);
@@ -89,7 +86,8 @@ public enum QueueTypeEnum {
         } else if (Objects.equals(name, VARIABLE_LINKED_BLOCKING_QUEUE.getName())) {
             blockingQueue = new VariableLinkedBlockingQueue<>(capacity);
         } else if (Objects.equals(name, MEMORY_SAFE_LINKED_BLOCKING_QUEUE.getName())) {
-            blockingQueue = new MemorySafeLinkedBlockingQueue<>(capacity, maxFreeMemory * 1024 * 1024);
+            blockingQueue =
+                    new MemorySafeLinkedBlockingQueue<>(capacity, maxFreeMemory * 1024 * 1024);
         }
         if (blockingQueue != null) {
             return blockingQueue;

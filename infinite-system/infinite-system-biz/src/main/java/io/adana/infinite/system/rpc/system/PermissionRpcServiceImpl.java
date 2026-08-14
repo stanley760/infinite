@@ -161,14 +161,14 @@ public class PermissionRpcServiceImpl implements PermissionCommonApi, Permission
             return Set.of();
         }
         List<Role> enabledRoles =
-                roleRepository.findByIds(roleIds).stream()
-                        .filter(Role::isEnabled)
-                        .toList();
+                roleRepository.findByIds(roleIds).stream().filter(Role::isEnabled).toList();
         if (enabledRoles.isEmpty()) {
             return Set.of();
         }
         Set<Long> enabledRoleIds =
-                enabledRoles.stream().map(r -> r.getRoleId().getValue()).collect(Collectors.toSet());
+                enabledRoles.stream()
+                        .map(r -> r.getRoleId().getValue())
+                        .collect(Collectors.toSet());
         Set<Long> menuIds = roleMenuRepository.findMenuIdsByRoleIds(enabledRoleIds);
         if (CollectionUtils.isEmpty(menuIds)) {
             return Set.of();

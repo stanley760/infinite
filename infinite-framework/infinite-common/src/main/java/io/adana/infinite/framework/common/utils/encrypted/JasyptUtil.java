@@ -30,7 +30,6 @@ public class JasyptUtil {
 
     private static final String DEFAULT_ALGORITHM = "PBEWITHHMACSHA512ANDAES_256";
     private static final String FALLBACK_ALGORITHM = "PBEWithMD5AndDES";
-    private static final int DEFAULT_ITERATIONS = 600000;
 
     private JasyptUtil() {}
 
@@ -70,17 +69,6 @@ public class JasyptUtil {
         }
     }
 
-    /**
-     * 使用默认算法解密密文。
-     *
-     * @param cipherText 密文（Base64 编码）
-     * @param password 加密密钥
-     * @return 明文
-     */
-    public static String decrypt(String cipherText, String password) {
-        return decrypt(cipherText, password, DEFAULT_ALGORITHM, DEFAULT_ITERATIONS);
-    }
-
     public static String decrypt(String cipherText, String password, int iterations) {
         return decrypt(cipherText, password, DEFAULT_ALGORITHM, iterations);
     }
@@ -117,25 +105,47 @@ public class JasyptUtil {
      * @param algorithm 加密算法
      * @return StringEncryptor 实例
      */
-    private static StringEncryptor createEncryptor(
-            String password, String algorithm, int iterations) {
+    public static StringEncryptor createEncryptor(
+            String password, String algorithm, int iterations, int poolSize) {
         PooledPBEStringEncryptor encryptor = new PooledPBEStringEncryptor();
         SimpleStringPBEConfig config = new SimpleStringPBEConfig();
         config.setPassword(password);
         config.setAlgorithm(algorithm);
         config.setKeyObtentionIterations(String.valueOf(iterations));
-        config.setPoolSize("1");
+        config.setPoolSize(String.valueOf(poolSize));
         config.setProviderName("SunJCE");
         config.setSaltGeneratorClassName("org.jasypt.salt.RandomSaltGenerator");
         config.setStringOutputType("base64");
-
-        // AES-256 算法需要 IV Generator
         if (algorithm.contains("AES")) {
             config.setIvGeneratorClassName(RandomIvGenerator.class.getName());
         }
-
         encryptor.setConfig(config);
         return encryptor;
+    }
+
+    public static StringEncryptor createEncryptor(
+            String password, String algorithm, int iterations) {
+        return createEncryptor(password, algorithm, iterations, 1);
+    }
+
+    /**
+     * 判断值是否为 ENC() 密文格式。
+     *
+     * @param value 属性值
+     * @return 如果是 ENC(...) 格式返回 true
+     */
+    public static boolean isEncrypted(String value, String prefix, String suffix) {
+        return value.startsWith(prefix) && value.endsWith(suffix);
+    }
+
+    /**
+     * 从 ENC(...) 格式中提取密文部分。
+     *
+     * @param value ENC(...) 格式的值
+     * @return 括号内的密文字符串
+     */
+    public static String extractCipherText(String value, String prefix, String suffix) {
+        return value.substring(prefix.length(), value.length() - suffix.length());
     }
 
     /**
@@ -156,7 +166,8 @@ public class JasyptUtil {
         System.out.println("YAML usage: ENC(" + encrypted + ")");
 
         // 验证解密
-        String decrypted = decrypt(encrypted, password, 600000);
+        String encrypted1 = "cVhorEZzAsvo7g3rxPvKEv/xwo2oN3Aiy5o4Z9v5iflCN2pjkC8s3Y0nM/paGb+P";
+        String decrypted = decrypt(encrypted1, password, 1000);
         System.out.println("Decrypted:  " + decrypted);
         System.out.println("Verify:     " + (plainText.equals(decrypted) ? "PASS" : "FAIL"));
     }

@@ -4,22 +4,18 @@ import io.adana.infinite.dtp.monitor.ThreadPoolStats;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.Tags;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Micrometer 指标采集器。
- * <p>
- * 将线程池指标注册到 {@link MeterRegistry}，标签为 {@code thread_pool_name}，
- * 暴露到 {@code /actuator/prometheus} 供 Grafana 拉取。
- * </p>
- * <p>
- * Gauge 类指标（活跃线程数、队列大小等）通过 AtomicLong 持有引用动态更新；
- * Counter 类指标（拒绝次数、超时次数）使用累计值函数式 Gauge 暴露。
- * </p>
+ *
+ * <p>将线程池指标注册到 {@link MeterRegistry}，标签为 {@code thread_pool_name}， 暴露到 {@code /actuator/prometheus}
+ * 供 Grafana 拉取。
+ *
+ * <p>Gauge 类指标（活跃线程数、队列大小等）通过 AtomicLong 持有引用动态更新； Counter 类指标（拒绝次数、超时次数）使用累计值函数式 Gauge 暴露。
  *
  * @author stanley
  * @version 1.0
@@ -72,23 +68,24 @@ public class MicrometerCollector implements MetricsCollector {
 
     /**
      * 注册或更新 Gauge 指标。
-     * <p>
-     * 每个 tpName+metric 对应一个 AtomicLong，首次注册 Gauge 后通过更新 AtomicLong 即可动态反映最新值，
-     * 避免 Gauge 重复注册异常。
-     * </p>
      *
-     * @param tpName  线程池名称
-     * @param metric  指标名
-     * @param value   当前值
-     * @param tags    标签
+     * <p>每个 tpName+metric 对应一个 AtomicLong，首次注册 Gauge 后通过更新 AtomicLong 即可动态反映最新值， 避免 Gauge 重复注册异常。
+     *
+     * @param tpName 线程池名称
+     * @param metric 指标名
+     * @param value 当前值
+     * @param tags 标签
      */
     private void gauge(String tpName, String metric, long value, Iterable<Tag> tags) {
         String key = tpName + ":" + metric;
-        AtomicLong holder = gaugeValues.computeIfAbsent(key, k -> {
-            AtomicLong v = new AtomicLong(value);
-            meterRegistry.gauge(METRIC_PREFIX + metric, tags, v);
-            return v;
-        });
+        AtomicLong holder =
+                gaugeValues.computeIfAbsent(
+                        key,
+                        k -> {
+                            AtomicLong v = new AtomicLong(value);
+                            meterRegistry.gauge(METRIC_PREFIX + metric, tags, v);
+                            return v;
+                        });
         holder.set(value);
     }
 }

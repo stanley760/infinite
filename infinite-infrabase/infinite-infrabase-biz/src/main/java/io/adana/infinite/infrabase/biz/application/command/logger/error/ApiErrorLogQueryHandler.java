@@ -29,6 +29,4 @@ public class ApiErrorLogQueryHandler {
         Page<ApiErrorLogEntity> page = apiErrorLogMapper.findPage(query);
         return PageResult.of(page, apiErrorLogConverter::toResponse);
     }
-
-
 }

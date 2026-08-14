@@ -1,7 +1,6 @@
 package io.adana.infinite.dtp.notifier;
 
 import io.adana.infinite.dtp.config.NotifyPlatform;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

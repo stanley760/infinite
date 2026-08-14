@@ -28,8 +28,8 @@ import org.springframework.stereotype.Service;
  * <p>处理访问令牌与刷新令牌的跨聚根业务逻辑：令牌签发、校验、刷新、注销。 令牌为不透明 UUID 字符串，DB 为唯一存储源。
  *
  * <p>参考 yudao-cloud OAuth2TokenServiceImpl 业务模型： - createAccessToken：先签发刷新令牌，再签发访问令牌，TTL 来自客户端配置 -
- * checkAccessToken：查表 + 过期校验，失败抛 {@link OAuth2DomainException} - refreshAccessToken：校验刷新令牌、删除旧访问令牌、复用刷新令牌签发新访问令牌 -
- * removeAccessToken：级联删除访问令牌与其刷新令牌
+ * checkAccessToken：查表 + 过期校验，失败抛 {@link OAuth2DomainException} -
+ * refreshAccessToken：校验刷新令牌、删除旧访问令牌、复用刷新令牌签发新访问令牌 - removeAccessToken：级联删除访问令牌与其刷新令牌
  *
  * @author stanley
  */
@@ -38,10 +38,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class OAuth2TokenDomainService {
 
-    /** LoginUser.info 中的昵称键，需与 {@code io.adana.infinite.security.LoginUser.INFO_KEY_NICKNAME} 保持一致 */
+    /**
+     * LoginUser.info 中的昵称键，需与 {@code io.adana.infinite.security.LoginUser.INFO_KEY_NICKNAME} 保持一致
+     */
     private static final String INFO_KEY_NICKNAME = "nickname";
 
-    /** LoginUser.info 中的部门ID键，需与 {@code io.adana.infinite.security.LoginUser.INFO_KEY_DEPT_ID} 保持一致 */
+    /**
+     * LoginUser.info 中的部门ID键，需与 {@code io.adana.infinite.security.LoginUser.INFO_KEY_DEPT_ID} 保持一致
+     */
     private static final String INFO_KEY_DEPT_ID = "deptId";
 
     /** 默认租户编号（管理后台单租户场景） */
@@ -124,10 +128,10 @@ public class OAuth2TokenDomainService {
                                                 .ServerException(
                                                 OAuth2DomainException.OAUTH2_ACCESS_TOKEN_NOT_EXISTS
                                                         .getMsg(),
-                                                OAuth2DomainException
-                                                        .OAUTH2_ACCESS_TOKEN_NOT_EXISTS
+                                                OAuth2DomainException.OAUTH2_ACCESS_TOKEN_NOT_EXISTS
                                                         .getCode()));
-        isTrue(!token.isExpired()).throwException(OAuth2DomainException.OAUTH2_ACCESS_TOKEN_EXPIRED);
+        isTrue(!token.isExpired())
+                .throwException(OAuth2DomainException.OAUTH2_ACCESS_TOKEN_EXPIRED);
         return token;
     }
 
@@ -161,7 +165,8 @@ public class OAuth2TokenDomainService {
                                 () ->
                                         new io.adana.infinite.framework.common.exception
                                                 .ServerException(
-                                                OAuth2DomainException.OAUTH2_REFRESH_TOKEN_NOT_EXISTS
+                                                OAuth2DomainException
+                                                        .OAUTH2_REFRESH_TOKEN_NOT_EXISTS
                                                         .getMsg(),
                                                 OAuth2DomainException
                                                         .OAUTH2_REFRESH_TOKEN_NOT_EXISTS
@@ -200,10 +205,7 @@ public class OAuth2TokenDomainService {
                         token.getTenantId());
         oAuth2AccessTokenRepository.save(accessToken);
 
-        log.info(
-                "[refreshAccessToken] userId={}, clientId={}",
-                token.getUserId(),
-                clientId);
+        log.info("[refreshAccessToken] userId={}, clientId={}", token.getUserId(), clientId);
         return accessToken;
     }
 

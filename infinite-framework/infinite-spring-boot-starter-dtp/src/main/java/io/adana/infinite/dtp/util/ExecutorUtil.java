@@ -2,9 +2,8 @@ package io.adana.infinite.dtp.util;
 
 /**
  * 执行器工具类（桩实现）。
- * <p>
- * 当前仅占位，后续在监控告警步骤中补全 Future 任务回调、异常处理等逻辑。
- * </p>
+ *
+ * <p>当前仅占位，后续在监控告警步骤中补全 Future 任务回调、异常处理等逻辑。
  *
  * @author stanley
  * @version 1.0
@@ -12,8 +11,7 @@ package io.adana.infinite.dtp.util;
  */
 public final class ExecutorUtil {
 
-    private ExecutorUtil() {
-    }
+    private ExecutorUtil() {}
 
     /**
      * 尝试在任务执行完成后处理回调（如 FutureTask 的 done 回调）。

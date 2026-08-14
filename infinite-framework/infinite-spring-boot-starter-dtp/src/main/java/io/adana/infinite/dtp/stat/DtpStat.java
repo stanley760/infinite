@@ -4,12 +4,11 @@ import java.util.concurrent.atomic.LongAdder;
 
 /**
  * 单个线程池的运行统计计数器。
- * <p>
- * 由 {@link StatTaskWrapper}（排队/执行超时）与 {@link io.adana.infinite.dtp.support.RejectHandlerProxy}
- * （拒绝次数）在任务生命周期内累加，持有于 {@link io.adana.infinite.dtp.executor.DtpExecutor}，
- * 经 {@link io.adana.infinite.dtp.support.ExecutorWrapper#getDtpStat()} 暴露，
- * 供 {@link io.adana.infinite.dtp.monitor.AlarmManager} 周期性读取并重置。
- * </p>
+ *
+ * <p>由 {@link StatTaskWrapper}（排队/执行超时）与 {@link io.adana.infinite.dtp.support.RejectHandlerProxy}
+ * （拒绝次数）在任务生命周期内累加，持有于 {@link io.adana.infinite.dtp.executor.DtpExecutor}， 经 {@link
+ * io.adana.infinite.dtp.support.ExecutorWrapper#getDtpStat()} 暴露， 供 {@link
+ * io.adana.infinite.dtp.monitor.AlarmManager} 周期性读取并重置。
  *
  * @author stanley
  * @version 1.0
@@ -58,9 +57,7 @@ public class DtpStat {
         return totalRejectCount.sum();
     }
 
-    /**
-     * 周期性重置窗口计数器（累计计数不重置），由 AlarmManager 在每轮检查后调用。
-     */
+    /** 周期性重置窗口计数器（累计计数不重置），由 AlarmManager 在每轮检查后调用。 */
     public void resetWindow() {
         rejectCount.reset();
         runTimeoutCount.reset();

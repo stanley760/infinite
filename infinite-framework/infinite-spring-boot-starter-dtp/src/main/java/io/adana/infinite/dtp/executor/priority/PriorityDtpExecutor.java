@@ -2,9 +2,9 @@ package io.adana.infinite.dtp.executor.priority;
 
 import io.adana.infinite.dtp.executor.DtpExecutor;
 import io.adana.infinite.dtp.task.runnable.DtpRunnable;
-import lombok.extern.slf4j.Slf4j;
 import java.util.Comparator;
 import java.util.concurrent.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * PriorityDtpExecutor related, extending DtpExecutor, implements priority feature
@@ -15,77 +15,140 @@ import java.util.concurrent.*;
 @Slf4j
 public class PriorityDtpExecutor extends DtpExecutor {
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               int capacity) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, new PriorityBlockingQueue<>(capacity), Executors.defaultThreadFactory(), new AbortPolicy());
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            int capacity) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                new PriorityBlockingQueue<>(capacity),
+                Executors.defaultThreadFactory(),
+                new AbortPolicy());
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               int capacity,
-                               ThreadFactory threadFactory) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, new PriorityBlockingQueue<>(capacity), threadFactory, new AbortPolicy());
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            int capacity,
+            ThreadFactory threadFactory) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                new PriorityBlockingQueue<>(capacity),
+                threadFactory,
+                new AbortPolicy());
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               int capacity,
-                               RejectedExecutionHandler handler) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, new PriorityBlockingQueue<>(capacity), Executors.defaultThreadFactory(), handler);
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            int capacity,
+            RejectedExecutionHandler handler) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                new PriorityBlockingQueue<>(capacity),
+                Executors.defaultThreadFactory(),
+                handler);
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               int capacity,
-                               ThreadFactory threadFactory,
-                               RejectedExecutionHandler handler) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, new PriorityBlockingQueue<>(capacity), threadFactory, handler);
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            int capacity,
+            ThreadFactory threadFactory,
+            RejectedExecutionHandler handler) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                new PriorityBlockingQueue<>(capacity),
+                threadFactory,
+                handler);
     }
 
-
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               PriorityBlockingQueue<Runnable> workQueue) {
-        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, Executors.defaultThreadFactory(), new AbortPolicy());
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            PriorityBlockingQueue<Runnable> workQueue) {
+        super(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                new AbortPolicy());
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               PriorityBlockingQueue<Runnable> workQueue,
-                               ThreadFactory threadFactory) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, new AbortPolicy());
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            PriorityBlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                new AbortPolicy());
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               PriorityBlockingQueue<Runnable> workQueue,
-                               RejectedExecutionHandler handler) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, Executors.defaultThreadFactory(), handler);
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            PriorityBlockingQueue<Runnable> workQueue,
+            RejectedExecutionHandler handler) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                handler);
     }
 
-    public PriorityDtpExecutor(int corePoolSize,
-                               int maximumPoolSize,
-                               long keepAliveTime,
-                               TimeUnit unit,
-                               PriorityBlockingQueue<Runnable> workQueue,
-                               ThreadFactory threadFactory,
-                               RejectedExecutionHandler handler) {
-        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler);
+    public PriorityDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            PriorityBlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory,
+            RejectedExecutionHandler handler) {
+        super(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                handler);
     }
 
     @Override
@@ -142,10 +205,10 @@ public class PriorityDtpExecutor extends DtpExecutor {
             Runnable po1 = ((DtpRunnable) o1).getOriginRunnable();
             Runnable po2 = ((DtpRunnable) o2).getOriginRunnable();
             if (po1 instanceof Priority && po2 instanceof Priority) {
-                return Integer.compare(((Priority) po1).getPriority(), ((Priority) po2).getPriority());
+                return Integer.compare(
+                        ((Priority) po1).getPriority(), ((Priority) po2).getPriority());
             }
             return 0;
         };
     }
-
 }

@@ -21,19 +21,17 @@ import io.adana.infinite.dtp.executor.support.ExecutorSelector;
 import io.adana.infinite.dtp.executor.support.HashedExecutorSelector;
 import io.adana.infinite.dtp.executor.support.Ordered;
 import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.LongAdder;
+import lombok.extern.slf4j.Slf4j;
 
 /**
- * {@link OrderedDtpExecutor} can ensure that the delivered tasks are executed
- * according to the key and task submission order. It is applicable to scenarios
- * where the throughput is improved through parallel processing and the tasks
- * are run in a certain order.
+ * {@link OrderedDtpExecutor} can ensure that the delivered tasks are executed according to the key
+ * and task submission order. It is applicable to scenarios where the throughput is improved through
+ * parallel processing and the tasks are run in a certain order.
  *
  * @author yanhom
  * @since 1.1.3
@@ -45,45 +43,75 @@ public class OrderedDtpExecutor extends DtpExecutor {
 
     private final List<Executor> childExecutors = new ArrayList<>();
 
-    public OrderedDtpExecutor(int corePoolSize,
-                              int maximumPoolSize,
-                              long keepAliveTime,
-                              TimeUnit unit,
-                              BlockingQueue<Runnable> workQueue) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                Executors.defaultThreadFactory(), new AbortPolicy());
+    public OrderedDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                new AbortPolicy());
     }
 
-    public OrderedDtpExecutor(int corePoolSize,
-                              int maximumPoolSize,
-                              long keepAliveTime,
-                              TimeUnit unit,
-                              BlockingQueue<Runnable> workQueue,
-                              ThreadFactory threadFactory) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                threadFactory, new AbortPolicy());
+    public OrderedDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                new AbortPolicy());
     }
 
-    public OrderedDtpExecutor(int corePoolSize,
-                              int maximumPoolSize,
-                              long keepAliveTime,
-                              TimeUnit unit,
-                              BlockingQueue<Runnable> workQueue,
-                              RejectedExecutionHandler handler) {
-        this(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue,
-                Executors.defaultThreadFactory(), handler);
+    public OrderedDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            RejectedExecutionHandler handler) {
+        this(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                Executors.defaultThreadFactory(),
+                handler);
     }
 
-    public OrderedDtpExecutor(int corePoolSize,
-                              int maximumPoolSize,
-                              long keepAliveTime,
-                              TimeUnit unit,
-                              BlockingQueue<Runnable> workQueue,
-                              ThreadFactory threadFactory,
-                              RejectedExecutionHandler handler) {
-        super(corePoolSize, maximumPoolSize, keepAliveTime, unit, workQueue, threadFactory, handler);
+    public OrderedDtpExecutor(
+            int corePoolSize,
+            int maximumPoolSize,
+            long keepAliveTime,
+            TimeUnit unit,
+            BlockingQueue<Runnable> workQueue,
+            ThreadFactory threadFactory,
+            RejectedExecutionHandler handler) {
+        super(
+                corePoolSize,
+                maximumPoolSize,
+                keepAliveTime,
+                unit,
+                workQueue,
+                threadFactory,
+                handler);
         for (int i = 0; i < corePoolSize; i++) {
-            ChildExecutor childExecutor = new ChildExecutor(workQueue.size() + workQueue.remainingCapacity());
+            ChildExecutor childExecutor =
+                    new ChildExecutor(workQueue.size() + workQueue.remainingCapacity());
             childExecutors.add(childExecutor);
         }
     }
@@ -168,7 +196,8 @@ public class OrderedDtpExecutor extends DtpExecutor {
         for (Executor executor : childExecutors) {
             ChildExecutor childExecutor = (ChildExecutor) executor;
             if (childExecutor.getTaskQueue() instanceof VariableLinkedBlockingQueue) {
-                ((VariableLinkedBlockingQueue<Runnable>) childExecutor.getTaskQueue()).setCapacity(capacity);
+                ((VariableLinkedBlockingQueue<Runnable>) childExecutor.getTaskQueue())
+                        .setCapacity(capacity);
             }
         }
     }
@@ -199,7 +228,8 @@ public class OrderedDtpExecutor extends DtpExecutor {
                 try {
                     if (!taskQueue.add(command)) {
                         rejectedTaskIncrement(command);
-                        throw new RejectedExecutionException("Task " + command + " rejected from " + this);
+                        throw new RejectedExecutionException(
+                                "Task " + command + " rejected from " + this);
                     }
                 } catch (IllegalStateException ex) {
                     rejectedTaskIncrement(command);
@@ -262,14 +292,16 @@ public class OrderedDtpExecutor extends DtpExecutor {
 
         @Override
         public String toString() {
-            return super.toString() +
-                    "[queue size = " + taskQueue.size() +
-                    ", completed tasks = " + completedTaskCount +
-                    ", rejected tasks = " + rejectedTaskCount +
-                    ", running = " + running +
-                    "]";
+            return super.toString()
+                    + "[queue size = "
+                    + taskQueue.size()
+                    + ", completed tasks = "
+                    + completedTaskCount
+                    + ", rejected tasks = "
+                    + rejectedTaskCount
+                    + ", running = "
+                    + running
+                    + "]";
         }
     }
-
 }
-

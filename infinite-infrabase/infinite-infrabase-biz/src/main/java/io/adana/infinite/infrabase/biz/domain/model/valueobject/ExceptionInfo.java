@@ -25,6 +25,4 @@ public record ExceptionInfo(
         // 异常发生的方法名 {@link StackTraceElement#getMethodName()}
         String exceptionMethodName,
         // 异常发生的方法所在行 {@link StackTraceElement#getLineNumber()}
-        Integer exceptionLineNumber
-        ) {
-}
+        Integer exceptionLineNumber) {}

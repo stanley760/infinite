@@ -1,5 +1,7 @@
 package io.adana.infinite.framework.nacos.config;
 
+import io.adana.infinite.framework.common.config.InfiniteEncryptProperties;
+import io.adana.infinite.framework.common.utils.PropertiesUtil;
 import io.adana.infinite.framework.common.utils.encrypted.JasyptUtil;
 import java.io.IOException;
 import java.security.Security;
@@ -97,13 +99,21 @@ public class NacosEncryptPropertyEnvironmentPostProcessor
         if (profile != null && !profile.isBlank()) {
             loadYamlProperties(resourceLoader, "application-" + profile + ".yml", allProps);
         }
-//        String algorithm = PropertiesUtil.getStringProperty(allProps, "infinite.encrypt.algorithm",
-//                "PBEWITHHMACSHA512ANDAES_256");
-//        int iterations = PropertiesUtil.getIntProperty(allProps,
-//                "infinite.encrypt.key-obtention-iterations", 1000);
-//
-//        log.info("[NacosEncryptPropertyEnvironmentPostProcessor] can get the value algorithm:{}, iterations: {}",
-//                algorithm, iterations);
+        InfiniteEncryptProperties defaults = new InfiniteEncryptProperties();
+        String algorithm =
+                PropertiesUtil.getStringProperty(
+                        allProps, "infinite.encrypt.algorithm", defaults.getAlgorithm());
+        int iterations =
+                PropertiesUtil.getIntProperty(
+                        allProps,
+                        "infinite.encrypt.key-obtention-iterations",
+                        defaults.getKeyObtentionIterations());
+        String prefix =
+                PropertiesUtil.getStringProperty(
+                        allProps, "infinite.encrypt.prefix", defaults.getPrefix());
+        String suffix =
+                PropertiesUtil.getStringProperty(
+                        allProps, "infinite.encrypt.suffix", defaults.getSuffix());
         if (allProps.isEmpty()) {
             log.debug("[NacosEncryptDecrypt] No local YAML properties loaded, skip");
             return;
@@ -113,10 +123,11 @@ public class NacosEncryptPropertyEnvironmentPostProcessor
         Map<String, Object> decryptedProperties = new LinkedHashMap<>();
         for (String key : NACOS_ENCRYPT_KEYS) {
             Object rawValue = allProps.get(key);
-            if (rawValue instanceof String value && isEncrypted(value)) {
-                String cipherText = extractCipherText(value);
+            if (rawValue instanceof String value && JasyptUtil.isEncrypted(value, prefix, suffix)) {
+                String cipherText = JasyptUtil.extractCipherText(value, prefix, suffix);
                 try {
-                    String decrypted = JasyptUtil.decrypt(cipherText, encryptPassword);
+                    String decrypted =
+                            JasyptUtil.decrypt(cipherText, encryptPassword, algorithm, iterations);
                     decryptedProperties.put(key, decrypted);
                     log.info("[NacosEncryptDecrypt] Decrypted ENC() property: {}", key);
                 } catch (Exception e) {
@@ -203,26 +214,6 @@ public class NacosEncryptPropertyEnvironmentPostProcessor
             return profile;
         }
         return "dev";
-    }
-
-    /**
-     * 判断值是否为 ENC() 密文格式。
-     *
-     * @param value 属性值
-     * @return 如果是 ENC(...) 格式返回 true
-     */
-    private boolean isEncrypted(String value) {
-        return value.startsWith("ENC(") && value.endsWith(")");
-    }
-
-    /**
-     * 从 ENC(...) 格式中提取密文部分。
-     *
-     * @param value ENC(...) 格式的值
-     * @return 括号内的密文字符串
-     */
-    private String extractCipherText(String value) {
-        return value.substring(4, value.length() - 1);
     }
 
     /**

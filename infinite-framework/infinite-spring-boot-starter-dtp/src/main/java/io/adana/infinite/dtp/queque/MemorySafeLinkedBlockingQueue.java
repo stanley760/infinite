@@ -40,7 +40,6 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Can completely solve the OOM problem caused by {@link java.util.concurrent.LinkedBlockingQueue}.
- *
  */
 public class MemorySafeLinkedBlockingQueue<E> extends VariableLinkedBlockingQueue<E> {
 
@@ -107,7 +106,8 @@ public class MemorySafeLinkedBlockingQueue<E> extends VariableLinkedBlockingQueu
     }
 
     @Override
-    public boolean offer(final E e, final long timeout, final TimeUnit unit) throws InterruptedException {
+    public boolean offer(final E e, final long timeout, final TimeUnit unit)
+            throws InterruptedException {
         return hasRemainedMemory() && super.offer(e, timeout, unit);
     }
 

@@ -17,9 +17,8 @@
 
 package io.adana.infinite.dtp.executor.priority;
 
-import lombok.Getter;
-
 import java.util.concurrent.Callable;
+import lombok.Getter;
 
 /**
  * PriorityCallable related
@@ -31,8 +30,7 @@ public class PriorityCallable<V> implements Priority, Callable<V> {
 
     private final Callable<V> callable;
 
-    @Getter
-    private final int priority;
+    @Getter private final int priority;
 
     private PriorityCallable(Callable<V> callable, int priority) {
         this.callable = callable;
@@ -47,5 +45,4 @@ public class PriorityCallable<V> implements Priority, Callable<V> {
     public V call() throws Exception {
         return callable.call();
     }
-
 }

@@ -14,42 +14,28 @@ public class ApiErrorLog extends AggregateRoot {
 
     private ErrorLogId errorId;
 
-    /**
-     * 用户编号
-     */
+    /** 用户编号 */
     private Long userId;
 
-    /**
-     * 链路追踪编号
-     */
+    /** 链路追踪编号 */
     private String traceId;
 
-    /**
-     * 用户类型（枚举，参见 UserTypeEnum）
-     */
+    /** 用户类型（枚举，参见 UserTypeEnum） */
     private Integer userType;
 
-    /**
-     * 应用名（读取 spring.application.name）
-     */
+    /** 应用名（读取 spring.application.name） */
     private String applicationName;
 
-    /**
-     * 请求信息
-     */
+    /** 请求信息 */
     private RequestInfo requestInfo;
 
-    /**
-     * 请求上下文
-     */
+    /** 请求上下文 */
     private RequestContext requestContext;
-    /**
-     * 异常
-     */
+
+    /** 异常 */
     private ExceptionInfo exceptionInfo;
-    /**
-     * 处理状态、时间、用户编号
-     */
+
+    /** 处理状态、时间、用户编号 */
     private ProcessInfo processInfo;
 
     public ApiErrorLog(
@@ -74,15 +60,18 @@ public class ApiErrorLog extends AggregateRoot {
         this.processInfo = processInfo;
     }
 
-    public static ApiErrorLog create(String traceId,
-                                     Long userId,
-                                     Integer userType,
-                                     String applicationName,
-                                     RequestInfo requestInfo,
-                                     RequestContext requestContext,
-                                     ExceptionInfo exceptionInfo,
-                                     ProcessInfo processInfo) {
-        return new ApiErrorLog(null, traceId,
+    public static ApiErrorLog create(
+            String traceId,
+            Long userId,
+            Integer userType,
+            String applicationName,
+            RequestInfo requestInfo,
+            RequestContext requestContext,
+            ExceptionInfo exceptionInfo,
+            ProcessInfo processInfo) {
+        return new ApiErrorLog(
+                null,
+                traceId,
                 userId,
                 userType,
                 applicationName,
@@ -102,7 +91,9 @@ public class ApiErrorLog extends AggregateRoot {
             RequestContext requestContext,
             ExceptionInfo exceptionInfo,
             ProcessInfo processInfo) {
-        return new ApiErrorLog(errorId, traceId,
+        return new ApiErrorLog(
+                errorId,
+                traceId,
                 userId,
                 userType,
                 applicationName,

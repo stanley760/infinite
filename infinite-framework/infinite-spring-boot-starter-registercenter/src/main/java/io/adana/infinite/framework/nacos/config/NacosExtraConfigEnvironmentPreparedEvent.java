@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.nacos.config;
 
+import io.adana.infinite.framework.common.config.InfiniteEncryptProperties;
 import io.adana.infinite.framework.common.utils.encrypted.JasyptUtil;
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.framework.nacos.enums.EnvironmentEnum;
@@ -12,11 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.core.env.CompositePropertySource;
-import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.core.env.EnumerablePropertySource;
-import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.*;
 
 /**
  * 自动加载 Nacos 共享/扩展配置的监听器。
@@ -214,6 +211,21 @@ public class NacosExtraConfigEnvironmentPreparedEvent
     private PropertySource<?> decryptCompositePropertySource(
             CompositePropertySource composite, ConfigurableEnvironment environment) {
         String encryptPassword = resolveEncryptPassword(environment);
+        InfiniteEncryptProperties defaults = new InfiniteEncryptProperties();
+        String algorithm = environment.getProperty("infinite.encrypt.algorithm");
+        algorithm = StringUtils.isBlank(algorithm) ? defaults.getAlgorithm() : algorithm;
+
+        String iterationsStr = environment.getProperty("infinite.encrypt.key-obtention-iterations");
+        int iterations =
+                StringUtils.isBlank(iterationsStr)
+                        ? defaults.getKeyObtentionIterations()
+                        : Integer.parseInt(iterationsStr);
+        String prefix = environment.getProperty("infinite.encrypt.prefix");
+        prefix = StringUtils.isBlank(prefix) ? defaults.getPrefix() : prefix;
+
+        String suffix = environment.getProperty("infinite.encrypt.suffix");
+        suffix = StringUtils.isBlank(suffix) ? defaults.getSuffix() : suffix;
+
         if (encryptPassword == null || encryptPassword.isBlank()) {
             log.debug(
                     "[NacosExtraConfig] No encrypt password found, skip ENC() decryption in extra configs");
@@ -230,10 +242,12 @@ public class NacosExtraConfigEnvironmentPreparedEvent
 
             for (String name : eps.getPropertyNames()) {
                 Object value = eps.getProperty(name);
-                if (value instanceof String str && str.startsWith("ENC(") && str.endsWith(")")) {
-                    String cipherText = str.substring(4, str.length() - 1);
+                if (value instanceof String str && JasyptUtil.isEncrypted(str, prefix, suffix)) {
+                    String cipherText = JasyptUtil.extractCipherText(str, prefix, suffix);
                     try {
-                        String plainText = JasyptUtil.decrypt(cipherText, encryptPassword);
+                        String plainText =
+                                JasyptUtil.decrypt(
+                                        cipherText, encryptPassword, algorithm, iterations);
                         allDecrypted.put(name, plainText);
                         hasAnyEncrypted = true;
                         log.debug("[NacosExtraConfig] Decrypted ENC() property: {}", name);

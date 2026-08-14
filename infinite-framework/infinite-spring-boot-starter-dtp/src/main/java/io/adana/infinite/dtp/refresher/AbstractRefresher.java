@@ -2,6 +2,7 @@ package io.adana.infinite.dtp.refresher;
 
 import io.adana.infinite.dtp.config.DtpProperties;
 import io.adana.infinite.dtp.registry.DtpRegistry;
+import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.context.properties.bind.Bindable;
@@ -9,13 +10,10 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.core.io.ByteArrayResource;
 
-import java.util.Properties;
-
 /**
  * 刷新器抽象基类，封装「原始配置文本 → DtpProperties → 注册中心刷新」的通用流程。
- * <p>
- * 子类只需负责从各自配置源拿到最新配置文本（YAML/Properties），调用 {@link #doRefresh} 即可。
- * </p>
+ *
+ * <p>子类只需负责从各自配置源拿到最新配置文本（YAML/Properties），调用 {@link #doRefresh} 即可。
  *
  * @author stanley
  * @version 1.0
@@ -30,8 +28,8 @@ public abstract class AbstractRefresher implements Refresher {
 
     protected final Binder binder;
 
-    protected AbstractRefresher(DtpProperties dtpProperties,
-                                org.springframework.core.env.Environment environment) {
+    protected AbstractRefresher(
+            DtpProperties dtpProperties, org.springframework.core.env.Environment environment) {
         this.dtpProperties = dtpProperties;
         this.environment = environment;
         // 用 Binder 将配置源绑定到 DtpProperties，复用 Spring Boot 的松散绑定
@@ -47,7 +45,8 @@ public abstract class AbstractRefresher implements Refresher {
         try {
             DtpProperties newProps = resolveProperties(configText);
             DtpRegistry.refresh(newProps);
-            log.info("DtpRefresher [{}] refresh done, executors: {}",
+            log.info(
+                    "DtpRefresher [{}] refresh done, executors: {}",
                     name(),
                     newProps.getExecutors() == null ? 0 : newProps.getExecutors().size());
         } catch (Exception e) {

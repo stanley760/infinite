@@ -7,11 +7,11 @@ import lombok.Getter;
 /**
  * @author sakura
  */
-
 @Getter
 public enum DtpException implements ResultCode {
     /** 找不到指定类型的阻塞队列 */
-    QUEUE_TYPE_NOT_FOUND(ResultCodeEnum.RESULT_NOT_FOUND, "Cannot find specified BlockingQueue {0}"),
+    QUEUE_TYPE_NOT_FOUND(
+            ResultCodeEnum.RESULT_NOT_FOUND, "Cannot find specified BlockingQueue {0}"),
     ;
 
     private final int code;

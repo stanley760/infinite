@@ -27,34 +27,24 @@ import lombok.Getter;
  *
  * @author yanhom
  * @since 1.0.4
- **/
+ */
 @Getter
 @AllArgsConstructor
 public enum ExecutorType {
 
-    /**
-     * Common executor type.
-     */
+    /** Common executor type. */
     COMMON("common", DtpExecutor.class),
 
-    /**
-     * Eager executor type.
-     */
+    /** Eager executor type. */
     EAGER("eager", EagerDtpExecutor.class),
 
-    /**
-     * Scheduled executor type.
-     */
+    /** Scheduled executor type. */
     SCHEDULED("scheduled", ScheduledDtpExecutor.class),
 
-    /**
-     * Ordered executor type.
-     */
+    /** Ordered executor type. */
     ORDERED("ordered", OrderedDtpExecutor.class),
 
-    /**
-     * Priority executor type.
-     */
+    /** Priority executor type. */
     PRIORITY("priority", PriorityDtpExecutor.class);
 
     private final String name;
@@ -69,5 +59,4 @@ public enum ExecutorType {
         }
         return COMMON.getClazz();
     }
-
 }

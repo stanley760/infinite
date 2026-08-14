@@ -11,7 +11,8 @@ public class PropertiesUtil {
 
     private PropertiesUtil() {}
 
-    public static String getStringProperty(Map<String, Object> props, String key, String defaultValue) {
+    public static String getStringProperty(
+            Map<String, Object> props, String key, String defaultValue) {
         Object value = props.get(key);
         return value instanceof String s && !s.isBlank() ? s : defaultValue;
     }

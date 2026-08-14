@@ -40,26 +40,21 @@ public class OAuth2RefreshTokenRepositoryImpl implements OAuth2RefreshTokenRepos
 
     @Override
     public Optional<OAuth2RefreshToken> findByRefreshToken(String refreshToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("refresh_token = ?", refreshToken);
-        OAuth2RefreshTokenEntity entity =
-                oAuth2RefreshTokenMapper.selectOneByQuery(queryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("refresh_token = ?", refreshToken);
+        OAuth2RefreshTokenEntity entity = oAuth2RefreshTokenMapper.selectOneByQuery(queryWrapper);
         return Optional.ofNullable(entity).map(converter::toRefreshToken);
     }
 
     @Override
     public Boolean deleteByRefreshToken(String refreshToken) {
-        QueryWrapper queryWrapper =
-                QueryWrapper.create().where("refresh_token = ?", refreshToken);
+        QueryWrapper queryWrapper = QueryWrapper.create().where("refresh_token = ?", refreshToken);
         return oAuth2RefreshTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
 
     @Override
     public Boolean deleteByUserIdAndUserType(Long userId, Integer userType) {
         QueryWrapper queryWrapper =
-                QueryWrapper.create()
-                        .where("user_id = ?", userId)
-                        .and("user_type = ?", userType);
+                QueryWrapper.create().where("user_id = ?", userId).and("user_type = ?", userType);
         return oAuth2RefreshTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
 }

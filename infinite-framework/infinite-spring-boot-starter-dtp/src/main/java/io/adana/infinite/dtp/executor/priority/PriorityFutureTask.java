@@ -1,4 +1,3 @@
-
 package io.adana.infinite.dtp.executor.priority;
 
 import java.util.concurrent.Callable;
@@ -12,9 +11,7 @@ import java.util.concurrent.FutureTask;
  */
 public class PriorityFutureTask<V> extends FutureTask<V> implements Priority {
 
-    /**
-     * The runnable.
-     */
+    /** The runnable. */
     private final Priority obj;
 
     private final int priority;
@@ -35,5 +32,4 @@ public class PriorityFutureTask<V> extends FutureTask<V> implements Priority {
     public int getPriority() {
         return this.priority;
     }
-
 }

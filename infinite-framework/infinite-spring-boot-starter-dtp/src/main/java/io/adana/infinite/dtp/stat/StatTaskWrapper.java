@@ -2,19 +2,15 @@ package io.adana.infinite.dtp.stat;
 
 import io.adana.infinite.dtp.executor.DtpExecutor;
 import io.adana.infinite.dtp.support.TaskWrapper;
-
 import java.util.concurrent.TimeUnit;
 
 /**
- * 内置统计任务包装器，通过装饰器模式在 {@link TaskWrapper#wrap(Runnable)} 内部
- * 用 try-finally 覆盖任务的完整生命周期，实现排队超时检测、执行超时检测、统计计数。
- * <p>
- * 作为最内层包装器（最先应用），精确测量任务从提交到执行完毕的时间。
- * 外层用户包装器（如 MdcTaskWrapper）在其外层包裹，形成洋葱模型。
- * </p>
- * <p>
- * 替代原 AwareManager 的 beforeExecute/afterExecute 钩子逻辑，消除冗余中间层。
- * </p>
+ * 内置统计任务包装器，通过装饰器模式在 {@link TaskWrapper#wrap(Runnable)} 内部 用 try-finally
+ * 覆盖任务的完整生命周期，实现排队超时检测、执行超时检测、统计计数。
+ *
+ * <p>作为最内层包装器（最先应用），精确测量任务从提交到执行完毕的时间。 外层用户包装器（如 MdcTaskWrapper）在其外层包裹，形成洋葱模型。
+ *
+ * <p>替代原 AwareManager 的 beforeExecute/afterExecute 钩子逻辑，消除冗余中间层。
  *
  * @author stanley
  * @version 1.0

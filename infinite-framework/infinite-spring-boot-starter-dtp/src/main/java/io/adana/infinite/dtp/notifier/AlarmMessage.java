@@ -4,8 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * 告警消息，由 {@link io.adana.infinite.dtp.monitor.AlarmManager} 构造，
- * 交由 {@link Notifier} 渲染为各平台格式后推送。
+ * 告警消息，由 {@link io.adana.infinite.dtp.monitor.AlarmManager} 构造， 交由 {@link Notifier} 渲染为各平台格式后推送。
  *
  * @author stanley
  * @version 1.0

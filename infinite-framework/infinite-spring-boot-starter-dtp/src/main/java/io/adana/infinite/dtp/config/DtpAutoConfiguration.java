@@ -16,18 +16,21 @@ import io.adana.infinite.dtp.notifier.DingNotifier;
 import io.adana.infinite.dtp.notifier.LarkNotifier;
 import io.adana.infinite.dtp.notifier.Notifier;
 import io.adana.infinite.dtp.notifier.NotifierFactory;
-import io.adana.infinite.dtp.notifier.WechatNotifier;
 import io.adana.infinite.dtp.notifier.WebhookNotifier;
-import io.adana.infinite.dtp.registry.DtpRegistry;
+import io.adana.infinite.dtp.notifier.WechatNotifier;
 import io.adana.infinite.dtp.refresher.EnvironmentRefresher;
 import io.adana.infinite.dtp.refresher.NacosRefresher;
 import io.adana.infinite.dtp.refresher.Refresher;
+import io.adana.infinite.dtp.registry.DtpRegistry;
 import io.adana.infinite.dtp.spring.DtpBeanPostProcessor;
 import io.adana.infinite.dtp.support.DtpBannerPrinter;
 import io.adana.infinite.dtp.support.DtpExecutorBuilder;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -42,17 +45,10 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.core.env.Environment;
 
-import io.micrometer.core.instrument.MeterRegistry;
-
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * 动态线程池 starter 自动装配入口。
- * <p>
- * 装配注册中心、Bean 后置处理器、刷新器（Nacos / Environment）。
- * 刷新器在容器启动后统一调用 {@link Refresher#start()} 注册配置监听。
- * </p>
+ *
+ * <p>装配注册中心、Bean 后置处理器、刷新器（Nacos / Environment）。 刷新器在容器启动后统一调用 {@link Refresher#start()} 注册配置监听。
  *
  * @author stanley
  * @version 1.0
@@ -61,7 +57,11 @@ import java.util.List;
 @Slf4j
 @Configuration
 @EnableConfigurationProperties(DtpProperties.class)
-@ConditionalOnProperty(prefix = "dtp", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        prefix = "dtp",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class DtpAutoConfiguration {
 
     /**
@@ -77,15 +77,15 @@ public class DtpAutoConfiguration {
 
     /**
      * 启动 Banner 打印器，容器刷新完成时输出 Infinite DTP 的 ASCII 图标、版本与仓库地址。
-     * <p>
-     * 通过 {@code dtp.enabled-banner=false} 关闭。
-     * </p>
+     *
+     * <p>通过 {@code dtp.enabled-banner=false} 关闭。
      *
      * @param dtpProperties 全局配置
      * @return Banner 打印监听器
      */
     @Bean
-    public ApplicationListener<ContextRefreshedEvent> dtpBannerPrinter(DtpProperties dtpProperties) {
+    public ApplicationListener<ContextRefreshedEvent> dtpBannerPrinter(
+            DtpProperties dtpProperties) {
         DtpBannerPrinter printer = new DtpBannerPrinter(dtpProperties);
         return event -> printer.print();
     }
@@ -101,12 +101,11 @@ public class DtpAutoConfiguration {
     }
 
     /**
-     * 自动创建注册器：容器就绪后遍历 {@code dtp.executors[*]}，
-     * 对 {@code autoCreate=true} 的配置项调用 {@link DtpExecutorBuilder} 创建线程池并注册到 {@link DtpRegistry}。
-     * <p>
-     * 消费 DtpExecutorProps 的 executorType / queueType / rejectedHandlerType 等全部配置项，
-     * 使 {@code dtp.executors[*]} 配置即可直接使用，无需手动 @Bean。
-     * </p>
+     * 自动创建注册器：容器就绪后遍历 {@code dtp.executors[*]}， 对 {@code autoCreate=true} 的配置项调用 {@link
+     * DtpExecutorBuilder} 创建线程池并注册到 {@link DtpRegistry}。
+     *
+     * <p>消费 DtpExecutorProps 的 executorType / queueType / rejectedHandlerType 等全部配置项， 使 {@code
+     * dtp.executors[*]} 配置即可直接使用，无需手动 @Bean。
      *
      * @param dtpProperties 全局配置
      * @return DtpAutoExecutorRegistrar
@@ -116,9 +115,7 @@ public class DtpAutoConfiguration {
         return new DtpAutoExecutorRegistrar(dtpProperties);
     }
 
-    /**
-     * 自动创建注册器，容器就绪时按配置创建并注册线程池。
-     */
+    /** 自动创建注册器，容器就绪时按配置创建并注册线程池。 */
     @Slf4j
     public static class DtpAutoExecutorRegistrar {
 
@@ -130,7 +127,8 @@ public class DtpAutoConfiguration {
 
         @PostConstruct
         public void register() {
-            if (dtpProperties == null || dtpProperties.getExecutors() == null
+            if (dtpProperties == null
+                    || dtpProperties.getExecutors() == null
                     || dtpProperties.getExecutors().isEmpty()) {
                 return;
             }
@@ -151,7 +149,10 @@ public class DtpAutoConfiguration {
                     ExecutorWrapper wrapper = new ExecutorWrapper(executor);
                     DtpRegistry.registerExecutor(wrapper, "autoCreate");
                 } catch (Exception e) {
-                    log.error("DtpAutoExecutorRegistrar build failed, tpName: {}", props.getThreadPoolName(), e);
+                    log.error(
+                            "DtpAutoExecutorRegistrar build failed, tpName: {}",
+                            props.getThreadPoolName(),
+                            e);
                 }
             }
         }
@@ -160,17 +161,18 @@ public class DtpAutoConfiguration {
     /**
      * Nacos 刷新器，仅在 classpath 存在 NacosConfigManager 时装配。
      *
-     * @param dtpProperties       全局配置
-     * @param environment         环境
-     * @param nacosConfigManager  Nacos 配置管理器（可能不存在）
+     * @param dtpProperties 全局配置
+     * @param environment 环境
+     * @param nacosConfigManager Nacos 配置管理器（可能不存在）
      * @return NacosRefresher
      */
     @Bean
     @ConditionalOnClass(name = "com.alibaba.cloud.nacos.NacosConfigManager")
     @ConditionalOnMissingBean(NacosRefresher.class)
-    public NacosRefresher nacosRefresher(DtpProperties dtpProperties,
-                                         Environment environment,
-                                         ObjectProvider<com.alibaba.cloud.nacos.NacosConfigManager> nacosConfigManager) {
+    public NacosRefresher nacosRefresher(
+            DtpProperties dtpProperties,
+            Environment environment,
+            ObjectProvider<com.alibaba.cloud.nacos.NacosConfigManager> nacosConfigManager) {
         return new NacosRefresher(dtpProperties, environment, nacosConfigManager.getIfAvailable());
     }
 
@@ -178,13 +180,15 @@ public class DtpAutoConfiguration {
      * Environment 刷新器，仅在 classpath 存在 spring-cloud-context 时装配。
      *
      * @param dtpProperties 全局配置
-     * @param environment   环境
+     * @param environment 环境
      * @return EnvironmentRefresher
      */
     @Bean
-    @ConditionalOnClass(name = "org.springframework.cloud.context.environment.EnvironmentChangeEvent")
+    @ConditionalOnClass(
+            name = "org.springframework.cloud.context.environment.EnvironmentChangeEvent")
     @ConditionalOnMissingBean(EnvironmentRefresher.class)
-    public EnvironmentRefresher environmentRefresher(DtpProperties dtpProperties, Environment environment) {
+    public EnvironmentRefresher environmentRefresher(
+            DtpProperties dtpProperties, Environment environment) {
         return new EnvironmentRefresher(dtpProperties, environment);
     }
 
@@ -199,9 +203,7 @@ public class DtpAutoConfiguration {
         return new DtpRefresherStarter(refreshers);
     }
 
-    /**
-     * 刷新器启动器，容器就绪后触发所有刷新器的 start()。
-     */
+    /** 刷新器启动器，容器就绪后触发所有刷新器的 start()。 */
     @Slf4j
     public static class DtpRefresherStarter {
 
@@ -283,7 +285,7 @@ public class DtpAutoConfiguration {
     /**
      * 告警管理器，检查阈值并触发通知。
      *
-     * @param dtpProperties   全局配置
+     * @param dtpProperties 全局配置
      * @param notifierFactory 通知器工厂
      * @return AlarmManager
      */
@@ -295,14 +297,16 @@ public class DtpAutoConfiguration {
     /**
      * 监控器，定时采集指标并触发告警检查，容器启动后开始、关闭时停止。
      *
-     * @param dtpProperties    全局配置
-     * @param alarmManager     告警管理器
+     * @param dtpProperties 全局配置
+     * @param alarmManager 告警管理器
      * @param metricsCollector 指标采集器
      * @return DtpMonitor
      */
     @Bean
-    public DtpMonitor dtpMonitor(DtpProperties dtpProperties, AlarmManager alarmManager,
-                                 MetricsCollector metricsCollector) {
+    public DtpMonitor dtpMonitor(
+            DtpProperties dtpProperties,
+            AlarmManager alarmManager,
+            MetricsCollector metricsCollector) {
         return new DtpMonitor(dtpProperties, alarmManager, metricsCollector);
     }
 
@@ -317,9 +321,7 @@ public class DtpAutoConfiguration {
         return new DtpMonitorLifecycle(dtpMonitor);
     }
 
-    /**
-     * 监控器生命周期管理：启动调度与关闭清理。
-     */
+    /** 监控器生命周期管理：启动调度与关闭清理。 */
     @Slf4j
     public static class DtpMonitorLifecycle {
 
@@ -367,18 +369,17 @@ public class DtpAutoConfiguration {
     }
 
     /**
-     * 组合采集器，按 {@code dtp.collector-types} 配置聚合多个采集器；
-     * 未配置时默认使用全部已注册的采集器。
+     * 组合采集器，按 {@code dtp.collector-types} 配置聚合多个采集器； 未配置时默认使用全部已注册的采集器。
      *
-     * @param dtpProperties  全局配置
-     * @param collectors     所有已注册的采集器
+     * @param dtpProperties 全局配置
+     * @param collectors 所有已注册的采集器
      * @return 组合采集器
      */
     @Bean
     @Primary
     @ConditionalOnMissingBean(MetricsCollectorComposite.class)
-    public MetricsCollectorComposite metricsCollectorComposite(DtpProperties dtpProperties,
-                                                               List<MetricsCollector> collectors) {
+    public MetricsCollectorComposite metricsCollectorComposite(
+            DtpProperties dtpProperties, List<MetricsCollector> collectors) {
         List<String> types = dtpProperties.getCollectorTypes();
         List<MetricsCollector> selected;
         if (types == null || types.isEmpty()) {
@@ -436,15 +437,16 @@ public class DtpAutoConfiguration {
     /**
      * 适配器注册器，容器就绪后纳管三方线程池到 DtpRegistry。
      *
-     * @param adapters          所有适配器
-     * @param dtpProperties     全局配置
+     * @param adapters 所有适配器
+     * @param dtpProperties 全局配置
      * @param applicationContext Spring 上下文
      * @return DtpAdapterRegistrar
      */
     @Bean
-    public DtpAdapterRegistrar dtpAdapterRegistrar(List<DtpAdapter> adapters,
-                                                   DtpProperties dtpProperties,
-                                                   ApplicationContext applicationContext) {
+    public DtpAdapterRegistrar dtpAdapterRegistrar(
+            List<DtpAdapter> adapters,
+            DtpProperties dtpProperties,
+            ApplicationContext applicationContext) {
         return new DtpAdapterRegistrar(adapters, dtpProperties, applicationContext);
     }
 }

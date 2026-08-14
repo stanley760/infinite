@@ -1,7 +1,6 @@
 package io.adana.infinite.dtp.notifier;
 
 import io.adana.infinite.dtp.executor.DtpExecutor;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -15,8 +14,7 @@ import java.util.List;
  */
 public final class NotifyHelper {
 
-    private NotifyHelper() {
-    }
+    private NotifyHelper() {}
 
     /**
      * 初始化线程池的通知配置：未配置报警项时填充默认项（活跃度/队列容量/拒绝）。
@@ -36,8 +34,9 @@ public final class NotifyHelper {
      */
     public static List<NotifyItem> defaultNotifyItems() {
         List<NotifyItem> items = new ArrayList<>();
-        for (NotifyItemEnum type : Arrays.asList(
-                NotifyItemEnum.LIVENESS, NotifyItemEnum.CAPACITY, NotifyItemEnum.REJECT)) {
+        for (NotifyItemEnum type :
+                Arrays.asList(
+                        NotifyItemEnum.LIVENESS, NotifyItemEnum.CAPACITY, NotifyItemEnum.REJECT)) {
             NotifyItem item = new NotifyItem();
             item.setEnabled(true);
             item.setType(type.getValue());

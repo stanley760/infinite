@@ -12,43 +12,27 @@ import lombok.Data;
 @Data
 public class NotifyPlatform {
 
-    /**
-     * 平台标识：ding / wechat / lark / webhook。
-     */
+    /** 平台标识：ding / wechat / lark / webhook。 */
     private String platform;
 
-    /**
-     * 平台编号，用于线程池 notifyItems 中按 id 引用平台。
-     */
+    /** 平台编号，用于线程池 notifyItems 中按 id 引用平台。 */
     private String platformId;
 
-    /**
-     * webhook 地址。
-     */
+    /** webhook 地址。 */
     private String webhook;
 
-    /**
-     * 钉钉加签密钥。
-     */
+    /** 钉钉加签密钥。 */
     private String secret;
 
-    /**
-     * 接收人（按平台格式，如钉钉手机号逗号分隔）。
-     */
+    /** 接收人（按平台格式，如钉钉手机号逗号分隔）。 */
     private String receivers;
 
-    /**
-     * 平台 token（企微 / 飞书等）。
-     */
+    /** 平台 token（企微 / 飞书等）。 */
     private String token;
 
-    /**
-     * 报警静默期（秒），覆盖默认值。
-     */
+    /** 报警静默期（秒），覆盖默认值。 */
     private Integer silencePeriod;
 
-    /**
-     * 发送超时（毫秒）。
-     */
+    /** 发送超时（毫秒）。 */
     private Integer timeout = 5000;
 }

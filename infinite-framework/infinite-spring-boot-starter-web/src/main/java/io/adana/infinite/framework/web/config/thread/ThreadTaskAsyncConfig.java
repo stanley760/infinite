@@ -22,27 +22,27 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 public class ThreadTaskAsyncConfig implements AsyncConfigurer {
 
     // TODO 改用infinite-spring-boot-starter-dtp引入
-//    @Bean(name = "asyncExecutor")
-//    @Override
-//    public Executor getAsyncExecutor() {
-//        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-//        // 线程核心数量
-//        executor.setCorePoolSize(2);
-//        // 最大线程数
-//        executor.setMaxPoolSize(8);
-//        // 队列大小
-//        executor.setQueueCapacity(10);
-//        executor.setAwaitTerminationSeconds(60);
-//        // 允许核心线程超时
-//        executor.setAllowCoreThreadTimeOut(true);
-//        // 线程池前缀名
-//        executor.setThreadNamePrefix("async-service-");
-//        // 拒绝策略
-//        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-//        // 初始化
-//        executor.initialize();
-//        return executor;
-//    }
+    //    @Bean(name = "asyncExecutor")
+    //    @Override
+    //    public Executor getAsyncExecutor() {
+    //        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+    //        // 线程核心数量
+    //        executor.setCorePoolSize(2);
+    //        // 最大线程数
+    //        executor.setMaxPoolSize(8);
+    //        // 队列大小
+    //        executor.setQueueCapacity(10);
+    //        executor.setAwaitTerminationSeconds(60);
+    //        // 允许核心线程超时
+    //        executor.setAllowCoreThreadTimeOut(true);
+    //        // 线程池前缀名
+    //        executor.setThreadNamePrefix("async-service-");
+    //        // 拒绝策略
+    //        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+    //        // 初始化
+    //        executor.initialize();
+    //        return executor;
+    //    }
 
     @Bean
     public BeanPostProcessor threadPoolTaskExecutorBeanPostProcessor() {
@@ -50,7 +50,8 @@ public class ThreadTaskAsyncConfig implements AsyncConfigurer {
 
             @Override
             @SuppressWarnings("PatternVariableCanBeUsed")
-            public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
+            public Object postProcessBeforeInitialization(Object bean, String beanName)
+                    throws BeansException {
                 // 处理 ThreadPoolTaskExecutor
                 if (bean instanceof ThreadPoolTaskExecutor) {
                     ThreadPoolTaskExecutor executor = (ThreadPoolTaskExecutor) bean;
@@ -66,7 +67,6 @@ public class ThreadTaskAsyncConfig implements AsyncConfigurer {
                 }
                 return bean;
             }
-
         };
     }
 }

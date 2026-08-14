@@ -14,7 +14,6 @@ import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO.MenuVO;
 import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO.UserVO;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,7 +49,9 @@ public class AuthQueryHandler {
      * @return 权限信息（用户不存在返回 empty）
      */
     public Optional<AuthPermissionInfoRespVO> getPermissionInfo(Long userId) {
-        Optional<User> userOpt = userRepository.findById(new io.adana.infinite.system.domain.model.valueobject.UserId(userId));
+        Optional<User> userOpt =
+                userRepository.findById(
+                        new io.adana.infinite.system.domain.model.valueobject.UserId(userId));
         if (userOpt.isEmpty()) {
             return Optional.empty();
         }
@@ -122,17 +123,12 @@ public class AuthQueryHandler {
         List<Menu> nonButtonMenus =
                 menus.stream()
                         .filter(m -> m.getType() == null || m.getType() != MenuTypeEnum.BUTTON)
-                        .sorted(
-                                Comparator.comparingInt(
-                                        m -> m.getSort() != null ? m.getSort() : 0))
+                        .sorted(Comparator.comparingInt(m -> m.getSort() != null ? m.getSort() : 0))
                         .collect(Collectors.toList());
 
         Map<Long, MenuVO> idToVO =
                 nonButtonMenus.stream()
-                        .collect(
-                                Collectors.toMap(
-                                        m -> m.getMenuId().getValue(),
-                                        this::toMenuVO));
+                        .collect(Collectors.toMap(m -> m.getMenuId().getValue(), this::toMenuVO));
 
         List<MenuVO> roots = new ArrayList<>();
         for (Menu menu : nonButtonMenus) {

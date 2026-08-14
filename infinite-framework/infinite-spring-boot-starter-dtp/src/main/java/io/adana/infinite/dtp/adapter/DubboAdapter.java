@@ -2,21 +2,17 @@ package io.adana.infinite.dtp.adapter;
 
 import io.adana.infinite.dtp.config.DtpExecutorProps;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
-import lombok.extern.slf4j.Slf4j;
-
 import java.lang.reflect.Method;
 import java.util.concurrent.ThreadPoolExecutor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Dubbo 内部线程池适配器。
- * <p>
- * Dubbo 的 Protocol（默认 DubboProtocol）在暴露服务时创建线程池，
- * 通过反射从 {@code ProtocolSPIWrapper} / {@code DubboProtocol} 获取内部 ExecutorService，
- * 若为 ThreadPoolExecutor 则纳管到注册中心统一监控。
- * </p>
- * <p>
- * 仅支持 Dubbo 3.x（Spring Cloud Alibaba 2025.x 配套版本）。
- * </p>
+ *
+ * <p>Dubbo 的 Protocol（默认 DubboProtocol）在暴露服务时创建线程池， 通过反射从 {@code ProtocolSPIWrapper} / {@code
+ * DubboProtocol} 获取内部 ExecutorService， 若为 ThreadPoolExecutor 则纳管到注册中心统一监控。
+ *
+ * <p>仅支持 Dubbo 3.x（Spring Cloud Alibaba 2025.x 配套版本）。
  *
  * @author stanley
  * @version 1.0
@@ -52,10 +48,8 @@ public class DubboAdapter implements DtpAdapter {
 
     /**
      * 反射获取 Dubbo 内部线程池。
-     * <p>
-     * 路径: DubboProtocol.getDefaultServer().getExecutorService()
-     * 不同版本 API 有差异，这里用反射尝试多种路径。
-     * </p>
+     *
+     * <p>路径: DubboProtocol.getDefaultServer().getExecutorService() 不同版本 API 有差异，这里用反射尝试多种路径。
      */
     private ThreadPoolExecutor resolveDubboExecutor() throws Exception {
         Class<?> protocolClass;
@@ -86,6 +80,8 @@ public class DubboAdapter implements DtpAdapter {
     public void refresh(DtpExecutorProps props) {
         // Dubbo 线程池是标准 ThreadPoolExecutor，由 DtpRegistry.refresh 统一处理
         // 适配器无需额外实现，刷新通过注册中心的通用 refresh 逻辑完成
-        log.debug("DubboAdapter refresh delegated to DtpRegistry, props: {}", props.getThreadPoolName());
+        log.debug(
+                "DubboAdapter refresh delegated to DtpRegistry, props: {}",
+                props.getThreadPoolName());
     }
 }

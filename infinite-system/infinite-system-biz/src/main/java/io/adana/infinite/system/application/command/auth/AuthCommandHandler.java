@@ -1,7 +1,7 @@
 package io.adana.infinite.system.application.command.auth;
 
-import static io.adana.infinite.framework.common.exception.Asserts.isTrue;
 import static io.adana.infinite.framework.common.exception.Asserts.isFalse;
+import static io.adana.infinite.framework.common.exception.Asserts.isTrue;
 
 import io.adana.infinite.framework.common.domain.enums.UserTypeEnum;
 import io.adana.infinite.framework.common.exception.ServerException;
@@ -51,8 +51,11 @@ public class AuthCommandHandler {
                 userRepository
                         .findByUsername(username)
                         .orElseThrow(
-                                () -> new ServerException(AuthException.AUTH_LOGIN_BAD_CREDENTIALS.getMsg(),
-                                        AuthException.AUTH_LOGIN_BAD_CREDENTIALS.getCode()));
+                                () ->
+                                        new ServerException(
+                                                AuthException.AUTH_LOGIN_BAD_CREDENTIALS.getMsg(),
+                                                AuthException.AUTH_LOGIN_BAD_CREDENTIALS
+                                                        .getCode()));
 
         // 2. 校验密码
         isTrue(user.getPassword().matches(password, passwordEncryptionService))
@@ -96,7 +99,8 @@ public class AuthCommandHandler {
     private void validateUserStatus(User user) {
         Integer status = user.getStatus();
         if (UserStatusEnum.LOCKED.getCode() == (status != null ? status : -1)) {
-            throw new ServerException(AuthException.AUTH_LOGIN_USER_LOCKED.getMsg(),
+            throw new ServerException(
+                    AuthException.AUTH_LOGIN_USER_LOCKED.getMsg(),
                     AuthException.AUTH_LOGIN_USER_LOCKED.getCode());
         }
         isFalse(!user.isEnabled()).throwException(AuthException.AUTH_LOGIN_USER_DISABLED);

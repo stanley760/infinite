@@ -31,7 +31,8 @@ public class ApiErrorLogApiImpl implements ApiErrorLogCommonApi {
 
     @Override
     public BaseResponse<Boolean> createApiErrorLog(ApiErrorLogCreateReqDTO createDTO) {
-        ApiErrorLogCreateCommand command = BeanCopyConverUtil.convertTo(createDTO, ApiErrorLogCreateCommand::new);
+        ApiErrorLogCreateCommand command =
+                BeanCopyConverUtil.convertTo(createDTO, ApiErrorLogCreateCommand::new);
 
         Long id = commandHandler.handleCreate(command);
         return BaseResponse.of(id != null, "写入错误日志失败");

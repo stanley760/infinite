@@ -7,22 +7,20 @@ import io.adana.infinite.dtp.queque.MemorySafeLinkedBlockingQueue;
 import io.adana.infinite.dtp.queque.VariableLinkedBlockingQueue;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
 import io.adana.infinite.dtp.support.RejectHandlerGetter;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 动态线程池注册中心。
- * <p>
- * 持有所有被纳管的线程池（自建 DtpExecutor + 用户 @Bean ThreadPoolExecutor + 三方中间件线程池），
+ *
+ * <p>持有所有被纳管的线程池（自建 DtpExecutor + 用户 @Bean ThreadPoolExecutor + 三方中间件线程池），
  * 提供注册、查询、参数刷新能力。刷新逻辑是「动态修改实时生效」的核心。
- * </p>
  *
  * @author stanley
  * @version 1.0
@@ -32,9 +30,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 @NoArgsConstructor
 public class DtpRegistry {
 
-    /**
-     * 线程池注册表：threadPoolName -> ExecutorWrapper
-     */
+    /** 线程池注册表：threadPoolName -> ExecutorWrapper */
     private static final Map<String, ExecutorWrapper> EXECUTOR_REGISTRY = new ConcurrentHashMap<>();
 
     /**
@@ -59,10 +55,13 @@ public class DtpRegistry {
      * 注册线程池。
      *
      * @param wrapper 线程池包装器
-     * @param source  注册来源（用于日志）
+     * @param source 注册来源（用于日志）
      */
     public static void registerExecutor(ExecutorWrapper wrapper, String source) {
-        log.info("DtpRegistry register executor: [{}], source: {}", wrapper.getThreadPoolName(), source);
+        log.info(
+                "DtpRegistry register executor: [{}], source: {}",
+                wrapper.getThreadPoolName(),
+                source);
         EXECUTOR_REGISTRY.putIfAbsent(wrapper.getThreadPoolName(), wrapper);
     }
 
@@ -89,7 +88,8 @@ public class DtpRegistry {
     public static DtpExecutor getDtpExecutor(String name) {
         ExecutorWrapper wrapper = getExecutorWrapper(name);
         if (!wrapper.isDtpExecutor()) {
-            throw new IllegalArgumentException("The specified executor is not a DtpExecutor, name: " + name);
+            throw new IllegalArgumentException(
+                    "The specified executor is not a DtpExecutor, name: " + name);
         }
         return (DtpExecutor) wrapper.getExecutor();
     }
@@ -110,7 +110,8 @@ public class DtpRegistry {
      * @param properties 最新配置
      */
     public static void refresh(DtpProperties properties) {
-        if (properties == null || properties.getExecutors() == null
+        if (properties == null
+                || properties.getExecutors() == null
                 || properties.getExecutors().isEmpty()) {
             return;
         }
@@ -123,7 +124,8 @@ public class DtpRegistry {
      * @param props 线程池配置
      */
     public static void refresh(DtpExecutorProps props) {
-        if (props == null || props.getThreadPoolName() == null
+        if (props == null
+                || props.getThreadPoolName() == null
                 || props.getThreadPoolName().isEmpty()) {
             return;
         }
@@ -135,9 +137,7 @@ public class DtpRegistry {
         refresh(wrapper, props);
     }
 
-    /**
-     * 执行刷新：比对新旧参数，调用 ThreadPoolExecutor 原生 setter 实时生效。
-     */
+    /** 执行刷新：比对新旧参数，调用 ThreadPoolExecutor 原生 setter 实时生效。 */
     private static void refresh(ExecutorWrapper wrapper, DtpExecutorProps props) {
         if (props.coreParamIsInValid()) {
             log.error("DtpRegistry refresh, invalid parameters: {}", props);
@@ -155,14 +155,17 @@ public class DtpRegistry {
         if (wrapper.isDtpExecutor()) {
             doRefreshDtp(wrapper, props);
         }
-        log.info("DtpRegistry refresh, tpName: [{}], core: {}, max: {}, queue: {}, keepAlive: {}s, reject: {}",
-                props.getThreadPoolName(), props.getCorePoolSize(), props.getMaximumPoolSize(),
-                props.getQueueCapacity(), props.getKeepAliveTime(), props.getRejectedHandlerType());
+        log.info(
+                "DtpRegistry refresh, tpName: [{}], core: {}, max: {}, queue: {}, keepAlive: {}s, reject: {}",
+                props.getThreadPoolName(),
+                props.getCorePoolSize(),
+                props.getMaximumPoolSize(),
+                props.getQueueCapacity(),
+                props.getKeepAliveTime(),
+                props.getRejectedHandlerType());
     }
 
-    /**
-     * 处理 JDK-7153400：corePoolSize 不能大于 maximumPoolSize，先调小者再调大者，避免抛异常。
-     */
+    /** 处理 JDK-7153400：corePoolSize 不能大于 maximumPoolSize，先调小者再调大者，避免抛异常。 */
     private static void doRefreshPoolSize(ThreadPoolExecutor executor, DtpExecutorProps props) {
         if (props.getMaximumPoolSize() < executor.getMaximumPoolSize()) {
             // 先调小 core，再调小 max
@@ -183,9 +186,7 @@ public class DtpRegistry {
         }
     }
 
-    /**
-     * 刷新队列容量：仅可变队列（ResizableLinkedBlockingQueue / MemorySafeLinkedBlockingQueue）支持。
-     */
+    /** 刷新队列容量：仅可变队列（ResizableLinkedBlockingQueue / MemorySafeLinkedBlockingQueue）支持。 */
     private static void updateQueueProps(ThreadPoolExecutor executor, DtpExecutorProps props) {
         if (executor.getQueue() instanceof VariableLinkedBlockingQueue<Runnable> queue) {
             int capacity = queue.size() + queue.remainingCapacity();
@@ -198,14 +199,14 @@ public class DtpRegistry {
         } else if (executor.getQueue() instanceof MemorySafeLinkedBlockingQueue<Runnable> queue) {
             queue.setMaxFreeMemory(props.getMaxFreeMemory() * 1024 * 1024);
         } else {
-            log.warn("DtpRegistry refresh, queue capacity cannot be reset, poolName: {}, queueType: {}",
-                    props.getThreadPoolName(), executor.getQueue().getClass().getSimpleName());
+            log.warn(
+                    "DtpRegistry refresh, queue capacity cannot be reset, poolName: {}, queueType: {}",
+                    props.getThreadPoolName(),
+                    executor.getQueue().getClass().getSimpleName());
         }
     }
 
-    /**
-     * 刷新 DtpExecutor 独有参数（别名、拒绝策略、超时、通知项等）。
-     */
+    /** 刷新 DtpExecutor 独有参数（别名、拒绝策略、超时、通知项等）。 */
     private static void doRefreshDtp(ExecutorWrapper wrapper, DtpExecutorProps props) {
         DtpExecutor executor = (DtpExecutor) wrapper.getExecutor();
         if (props.getThreadPoolAliasName() != null && !props.getThreadPoolAliasName().isEmpty()) {
@@ -215,7 +216,8 @@ public class DtpRegistry {
         executor.setPreStartAllCoreThreads(props.isPreStartAllCoreThreads());
         executor.setRejectEnhanced(props.isRejectEnhanced());
         if (!Objects.equals(executor.getRejectHandlerType(), props.getRejectedHandlerType())) {
-            executor.setRejectHandler(RejectHandlerGetter.buildRejectedHandler(props.getRejectedHandlerType()));
+            executor.setRejectHandler(
+                    RejectHandlerGetter.buildRejectedHandler(props.getRejectedHandlerType()));
         }
         executor.setRunTimeout(props.getRunTimeout());
         executor.setQueueTimeout(props.getQueueTimeout());

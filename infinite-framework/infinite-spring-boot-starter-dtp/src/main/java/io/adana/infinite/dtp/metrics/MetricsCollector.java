@@ -4,10 +4,9 @@ import io.adana.infinite.dtp.monitor.ThreadPoolStats;
 
 /**
  * 指标采集器接口，不同后端（Micrometer / Logging）各自实现。
- * <p>
- * 由 {@link io.adana.infinite.dtp.monitor.DtpMonitor} 在每个采集周期调用，
- * 将 {@link ThreadPoolStats} 推送到对应后端（如 Prometheus / 日志文件）。
- * </p>
+ *
+ * <p>由 {@link io.adana.infinite.dtp.monitor.DtpMonitor} 在每个采集周期调用， 将 {@link ThreadPoolStats}
+ * 推送到对应后端（如 Prometheus / 日志文件）。
  *
  * @author stanley
  * @version 1.0

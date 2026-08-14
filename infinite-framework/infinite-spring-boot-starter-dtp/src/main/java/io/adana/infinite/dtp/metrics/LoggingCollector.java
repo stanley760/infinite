@@ -23,7 +23,8 @@ public class LoggingCollector implements MetricsCollector {
         if (stats == null) {
             return;
         }
-        log.info("DtpMetrics | tpName={} | core={} | max={} | active={} | poolSize={} | queue={}/{} | "
+        log.info(
+                "DtpMetrics | tpName={} | core={} | max={} | active={} | poolSize={} | queue={}/{} | "
                         + "load={}%, queueUsage={}% | reject={} | runTimeout={} | queueTimeout={} | completed={}",
                 stats.getThreadPoolName(),
                 stats.getCorePoolSize(),
