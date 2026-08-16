@@ -6,7 +6,7 @@ import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.adana.infinite.system.infrastructure.converter.UserConverter;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.UserEntity;
+import io.adana.infinite.system.infrastructure.persistence.user.UserEntity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

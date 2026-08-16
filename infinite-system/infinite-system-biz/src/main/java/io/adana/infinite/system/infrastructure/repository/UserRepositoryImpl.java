@@ -8,7 +8,7 @@ import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.converter.UserConverter;
 import io.adana.infinite.system.infrastructure.mapper.UserMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.UserEntity;
+import io.adana.infinite.system.infrastructure.persistence.user.UserEntity;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

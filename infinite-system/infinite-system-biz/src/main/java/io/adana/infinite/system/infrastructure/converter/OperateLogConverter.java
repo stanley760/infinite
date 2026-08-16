@@ -4,7 +4,7 @@ import io.adana.infinite.system.domain.model.aggregate.OperateLog;
 import io.adana.infinite.system.domain.model.valueobject.OperateDetail;
 import io.adana.infinite.system.domain.model.valueobject.OperateRequestContext;
 import io.adana.infinite.system.domain.model.valueobject.OperateRequestInfo;
-import io.adana.infinite.system.infrastructure.persistence.sys.OperateLogEntity;
+import io.adana.infinite.system.infrastructure.persistence.logger.OperateLogEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

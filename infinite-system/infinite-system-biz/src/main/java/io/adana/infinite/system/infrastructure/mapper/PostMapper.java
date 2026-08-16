@@ -4,7 +4,7 @@ import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.dto.query.PostPageQuery;
-import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
+import io.adana.infinite.system.infrastructure.persistence.post.PostEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

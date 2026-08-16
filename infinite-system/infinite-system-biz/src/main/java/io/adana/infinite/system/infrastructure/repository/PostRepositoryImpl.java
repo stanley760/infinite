@@ -7,7 +7,7 @@ import io.adana.infinite.system.domain.model.valueobject.PostId;
 import io.adana.infinite.system.domain.repository.PostRepository;
 import io.adana.infinite.system.infrastructure.converter.PostConverter;
 import io.adana.infinite.system.infrastructure.mapper.PostMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
+import io.adana.infinite.system.infrastructure.persistence.post.PostEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

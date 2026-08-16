@@ -5,7 +5,7 @@ import io.adana.infinite.system.domain.model.aggregate.OAuth2Client;
 import io.adana.infinite.system.domain.repository.OAuth2ClientRepository;
 import io.adana.infinite.system.infrastructure.converter.OAuth2TokenConverter;
 import io.adana.infinite.system.infrastructure.mapper.OAuth2ClientMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2ClientEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2ClientEntity;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

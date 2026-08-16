@@ -4,9 +4,9 @@ import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenChe
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2Client;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2RefreshToken;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2AccessTokenEntity;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2ClientEntity;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2RefreshTokenEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2AccessTokenEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2ClientEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2RefreshTokenEntity;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

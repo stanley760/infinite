@@ -4,7 +4,7 @@ import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.Password;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.dto.response.UserResponse;
-import io.adana.infinite.system.infrastructure.persistence.po.UserEntity;
+import io.adana.infinite.system.infrastructure.persistence.user.UserEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

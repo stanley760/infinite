@@ -3,7 +3,7 @@ package io.adana.infinite.system.infrastructure.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.dto.query.MenuListQuery;
-import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
+import io.adana.infinite.system.infrastructure.persistence.menu.MenuEntity;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 

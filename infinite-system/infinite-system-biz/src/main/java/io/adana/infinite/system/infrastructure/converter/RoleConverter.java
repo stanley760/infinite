@@ -3,7 +3,7 @@ package io.adana.infinite.system.infrastructure.converter;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.dto.enums.DataScopeEnum;
 import io.adana.infinite.system.dto.response.RoleResponse;
-import io.adana.infinite.system.infrastructure.persistence.po.RoleEntity;
+import io.adana.infinite.system.infrastructure.persistence.role.RoleEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;

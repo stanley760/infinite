@@ -9,7 +9,7 @@ import io.adana.infinite.system.dto.response.DeptResponse;
 import io.adana.infinite.system.dto.response.DeptSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.DeptConverter;
 import io.adana.infinite.system.infrastructure.mapper.DeptMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
+import io.adana.infinite.system.infrastructure.persistence.dept.DeptEntity;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;

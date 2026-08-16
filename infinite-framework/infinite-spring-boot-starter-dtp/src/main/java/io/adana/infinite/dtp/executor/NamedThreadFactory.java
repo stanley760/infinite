@@ -46,8 +46,7 @@ public class NamedThreadFactory implements ThreadFactory {
     public NamedThreadFactory(String namePrefix, boolean daemon, int priority) {
         this.daemon = daemon;
         this.priority = priority;
-        SecurityManager s = System.getSecurityManager();
-        group = (s != null) ? s.getThreadGroup() : Thread.currentThread().getThreadGroup();
+        group = Thread.currentThread().getThreadGroup();
         this.namePrefix = namePrefix;
     }
 

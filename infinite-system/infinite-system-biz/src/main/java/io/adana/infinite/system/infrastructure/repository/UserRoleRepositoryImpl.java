@@ -5,7 +5,7 @@ import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.entity.UserRole;
 import io.adana.infinite.system.domain.repository.UserRoleRepository;
 import io.adana.infinite.system.infrastructure.mapper.UserRoleMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.UserRoleEntity;
+import io.adana.infinite.system.infrastructure.persistence.user.UserRoleEntity;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;

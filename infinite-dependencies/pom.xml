@@ -592,12 +592,12 @@
 
     <distributionManagement>
         <repository>
-            <id>rdc-releases</id>
-            <url>https://repo.rdc.aliyun.com/repository/140039-release-aDBEHt/</url>
+            <id>2381277-release-IUmpRH</id>
+            <url>https://packages.aliyun.com/64741e71b44b3d9a1d162c69/maven/2381277-release-iumprh</url>
         </repository>
         <snapshotRepository>
-            <id>rdc-snapshots</id>
-            <url>https://repo.rdc.aliyun.com/repository/140039-snapshot-HWSvb4/</url>
+            <id>2381277-snapshot-n5nDHR</id>
+            <url>https://packages.aliyun.com/64741e71b44b3d9a1d162c69/maven/2381277-snapshot-n5ndhr</url>
         </snapshotRepository>
     </distributionManagement>
 </project>

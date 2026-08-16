@@ -1,8 +1,9 @@
-package io.adana.infinite.system.infrastructure.persistence.po;
+package io.adana.infinite.system.infrastructure.persistence.tenant;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
 import io.adana.infinite.framework.mybatisflex.domain.BaseEntity;
+import io.adana.infinite.system.infrastructure.persistence.user.UserEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.Data;

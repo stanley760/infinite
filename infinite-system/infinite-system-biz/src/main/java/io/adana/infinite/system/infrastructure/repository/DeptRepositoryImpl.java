@@ -8,7 +8,7 @@ import io.adana.infinite.system.domain.model.valueobject.DeptId;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.infrastructure.converter.DeptConverter;
 import io.adana.infinite.system.infrastructure.mapper.DeptMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
+import io.adana.infinite.system.infrastructure.persistence.dept.DeptEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

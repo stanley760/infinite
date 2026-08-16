@@ -7,7 +7,7 @@ import io.adana.infinite.system.domain.model.valueobject.MenuId;
 import io.adana.infinite.system.domain.repository.MenuRepository;
 import io.adana.infinite.system.infrastructure.converter.MenuConverter;
 import io.adana.infinite.system.infrastructure.mapper.MenuMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
+import io.adana.infinite.system.infrastructure.persistence.menu.MenuEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

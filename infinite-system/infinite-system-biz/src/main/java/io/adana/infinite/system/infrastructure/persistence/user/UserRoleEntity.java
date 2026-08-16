@@ -1,4 +1,4 @@
-package io.adana.infinite.system.infrastructure.persistence.po;
+package io.adana.infinite.system.infrastructure.persistence.user;
 
 import com.mybatisflex.annotation.Column;
 import com.mybatisflex.annotation.Table;
@@ -8,19 +8,19 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
- * 角色菜单关联实体
+ * 用户角色关联实体
  *
  * @author stanley
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
-@Table(value = "t_role_menu", schema = "infinite")
-public class RoleMenuEntity extends TenantBaseEntity<RoleMenuEntity> {
+@Table(value = "t_user_role", schema = "infinite")
+public class UserRoleEntity extends TenantBaseEntity<UserRoleEntity> {
+
+    @Column("user_id")
+    private Long userId;
 
     @Column("role_id")
     private Long roleId;
-
-    @Column("menu_id")
-    private Long menuId;
 }

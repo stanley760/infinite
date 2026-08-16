@@ -3,7 +3,7 @@ package io.adana.infinite.system.infrastructure.mapper;
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.dto.query.DeptListQuery;
-import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
+import io.adana.infinite.system.infrastructure.persistence.dept.DeptEntity;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 

@@ -10,7 +10,7 @@ import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.dto.response.RoleSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.RoleConverter;
 import io.adana.infinite.system.infrastructure.mapper.RoleMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.RoleEntity;
+import io.adana.infinite.system.infrastructure.persistence.role.RoleEntity;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;

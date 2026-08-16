@@ -6,7 +6,7 @@ import io.adana.infinite.system.domain.model.valueobject.OAuth2RefreshTokenId;
 import io.adana.infinite.system.domain.repository.OAuth2RefreshTokenRepository;
 import io.adana.infinite.system.infrastructure.converter.OAuth2TokenConverter;
 import io.adana.infinite.system.infrastructure.mapper.OAuth2RefreshTokenMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2RefreshTokenEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2RefreshTokenEntity;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

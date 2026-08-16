@@ -1,10 +1,10 @@
-package io.adana.infinite.system.infrastructure.mapper.sys;
+package io.adana.infinite.system.infrastructure.mapper.logger;
 
 import com.mybatisflex.core.BaseMapper;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
 import io.adana.infinite.system.dto.query.OperateLogPageQuery;
-import io.adana.infinite.system.infrastructure.persistence.sys.OperateLogEntity;
+import io.adana.infinite.system.infrastructure.persistence.logger.OperateLogEntity;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 

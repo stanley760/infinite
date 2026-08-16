@@ -5,7 +5,7 @@ import io.adana.infinite.framework.common.utils.collection.CollectionOptional;
 import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.repository.RoleMenuRepository;
 import io.adana.infinite.system.infrastructure.mapper.RoleMenuMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.RoleMenuEntity;
+import io.adana.infinite.system.infrastructure.persistence.role.RoleMenuEntity;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;

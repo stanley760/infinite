@@ -3,7 +3,7 @@ package io.adana.infinite.system.infrastructure.converter;
 import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.dto.enums.MenuTypeEnum;
 import io.adana.infinite.system.dto.response.MenuResponse;
-import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
+import io.adana.infinite.system.infrastructure.persistence.menu.MenuEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;

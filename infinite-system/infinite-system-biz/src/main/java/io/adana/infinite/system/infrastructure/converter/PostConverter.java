@@ -2,7 +2,7 @@ package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Post;
 import io.adana.infinite.system.dto.response.PostResponse;
-import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
+import io.adana.infinite.system.infrastructure.persistence.post.PostEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

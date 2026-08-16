@@ -12,7 +12,7 @@ import io.adana.infinite.system.dto.response.PostResponse;
 import io.adana.infinite.system.dto.response.PostSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.PostConverter;
 import io.adana.infinite.system.infrastructure.mapper.PostMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.PostEntity;
+import io.adana.infinite.system.infrastructure.persistence.post.PostEntity;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;

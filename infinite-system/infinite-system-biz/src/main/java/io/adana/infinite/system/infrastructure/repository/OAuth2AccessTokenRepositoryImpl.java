@@ -7,7 +7,7 @@ import io.adana.infinite.system.domain.model.valueobject.OAuth2AccessTokenId;
 import io.adana.infinite.system.domain.repository.OAuth2AccessTokenRepository;
 import io.adana.infinite.system.infrastructure.converter.OAuth2TokenConverter;
 import io.adana.infinite.system.infrastructure.mapper.OAuth2AccessTokenMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.OAuth2AccessTokenEntity;
+import io.adana.infinite.system.infrastructure.persistence.oauth2.OAuth2AccessTokenEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

@@ -2,7 +2,7 @@ package io.adana.infinite.system.infrastructure.converter;
 
 import io.adana.infinite.system.domain.model.aggregate.Dept;
 import io.adana.infinite.system.dto.response.DeptResponse;
-import io.adana.infinite.system.infrastructure.persistence.po.DeptEntity;
+import io.adana.infinite.system.infrastructure.persistence.dept.DeptEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

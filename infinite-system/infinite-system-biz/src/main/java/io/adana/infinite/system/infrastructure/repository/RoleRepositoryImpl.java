@@ -7,7 +7,7 @@ import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.infrastructure.converter.RoleConverter;
 import io.adana.infinite.system.infrastructure.mapper.RoleMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.RoleEntity;
+import io.adana.infinite.system.infrastructure.persistence.role.RoleEntity;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

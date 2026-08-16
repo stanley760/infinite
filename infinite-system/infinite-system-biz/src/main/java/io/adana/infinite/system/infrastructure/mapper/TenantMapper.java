@@ -1,7 +1,7 @@
 package io.adana.infinite.system.infrastructure.mapper;
 
 import com.mybatisflex.core.BaseMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.TenantEntity;
+import io.adana.infinite.system.infrastructure.persistence.tenant.TenantEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

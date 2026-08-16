@@ -7,7 +7,7 @@ import io.adana.infinite.system.dto.response.MenuResponse;
 import io.adana.infinite.system.dto.response.MenuSimpleResponse;
 import io.adana.infinite.system.infrastructure.converter.MenuConverter;
 import io.adana.infinite.system.infrastructure.mapper.MenuMapper;
-import io.adana.infinite.system.infrastructure.persistence.po.MenuEntity;
+import io.adana.infinite.system.infrastructure.persistence.menu.MenuEntity;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
