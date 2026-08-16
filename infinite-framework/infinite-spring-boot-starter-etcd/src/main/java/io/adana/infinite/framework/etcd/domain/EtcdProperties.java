@@ -41,6 +41,33 @@ public class EtcdProperties implements Serializable {
     /** Enable SSL/TLS */
     private Boolean sslEnabled = false;
 
+    /** TLS certificate configuration (only effective when sslEnabled is true) */
+    private Ssl ssl = new Ssl();
+
+    /** TLS configuration inner class */
+    @Data
+    public static class Ssl implements Serializable {
+        @Serial private static final long serialVersionUID = 5237118834209585397L;
+
+        /**
+         * Path to the PEM-encoded CA certificate used to verify the etcd server. Required when SSL
+         * is enabled unless insecureSkipVerify is explicitly set to true.
+         */
+        private String caPath;
+
+        /** Path to the PEM-encoded client certificate (for mutual TLS, optional) */
+        private String certPath;
+
+        /** Path to the PEM-encoded client private key (for mutual TLS, optional) */
+        private String keyPath;
+
+        /**
+         * Trust all server certificates. DEV/TEST ONLY - never enable in production. If true, a
+         * loud warning is logged at startup.
+         */
+        private boolean insecureSkipVerify = false;
+    }
+
     /** Username for etcd authentication (RBAC) */
     private String username;
 
@@ -50,7 +77,13 @@ public class EtcdProperties implements Serializable {
     /** Enable automatic lease renewal */
     private Boolean autoRenewalEnabled = true;
 
-    /** Auto-renewal interval in seconds (should be less than leaseTtl / 3) */
+    /**
+     * Auto-renewal interval in seconds.
+     *
+     * @deprecated renewal is now delegated to jetcd's built-in keep-alive stream, which sends
+     *     keep-alives automatically at ttl/3; this property is no longer used
+     */
+    @Deprecated
     @Min(value = 1, message = "autoRenewalInterval must be at least 1 second")
     private int autoRenewalInterval = 10;
 
@@ -96,5 +129,11 @@ public class EtcdProperties implements Serializable {
 
         /** Enable detailed latency tracking */
         private boolean enableLatencyTracking = true;
+
+        /**
+         * Whether to register metrics to a Micrometer MeterRegistry (effective only when Micrometer
+         * is present on the classpath)
+         */
+        private boolean micrometerEnabled = true;
     }
 }

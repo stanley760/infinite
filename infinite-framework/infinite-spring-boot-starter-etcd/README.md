@@ -142,7 +142,7 @@ if (success) {
 
 #### Lease 自动续期
 ```java
-// 创建 Lease 并启动自动续期
+// 创建 Lease 并启动自动续期（基于 jetcd 内置 keep-alive 流，按 TTL/3 自动发送）
 Long leaseId = etcdClient.grantLease(30).get(); // 30秒 TTL
 String renewalTaskId = etcdClient.startAutoRenewal(leaseId).get();
 
@@ -187,10 +187,14 @@ log.info("Performance: avgLatency={}ms, maxLatency={}ms",
 | `infinite.etcd.endpoints` | etcd 服务器地址（逗号分隔） | - |
 | `infinite.etcd.connect-timeout` | 连接超时（毫秒） | `5000` |
 | `infinite.etcd.ssl-enabled` | 是否启用 SSL/TLS | `false` |
+| `infinite.etcd.ssl.ca-path` | PEM 编码的 CA 证书路径（启用 SSL 时必填） | - |
+| `infinite.etcd.ssl.cert-path` | PEM 编码的客户端证书路径（mTLS，可选） | - |
+| `infinite.etcd.ssl.key-path` | PEM 编码的客户端私钥路径（mTLS，可选） | - |
+| `infinite.etcd.ssl.insecure-skip-verify` | 信任任意证书（仅限开发环境，生产禁用） | `false` |
 | `infinite.etcd.username` | etcd 认证用户名（RBAC） | - |
 | `infinite.etcd.password` | etcd 认证密码（RBAC） | - |
 | `infinite.etcd.auto-renewal-enabled` | 是否启用自动 Lease 续期 | `true` |
-| `infinite.etcd.auto-renewal-interval` | 自动续期间隔（秒） | `10` |
+| `infinite.etcd.auto-renewal-interval` | ~~已废弃~~：续期由 jetcd 内置 keep-alive 流自动按 TTL/3 发送 | - |
 
 ### 重试配置
 

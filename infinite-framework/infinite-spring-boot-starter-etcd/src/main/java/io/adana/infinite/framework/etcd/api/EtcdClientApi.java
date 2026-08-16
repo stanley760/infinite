@@ -174,6 +174,25 @@ public interface EtcdClientApi {
     CompletableFuture<String> watchPrefix(String prefix, Consumer<WatchEvent> listener);
 
     /**
+     * Watch for changes on a specific key with a full lifecycle listener (events, errors, closure)
+     *
+     * @param key the key to watch
+     * @param listener the watch lifecycle listener
+     * @return CompletableFuture of the watch ID
+     */
+    CompletableFuture<String> watchKey(String key, EtcdWatchListener listener);
+
+    /**
+     * Watch for changes on keys with a prefix with a full lifecycle listener (events, errors,
+     * closure)
+     *
+     * @param prefix the key prefix to watch
+     * @param listener the watch lifecycle listener
+     * @return CompletableFuture of the watch ID
+     */
+    CompletableFuture<String> watchPrefix(String prefix, EtcdWatchListener listener);
+
+    /**
      * Cancel a watch
      *
      * @param watchId the watch ID

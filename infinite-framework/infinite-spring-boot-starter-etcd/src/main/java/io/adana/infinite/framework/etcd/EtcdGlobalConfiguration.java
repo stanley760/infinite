@@ -3,7 +3,9 @@ package io.adana.infinite.framework.etcd;
 import io.adana.infinite.framework.etcd.api.EtcdClientApi;
 import io.adana.infinite.framework.etcd.domain.EtcdProperties;
 import io.adana.infinite.framework.etcd.service.EtcdClientServiceImpl;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Objects;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -30,13 +32,14 @@ public class EtcdGlobalConfiguration {
     /**
      * Initialize etcd client
      *
+     * @param meterRegistryProvider optional Micrometer registry provider (absent without actuator)
      * @return {@link EtcdClientServiceImpl}
      */
     @Bean(destroyMethod = "close")
-    @ConditionalOnMissingBean
-    public EtcdClientServiceImpl etcdClient() {
+    @ConditionalOnMissingBean(EtcdClientApi.class)
+    public EtcdClientServiceImpl etcdClient(ObjectProvider<MeterRegistry> meterRegistryProvider) {
         Objects.requireNonNull(etcdProperties, "etcd properties cannot be null");
-        return new EtcdClientServiceImpl(etcdProperties);
+        return new EtcdClientServiceImpl(etcdProperties, meterRegistryProvider.getIfAvailable());
     }
 
     /**

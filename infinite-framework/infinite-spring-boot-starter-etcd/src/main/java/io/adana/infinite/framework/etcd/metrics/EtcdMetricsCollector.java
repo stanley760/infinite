@@ -1,6 +1,12 @@
 package io.adana.infinite.framework.etcd.metrics;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
@@ -8,6 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * etcd client metrics collector for monitoring and observability Following internet company
  * standards for production-grade metrics
+ *
+ * <p>When a Micrometer {@link MeterRegistry} is provided, metrics are additionally registered as:
+ * etcd.client.requests (Counter, tag: operation), etcd.client.errors (Counter, tags:
+ * operation/error), etcd.client.retries (Counter), etcd.client.latency (Timer) and
+ * etcd.client.connected (Gauge). All in-memory counters keep working regardless of the registry.
  *
  * @author sakura
  * @date 2024-02-11
@@ -43,13 +54,45 @@ public class EtcdMetricsCollector {
     // Configuration
     private final boolean enableLatencyTracking;
 
+    // Optional Micrometer registry (null => in-memory metrics only)
+    private final MeterRegistry meterRegistry;
+
+    // Micrometer meters (lazily created; null when meterRegistry is null)
+    private final ConcurrentHashMap<OperationType, Counter> requestsCounters =
+            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Counter> errorsCounters = new ConcurrentHashMap<>();
+    private final Counter retriesCounter;
+    private final Timer latencyTimer;
+
     public EtcdMetricsCollector(String clientId) {
         this(clientId, true);
     }
 
     public EtcdMetricsCollector(String clientId, boolean enableLatencyTracking) {
+        this(clientId, enableLatencyTracking, null);
+    }
+
+    public EtcdMetricsCollector(
+            String clientId, boolean enableLatencyTracking, MeterRegistry meterRegistry) {
         this.clientId = clientId;
         this.enableLatencyTracking = enableLatencyTracking;
+        this.meterRegistry = meterRegistry;
+        if (meterRegistry != null) {
+            this.retriesCounter =
+                    Counter.builder("etcd.client.retries")
+                            .description("etcd client retry attempts")
+                            .register(meterRegistry);
+            this.latencyTimer =
+                    Timer.builder("etcd.client.latency")
+                            .description("etcd client operation latency")
+                            .register(meterRegistry);
+            Gauge.builder("etcd.client.connected", this, c -> c.isConnected() ? 1d : 0d)
+                    .description("etcd client connection status (1=connected, 0=disconnected)")
+                    .register(meterRegistry);
+        } else {
+            this.retriesCounter = null;
+            this.latencyTimer = null;
+        }
     }
 
     /** Record a successful operation */
@@ -58,18 +101,34 @@ public class EtcdMetricsCollector {
         if (enableLatencyTracking) {
             updateLatency(latencyMs);
         }
+        if (meterRegistry != null) {
+            requestsCounters.computeIfAbsent(opType, this::buildRequestCounter).increment();
+            if (enableLatencyTracking) {
+                latencyTimer.record(latencyMs, TimeUnit.MILLISECONDS);
+            }
+        }
     }
 
     /** Record a failed operation */
     public void recordError(OperationType opType, String errorType) {
         errorCount.incrementAndGet();
-        errorTypeCount.computeIfAbsent(errorType, k -> new AtomicLong(0)).incrementAndGet();
+        errorTypeCount
+                .computeIfAbsent(opType + ":" + errorType, k -> new AtomicLong(0))
+                .incrementAndGet();
+        if (meterRegistry != null) {
+            errorsCounters
+                    .computeIfAbsent(opType + ":" + errorType, this::buildErrorCounter)
+                    .increment();
+        }
         log.warn("Operation {} failed with error type: {}", opType, errorType);
     }
 
     /** Record a retry attempt */
     public void recordRetry() {
         retryCount.incrementAndGet();
+        if (retriesCounter != null) {
+            retriesCounter.increment();
+        }
     }
 
     /** Update connection status */
@@ -133,6 +192,24 @@ public class EtcdMetricsCollector {
         totalLatency.set(0);
         maxLatency.set(0);
         minLatency.set(Long.MAX_VALUE);
+    }
+
+    /** Build (and register) the etcd.client.requests counter for the given operation */
+    private Counter buildRequestCounter(OperationType opType) {
+        return Counter.builder("etcd.client.requests")
+                .tag("operation", opType.name().toLowerCase(Locale.ROOT))
+                .description("etcd client requests by operation")
+                .register(meterRegistry);
+    }
+
+    /** Build (and register) the etcd.client.errors counter; key format is opType:errorType */
+    private Counter buildErrorCounter(String key) {
+        String[] parts = key.split(":", 2);
+        return Counter.builder("etcd.client.errors")
+                .tag("operation", parts[0].toLowerCase(Locale.ROOT))
+                .tag("error", parts.length > 1 ? parts[1] : "unknown")
+                .description("etcd client errors by operation and error type")
+                .register(meterRegistry);
     }
 
     private void incrementCounter(OperationType opType) {
