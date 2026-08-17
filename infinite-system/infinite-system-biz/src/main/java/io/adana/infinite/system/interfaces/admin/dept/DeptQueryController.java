@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.dept;
+package io.adana.infinite.system.interfaces.admin.dept;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.query.DeptQueryHandler;

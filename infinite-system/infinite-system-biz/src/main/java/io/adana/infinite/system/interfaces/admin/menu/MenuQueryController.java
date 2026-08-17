@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.menu;
+package io.adana.infinite.system.interfaces.admin.menu;
 
 import io.adana.infinite.system.application.query.MenuQueryHandler;
 import io.adana.infinite.system.dto.query.MenuListQuery;

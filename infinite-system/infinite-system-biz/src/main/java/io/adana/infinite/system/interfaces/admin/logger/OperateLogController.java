@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.logger;
+package io.adana.infinite.system.interfaces.admin.logger;
 
 import io.adana.infinite.system.application.command.logger.OperateLogCommandHandler;
 import io.swagger.v3.oas.annotations.tags.Tag;

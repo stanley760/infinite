@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.permission;
+package io.adana.infinite.system.interfaces.admin.permission;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.permission.PermissionCommandHandler;

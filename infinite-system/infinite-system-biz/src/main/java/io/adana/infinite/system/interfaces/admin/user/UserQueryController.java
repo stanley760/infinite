@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.user;
+package io.adana.infinite.system.interfaces.admin.user;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;

@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.post;
+package io.adana.infinite.system.interfaces.admin.post;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.application.query.PostQueryHandler;

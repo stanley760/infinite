@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.menu;
+package io.adana.infinite.system.interfaces.admin.menu;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.menu.MenuCommandHandler;

@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.auth;
+package io.adana.infinite.system.interfaces.admin.auth;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
@@ -9,8 +9,8 @@ import io.adana.infinite.system.application.query.AuthQueryHandler;
 import io.adana.infinite.system.domain.exception.AuthException;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO;
-import io.adana.infinite.system.interfaces.auth.vo.AuthLoginReqVO;
-import io.adana.infinite.system.interfaces.auth.vo.AuthLoginRespVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginRespVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/admin-api/system/auth")
+@RequestMapping("/system/auth")
 @RequiredArgsConstructor
 @Tag(name = "认证管理", description = "登录/注销/刷新令牌/权限信息")
 public class AuthController {

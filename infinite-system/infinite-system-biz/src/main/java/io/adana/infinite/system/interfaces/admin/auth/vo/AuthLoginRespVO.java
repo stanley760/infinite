@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.auth.vo;
+package io.adana.infinite.system.interfaces.admin.auth.vo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;

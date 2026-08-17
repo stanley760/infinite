@@ -10,6 +10,7 @@ import io.adana.infinite.framework.web.exception.GlobalResponseBodyHandler;
 import io.adana.infinite.framework.web.filters.CacheRequestBodyFilter;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import jakarta.servlet.Filter;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.function.Predicate;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -21,7 +22,6 @@ import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.annotation.Order;
 import org.springframework.util.AntPathMatcher;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -77,15 +77,16 @@ public class InfiniteAutoConfiguration {
                     Map<String, Predicate<Class<?>>> pathPrefixes,
                     WebProperties.Api api,
                     AntPathMatcher matcher) {
-                if (api == null || StringUtils.hasLength(api.getPrefix())) {
+                if (api == null || api.getController().length == 0) {
                     return;
                 }
                 pathPrefixes.put(
                         api.getPrefix(), // api 前缀
                         clazz ->
                                 clazz.isAnnotationPresent(RestController.class)
-                                        && matcher.match(
-                                                api.getController(), clazz.getPackage().getName()));
+                                        && Arrays.stream(api.getController())
+                                        .anyMatch(pattern ->
+                                                matcher.match(pattern, clazz.getPackage().getName())));
             }
         };
     }

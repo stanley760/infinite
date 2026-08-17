@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.role;
+package io.adana.infinite.system.interfaces.admin.role;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;

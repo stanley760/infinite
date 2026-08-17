@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.role;
+package io.adana.infinite.system.interfaces.admin.role;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.system.application.command.role.RoleCommandHandler;

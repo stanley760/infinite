@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.permission;
+package io.adana.infinite.system.interfaces.admin.permission;
 
 import io.adana.infinite.system.application.query.PermissionQueryHandler;
 import io.swagger.v3.oas.annotations.Operation;

@@ -1,4 +1,4 @@
-package io.adana.infinite.system.interfaces.oauth2;
+package io.adana.infinite.system.interfaces.admin.oauth2;
 
 import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 

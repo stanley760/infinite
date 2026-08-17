@@ -147,7 +147,6 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
      *
      * <p>添加 {@code onErrorResume} 处理远程服务不可用的情况，避免 500 错误直接抛给上游。
      */
-    // todo 当前系统仅存在dubbo rpc
     private Mono<String> checkAccessToken(Long tenantId, String token) {
         return webClient
                 .get()
