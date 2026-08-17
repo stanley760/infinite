@@ -1,67 +1,60 @@
 package io.adana.infinite.gateway.filter.token;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
-import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.interfaces.KeyValue;
-import io.adana.infinite.framework.common.system.oauth2.OAuth2TokenCommonApi;
-import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
+import io.adana.infinite.framework.common.utils.jwt.JwtTokenClaimsDTO;
+import io.adana.infinite.framework.common.utils.jwt.JwtTokenConstants;
+import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
+import io.adana.infinite.framework.common.utils.jwt.TokenVersionSnapshotDTO;
 import io.adana.infinite.gateway.utils.SecurityFrameworkUtil;
-import io.adana.infinite.gateway.utils.WebFrameworkUtil;
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.cloud.client.loadbalancer.reactive.ReactorLoadBalancerExchangeFilterFunction;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import tools.jackson.core.type.TypeReference;
 
 /**
- * Token 认证全局过滤器。
+ * Token 认证全局过滤器（JWT 本地验签架构）
  *
- * <p>检查请求中的 Token 令牌是否合法，解析对应的用户信息并通过 Header 转发给下游服务。
+ * <p>本地验签（RS256，μs 级）→ Reactive Redis 比对 token:ver 快照（吊销检测，一次 GET）→ 注入 login-user header 转发下游。
+ * 校验路径零远程服务调用，不再依赖 system 存活。
  *
- * <p>使用 Caffeine 缓存已验证的用户信息，避免每次请求都调用远程 Token 校验服务。 缓存 key 为 {@code (tenantId, token)}，缓存 1
- * 分钟后过期刷新。
+ * <p>Redis 策略 fail-open：Redis 异常或快照缺失时跳过 ver 比对（仅验签放行），吊销延迟退化为 JWT TTL 兜底；Redis 正常时 ver
+ * 不等即判已吊销，匿名放行（下游 401）。
+ *
+ * <p>Caffeine 缓存已删除：本地验签为微秒级 CPU 操作，缓存只会引入吊销脏窗口。
  *
  * @author stanley
- * @version 1.0
- * @date 2026-06-26 14:47
+ * @version 2.0
+ * @date 2026-08-17
  */
 @Slf4j
 @Component
 public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
 
-    private final WebClient webClient;
+    /** LoginUser.info 中的昵称键，需与 security-starter LoginUser.INFO_KEY_NICKNAME 一致 */
+    private static final String INFO_KEY_NICKNAME = "nickname";
 
-    private static final LoginUser LOGIN_USER_EMPTY = new LoginUser();
+    /** LoginUser.info 中的部门ID键，需与 security-starter LoginUser.INFO_KEY_DEPT_ID 一致 */
+    private static final String INFO_KEY_DEPT_ID = "deptId";
 
-    private static final TypeReference<BaseResponse<OAuth2AccessTokenCheckRespDTO>>
-            CHECK_RESULT_TYPE_REFERENCE = new TypeReference<>() {};
+    /** JWT 本地验签器（未配置 jwks-uri 时为 null，过滤器退化为透传匿名） */
+    private final JwtTokenVerifier jwtTokenVerifier;
 
-    /**
-     * 登录用户缓存。
-     *
-     * <p>使用 Caffeine 替代 Guava LoadingCache，避免在 Reactive 线程中调用 {@code .block()} 阻塞事件循环。 Caffeine
-     * 的手动缓存模式（put/getIfPresent）天然适配响应式编程：先查缓存，miss 时发起 Reactive 请求， 拿到结果后写入缓存。
-     */
-    private final Cache<KeyValue<Long, String>, LoginUser> loginUserCache =
-            Caffeine.newBuilder()
-                    .maximumSize(10_000)
-                    .expireAfterWrite(Duration.ofMinutes(1))
-                    .build();
+    /** Reactive Redis（ver 比对 + info 快照；缺失时 fail-open 仅验签） */
+    private final ReactiveStringRedisTemplate stringRedisTemplate;
 
-    public LoginTokenAuthFilter(ReactorLoadBalancerExchangeFilterFunction function) {
-        this.webClient = WebClient.builder().filter(function).build();
+    public LoginTokenAuthFilter(
+            ObjectProvider<JwtTokenVerifier> jwtTokenVerifier,
+            ObjectProvider<ReactiveStringRedisTemplate> stringRedisTemplate) {
+        this.jwtTokenVerifier = jwtTokenVerifier.getIfAvailable();
+        this.stringRedisTemplate = stringRedisTemplate.getIfAvailable();
     }
 
     @Override
@@ -75,25 +68,25 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
             return chain.filter(exchange);
         }
 
-        // 情况二，如果有 Token 令牌，则解析对应 userId、userType、tenantId 等字段，并通过 Header 转发给服务
-        // 重要说明：defaultIfEmpty 作用，保证 Mono.empty() 情况，可以继续执行 `flatMap 的
-        // chain.filter(exchange)` 逻辑，避免返回给前端空的 Response！！
+        // 情况二，本地验签（μs 级 CPU 操作，直接执行不切线程）
+        if (jwtTokenVerifier == null) {
+            // 未配置 jwks-uri：网关不校验，交由下游（security-starter 本地验签）处理
+            return chain.filter(exchange);
+        }
+        JwtTokenClaimsDTO claims = jwtTokenVerifier.verify(token);
+        if (claims == null) {
+            // 验签失败（无效/过期/错 iss/缺 tid）：匿名放行，受保护接口由下游返回 401
+            return chain.filter(exchange);
+        }
+
+        // 情况三，ver 比对（吊销检测）+ 构建登录用户；已吊销或无用户时匿名放行
         ServerWebExchange finalExchange = exchange;
-        return getLoginUser(exchange, token)
-                .defaultIfEmpty(LOGIN_USER_EMPTY)
+        return getLoginUser(claims)
                 .flatMap(
                         user -> {
-                            // 1. 无用户，直接 filter 继续请求
-                            if (user == LOGIN_USER_EMPTY
-                                    || // 下面 expiresTime 的判断，为了解决 token 实际已经过期的情况
-                                    user.getExpiresTime() == null
-                                    || user.getExpiresTime().isBefore(LocalDateTime.now())) {
-                                return chain.filter(finalExchange);
-                            }
-
-                            // 2.1 有用户，则设置登录用户
+                            // 1. 设置登录用户到 exchange 上下文
                             SecurityFrameworkUtil.setLoginUser(finalExchange, user);
-                            // 2.2 将 user 并设置到 login-user 的请求头，使用 json 存储值
+                            // 2. 序列化到 login-user 请求头（URL 编码），转发下游
                             ServerWebExchange newExchange =
                                     finalExchange
                                             .mutate()
@@ -104,7 +97,8 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
                                                                             builder, user))
                                             .build();
                             return chain.filter(newExchange);
-                        });
+                        })
+                .switchIfEmpty(Mono.defer(() -> chain.filter(finalExchange)));
     }
 
     @Override
@@ -113,108 +107,80 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 获取登录用户信息。
+     * ver 比对 + 构建登录用户
      *
-     * <p>先从 Caffeine 缓存查找，缓存未命中则发起 Reactive 请求调用远程 Token 校验服务， 成功后写入缓存。 全程不调用 {@code .block()}，不阻塞
-     * Netty 事件循环线程。
+     * <p>一次 GET token:ver:{userId}:{userType} 同时完成吊销比对与 info（nickname/deptId）注入。
+     *
+     * @return 登录用户；已吊销返回 {@code Mono.empty()}（匿名放行，下游 401）
      */
-    private Mono<LoginUser> getLoginUser(ServerWebExchange exchange, String token) {
-        Long tenantId = WebFrameworkUtil.getTenantId(exchange);
-        KeyValue<Long, String> cacheKey =
-                new KeyValue<Long, String>().setKey(tenantId).setValue(token);
-
-        // 1. 查缓存
-        LoginUser cachedUser = loginUserCache.getIfPresent(cacheKey);
-        if (cachedUser != null) {
-            return Mono.just(cachedUser);
+    private Mono<LoginUser> getLoginUser(JwtTokenClaimsDTO claims) {
+        if (stringRedisTemplate == null) {
+            // 未接入 Redis：fail-open，仅验签
+            return Mono.just(buildUser(claims, null));
         }
-
-        // 2. 缓存未命中，Reactive 请求远程服务
-        return checkAccessToken(tenantId, token)
-                .map(this::buildUser)
-                .flatMap(
-                        remoteUser -> {
-                            if (remoteUser != null) {
-                                loginUserCache.put(cacheKey, remoteUser);
-                                return Mono.just(remoteUser);
-                            }
-                            return Mono.empty();
-                        });
-    }
-
-    /**
-     * 调用远程 Token 校验服务。
-     *
-     * <p>添加 {@code onErrorResume} 处理远程服务不可用的情况，避免 500 错误直接抛给上游。
-     */
-    private Mono<String> checkAccessToken(Long tenantId, String token) {
-        return webClient
-                .get()
-                .uri(
-                        OAuth2TokenCommonApi.URL_CHECK,
-                        uriBuilder -> uriBuilder.queryParam("accessToken", token).build())
-                .headers(httpHeaders -> WebFrameworkUtil.setTenantIdHeader(tenantId, httpHeaders))
-                .retrieve()
-                .bodyToMono(String.class)
+        String key = JwtTokenConstants.tokenVerRedisKey(claims.getUserId(), claims.getUserType());
+        return stringRedisTemplate
+                .opsForValue()
+                .get(key)
+                .map(this::parseSnapshot)
                 .onErrorResume(
                         ex -> {
+                            // Redis 异常：fail-open，跳过 ver 比对（吊销退化为 TTL 兜底）
                             log.warn(
-                                    "[checkAccessToken] Failed to check access token for tenantId={}: {}",
-                                    tenantId,
+                                    "[getLoginUser] Redis 读取版本快照失败, userId={}, 原因({})",
+                                    claims.getUserId(),
                                     ex.getMessage());
                             return Mono.empty();
+                        })
+                .defaultIfEmpty(new TokenVersionSnapshotDTO())
+                .flatMap(
+                        snapshot -> {
+                            if (snapshot.getVer() != null
+                                    && claims.getTokenVersion() != null
+                                    && !snapshot.getVer().equals(claims.getTokenVersion())) {
+                                // ver 不等：令牌已被吊销（登出/踢下线/泄露止损）
+                                log.debug(
+                                        "[getLoginUser] 令牌已吊销, userId={}, tokenVer={}, currentVer={}",
+                                        claims.getUserId(),
+                                        claims.getTokenVersion(),
+                                        snapshot.getVer());
+                                return Mono.empty();
+                            }
+                            return Mono.just(buildUser(claims, snapshot));
                         });
     }
 
-    /**
-     * 根据远程响应构建 LoginUser。
-     *
-     * <p>添加日志记录解析失败和响应错误的情况，便于排查问题。
-     */
-    private LoginUser buildUser(String body) {
-        if (StringUtils.isBlank(body)) {
-            log.debug("[buildUser] Empty response body, return null");
-            return null;
-        }
-
-        BaseResponse<OAuth2AccessTokenCheckRespDTO> response;
+    /** 解析快照 JSON（解析失败返回空快照，fail-open） */
+    private TokenVersionSnapshotDTO parseSnapshot(String json) {
         try {
-            response = JacksonUtil.parseToObject(body, CHECK_RESULT_TYPE_REFERENCE);
+            TokenVersionSnapshotDTO snapshot =
+                    JacksonUtil.parseToObject(json, TokenVersionSnapshotDTO.class);
+            return snapshot != null ? snapshot : new TokenVersionSnapshotDTO();
         } catch (Exception e) {
-            log.warn("[buildUser] Failed to parse token check response: {}", e.getMessage());
-            return null;
+            log.warn("[parseSnapshot] 解析版本快照失败, 原因({})", e.getMessage());
+            return new TokenVersionSnapshotDTO();
         }
+    }
 
-        if (response == null) {
-            log.debug("[buildUser] Parsed response is null");
-            return null;
-        }
-        if (response.isError()) {
-            // 特殊情况：令牌已经过期（code = 401），需要返回 LOGIN_USER_EMPTY，
-            // 避免 Token 一直因为缓存被误判为有效
-            if (Objects.equals(response.getCode(), HttpStatus.UNAUTHORIZED.value())) {
-                return LOGIN_USER_EMPTY;
+    /** 基于验签 claims + 快照 info 构建登录用户 */
+    private LoginUser buildUser(JwtTokenClaimsDTO claims, TokenVersionSnapshotDTO snapshot) {
+        LoginUser user = new LoginUser();
+        user.setId(claims.getUserId());
+        user.setUserType(claims.getUserType());
+        user.setTenantId(claims.getTenantId());
+        user.setScopes(claims.getScopes());
+        user.setExpiresTime(claims.getExpiresTime());
+        // info 不进 JWT claims（改昵称等无需重签），由签发时写入的快照携带
+        Map<String, String> info = new HashMap<>(4);
+        if (snapshot != null) {
+            if (snapshot.getNickname() != null) {
+                info.put(INFO_KEY_NICKNAME, snapshot.getNickname());
             }
-            log.debug(
-                    "[buildUser] Token check failed, code={}, msg={}",
-                    response.getCode(),
-                    response.getMsg());
-            return null;
+            if (snapshot.getDeptId() != null) {
+                info.put(INFO_KEY_DEPT_ID, snapshot.getDeptId());
+            }
         }
-
-        // 创建登录用户
-        OAuth2AccessTokenCheckRespDTO tokenInfo = response.getData();
-        if (tokenInfo == null) {
-            log.debug("[buildUser] Token check response data is null");
-            return null;
-        }
-        return new LoginUser()
-                .setId(tokenInfo.getUserId())
-                .setUserType(tokenInfo.getUserType())
-                // 额外的用户信息
-                .setInfo(tokenInfo.getUserInfo())
-                .setTenantId(tokenInfo.getTenantId())
-                .setScopes(tokenInfo.getScopes())
-                .setExpiresTime(tokenInfo.getExpiresTime());
+        user.setInfo(info);
+        return user;
     }
 }

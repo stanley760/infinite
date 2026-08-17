@@ -1,6 +1,5 @@
 package io.adana.infinite.gateway.filter;
 
-import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -12,7 +11,18 @@ import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 /**
- * cors-original factory
+ * Gateway 统一 CORS 出口过滤器
+ *
+ * <p>Gateway 是所有服务的唯一流量入口，跨域响应头仅在 Gateway 层生成一次， 下游服务不再注册任何 CORS 组件，避免响应头重复。
+ *
+ * <p>与旧实现的差异：
+ *
+ * <ul>
+ *   <li>回显请求的 {@code Origin} 而非通配符 {@code *}——浏览器规范禁止 {@code *} 与 {@code
+ *       Access-Control-Allow-Credentials: true} 组合使用
+ *   <li>补充 {@code Access-Control-Allow-Credentials: true}，支持携带 Cookie 的跨域请求
+ *   <li>凭据请求下浏览器不会展开 {@code Access-Control-Allow-Headers: *}，因此回显预检请求头
+ * </ul>
  *
  * @author stanley
  * @version v1.0
@@ -21,29 +31,32 @@ import reactor.core.publisher.Mono;
 @Component
 public class CorsFilter implements WebFilter {
 
-    private static final String ALL = "*";
+    private static final String MAX_AGE = "3600";
 
-    private static final String MAX_AGE = "3600L";
-
-    /**
-     * cors original filter
-     *
-     * @param exchange configurations
-     * @return {@link GatewayFilter}
-     * @author stanley
-     * @date 2023/10/29 17:29:13
-     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         ServerHttpResponse response = exchange.getResponse();
         HttpHeaders headers = response.getHeaders();
+        String origin = exchange.getRequest().getHeaders().getOrigin();
 
-        headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, ALL);
-        headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, ALL);
-        headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, ALL);
+        if (origin != null) {
+            // 回显 Origin，配合 Allow-Credentials 使用（通配符 * 不被浏览器允许）
+            headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+            headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
+            headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "*");
+            // 回显预检请求申请的头，避免凭据请求下 * 不生效的问题
+            String requestHeaders =
+                    exchange.getRequest()
+                            .getHeaders()
+                            .getFirst(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS);
+            headers.set(
+                    HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS,
+                    requestHeaders != null ? requestHeaders : "*");
+            headers.set(HttpHeaders.ACCESS_CONTROL_MAX_AGE, MAX_AGE);
+            headers.add(HttpHeaders.VARY, HttpHeaders.ORIGIN);
+        }
 
-        headers.add(HttpHeaders.ACCESS_CONTROL_MAX_AGE, MAX_AGE);
-
+        // 预检请求直接短路，不路由到下游服务
         if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
             response.setStatusCode(HttpStatus.OK);
             return Mono.empty();

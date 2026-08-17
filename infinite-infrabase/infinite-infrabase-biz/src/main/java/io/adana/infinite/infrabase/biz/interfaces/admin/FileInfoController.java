@@ -1,4 +1,4 @@
-package io.adana.infinite.infrabase.biz.interfaces;
+package io.adana.infinite.infrabase.biz.interfaces.admin;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.infrabase.biz.application.command.fileinfo.FileInfoCommandHandler;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Slf4j
 @RestController
-@RequestMapping("/system/file-info")
+@RequestMapping("/infra/file-info")
 @RequiredArgsConstructor
 @Tag(name = "文件信息管理", description = "文件信息相关接口")
 public class FileInfoController {

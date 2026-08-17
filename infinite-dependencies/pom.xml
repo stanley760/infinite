@@ -43,6 +43,8 @@
         <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
         <guava.version>33.6.0-jre</guava.version>
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
+        <!--    security: JWT 签发/验签    -->
+        <nimbus-jose-jwt.version>10.0.2</nimbus-jose-jwt.version>
 
         <easyexcel.verion>3.3.3</easyexcel.verion>
 
@@ -501,6 +503,13 @@
                 <groupId>org.jspecify</groupId>
                 <artifactId>jspecify</artifactId>
                 <version>${jspecify.version}</version>
+            </dependency>
+
+            <!-- Security: JWT 签发/验签（JWKS 原生支持） -->
+            <dependency>
+                <groupId>com.nimbusds</groupId>
+                <artifactId>nimbus-jose-jwt</artifactId>
+                <version>${nimbus-jose-jwt.version}</version>
             </dependency>
 
             <!-- Security: exclude EOL log4j 1.x — use log4j-over-slf4j bridge instead -->

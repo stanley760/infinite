@@ -119,6 +119,7 @@ CREATE TABLE `t_sys_user` (
   `status`          TINYINT      NOT NULL DEFAULT 1    COMMENT '帐号状态：0-禁用，1-启用，2-锁定',
   `login_ip`        VARCHAR(50)  DEFAULT ''            COMMENT '最后登录IP',
   `login_date`      DATETIME     DEFAULT NULL          COMMENT '最后登录时间',
+  `token_version`   BIGINT       NOT NULL DEFAULT 0    COMMENT '令牌版本号（JWT ver claim 吊销锚点，+1 即全端失效）',
   `create_time`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `creator_id`      BIGINT       DEFAULT NULL          COMMENT '创建者ID',
   `update_time`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',

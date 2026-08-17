@@ -63,6 +63,8 @@ CREATE TABLE `t_oauth2_client` (
 
 -- ========================================================================
 -- OAuth2 访问令牌表 (t_oauth2_access_token)
+-- 【已废弃】access token 已 JWT 化（RS256 本地验签，无状态，不落库），见 docs/plan/jwt-local-verification.md
+-- 保留建表语句仅供历史环境参考，新环境不再创建/写入
 -- ========================================================================
 DROP TABLE IF EXISTS `t_oauth2_access_token`;
 CREATE TABLE `t_oauth2_access_token` (
@@ -100,6 +102,8 @@ CREATE TABLE `t_oauth2_refresh_token` (
                                           `client_id`       VARCHAR(64)  NOT NULL              COMMENT '客户端编号',
                                           `scopes`          VARCHAR(500) NOT NULL DEFAULT '[]' COMMENT '授权范围(JSON数组)',
                                           `expires_time`    DATETIME     NOT NULL              COMMENT '过期时间',
+                                          `family_id`       VARCHAR(64)  NOT NULL              COMMENT '令牌族ID（rotation 重用检测：同族历次轮换共享）',
+                                          `rotated`         TINYINT      NOT NULL DEFAULT 0    COMMENT '是否已轮换：0-未轮换，1-已轮换（再次使用判定泄露）',
                                           `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
                                           `create_time`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
                                           `creator_id`      BIGINT       DEFAULT NULL          COMMENT '创建者ID',
@@ -109,6 +113,7 @@ CREATE TABLE `t_oauth2_refresh_token` (
                                           PRIMARY KEY (`id`),
                                           UNIQUE KEY `uk_refresh_token` (`refresh_token`),
                                           KEY `idx_user_id` (`user_id`, `user_type`),
+                                          KEY `idx_family_id` (`family_id`),
                                           KEY `idx_tenant_id` (`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='OAuth2 刷新令牌表';
 

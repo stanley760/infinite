@@ -51,6 +51,7 @@ public interface UserConverter {
         user.setStatus(status);
         user.setLoginIp(entity.getLoginIp());
         user.setLoginDate(entity.getLoginDate());
+        user.setTokenVersion(entity.getTokenVersion());
 
         // 从数据库恢复的对象没有待发布的事件
         user.clearDomainEvents();

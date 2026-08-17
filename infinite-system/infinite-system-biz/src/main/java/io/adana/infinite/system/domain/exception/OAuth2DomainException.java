@@ -19,7 +19,10 @@ public enum OAuth2DomainException implements ResultCode {
     OAUTH2_REFRESH_TOKEN_NOT_EXISTS(3005, "刷新令牌不存在"),
     OAUTH2_REFRESH_TOKEN_EXPIRED(3006, "刷新令牌已过期"),
     OAUTH2_REFRESH_TOKEN_CLIENT_MISMATCH(3007, "刷新令牌的客户端编号不正确"),
-    OAUTH2_TOKEN_PARAM_ERROR(3008, "令牌参数错误");
+    OAUTH2_TOKEN_PARAM_ERROR(3008, "令牌参数错误"),
+    OAUTH2_ACCESS_TOKEN_INVALID(3009, "访问令牌无效"),
+    OAUTH2_ACCESS_TOKEN_REVOKED(3010, "访问令牌已吊销"),
+    OAUTH2_REFRESH_TOKEN_REUSED(3011, "刷新令牌已被使用，判定泄露，令牌族已全部吊销");
 
     private final int code;
     private final String msg;

@@ -17,7 +17,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -89,9 +88,9 @@ public class InfiniteWebSecurityConfigurerAdapter {
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         // 登出
         httpSecurity
-                // 开启跨域
-                .cors(Customizer.withDefaults())
                 // CSRF 禁用，因为不使用 Session
+                // 注意：跨域（CORS）统一由 infinite-gateway 作为唯一出口处理，预检请求已在网关短路，
+                // 下游 Security 链不再启用 cors()，避免与 Gateway 重复写 CORS 响应头
                 .csrf(AbstractHttpConfigurer::disable)
                 // 基于 token 机制，所以不需要 Session
                 .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

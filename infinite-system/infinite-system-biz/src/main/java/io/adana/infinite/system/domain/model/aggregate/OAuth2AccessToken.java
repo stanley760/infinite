@@ -10,7 +10,8 @@ import lombok.Getter;
 /**
  * OAuth2 访问令牌聚合根
  *
- * <p>令牌为不透明 UUID 字符串，校验时通过 {@code accessToken} 字符串查表。 令牌与刷新令牌成对创建，刷新时复用同一刷新令牌、签发新的访问令牌。
+ * <p>access token 为 RS256 JWT（无状态，不落库），本地验签即可信；refresh token 为落库的不透明 UUID （吊销锚点）。签发时成对返回；校验路径仅从
+ * claims 还原聚合（refreshToken 为 null）。
  *
  * @author stanley
  */
@@ -76,9 +77,6 @@ public class OAuth2AccessToken extends AggregateRoot {
             Long tenantId) {
         if (accessToken == null || accessToken.isEmpty()) {
             throw new IllegalArgumentException("accessToken cannot be null or empty");
-        }
-        if (refreshToken == null || refreshToken.isEmpty()) {
-            throw new IllegalArgumentException("refreshToken cannot be null or empty");
         }
         if (userId == null || userId <= 0) {
             throw new IllegalArgumentException("userId must be a positive number");

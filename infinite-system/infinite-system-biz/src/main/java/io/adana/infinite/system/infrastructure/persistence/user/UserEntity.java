@@ -60,6 +60,10 @@ public class UserEntity extends TenantBaseEntity<UserEntity> {
     @Column("login_date")
     private LocalDateTime loginDate;
 
+    /** 令牌版本号（JWT ver claim 的吊销锚点） */
+    @Column("token_version")
+    private Long tokenVersion;
+
     /** 角色ID列表（非数据库字段，从关联表加载） */
     @Column(ignore = true)
     private Set<Long> roleIds;

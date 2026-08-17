@@ -9,30 +9,21 @@ package io.adana.infinite.framework.common.domain.enums;
  */
 public interface WebFilterOrderEnum {
 
+    /** 跨域（CORS）已统一由 infinite-gateway 作为唯一出口处理，下游服务不再注册 CorsFilter；此常量仅作为后续 Filter 的排序基准保留 */
     int CORS_FILTER = Integer.MIN_VALUE;
 
     int TRACE_FILTER = CORS_FILTER + 1;
 
-    int ENV_TAG_FILTER = TRACE_FILTER + 1;
-
     int REQUEST_BODY_CACHE_FILTER = Integer.MIN_VALUE + 500;
-
-    int API_ENCRYPT_FILTER = REQUEST_BODY_CACHE_FILTER + 1;
 
     // OrderedRequestContextFilter 默认为 -105，用于国际化上下文等等
     // 需要保证在 ApiAccessLogFilter 前面
     int TENANT_CONTEXT_FILTER = -104;
     // 需要保证在 RequestBodyCacheFilter 后面
     int API_ACCESS_LOG_FILTER = -103;
-    // 需要保证在 RequestBodyCacheFilter 后面
-    int XSS_FILTER = -102;
 
     // Spring Security Filter 默认为 -100，可见
     // org.springframework.boot.autoconfigure.security.SecurityProperties 配置属性类
     // 需要保证在 Spring Security 过滤器后面
     int TENANT_SECURITY_FILTER = -99;
-    // 需要保证在 Spring Security 过滤后面
-    int FLOWABLE_FILTER = -98;
-
-    int DEMO_FILTER = Integer.MAX_VALUE;
 }

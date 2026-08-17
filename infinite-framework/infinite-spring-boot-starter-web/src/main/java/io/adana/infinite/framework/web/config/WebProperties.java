@@ -15,10 +15,14 @@ import org.springframework.validation.annotation.Validated;
 public class WebProperties {
 
     @NotNull(message = "APP API 不能为空")
-    private Api appApi = new Api("/app-api", new String[]{"**.controller.app.**", "**.interface.app.**"});
+    private Api appApi =
+            new Api("/app-api", new String[] {"**.controller.app.**", "**.interfaces.app.**"});
 
     @NotNull(message = "Admin API 不能为空")
-    private Api adminApi = new Api("/admin-api", new String[]{"**.controller.admin.**", "**.interface.admin.**"});
+    private Api adminApi =
+            new Api(
+                    "/admin-api",
+                    new String[] {"**.controller.admin.**", "**.interfaces.admin.**"});
 
     @NotNull(message = "Admin UI 不能为空")
     private Ui adminUi;

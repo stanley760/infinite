@@ -17,4 +17,7 @@ public interface OAuth2RefreshTokenRepository {
     Boolean deleteByRefreshToken(String refreshToken);
 
     Boolean deleteByUserIdAndUserType(Long userId, Integer userType);
+
+    /** 删除整个令牌族（rotation 重用检测判定泄露时调用） */
+    Boolean deleteByFamilyId(String familyId);
 }

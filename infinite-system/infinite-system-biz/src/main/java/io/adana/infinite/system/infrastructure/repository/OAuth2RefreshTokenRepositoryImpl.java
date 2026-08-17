@@ -57,4 +57,10 @@ public class OAuth2RefreshTokenRepositoryImpl implements OAuth2RefreshTokenRepos
                 QueryWrapper.create().where("user_id = ?", userId).and("user_type = ?", userType);
         return oAuth2RefreshTokenMapper.deleteByQuery(queryWrapper) > 0;
     }
+
+    @Override
+    public Boolean deleteByFamilyId(String familyId) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("family_id = ?", familyId);
+        return oAuth2RefreshTokenMapper.deleteByQuery(queryWrapper) > 0;
+    }
 }

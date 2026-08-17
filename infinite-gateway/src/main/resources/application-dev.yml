@@ -17,6 +17,15 @@ spring:
         server-addr: ${spring.cloud.nacos.server-addr}
         namespace: ${spring.cloud.nacos.discovery.namespace}
 
+# ===== JWT 本地验签（校验方） =====
+infinite:
+  security:
+    jwt:
+      issuer: infinite-system
+      # system 暴露的 JWKS 公钥端点；启动拉取 + 定时刷新 + 未知 kid 强制刷新
+      jwks-uri: http://127.0.0.1:9001/rpc-api/system/oauth2/jwks
+      cache-refresh: 10m
+
 logging:
   level:
     io.adana: DEBUG

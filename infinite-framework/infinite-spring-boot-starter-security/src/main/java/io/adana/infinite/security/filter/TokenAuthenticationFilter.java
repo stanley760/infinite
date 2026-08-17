@@ -1,11 +1,10 @@
 package io.adana.infinite.security.filter;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.framework.common.exception.ServerException;
-import io.adana.infinite.framework.common.system.oauth2.OAuth2TokenCommonApi;
-import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenCheckRespDTO;
 import io.adana.infinite.framework.common.utils.ServletUtil;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
+import io.adana.infinite.framework.common.utils.jwt.JwtTokenClaimsDTO;
+import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import io.adana.infinite.security.LoginUser;
@@ -18,6 +17,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -29,6 +29,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Token 过滤器，验证 token 的有效性 验证通过后，获得 {@link io.adana.infinite.security.LoginUser} 信息，并加入到 Spring
  * Security 上下文
  *
+ * <p>token 校验走本地验签（{@link JwtTokenVerifier}，RS256 + JWKS 公钥缓存），不再经 Dubbo 远程调用； 未配置 {@code
+ * infinite.security.jwt.jwks-uri} 时 verifier 为空，仅信任网关注入的 login-user header。
+ *
  * @author ss
  */
 @RequiredArgsConstructor
@@ -39,7 +42,8 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final GlobalExceptionHandler globalExceptionHandler;
 
-    private final OAuth2TokenCommonApi oauth2TokenApi;
+    /** JWT 本地验签器（可能为 null：未配置 jwks-uri 时仅信任网关 header） */
+    private final JwtTokenVerifier jwtTokenVerifier;
 
     @Override
     @SuppressWarnings("NullableProblems")
@@ -83,32 +87,38 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    /**
+     * 基于本地验签构建登录用户
+     *
+     * <p>验签失败返回 {@code null}（免登录接口可直接放行）。userInfo（nickname/deptId）不进 JWT claims， 正常链路由网关注入的
+     * login-user header 携带；本路径（Nginx 直连）info 为空。
+     *
+     * @param token JWT 访问令牌
+     * @param userType 请求路径要求的用户类型
+     * @return 登录用户；验签失败或未启用本地验签返回 {@code null}
+     */
     private LoginUser buildLoginUserByToken(String token, Integer userType) {
-        try {
-            // 校验访问令牌
-            OAuth2AccessTokenCheckRespDTO accessToken =
-                    oauth2TokenApi.checkAccessToken(token).getData();
-            if (accessToken == null) {
-                return null;
-            }
-            // 用户类型不匹配，无权限
-            // 注意：只有 /admin-api/* 和 /app-api/* 有 userType，才需要比对用户类型
-            // 类似 WebSocket 的 /ws/* 连接地址，是不需要比对用户类型的
-            if (userType != null && ObjectUtils.notEqual(accessToken.getUserType(), userType)) {
-                throw new AccessDeniedException("错误的用户类型");
-            }
-            // 构建登录用户
-            return new LoginUser()
-                    .setId(accessToken.getUserId())
-                    .setUserType(accessToken.getUserType())
-                    .setInfo(accessToken.getUserInfo())
-                    .setTenantId(accessToken.getTenantId())
-                    .setScopes(accessToken.getScopes())
-                    .setExpiresTime(accessToken.getExpiresTime());
-        } catch (ServerException serviceException) {
-            // 校验 Token 不通过时，考虑到一些接口是无需登录的，所以直接返回 null 即可
+        // 未配置 jwks-uri（verifier 为空）时不校验，交由网关 header 通道
+        if (jwtTokenVerifier == null) {
             return null;
         }
+        JwtTokenClaimsDTO claims = jwtTokenVerifier.verify(token);
+        if (claims == null) {
+            return null;
+        }
+        // 用户类型不匹配，无权限
+        // 注意：只有 /admin-api/* 和 /app-api/* 有 userType，才需要比对用户类型
+        // 类似 WebSocket 的 /ws/* 连接地址，是不需要比对用户类型的
+        if (userType != null && ObjectUtils.notEqual(claims.getUserType(), userType)) {
+            throw new AccessDeniedException("错误的用户类型");
+        }
+        return new LoginUser()
+                .setId(claims.getUserId())
+                .setUserType(claims.getUserType())
+                .setInfo(Map.of())
+                .setTenantId(claims.getTenantId())
+                .setScopes(claims.getScopes())
+                .setExpiresTime(claims.getExpiresTime());
     }
 
     /**

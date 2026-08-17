@@ -1,4 +1,4 @@
-package io.adana.infinite.system.rpc.system;
+package io.adana.infinite.system.rpc.oauth2;
 
 import static io.adana.infinite.framework.common.exception.BaseResponse.success;
 

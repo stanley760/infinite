@@ -38,4 +38,12 @@ public class OAuth2RefreshTokenEntity extends TenantBaseEntity<OAuth2RefreshToke
 
     @Column("expires_time")
     private LocalDateTime expiresTime;
+
+    /** 令牌族 ID（同一登录会话历次轮换共享） */
+    @Column("family_id")
+    private String familyId;
+
+    /** 是否已轮换（重用检测：再次使用即判定泄露） */
+    @Column("rotated")
+    private Boolean rotated;
 }

@@ -25,7 +25,6 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
-
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -37,7 +36,6 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -174,9 +172,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         return clientBuilder.build();
     }
 
-    /**
-     * Whether the error means the lease no longer exists (not found or already expired)
-     */
+    /** Whether the error means the lease no longer exists (not found or already expired) */
     private static boolean isLeaseNotFoundError(Throwable error) {
         if (error == null) {
             return false;
@@ -266,9 +262,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
     }
 
-    /**
-     * Execute operation with metrics tracking
-     */
+    /** Execute operation with metrics tracking */
     private <T> CompletableFuture<T> executeWithMetrics(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -279,9 +273,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         return executeWithoutRetry(futureSupplier, operationName, opType);
     }
 
-    /**
-     * Execute operation with exponential backoff retry
-     */
+    /** Execute operation with exponential backoff retry */
     private <T> CompletableFuture<T> executeWithRetry(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -295,9 +287,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 futureSupplier, operationName, opType, 0, maxAttempts, initialBackoff, maxBackoff);
     }
 
-    /**
-     * Internal retry implementation with exponential backoff
-     */
+    /** Internal retry implementation with exponential backoff */
     private <T> CompletableFuture<T> executeWithRetryInternal(
             java.util.function.Supplier<CompletableFuture<T>> futureSupplier,
             String operationName,
@@ -379,9 +369,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 .thenCompose(future -> future);
     }
 
-    /**
-     * Calculate exponential backoff delay
-     */
+    /** Calculate exponential backoff delay */
     private long calculateBackoffMs(int attempt, long initialBackoff, long maxBackoff) {
         long backoff = (long) (initialBackoff * Math.pow(2, attempt - 1));
         return Math.min(backoff, maxBackoff);
@@ -389,9 +377,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     // ==================== Basic KV Operations ====================
 
-    /**
-     * Determine if the exception should trigger a retry
-     */
+    /** Determine if the exception should trigger a retry */
     private boolean shouldRetry(Throwable throwable) {
         if (throwable instanceof CompletionException) {
             throwable = throwable.getCause();
@@ -730,10 +716,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 () ->
                         leaseClient
                                 .revoke(leaseId)
-                                .thenRun(
-                                        () -> {
-                                            log.info("Revoked lease: {}", leaseId);
-                                        }),
+                                .thenRun(() -> log.info("Revoked lease: {}", leaseId)),
                 "revokeLease: " + leaseId,
                 EtcdMetricsCollector.OperationType.LEASE);
     }
@@ -781,7 +764,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
             CloseableClient keepAlive =
                     leaseClient.keepAlive(
                             leaseId,
-                            new StreamObserver<LeaseKeepAliveResponse>() {
+                            new StreamObserver<>() {
                                 @Override
                                 public void onNext(LeaseKeepAliveResponse response) {
                                     log.debug(
@@ -919,11 +902,11 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         String watchId = UUID.randomUUID().toString();
         ByteSequence keyBytes = ByteSequence.from(key, StandardCharsets.UTF_8);
         WatchOption prevKvOption =
-                WatchOption.newBuilder().isPrefix(option.isPrefix()).withPrevKV(true).build();
+                WatchOption.builder().isPrefix(option.isPrefix()).withPrevKV(true).build();
 
         CompletableFuture<String> watchFuture = new CompletableFuture<>();
         try {
-            Watch.Watcher watcher =
+            try (Watch.Watcher watcher =
                     watchClient.watch(
                             keyBytes,
                             prevKvOption,
@@ -954,8 +937,9 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                                     watchers.remove(watchId);
                                     safeNotifyClosed(listener, key);
                                 }
-                            });
-            watchers.put(watchId, watcher);
+                            })) {
+                watchers.put(watchId, watcher);
+            }
             log.info("Created watch for key: {} with ID: {}", key, watchId);
             // jetcd 0.7.7 has no onWatchRegistered callback: the watcher handle is returned
             // synchronously once the create request is accepted, so the future completes here;
@@ -969,9 +953,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
     }
 
-    /**
-     * Invoke the user listener, guarding against user code throwing and killing the watch
-     */
+    /** Invoke the user listener, guarding against user code throwing and killing the watch */
     private void safeAccept(EtcdWatchListener listener, WatchEvent event) {
         try {
             listener.onEvent(event);
@@ -980,9 +962,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
     }
 
-    /**
-     * Notify the user listener of a watch error, guarding against user code throwing
-     */
+    /** Notify the user listener of a watch error, guarding against user code throwing */
     private void safeNotifyError(EtcdWatchListener listener, String key, Throwable error) {
         try {
             listener.onError(error);
@@ -991,9 +971,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
     }
 
-    /**
-     * Notify the user listener of watch closure, guarding against user code throwing
-     */
+    /** Notify the user listener of watch closure, guarding against user code throwing */
     private void safeNotifyClosed(EtcdWatchListener listener, String key) {
         try {
             listener.onClosed();
@@ -1043,16 +1021,16 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                         Op[] successOps =
                                 txn.getSuccessOps() != null && !txn.getSuccessOps().isEmpty()
                                         ? txn.getSuccessOps().stream()
-                                        .map(this::buildTxnOp)
-                                        .toArray(Op[]::new)
+                                                .map(this::buildTxnOp)
+                                                .toArray(Op[]::new)
                                         : new Op[0];
 
                         // Build failure operations (Else clause)
                         Op[] failureOps =
                                 txn.getFailureOps() != null && !txn.getFailureOps().isEmpty()
                                         ? txn.getFailureOps().stream()
-                                        .map(this::buildTxnOp)
-                                        .toArray(Op[]::new)
+                                                .map(this::buildTxnOp)
+                                                .toArray(Op[]::new)
                                         : new Op[0];
 
                         // Execute transaction atomically
@@ -1084,9 +1062,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 EtcdMetricsCollector.OperationType.TXN);
     }
 
-    /**
-     * Build etcd comparison operation from domain condition
-     */
+    /** Build etcd comparison operation from domain condition */
     private Cmp buildCompare(EtcdTransaction.TxnCondition cond) {
         ByteSequence keyBytes = ByteSequence.from(cond.getKey(), StandardCharsets.UTF_8);
         Cmp.Op op = convertToCompareOp(cond.getResult());
@@ -1117,9 +1093,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         }
     }
 
-    /**
-     * Resolve the required revision value for version/revision comparisons
-     */
+    /** Resolve the required revision value for version/revision comparisons */
     private long requireCompareRevision(EtcdTransaction.TxnCondition cond) {
         if (cond.getCompareRevision() == null) {
             throw new IllegalArgumentException(
@@ -1128,9 +1102,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
         return cond.getCompareRevision();
     }
 
-    /**
-     * Convert domain comparison result to jetcd Compare.Op
-     */
+    /** Convert domain comparison result to jetcd Compare.Op */
     private Cmp.Op convertToCompareOp(EtcdTransaction.TxnCondition.CompareResult result) {
         return switch (result) {
             case EQUAL -> Cmp.Op.EQUAL;
@@ -1142,9 +1114,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
 
     // ==================== Helper Methods ====================
 
-    /**
-     * Build etcd operation from domain operation
-     */
+    /** Build etcd operation from domain operation */
     private Op buildTxnOp(EtcdTransaction.TxnOperation op) {
         ByteSequence keyBytes = ByteSequence.from(op.getKey(), StandardCharsets.UTF_8);
 
@@ -1216,9 +1186,7 @@ public class EtcdClientServiceImpl implements EtcdClientApi, AutoCloseable {
                 .build();
     }
 
-    /**
-     * Start periodic metrics reporting
-     */
+    /** Start periodic metrics reporting */
     private void startMetricsReporting(int intervalSeconds) {
         if (metricsCollector == null || intervalSeconds <= 0) {
             return;

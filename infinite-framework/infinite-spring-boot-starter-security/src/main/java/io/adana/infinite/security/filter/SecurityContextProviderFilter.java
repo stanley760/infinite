@@ -10,6 +10,9 @@ import org.apache.dubbo.rpc.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+/**
+ * @author stanley
+ */
 @Slf4j
 @Activate(group = CommonConstants.PROVIDER, order = -9100)
 public class SecurityContextProviderFilter implements Filter, BaseFilter.Listener {

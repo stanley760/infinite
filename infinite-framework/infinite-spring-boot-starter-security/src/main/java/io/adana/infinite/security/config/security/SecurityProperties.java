@@ -2,6 +2,7 @@ package io.adana.infinite.security.config.security;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import lombok.Data;
@@ -45,4 +46,25 @@ public class SecurityProperties {
 
     /** PasswordEncoder 加密复杂度，越高开销越大 */
     private Integer passwordEncoderLength = 4;
+
+    /** JWT 本地验签配置（校验方） */
+    private Jwt jwt = new Jwt();
+
+    /**
+     * JWT 本地验签配置
+     *
+     * <p>未配置 jwks-uri 时不启用本地验签（仅信任网关注入的 login-user header）
+     */
+    @Data
+    public static class Jwt {
+
+        /** 签发方标识（iss claim），须与签发方 system 配置一致 */
+        private String issuer = "infinite-system";
+
+        /** JWKS 公钥端点（system 暴露），启动拉取 + 定时刷新 + 未知 kid 强制刷新 */
+        private String jwksUri;
+
+        /** JWKS 公钥缓存刷新间隔 */
+        private Duration cacheRefresh = Duration.ofMinutes(10);
+    }
 }

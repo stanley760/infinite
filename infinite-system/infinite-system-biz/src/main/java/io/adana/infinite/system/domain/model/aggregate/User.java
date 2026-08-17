@@ -43,6 +43,9 @@ public class User extends StatusAggregateRoot {
     private LocalDateTime loginDate;
     private String loginIp;
 
+    /** 令牌版本（JWT ver claim 的吊销锚点，+1 即全端失效） */
+    private Long tokenVersion;
+
     // ===== 构造 =====
 
     private User(String username, Password password, String nickname) {
@@ -216,6 +219,12 @@ public class User extends StatusAggregateRoot {
         this.setUpdateTime(LocalDateTime.now());
     }
 
+    /** 令牌版本 +1（踢下线/登出/泄露止损时调用，存量 JWT 因 ver 不匹配全部失效） */
+    public void bumpTokenVersion() {
+        this.tokenVersion = (this.tokenVersion == null ? 0L : this.tokenVersion) + 1;
+        this.setUpdateTime(LocalDateTime.now());
+    }
+
     /** 逻辑删除 */
     @Override
     public void delete() {
@@ -277,6 +286,11 @@ public class User extends StatusAggregateRoot {
 
     public User setLoginIp(String loginIp) {
         this.loginIp = loginIp;
+        return this;
+    }
+
+    public User setTokenVersion(Long tokenVersion) {
+        this.tokenVersion = tokenVersion;
         return this;
     }
 }
