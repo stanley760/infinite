@@ -9,10 +9,14 @@ package io.adana.infinite.framework.common.domain.enums;
  */
 public interface WebFilterOrderEnum {
 
-    /** 跨域（CORS）已统一由 infinite-gateway 作为唯一出口处理，下游服务不再注册 CorsFilter；此常量仅作为后续 Filter 的排序基准保留 */
+    /** 跨域（CORS）已统一由 infinite-gateway 作为唯一出口处理， 下游服务不再注册 CorsFilter；此常量仅作为后续 Filter 的排序基准保留 */
     int CORS_FILTER = Integer.MIN_VALUE;
 
     int TRACE_FILTER = CORS_FILTER + 1;
+
+    // 必须在 REQUEST_BODY_CACHE_FILTER 之前执行，
+    // 确保 RequestBodyCacheFilter 缓存的是解压后的 body，下游 filter/controller 能正确读取
+    int GZIP_FILTER = Integer.MIN_VALUE + 100;
 
     int REQUEST_BODY_CACHE_FILTER = Integer.MIN_VALUE + 500;
 

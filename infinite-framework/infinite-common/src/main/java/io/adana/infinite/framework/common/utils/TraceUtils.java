@@ -10,7 +10,7 @@ import org.slf4j.MDC;
 /**
  * @author stanley
  * @version v1.0
- * @datetime 2025/12/05 00:20
+ * @date 2025/12/05 00:20
  */
 @Slf4j
 public class TraceUtils {

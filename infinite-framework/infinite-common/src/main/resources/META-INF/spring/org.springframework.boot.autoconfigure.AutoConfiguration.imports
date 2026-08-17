@@ -1,2 +1,3 @@
 io.adana.infinite.framework.common.config.InfiniteJasyptAutoConfiguration
 io.adana.infinite.framework.common.config.InfiniteJacksonAutoConfiguration
+io.adana.infinite.framework.common.config.InfiniteTraceAutoConfiguration

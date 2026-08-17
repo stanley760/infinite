@@ -7,3 +7,4 @@ io.adana.infinite.framework.web.config.InfiniteAutoConfiguration
 io.adana.infinite.framework.web.config.OpenTelemetryAutoConfiguration
 io.adana.infinite.framework.web.config.thread.ThreadTaskAsyncConfig
 io.adana.infinite.framework.web.config.tenant.TenantCommonAutoConfiguration
+io.adana.infinite.framework.web.config.gzip.GzipConfig

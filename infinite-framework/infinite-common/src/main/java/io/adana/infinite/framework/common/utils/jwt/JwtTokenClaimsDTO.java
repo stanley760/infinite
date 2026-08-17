@@ -8,6 +8,7 @@ import lombok.Data;
  * 本地验签成功后解析出的 JWT claims 载荷
  *
  * <p>claim 键名见 {@link JwtTokenConstants}，claims 设计（iss/sub/utp/tid/aud/scp/ver/jti/iat/exp）
+ *
  * @author stanley
  */
 @Data

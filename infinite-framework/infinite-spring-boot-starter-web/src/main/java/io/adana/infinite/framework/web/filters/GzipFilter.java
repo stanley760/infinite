@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
-import org.springframework.stereotype.Component;
 
 /**
  * gzip filter
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Component;
  * @version 1.0
  */
 @Slf4j
-@Component
 public class GzipFilter implements Filter {
 
     private static final String CONTENT_ENCODING = "content-encoding";
