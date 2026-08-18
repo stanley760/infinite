@@ -2,7 +2,7 @@ package io.adana.infinite.system.interfaces.admin.role;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.system.application.query.RoleQueryHandler;
+import io.adana.infinite.system.application.command.role.query.RoleQueryHandler;
 import io.adana.infinite.system.dto.query.RolePageQuery;
 import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.dto.response.RoleSimpleResponse;

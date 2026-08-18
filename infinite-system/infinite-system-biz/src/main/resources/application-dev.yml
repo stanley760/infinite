@@ -17,6 +17,24 @@ spring:
       config:
         server-addr: ${spring.cloud.nacos.server-addr}
         namespace: ${spring.cloud.nacos.discovery.namespace}
+    # ===== Sentinel: Consumer 端熔断降级 =====
+    # system 作为 Consumer 调用 infrabase Dubbo RPC，当下游异常/慢调用时主动熔断快速失败
+    # 资源名格式: 接口全限定名:方法名（由 sentinel-apache-dubbo3-adapter ConsumerFilter 自动生成）
+    sentinel:
+      transport:
+        dashboard: localhost:8080
+        port: 8721
+      eager: true
+      datasource:
+        # 熔断降级规则（核心：下游异常/慢调用时快速失败）
+        degrade:
+          nacos:
+            server-addr: ${spring.cloud.nacos.server-addr}
+            namespace: ${spring.cloud.nacos.discovery.namespace:dev}
+            dataId: ${spring.application.name}-degrade-rules
+            groupId: SENTINEL_GROUP
+            data-type: json
+            rule-type: degrade
 
   # ===== 数据源 =====
   datasource:
@@ -25,22 +43,7 @@ spring:
     url: @mysql.url@
     username: @mysql.username@
     password: @mysql.password@
-    druid:
-      initial-size: 5
-      min-idle: 5
-      max-active: 20
-      max-wait: 60000
-      time-between-eviction-runs-millis: 60000
-      min-evictable-idle-time-millis: 300000
-      validation-query: SELECT 1
-      validation-query-timeout: 5
-      test-while-idle: true
-      test-on-borrow: false
-      test-on-return: false
-      pool-prepared-statements: true
-      max-pool-prepared-statement-per-connection-size: 20
-      filters: stat,wall
-      connection-properties: druid.stat.slowSqlMillis=200
+
 
 
   # ===== Kafka =====
@@ -59,16 +62,29 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
 
-# ===== JWT 签发方（system 专属） =====
+# ===== JWT 签发方（system 专属） + 业务配置 =====
 infinite:
   security:
     jwt:
       issuer: infinite-system
       # RS256 私钥（PKCS#8 PEM 或 Base64），生产经 KMS/环境变量注入，不进 git；
       # 未配置时启动生成临时密钥对（仅限开发，重启后已签发 token 全部失效）
+      # 方式一：genpkey 直接输出 PKCS#8
+      # openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt-private.pem
+      #
+      # # 方式二：genrsa 生成后转 PKCS#8
+      # openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -out jwt-private.pem
+
       # private-key: ${JWT_PRIVATE_KEY}
       # 密钥编号（kid），轮换时更新；未配置使用密钥指纹
       # key-id: 2026-08
+  # 验证码开关
+  captcha:
+    enable: true
+  # Kafka topic 配置
+  kafka:
+    topics:
+      login-log: login-log-topic
 
 # ===== MyBatis-Flex =====
 mybatis-flex:

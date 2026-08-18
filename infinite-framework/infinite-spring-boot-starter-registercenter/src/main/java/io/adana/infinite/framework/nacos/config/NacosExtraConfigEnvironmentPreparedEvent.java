@@ -100,7 +100,7 @@ public class NacosExtraConfigEnvironmentPreparedEvent
         properties.envConfigInit();
 
         // 6. 加载配置
-        NacosExtraConfigLoader loader = new NacosExtraConfigLoader(properties, null);
+        NacosExtraConfigLoader loader = new NacosExtraConfigLoader(properties);
         try {
             CompositePropertySource composite = loader.loadExtraConfigs();
             if (composite != null && composite.getPropertySources().iterator().hasNext()) {

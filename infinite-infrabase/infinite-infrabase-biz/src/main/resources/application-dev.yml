@@ -25,22 +25,6 @@ spring:
     url: @mysql.url@
     username: @mysql.username@
     password: @mysql.password@
-    druid:
-      initial-size: 5
-      min-idle: 5
-      max-active: 20
-      max-wait: 60000
-      time-between-eviction-runs-millis: 60000
-      min-evictable-idle-time-millis: 300000
-      validation-query: SELECT 1
-      validation-query-timeout: 5
-      test-while-idle: true
-      test-on-borrow: false
-      test-on-return: false
-      pool-prepared-statements: true
-      max-pool-prepared-statement-per-connection-size: 20
-      filters: stat,wall
-      connection-properties: druid.stat.slowSqlMillis=200
 
 
   # ===== Kafka =====
@@ -70,6 +54,9 @@ dubbo:
   protocol:
     name: tri
     port: 20880
+    # Provider 线程池：fixed 模式，200 线程，配合各服务 @DubboService(executes) 做并发隔离
+    threadpool: fixed
+    threads: 200
   registry:
     address: nacos://${spring.cloud.nacos.server-addr}
     parameters:
@@ -84,3 +71,31 @@ dubbo:
 logging:
   level:
     io.adana: DEBUG
+
+# ===== 业务配置 =====
+infinite:
+  # RPC Sentinel 开关：Provider 端禁用（Consumer 端由调用方 system-biz 配置）
+  # infrabase 作为 Provider，使用 Dubbo 原生 executes 做线程池隔离，不依赖 Sentinel
+  rpc:
+    sentinel:
+      enabled: false
+  # 验证码配置
+  captcha:
+    enable: true
+    provider: slider  # slider / aliyun / tencent
+  # 社交登录 OAuth2 客户端配置（各平台凭证，生产环境放 Nacos）
+  # spring.security.oauth2.client.registration.* 由 Spring Boot 自动配置加载
+  # 短信验证码配置
+  sms:
+    mock: true       # 开发环境 mock 模式（固定验证码 1234）
+    provider: mock  # mock / aliyun / tencent
+  # 登录风控配置
+  login-risk:
+    max-fail-count: 5       # 用户名最大失败次数
+    lock-minutes: 30        # 锁定时长（分钟）
+    max-ip-fail-count: 20  # IP 最大失败次数
+    ip-lock-minutes: 60    # IP 拉黑时长（分钟）
+  # Kafka topic 配置
+  kafka:
+    topics:
+      login-log: login-log-topic

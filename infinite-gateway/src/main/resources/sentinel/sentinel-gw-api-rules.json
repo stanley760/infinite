@@ -1,0 +1,54 @@
+[
+  {
+    "apiName": "auth-login-api",
+    "predicateItems": [
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/login"
+      },
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/sms-login"
+      },
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/social-login"
+      }
+    ]
+  },
+  {
+    "apiName": "auth-register-api",
+    "predicateItems": [
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/register"
+      }
+    ]
+  },
+  {
+    "apiName": "auth-token-api",
+    "predicateItems": [
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/refresh-token"
+      },
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/auth/logout"
+      }
+    ]
+  },
+  {
+    "apiName": "captcha-api",
+    "predicateItems": [
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/system/captcha/**"
+      },
+      {
+        "matchStrategy": 0,
+        "pattern": "/admin-api/infra/captcha/**"
+      }
+    ]
+  }
+]

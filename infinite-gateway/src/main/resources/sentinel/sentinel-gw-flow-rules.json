@@ -1,0 +1,74 @@
+[
+  {
+    "resource": "system-admin-api",
+    "resourceMode": 0,
+    "grade": 1,
+    "count": 3000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "system-app-api",
+    "resourceMode": 0,
+    "grade": 1,
+    "count": 3000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "infra-admin-api",
+    "resourceMode": 0,
+    "grade": 1,
+    "count": 3000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "infra-app-api",
+    "resourceMode": 0,
+    "grade": 1,
+    "count": 3000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "auth-login-api",
+    "resourceMode": 1,
+    "grade": 1,
+    "count": 500,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "auth-register-api",
+    "resourceMode": 1,
+    "grade": 1,
+    "count": 50,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "auth-token-api",
+    "resourceMode": 1,
+    "grade": 1,
+    "count": 1000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  },
+  {
+    "resource": "captcha-api",
+    "resourceMode": 1,
+    "grade": 1,
+    "count": 1000,
+    "intervalSec": 1,
+    "controlBehavior": 0,
+    "maxQueueingTimeoutMs": 500
+  }
+]

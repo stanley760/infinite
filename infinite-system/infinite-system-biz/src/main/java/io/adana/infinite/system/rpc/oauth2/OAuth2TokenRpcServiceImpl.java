@@ -12,7 +12,7 @@ import io.adana.infinite.framework.common.system.oauth2.dto.OAuth2AccessTokenRes
 import io.adana.infinite.system.application.command.oauth2.AccessTokenCreateCommand;
 import io.adana.infinite.system.application.command.oauth2.AccessTokenRefreshCommand;
 import io.adana.infinite.system.application.command.oauth2.OAuth2TokenCommandHandler;
-import io.adana.infinite.system.application.query.OAuth2TokenQueryHandler;
+import io.adana.infinite.system.application.command.oauth2.query.OAuth2TokenQueryHandler;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

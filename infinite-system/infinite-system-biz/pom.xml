@@ -20,6 +20,12 @@
             <artifactId>infinite-system-api</artifactId>
             <version>${revision}</version>
         </dependency>
+        <!-- infrabase-api: 登录日志 Kafka 消息契约（LoginLogMessage/LoginLogTypeEnum） -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-infrabase-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-security</artifactId>
@@ -47,6 +53,13 @@
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-data-permission</artifactId>
+        </dependency>
+        <!-- Sentinel: Consumer 端熔断降级（system → infrabase Dubbo RPC 调用） -->
+        <!-- rpc-starter 已含 sentinel-apache-dubbo3-adapter（Consumer Filter 自动注册） -->
+        <!-- 本依赖提供 spring.cloud.sentinel.datasource Nacos 动态规则加载 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
         </dependency>
     </dependencies>
     <build>

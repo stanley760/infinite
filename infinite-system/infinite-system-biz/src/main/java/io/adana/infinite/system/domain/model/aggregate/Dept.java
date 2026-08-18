@@ -16,7 +16,7 @@ import lombok.Getter;
  */
 @Getter
 public class Dept extends StatusAggregateRoot {
-
+    public static final long PARENT_ID_ROOT = 0L;
     // ===== 标识 =====
     private DeptId deptId;
 
@@ -36,7 +36,7 @@ public class Dept extends StatusAggregateRoot {
     private Dept(String name, Long parentId) {
         super();
         this.name = name;
-        this.parentId = parentId != null ? parentId : 0L;
+        this.parentId = parentId != null ? parentId : PARENT_ID_ROOT;
         this.sort = 0;
         // 默认启用（由基类 StatusAggregateRoot 初始化 status）
         this.children = new ArrayList<>();
@@ -119,7 +119,7 @@ public class Dept extends StatusAggregateRoot {
 
     /** 是否为根部门 */
     public boolean isRoot() {
-        return this.parentId == null || this.parentId == 0L;
+        return this.parentId == null || this.parentId == PARENT_ID_ROOT;
     }
 
     // ===== 从数据库恢复时使用的设置方法 =====

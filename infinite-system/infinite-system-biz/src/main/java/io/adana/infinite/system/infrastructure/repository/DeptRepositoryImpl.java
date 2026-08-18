@@ -112,6 +112,16 @@ public class DeptRepositoryImpl implements DeptRepository {
     }
 
     @Override
+    public Dept findByParentIdAndName(Long parentId, String name) {
+        QueryWrapper queryWrapper =
+                QueryWrapper.create()
+                        .eq(DeptEntity::getParentId, parentId)
+                        .eq(DeptEntity::getName, name);
+        DeptEntity deptEntity = deptMapper.selectOneByQuery(queryWrapper);
+        return deptConverter.toDomain(deptEntity);
+    }
+
+    @Override
     public Boolean delete(Dept dept) {
         DeptEntity entity = deptConverter.toEntity(dept);
         int delete = deptMapper.delete(entity);

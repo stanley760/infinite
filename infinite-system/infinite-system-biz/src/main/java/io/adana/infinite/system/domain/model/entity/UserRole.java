@@ -1,5 +1,6 @@
 package io.adana.infinite.system.domain.model.entity;
 
+import io.adana.infinite.framework.web.domain.entity.AssociationEntity;
 import java.time.LocalDateTime;
 import lombok.Getter;
 

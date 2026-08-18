@@ -22,6 +22,9 @@ public interface UserRepository {
 
     Optional<User> findByUsername(String username);
 
+    /** 按手机号查找用户（短信登录 / 重置密码用） */
+    Optional<User> findByMobile(String mobile);
+
     boolean existsByUsername(String username);
 
     boolean existsByUsernameAndIdNot(String username, Long excludeUserId);

@@ -1,6 +1,6 @@
 package io.adana.infinite.system.application.command.permission;
 
-import io.adana.infinite.system.application.query.TenantQueryHandler;
+import io.adana.infinite.system.application.command.tenant.query.TenantQueryHandler;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.entity.RoleMenu;
 import io.adana.infinite.system.domain.model.entity.UserRole;

@@ -2,7 +2,7 @@ package io.adana.infinite.system.interfaces.admin.user;
 
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.framework.common.exception.BaseResponse;
-import io.adana.infinite.system.application.query.UserQueryHandler;
+import io.adana.infinite.system.application.command.user.query.UserQueryHandler;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.response.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;

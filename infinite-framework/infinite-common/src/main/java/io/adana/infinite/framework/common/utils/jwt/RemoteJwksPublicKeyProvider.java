@@ -20,8 +20,10 @@ import org.slf4j.LoggerFactory;
 /**
  * 远程 JWKS 公钥获取器：启动拉取 + 定时刷新 + 未知 kid 强制刷新
  *
- * <p>JWKS 端点由 system 暴露（GET /admin-api/system/oauth2/jwks）。刷新失败保留旧公钥， 不清空缓存（JWKS 端点短暂不可用不影响已缓存 key
+ * <p>JWKS 端点由 system 暴露（GET /rpc-api/system/oauth2/jwks）。刷新失败保留旧公钥， 不清空缓存（JWKS 端点短暂不可用不影响已缓存 key
  * 的验签）。使用 JDK HttpClient，网关 （webflux）与下游服务（servlet）均可用，不依赖 Spring 上下文。
+ *
+ * @author stanley
  */
 public class RemoteJwksPublicKeyProvider implements JwtPublicKeyProvider, AutoCloseable {
 

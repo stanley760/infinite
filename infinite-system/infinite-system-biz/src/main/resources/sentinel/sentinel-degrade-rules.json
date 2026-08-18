@@ -1,0 +1,67 @@
+[
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.social.SocialCommonApi:getSocialUserByCode",
+    "limitApp": "default",
+    "grade": 0,
+    "count": 2000,
+    "timeWindow": 10,
+    "minRequestAmount": 5,
+    "statIntervalMs": 10000,
+    "slowRatioThreshold": 0.5
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.social.SocialCommonApi:bindSocialUser",
+    "limitApp": "default",
+    "grade": 0,
+    "count": 3000,
+    "timeWindow": 10,
+    "minRequestAmount": 5,
+    "statIntervalMs": 10000,
+    "slowRatioThreshold": 0.5
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.sms.SmsCodeCommonApi:sendSmsCode",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 0.5,
+    "timeWindow": 10,
+    "minRequestAmount": 5,
+    "statIntervalMs": 10000
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.sms.SmsCodeCommonApi:useSmsCode",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 0.5,
+    "timeWindow": 10,
+    "minRequestAmount": 5,
+    "statIntervalMs": 10000
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.captcha.CaptchaCommonApi:verifyCaptcha",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 0.5,
+    "timeWindow": 10,
+    "minRequestAmount": 10,
+    "statIntervalMs": 10000
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.captcha.CaptchaCommonApi:generateCaptcha",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 0.5,
+    "timeWindow": 10,
+    "minRequestAmount": 10,
+    "statIntervalMs": 10000
+  },
+  {
+    "resource": "io.adana.infinite.framework.common.infrabase.loginrisk.LoginRiskCommonApi:checkLoginRisk",
+    "limitApp": "default",
+    "grade": 1,
+    "count": 0.5,
+    "timeWindow": 10,
+    "minRequestAmount": 10,
+    "statIntervalMs": 10000
+  }
+]

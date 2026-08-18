@@ -1,6 +1,6 @@
 package io.adana.infinite.system.interfaces.admin.menu;
 
-import io.adana.infinite.system.application.query.MenuQueryHandler;
+import io.adana.infinite.system.application.command.menu.query.MenuQueryHandler;
 import io.adana.infinite.system.dto.query.MenuListQuery;
 import io.adana.infinite.system.dto.response.MenuResponse;
 import io.adana.infinite.system.dto.response.MenuSimpleResponse;

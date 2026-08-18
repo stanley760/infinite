@@ -11,8 +11,6 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
- * TODO 借鉴参考动态修改线程池参数来修改现有线程池配置
- *
  * @author sakura
  * @version 1.0
  * @date 2020/12/7 17:20
@@ -21,7 +19,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @EnableAsync
 public class ThreadTaskAsyncConfig implements AsyncConfigurer {
 
-    // TODO 改用infinite-spring-boot-starter-dtp引入
+    // note: 改用infinite-spring-boot-starter-dtp引入
     //    @Bean(name = "asyncExecutor")
     //    @Override
     //    public Executor getAsyncExecutor() {

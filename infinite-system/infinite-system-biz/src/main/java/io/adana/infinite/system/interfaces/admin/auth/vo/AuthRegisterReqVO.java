@@ -1,0 +1,35 @@
+package io.adana.infinite.system.interfaces.admin.auth.vo;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotEmpty;
+import java.io.Serializable;
+import lombok.Data;
+
+/**
+ * 注册请求
+ *
+ * @author stanley
+ */
+@Data
+@Schema(description = "注册请求")
+public class AuthRegisterReqVO implements Serializable {
+
+    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "newuser")
+    @NotEmpty(message = "用户名不能为空")
+    private String username;
+
+    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "pass1234")
+    @NotEmpty(message = "密码不能为空")
+    private String password;
+
+    @Schema(description = "昵称", example = "新用户")
+    private String nickname;
+
+    // ========== 验证码 ==========
+
+    @Schema(description = "验证码 key", example = "a1b2c3d4")
+    private String captchaKey;
+
+    @Schema(description = "验证码答案", example = "123")
+    private String captchaVerification;
+}

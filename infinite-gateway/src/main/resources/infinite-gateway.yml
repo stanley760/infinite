@@ -56,3 +56,24 @@ spring:
             groupId: SENTINEL_GROUP
             data-type: json
             rule-type: gw-api-group
+
+# ===== 网关白名单（@RefreshScope，支持 Nacos 动态刷新） =====
+# 匹配白名单的请求跳过 JWT 鉴权，直接放行
+security:
+  ignore:
+    white-url:
+      # 认证相关（登录/注册/刷新/注销）
+      - /admin-api/system/auth/login
+      - /admin-api/system/auth/social-login
+      - /admin-api/system/auth/sms-login
+      - /admin-api/system/auth/register
+      - /admin-api/system/auth/refresh-token
+      - /admin-api/system/auth/logout
+      # 验证码
+      - /admin-api/system/captcha/**
+      # JWKS 公钥端点
+      - /rpc-api/system/oauth2/jwks
+      # 文档
+      - /doc.html
+      - /webjars/**
+      - /v3/api-docs/**

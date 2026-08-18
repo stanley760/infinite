@@ -1,6 +1,5 @@
 package io.adana.infinite.framework.nacos.config;
 
-import com.alibaba.cloud.nacos.NacosConfigProperties;
 import io.adana.infinite.framework.nacos.client.CustomerNacosPropertySourceBuilder;
 import io.adana.infinite.framework.nacos.domain.CustomerNacosConfigProperties;
 import io.adana.infinite.framework.nacos.domain.NacosConstant;
@@ -24,13 +23,9 @@ import org.springframework.core.env.MapPropertySource;
 public class NacosExtraConfigLoader {
 
     private final CustomerNacosConfigProperties customerNacosConfigProperties;
-    private final NacosConfigProperties nacosConfigProperties;
 
-    public NacosExtraConfigLoader(
-            CustomerNacosConfigProperties customerNacosConfigProperties,
-            NacosConfigProperties nacosConfigProperties) {
+    public NacosExtraConfigLoader(CustomerNacosConfigProperties customerNacosConfigProperties) {
         this.customerNacosConfigProperties = customerNacosConfigProperties;
-        this.nacosConfigProperties = nacosConfigProperties;
     }
 
     /**

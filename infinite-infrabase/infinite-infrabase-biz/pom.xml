@@ -38,5 +38,34 @@
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-registercenter</artifactId>
         </dependency>
+        <!-- Redisson: 验证码存储 + 登录风控计数（分布式安全） -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-redisson</artifactId>
+        </dependency>
+        <!-- Spring Security OAuth2 Client: 社交登录（Gitee/钉钉/企微等） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+        <!-- WebClient: OAuth2 token 交换 + 用户信息获取（server-to-server HTTP 调用） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+        <!-- Kafka: 登录日志异步落库 -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-msg</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+        <!-- 微信生态 SDK（小程序/公众号，比 OAuth2 Client 更专业的微信支持） -->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-mp-spring-boot-starter</artifactId>
+        </dependency>
     </dependencies>
 </project>

@@ -2,7 +2,7 @@ package io.adana.infinite.system.rpc.system;
 
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.system.api.dept.DeptRpcApi;
-import io.adana.infinite.system.application.query.DeptQueryHandler;
+import io.adana.infinite.system.application.command.dept.query.DeptQueryHandler;
 import io.adana.infinite.system.domain.repository.DeptRepository;
 import io.adana.infinite.system.dto.response.DeptResponse;
 import io.adana.infinite.system.dto.response.DeptSimpleResponse;

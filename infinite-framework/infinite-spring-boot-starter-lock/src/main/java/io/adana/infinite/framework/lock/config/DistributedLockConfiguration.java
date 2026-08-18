@@ -21,8 +21,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
 /**
- * @author sakura
- * @description:
+ * @author stanley
  * @date 2023-03-14 14:47
  * @version 1.0
  */

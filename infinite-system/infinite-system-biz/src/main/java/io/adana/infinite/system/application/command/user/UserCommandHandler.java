@@ -2,9 +2,9 @@ package io.adana.infinite.system.application.command.user;
 
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.data.permission.util.DataPermissionUtils;
-import io.adana.infinite.system.application.query.DeptQueryHandler;
-import io.adana.infinite.system.application.query.PostQueryHandler;
-import io.adana.infinite.system.application.query.TenantQueryHandler;
+import io.adana.infinite.system.application.command.dept.query.DeptQueryHandler;
+import io.adana.infinite.system.application.command.post.query.PostQueryHandler;
+import io.adana.infinite.system.application.command.tenant.query.TenantQueryHandler;
 import io.adana.infinite.system.domain.model.aggregate.User;
 import io.adana.infinite.system.domain.model.valueobject.UserId;
 import io.adana.infinite.system.domain.repository.UserRepository;

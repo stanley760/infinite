@@ -30,8 +30,7 @@ import org.springframework.util.CollectionUtils;
  *
  * <p>同时实现框架级 {@link PermissionCommonApi}（供 {@code @ss} 权限校验）与系统级 {@link PermissionRpcApi}。
  *
- * <p>权限校验模型（参考 yudao）： 用户 → 角色（启用） → 菜单（启用） → menu.permission 标识。 超级管理员角色（{@code
- * SUPER_ADMIN}）直接放行所有权限。
+ * <p>权限校验模型： 用户 → 角色（启用） → 菜单（启用） → menu.permission 标识。 超级管理员角色（{@code SUPER_ADMIN}）直接放行所有权限。
  *
  * @author ss
  */
@@ -92,6 +91,7 @@ public class PermissionRpcServiceImpl implements PermissionCommonApi, Permission
     @Override
     public BaseResponse<DeptDataPermissionRespDTO> getDeptDataPermission(Long userId) {
         log.info("RPC call: getDeptDataPermission, userId={}", userId);
+        // todo
         return success(new DeptDataPermissionRespDTO());
     }
 

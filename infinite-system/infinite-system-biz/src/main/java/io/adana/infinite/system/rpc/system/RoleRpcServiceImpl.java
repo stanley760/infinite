@@ -2,7 +2,7 @@ package io.adana.infinite.system.rpc.system;
 
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.system.api.role.RoleRpcApi;
-import io.adana.infinite.system.application.query.RoleQueryHandler;
+import io.adana.infinite.system.application.command.role.query.RoleQueryHandler;
 import io.adana.infinite.system.domain.repository.RoleRepository;
 import io.adana.infinite.system.dto.response.RoleResponse;
 import io.adana.infinite.system.dto.response.RoleSimpleResponse;

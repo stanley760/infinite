@@ -2,7 +2,7 @@ package io.adana.infinite.system.rpc.system;
 
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.system.api.post.PostRpcApi;
-import io.adana.infinite.system.application.query.PostQueryHandler;
+import io.adana.infinite.system.application.command.post.query.PostQueryHandler;
 import io.adana.infinite.system.domain.repository.PostRepository;
 import io.adana.infinite.system.dto.response.PostResponse;
 import io.adana.infinite.system.dto.response.PostSimpleResponse;

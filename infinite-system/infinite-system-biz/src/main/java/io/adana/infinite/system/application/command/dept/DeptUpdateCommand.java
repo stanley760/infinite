@@ -20,6 +20,9 @@ public class DeptUpdateCommand implements Serializable {
     @Schema(description = "部门名称", example = "研发部")
     private String name;
 
+    @Schema(description = "父部门 ID", example = "1024")
+    private Long parentId;
+
     @Schema(description = "显示顺序", example = "1")
     private Integer sort;
 

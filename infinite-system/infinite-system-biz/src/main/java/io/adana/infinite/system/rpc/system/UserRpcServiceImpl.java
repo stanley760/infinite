@@ -3,7 +3,7 @@ package io.adana.infinite.system.rpc.system;
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.po.PageResult;
 import io.adana.infinite.system.api.user.UserRpcApi;
-import io.adana.infinite.system.application.query.UserQueryHandler;
+import io.adana.infinite.system.application.command.user.query.UserQueryHandler;
 import io.adana.infinite.system.domain.repository.UserRepository;
 import io.adana.infinite.system.dto.query.UserPageQuery;
 import io.adana.infinite.system.dto.query.UserSimpleQuery;

@@ -1,6 +1,6 @@
 package io.adana.infinite.system.interfaces.admin.permission;
 
-import io.adana.infinite.system.application.query.PermissionQueryHandler;
+import io.adana.infinite.system.application.command.permission.query.PermissionQueryHandler;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

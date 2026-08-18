@@ -5,12 +5,15 @@ import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.security.config.security.SecurityProperties;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.adana.infinite.system.application.command.auth.AuthCommandHandler;
-import io.adana.infinite.system.application.query.AuthQueryHandler;
+import io.adana.infinite.system.application.command.auth.query.AuthQueryHandler;
 import io.adana.infinite.system.domain.exception.AuthException;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginRespVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialLoginReqVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,8 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 认证控制器
  *
- * <p>提供管理后台登录、注销、刷新令牌、获取权限信息接口。 路径前缀 {@code /admin-api/system/auth} 与 {@code
- * infinite.security.permit-all-urls} 中声明的免登录地址一致。
+ * <p>提供管理后台登录（密码/社交/短信）、注册、注销、刷新令牌、获取权限信息接口。 验证码与社交登录通过 Dubbo RPC 调用 {@code infinite-infrabase-biz}
+ * 实现，与业务解耦。
  *
  * @author stanley
  */
@@ -47,12 +50,45 @@ public class AuthController {
 
     @PostMapping("/login")
     @PermitAll
-    @Operation(summary = "账号密码登录")
+    @Operation(summary = "账号密码登录（含验证码 + 可选社交绑定）")
     public BaseResponse<AuthLoginRespVO> login(
             @Valid @RequestBody AuthLoginReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token =
                 authCommandHandler.handleLogin(
-                        reqVO.getUsername(), reqVO.getPassword(), request.getRemoteAddr());
+                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+        return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @PostMapping("/social-login")
+    @PermitAll
+    @Operation(summary = "社交登录")
+    public BaseResponse<AuthLoginRespVO> socialLogin(
+            @Valid @RequestBody AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
+        OAuth2AccessToken token =
+                authCommandHandler.handleSocialLogin(
+                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+        return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @PostMapping("/sms-login")
+    @PermitAll
+    @Operation(summary = "短信登录")
+    public BaseResponse<AuthLoginRespVO> smsLogin(
+            @Valid @RequestBody AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
+        OAuth2AccessToken token =
+                authCommandHandler.handleSmsLogin(
+                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+        return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @PostMapping("/register")
+    @PermitAll
+    @Operation(summary = "注册")
+    public BaseResponse<AuthLoginRespVO> register(
+            @Valid @RequestBody AuthRegisterReqVO reqVO, HttpServletRequest request) {
+        OAuth2AccessToken token =
+                authCommandHandler.handleRegister(
+                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
         return BaseResponse.success(toLoginRespVO(token));
     }
 

@@ -27,6 +27,8 @@ public interface DeptRepository {
 
     List<Dept> findAll();
 
+    Dept findByParentIdAndName(Long parentId, String name);
+
     Boolean delete(Dept dept);
 
     Boolean deleteByIds(List<Long> deptIds);

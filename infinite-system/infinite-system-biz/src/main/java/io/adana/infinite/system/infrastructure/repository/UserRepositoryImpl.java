@@ -75,6 +75,13 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByMobile(String mobile) {
+        QueryWrapper queryWrapper = QueryWrapper.create().where("mobile = ?", mobile);
+        UserEntity entity = userMapper.selectOneByQuery(queryWrapper);
+        return Optional.ofNullable(entity).map(this::enrichWithRoles);
+    }
+
+    @Override
     public boolean existsByUsername(String username) {
         QueryWrapper queryWrapper = QueryWrapper.create().where("username = ?", username);
         return userMapper.selectCountByQuery(queryWrapper) > 0;
