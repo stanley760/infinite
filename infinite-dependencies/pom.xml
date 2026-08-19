@@ -38,7 +38,7 @@
         <jetcd.version>0.7.7</jetcd.version>
         <commons-io.version>2.15.1</commons-io.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
-        <weixin-java.version>4.6.0</weixin-java.version>
+        <justauth.version>1.16.7</justauth.version>
         <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
         <guava.version>33.6.0-jre</guava.version>
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
@@ -285,15 +285,11 @@
             </dependency>
             <!-- 三方云服务相关 -->
 
+            <!-- 社交登录引擎：GITHUB/GOOGLE/DINGTALK_V2 开箱即用，LARK 走自定义扩展 -->
             <dependency>
-                <groupId>com.github.binarywang</groupId>
-                <artifactId>wx-java-mp-spring-boot-starter</artifactId>
-                <version>${weixin-java.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.binarywang</groupId>
-                <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
-                <version>${weixin-java.version}</version>
+                <groupId>me.zhyd.oauth</groupId>
+                <artifactId>JustAuth</artifactId>
+                <version>${justauth.version}</version>
             </dependency>
             <dependency>
                 <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->

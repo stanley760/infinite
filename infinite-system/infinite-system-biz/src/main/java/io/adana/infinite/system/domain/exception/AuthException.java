@@ -22,7 +22,8 @@ public enum AuthException implements ResultCode {
     AUTH_LOGIN_RISK_BLOCKED(4010, "登录被限制，请稍后重试"),
     SOCIAL_USER_NOT_FOUND(4011, "社交用户不存在"),
     AUTH_SMS_CODE_ERROR(4012, "短信验证码错误或已过期"),
-    AUTH_SMS_SEND_TOO_FREQUENT(4013, "短信发送过于频繁，请稍后重试");
+    AUTH_SMS_SEND_TOO_FREQUENT(4013, "短信发送过于频繁，请稍后重试"),
+    AUTH_SOCIAL_BIND_NOT_EXISTS(4014, "该平台未绑定社交账号");
 
     private final int code;
     private final String msg;

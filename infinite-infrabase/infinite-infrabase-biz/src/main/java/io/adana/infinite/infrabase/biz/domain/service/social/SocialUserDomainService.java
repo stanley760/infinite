@@ -1,20 +1,19 @@
 package io.adana.infinite.infrabase.biz.domain.service.social;
 
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserRespDTO;
-import io.adana.infinite.framework.common.infrabase.social.enums.SocialTypeEnum;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.SocialUser;
 import io.adana.infinite.infrabase.biz.domain.model.entity.SocialUserBind;
 import io.adana.infinite.infrabase.biz.domain.repository.SocialUserBindRepository;
 import io.adana.infinite.infrabase.biz.domain.repository.SocialUserRepository;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RBucket;
-import org.redisson.api.RedissonClient;
-import org.springframework.security.oauth2.client.registration.ClientRegistration;
-import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import me.zhyd.oauth.model.AuthCallback;
+import me.zhyd.oauth.model.AuthResponse;
+import me.zhyd.oauth.model.AuthToken;
+import me.zhyd.oauth.model.AuthUser;
+import me.zhyd.oauth.request.AuthRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -22,12 +21,11 @@ import org.springframework.util.StringUtils;
 /**
  * 社交用户领域服务
  *
- * <p>核心职责：用 code 换取第三方平台用户信息（JustAuth 替代方案 → Spring Security OAuth2 Client）， 持久化到 {@code
- * SocialUser} 聚合，管理与本地用户的绑定关系。
+ * <p>核心职责：基于 JustAuth 引擎完成 OAuth2 授权（授权链接下发 → code 换 token → 用户信息标准化）， 持久化到 {@code SocialUser}
+ * 聚合，管理与本地用户的绑定关系。
  *
- * <p>state 防 CSRF：生成时写入 Redis（TTL 10min），回调时校验并删除。
- *
- * <p>微信平台（小程序/公众号/开放平台）使用 weixin-java SDK，不走 OAuth2 Client（SDK 对微信更专业）。
+ * <p>state 防 CSRF：授权链接生成时写入 Redis（{@link RedisAuthStateCache}，TTL 10min）， 回调时由 JustAuth {@code
+ * AuthChecker} 校验并一次性消费。
  *
  * @author stanley
  */
@@ -36,19 +34,24 @@ import org.springframework.util.StringUtils;
 @RequiredArgsConstructor
 public class SocialUserDomainService {
 
-    private static final String STATE_KEY_PREFIX = "social:state:";
-    private static final long STATE_TTL_MINUTES = 10;
-
     private final SocialUserRepository socialUserRepository;
     private final SocialUserBindRepository socialUserBindRepository;
-    private final RedissonClient redissonClient;
-    private final ClientRegistrationRepository clientRegistrationRepository;
-    private final SocialOAuth2Client socialOAuth2Client;
+    private final JustAuthRequestFactory justAuthRequestFactory;
 
     /**
-     * 绑定社交用户（登录时可选绑定）
+     * 生成第三方平台授权链接（含 state）
      *
-     * <p>1. code 换取社交用户信息 2. 解绑社交用户的其他绑定 3. 解绑本地用户的同类型绑定 4. 建立新绑定
+     * <p>state 由 JustAuth 生成并缓存到 Redis，前端跳转授权页 → 平台回调携带 code + state。
+     */
+    public String getSocialAuthorizeUrl(Integer socialType) {
+        AuthRequest authRequest = justAuthRequestFactory.getAuthRequest(socialType);
+        return authRequest.authorize(null);
+    }
+
+    /**
+     * 绑定社交用户（登录时可选绑定 / 登录后显式绑定）
+     *
+     * <p>1. code 换取社交用户信息 2. 解绑社交用户的其他绑定 3. 解绑本地用户的同类型绑定 4. 建立新绑定（冲突时自动换绑）
      *
      * @return 社交用户 openid
      */
@@ -100,6 +103,7 @@ public class SocialUserDomainService {
                         .orElse(null);
 
         return SocialUserRespDTO.builder()
+                .socialType(socialType)
                 .openid(socialUser.getOpenid())
                 .nickname(socialUser.getNickname())
                 .avatar(socialUser.getAvatar())
@@ -123,11 +127,33 @@ public class SocialUserDomainService {
             return null;
         }
         return SocialUserRespDTO.builder()
+                .socialType(socialType)
                 .openid(socialUser.getOpenid())
                 .nickname(socialUser.getNickname())
                 .avatar(socialUser.getAvatar())
                 .userId(bind.getUserId())
                 .build();
+    }
+
+    /** 查询用户在各平台已绑定的社交账号列表（个人中心绑定状态展示） */
+    public List<SocialUserRespDTO> listSocialBindings(Integer userType, Long userId) {
+        return socialUserBindRepository.findAllByUserIdAndUserType(userId, userType).stream()
+                .map(
+                        bind ->
+                                socialUserRepository
+                                        .findByIdValue(bind.getSocialUserId())
+                                        .map(
+                                                socialUser ->
+                                                        SocialUserRespDTO.builder()
+                                                                .socialType(bind.getSocialType())
+                                                                .openid(socialUser.getOpenid())
+                                                                .nickname(socialUser.getNickname())
+                                                                .avatar(socialUser.getAvatar())
+                                                                .userId(bind.getUserId())
+                                                                .build())
+                                        .orElse(null))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     /** 取消绑定 */
@@ -159,8 +185,8 @@ public class SocialUserDomainService {
             return existing;
         }
 
-        // 2. 请求第三方平台换取用户信息
-        OAuth2UserInfo userInfo = fetchUserInfoFromProvider(socialType, userType, code, state);
+        // 2. 请求第三方平台换取用户信息（JustAuth 完整流程，含 state 校验）
+        OAuth2UserInfo userInfo = fetchUserInfoFromProvider(socialType, code, state);
 
         // 3. 持久化社交用户
         SocialUser socialUser =
@@ -181,79 +207,37 @@ public class SocialUserDomainService {
     }
 
     /**
-     * 调用第三方平台获取用户信息
+     * JustAuth 完整 OAuth2 流程（server-to-server）
      *
-     * <p>完整 OAuth2 授权码流程： code → access_token（token endpoint） → 用户信息（user-info endpoint）。 使用 {@link
-     * SocialOAuth2Client}（WebClient）进行 server-to-server 调用， 不依赖 SecurityFilterChain 的浏览器重定向流程。
-     *
-     * <p>各平台字段差异通过 {@code ClientRegistration.userInfoEndpoint.userNameAttributeName} 抹平。
-     * 微信平台（WECHAT_MP/WECHAT_MINI_PROGRAM）走 weixin-java SDK，不走 OAuth2 Client。
+     * <p>state 校验（Redis 一次性消费）→ code 换 access_token → 获取用户信息 → 标准化为 {@link AuthUser}（各平台字段差异由
+     * JustAuth 各平台 Request 抹平）。
      */
     private OAuth2UserInfo fetchUserInfoFromProvider(
-            Integer socialType, Integer userType, String code, String state) {
-        SocialTypeEnum typeEnum = SocialTypeEnum.valueOfType(socialType);
-        if (typeEnum == null) {
-            throw new IllegalArgumentException("不支持的社交平台类型: " + socialType);
+            Integer socialType, String code, String state) {
+        AuthRequest authRequest = justAuthRequestFactory.getAuthRequest(socialType);
+        AuthResponse<AuthUser> response =
+                authRequest.login(AuthCallback.builder().code(code).state(state).build());
+        if (!response.ok() || response.getData() == null) {
+            log.error(
+                    "[fetchUserInfoFromProvider] JustAuth 授权失败, socialType={}, code={}, msg={}",
+                    socialType,
+                    response.getCode(),
+                    response.getMsg());
+            throw new IllegalStateException("第三方平台授权失败: " + response.getMsg());
         }
 
-        // 微信平台走 weixin-java SDK（二期预留，当前走 OAuth2 Client 通用流程）
-        // if (typeEnum.name().startsWith("WECHAT")) { return fetchWechatUserInfo(...); }
-
-        // 1. 获取 ClientRegistration 中的 redirect-uri（与前端授权时一致）
-        ClientRegistration registration = socialOAuth2Client.getRegistration(socialType);
-        String redirectUri = registration.getRedirectUri();
-
-        // 2. 授权码换取 access_token（server-to-server POST → token endpoint）
-        Map<String, Object> tokenResp =
-                socialOAuth2Client.exchangeCodeForToken(socialType, code, redirectUri);
-        String accessToken = (String) tokenResp.get("access_token");
-
-        // 3. access_token 获取用户信息（GET → user-info endpoint）
-        Map<String, Object> userInfo = socialOAuth2Client.fetchUserInfo(socialType, accessToken);
-
-        // 4. 映射为统一的 OAuth2UserInfo（字段因平台而异，通过 userNameAttributeName 取 openid）
-        String userNameAttr =
-                registration.getProviderDetails().getUserInfoEndpoint().getUserNameAttributeName();
-        String openid = String.valueOf(userInfo.get(userNameAttr));
-
+        AuthUser authUser = response.getData();
+        AuthToken token = authUser.getToken();
         return OAuth2UserInfo.builder()
-                .openid(openid)
-                .nickname(getStringValue(userInfo, "nickname", "name", "login", "userName"))
-                .avatar(getStringValue(userInfo, "avatar", "avatar_url", "headimgurl", "picture"))
-                .accessToken(accessToken)
-                .rawTokenInfo(tokenResp.toString())
-                .rawUserInfo(userInfo.toString())
+                .openid(authUser.getUuid())
+                .nickname(
+                        StringUtils.hasText(authUser.getNickname())
+                                ? authUser.getNickname()
+                                : authUser.getUsername())
+                .avatar(authUser.getAvatar())
+                .accessToken(token != null ? token.getAccessToken() : null)
+                .rawTokenInfo(String.valueOf(token))
+                .rawUserInfo(String.valueOf(authUser.getRawUserInfo()))
                 .build();
-    }
-
-    /** 从 Map 中按优先级取第一个非空字符串值（各平台字段名不同） */
-    private String getStringValue(Map<String, Object> map, String... keys) {
-        for (String key : keys) {
-            Object val = map.get(key);
-            if (val != null && !val.toString().isEmpty()) {
-                return val.toString();
-            }
-        }
-        return null;
-    }
-
-    /** 生成 state 并存入 Redis（CSRF 防护） */
-    public String generateState(Integer socialType) {
-        String state = UUID.randomUUID().toString();
-        RBucket<String> bucket =
-                redissonClient.getBucket(STATE_KEY_PREFIX + socialType + ":" + state);
-        bucket.set("1", STATE_TTL_MINUTES, TimeUnit.MINUTES);
-        return state;
-    }
-
-    /** 校验并消费 state（一次性） */
-    public boolean validateAndConsumeState(Integer socialType, String state) {
-        if (!StringUtils.hasText(state)) {
-            return false;
-        }
-        RBucket<String> bucket =
-                redissonClient.getBucket(STATE_KEY_PREFIX + socialType + ":" + state);
-        String val = bucket.getAndDelete();
-        return val != null;
     }
 }

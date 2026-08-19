@@ -13,15 +13,20 @@ import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindListRespVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialLoginReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialUnbindReqVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -65,9 +70,38 @@ public class AuthController {
     public BaseResponse<AuthLoginRespVO> socialLogin(
             @Valid @RequestBody AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token =
-                authCommandHandler.handleSocialLogin(
-                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+                authCommandHandler.handleSocialLogin(reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
+    }
+
+    @GetMapping("/social-auth-url")
+    @PermitAll
+    @Operation(summary = "获取第三方平台授权链接（含 state 防 CSRF）")
+    @Parameter(name = "type", description = "社交平台类型", required = true, example = "10")
+    public BaseResponse<String> getSocialAuthUrl(@RequestParam("type") Integer type) {
+        return BaseResponse.success(authCommandHandler.handleSocialAuthUrl(type));
+    }
+
+    @PostMapping("/social-bind")
+    @Operation(summary = "绑定社交账号（登录态，个人中心）")
+    public BaseResponse<Boolean> socialBind(@Valid @RequestBody AuthSocialBindReqVO reqVO) {
+        authCommandHandler.handleSocialBind(
+                requireLoginUserId(), reqVO.getType(), reqVO.getCode(), reqVO.getState());
+        return BaseResponse.success(true);
+    }
+
+    @DeleteMapping("/social-unbind")
+    @Operation(summary = "解绑社交账号（需验证当前密码）")
+    public BaseResponse<Boolean> socialUnbind(@Valid @RequestBody AuthSocialUnbindReqVO reqVO) {
+        authCommandHandler.handleSocialUnbind(
+                requireLoginUserId(), reqVO.getType(), reqVO.getPassword());
+        return BaseResponse.success(true);
+    }
+
+    @GetMapping("/social-bind-list")
+    @Operation(summary = "获取当前用户已绑定的社交账号列表")
+    public BaseResponse<List<AuthSocialBindListRespVO>> getSocialBindList() {
+        return BaseResponse.success(authCommandHandler.handleSocialBindList(requireLoginUserId()));
     }
 
     @PostMapping("/sms-login")
@@ -77,7 +111,7 @@ public class AuthController {
             @Valid @RequestBody AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token =
                 authCommandHandler.handleSmsLogin(
-                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+                        reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
     }
 
@@ -88,7 +122,7 @@ public class AuthController {
             @Valid @RequestBody AuthRegisterReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token =
                 authCommandHandler.handleRegister(
-                        reqVO, request.getRemoteAddr(), request.getHeader("User-Agent"));
+                        reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
     }
 
@@ -126,6 +160,16 @@ public class AuthController {
                     AuthException.AUTH_TOKEN_INVALID.getCode());
         }
         return BaseResponse.success(authQueryHandler.getPermissionInfo(userId).orElse(null));
+    }
+
+    private Long requireLoginUserId() {
+        Long userId = SecurityFrameworkUtil.getLoginUserId();
+        if (userId == null) {
+            throw new ServerException(
+                    AuthException.AUTH_TOKEN_INVALID.getMsg(),
+                    AuthException.AUTH_TOKEN_INVALID.getCode());
+        }
+        return userId;
     }
 
     private AuthLoginRespVO toLoginRespVO(OAuth2AccessToken token) {

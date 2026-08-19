@@ -1,6 +1,7 @@
 package io.adana.infinite.infrabase.biz.domain.repository;
 
 import io.adana.infinite.infrabase.biz.domain.model.entity.SocialUserBind;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -14,6 +15,9 @@ public interface SocialUserBindRepository {
 
     Optional<SocialUserBind> findByUserIdAndUserTypeAndSocialType(
             Long userId, Integer userType, Integer socialType);
+
+    /** 查询用户已绑定的全部社交账号（个人中心绑定列表） */
+    List<SocialUserBind> findAllByUserIdAndUserType(Long userId, Integer userType);
 
     Optional<SocialUserBind> findByUserTypeAndSocialUserId(Integer userType, Long socialUserId);
 

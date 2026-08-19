@@ -25,7 +25,6 @@ import org.apache.dubbo.config.annotation.DubboService;
         group = RpcConstant.INFRABASE_GROUP,
         timeout = 3000,
         retries = 0,
-        executes = 50, // 最大并发 50（Redis 操作，响应快）
         loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
 public class LoginRiskApiImpl implements LoginRiskCommonApi {

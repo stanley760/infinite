@@ -65,6 +65,7 @@ security:
       # 认证相关（登录/注册/刷新/注销）
       - /admin-api/system/auth/login
       - /admin-api/system/auth/social-login
+      - /admin-api/system/auth/social-auth-url
       - /admin-api/system/auth/sms-login
       - /admin-api/system/auth/register
       - /admin-api/system/auth/refresh-token

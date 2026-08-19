@@ -5,6 +5,7 @@ import io.adana.infinite.infrabase.biz.domain.model.entity.SocialUserBind;
 import io.adana.infinite.infrabase.biz.domain.repository.SocialUserBindRepository;
 import io.adana.infinite.infrabase.biz.infrastructure.mapper.SocialUserBindMapper;
 import io.adana.infinite.infrabase.biz.infrastructure.persistence.po.SocialUserBindEntity;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +42,13 @@ public class SocialUserBindRepositoryImpl implements SocialUserBindRepository {
                         .and("social_type = ?", socialType);
         SocialUserBindEntity entity = socialUserBindMapper.selectOneByQuery(qw);
         return Optional.ofNullable(entity).map(this::toDomain);
+    }
+
+    @Override
+    public List<SocialUserBind> findAllByUserIdAndUserType(Long userId, Integer userType) {
+        QueryWrapper qw =
+                QueryWrapper.create().where("user_id = ?", userId).and("user_type = ?", userType);
+        return socialUserBindMapper.selectListByQuery(qw).stream().map(this::toDomain).toList();
     }
 
     @Override

@@ -43,6 +43,31 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
 
+# ===== 社交登录 JustAuth 客户端 =====
+# platform key = SocialTypeEnum.name().toLowerCase()，新增平台必须保持该约定
+# GITHUB/GOOGLE/DINGTALK（钉钉新版 v1.0，uuid=unionId）走 JustAuth 内置实现；LARK 走自定义 AuthLarkRequest（uuid=open_id）
+# 生产凭证放 Nacos 远程 infinite-infrabase.yml，本地仅为开发占位
+justauth:
+  type:
+    github:
+      client-id: ${GITHUB_CLIENT_ID:github-client-id}
+      client-secret: ${GITHUB_CLIENT_SECRET:github-client-secret}
+      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      scopes: read:user
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:google-client-id}
+      client-secret: ${GOOGLE_CLIENT_SECRET:google-client-secret}
+      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      scopes: openid,profile,email
+    dingtalk:
+      client-id: ${DINGTALK_CLIENT_ID:dingtalk-client-id}
+      client-secret: ${DINGTALK_CLIENT_SECRET:dingtalk-client-secret}
+      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+    lark:
+      client-id: ${LARK_CLIENT_ID:lark-client-id}
+      client-secret: ${LARK_CLIENT_SECRET:lark-client-secret}
+      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+
 # ===== MyBatis-Flex =====
 mybatis-flex:
   mapper-locations: classpath*:/mapper/**/*.xml
@@ -83,8 +108,6 @@ infinite:
   captcha:
     enable: true
     provider: slider  # slider / aliyun / tencent
-  # 社交登录 OAuth2 客户端配置（各平台凭证，生产环境放 Nacos）
-  # spring.security.oauth2.client.registration.* 由 Spring Boot 自动配置加载
   # 短信验证码配置
   sms:
     mock: true       # 开发环境 mock 模式（固定验证码 1234）

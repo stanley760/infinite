@@ -1,4 +1,4 @@
-package io.adana.infinite.framework.common.infrabase.social.enums;
+package io.adana.infinite.infrabase.api.domain.enums;
 
 import java.util.Arrays;
 import lombok.AllArgsConstructor;
@@ -14,13 +14,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SocialTypeEnum {
-    GITEE(10, "GITEE"),
-    DINGTALK(20, "DINGTALK"),
-    WECHAT_ENTERPRISE(30, "WECHAT_ENTERPRISE"),
-    WECHAT_MP(31, "WECHAT_MP"),
-    WECHAT_OPEN(32, "WECHAT_OPEN"),
-    WECHAT_MINI_PROGRAM(34, "WECHAT_MINI_PROGRAM"),
-    ALIPAY_MINI_PROGRAM(40, "ALIPAY");
+    GITHUB(10, "GITHUB"),
+    GOOGLE(20, "GOOGLE"),
+    DINGTALK(30, "DINGTALK"),
+    LARK(40, "LARK");
 
     private final Integer type;
     private final String source;

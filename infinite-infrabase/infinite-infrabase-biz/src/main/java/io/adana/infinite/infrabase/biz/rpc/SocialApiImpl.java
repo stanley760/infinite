@@ -9,6 +9,7 @@ import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserBindReq
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserRespDTO;
 import io.adana.infinite.infrabase.biz.domain.service.social.SocialUserDomainService;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.LoadbalanceRules;
@@ -25,12 +26,16 @@ import org.apache.dubbo.config.annotation.DubboService;
         group = RpcConstant.INFRABASE_GROUP,
         timeout = 5000,
         retries = 0,
-        executes = 20, // 最大并发 20（外部 OAuth2 HTTP 调用，慢，限制并发防线程池耗尽）
         loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
 public class SocialApiImpl implements SocialCommonApi {
 
     private final SocialUserDomainService socialUserDomainService;
+
+    @Override
+    public BaseResponse<String> getSocialAuthorizeUrl(Integer socialType) {
+        return success(socialUserDomainService.getSocialAuthorizeUrl(socialType));
+    }
 
     @Override
     public BaseResponse<String> bindSocialUser(@Valid SocialUserBindReqDTO reqDTO) {
@@ -70,5 +75,10 @@ public class SocialApiImpl implements SocialCommonApi {
         SocialUserRespDTO resp =
                 socialUserDomainService.getSocialUserByUserId(userType, userId, socialType);
         return success(resp);
+    }
+
+    @Override
+    public BaseResponse<List<SocialUserRespDTO>> listSocialBindings(Integer userType, Long userId) {
+        return success(socialUserDomainService.listSocialBindings(userType, userId));
     }
 }

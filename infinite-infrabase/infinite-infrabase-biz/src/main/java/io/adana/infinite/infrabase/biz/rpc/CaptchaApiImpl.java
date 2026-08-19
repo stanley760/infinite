@@ -33,7 +33,6 @@ import org.apache.dubbo.config.annotation.DubboService;
         group = RpcConstant.INFRABASE_GROUP,
         timeout = 3000,
         retries = 0,
-        executes = 80, // 最大并发 80（Redis 操作，响应快，允许高并发）
         loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
 public class CaptchaApiImpl implements CaptchaCommonApi {

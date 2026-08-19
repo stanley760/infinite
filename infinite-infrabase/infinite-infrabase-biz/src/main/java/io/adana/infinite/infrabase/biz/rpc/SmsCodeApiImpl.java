@@ -25,7 +25,6 @@ import org.apache.dubbo.config.annotation.DubboService;
         group = RpcConstant.INFRABASE_GROUP,
         timeout = 3000,
         retries = 0,
-        executes = 20, // 最大并发 20（SMS 网关外部调用，慢，限制并发防线程池耗尽）
         loadbalance = LoadbalanceRules.ROUND_ROBIN)
 @RequiredArgsConstructor
 public class SmsCodeApiImpl implements SmsCodeCommonApi {

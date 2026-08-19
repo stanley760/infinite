@@ -1,5 +1,6 @@
 package io.adana.infinite.system.application.command.auth;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.enums.UserTypeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
 import io.adana.infinite.framework.common.exception.BaseResponse;
@@ -23,7 +24,11 @@ import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindListRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialLoginReqVO;
+import java.util.List;
+
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -57,32 +62,32 @@ public class AuthCommandHandler {
             loginLogCommandHandler;
 
     @DubboReference(
-            version = "${dubbo.reference.infrabase.version:1.0.0}",
-            group = "${dubbo.reference.infrabase.group:infinite_infrabase_group}",
+            version = RpcConstant.INFRABASE_VERSION,
+            group = RpcConstant.INFRABASE_GROUP,
             check = false,
             timeout = 3000,
             retries = 0)
     private CaptchaCommonApi captchaCommonApi;
 
     @DubboReference(
-            version = "${dubbo.reference.infrabase.version:1.0.0}",
-            group = "${dubbo.reference.infrabase.group:infinite_infrabase_group}",
+            version = RpcConstant.INFRABASE_VERSION,
+            group = RpcConstant.INFRABASE_GROUP,
             check = false,
             timeout = 5000,
             retries = 0)
     private SocialCommonApi socialCommonApi;
 
     @DubboReference(
-            version = "${dubbo.reference.infrabase.version:1.0.0}",
-            group = "${dubbo.reference.infrabase.group:infinite_infrabase_group}",
+            version = RpcConstant.INFRABASE_VERSION,
+            group = RpcConstant.INFRABASE_GROUP,
             check = false,
             timeout = 3000,
             retries = 0)
     private LoginRiskCommonApi loginRiskCommonApi;
 
     @DubboReference(
-            version = "${dubbo.reference.infrabase.version:1.0.0}",
-            group = "${dubbo.reference.infrabase.group:infinite_infrabase_group}",
+            version = RpcConstant.INFRABASE_VERSION,
+            group = RpcConstant.INFRABASE_GROUP,
             check = false,
             timeout = 3000,
             retries = 0)
@@ -139,8 +144,8 @@ public class AuthCommandHandler {
     // ============ 社交登录（已绑定用户走此入口）============
 
     @Transactional(rollbackFor = Exception.class)
-    public OAuth2AccessToken handleSocialLogin(
-            AuthSocialLoginReqVO reqVO, String loginIp, String userAgent) {
+    public OAuth2AccessToken handleSocialLogin(AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
+        String loginIp = request.getRemoteAddr();
         // 1. code 换取社交用户 + 查绑定关系（RPC → infrabase）
         BaseResponse<SocialUserRespDTO> resp =
                 socialCommonApi.getSocialUserByCode(
@@ -164,11 +169,89 @@ public class AuthCommandHandler {
         return createTokenAfterLoginSuccess(user, user.getUsername(), loginIp);
     }
 
+    // ============ 社交绑定管理（登录态，个人中心）============
+
+    /**
+     * 获取第三方平台授权链接（含 state，RPC → infrabase，state 写入 Redis 一次性消费）
+     *
+     * <p>无本地 DML，不加 @Transactional。
+     */
+    public String handleSocialAuthUrl(Integer socialType) {
+        BaseResponse<String> resp = socialCommonApi.getSocialAuthorizeUrl(socialType);
+        if (!resp.isSuccess() || resp.getData() == null) {
+            throw new ServerException(resp.getMsg(), resp.getCode());
+        }
+        return resp.getData();
+    }
+
+    /** 登录后绑定社交账号（写操作全部在 infrabase 侧，本地无 DML，不加 @Transactional） */
+    public void handleSocialBind(Long userId, Integer socialType, String code, String state) {
+        bindSocialUser(userId, UserTypeEnum.ADMIN.getValue(), socialType, code, state);
+    }
+
+    /**
+     * 解绑社交账号：先验证当前密码（防止 token 被盗后恶意解绑换绑），再 RPC 解绑
+     *
+     * <p>本地无 DML，不加 @Transactional。
+     */
+    public void handleSocialUnbind(Long userId, Integer socialType, String password) {
+        // 1. 验证当前密码
+        User user =
+                userRepository
+                        .findById(
+                                new io.adana.infinite.system.domain.model.valueobject.UserId(
+                                        userId))
+                        .orElseThrow(() -> new ServerException(AuthException.AUTH_USER_NOT_EXISTS));
+        Asserts.isTrue(user.getPassword().matches(password, passwordEncryptionService))
+                .throwException(AuthException.AUTH_LOGIN_BAD_CREDENTIALS);
+
+        // 2. 查已绑定的社交用户 openid
+        BaseResponse<SocialUserRespDTO> resp =
+                socialCommonApi.getSocialUserByUserId(
+                        UserTypeEnum.ADMIN.getValue(), userId, socialType);
+        if (!resp.isSuccess() || resp.getData() == null) {
+            throw new ServerException(AuthException.AUTH_SOCIAL_BIND_NOT_EXISTS);
+        }
+
+        // 3. RPC 解绑
+        BaseResponse<Boolean> unbindResp =
+                socialCommonApi.unbindSocialUser(
+                        userId,
+                        UserTypeEnum.ADMIN.getValue(),
+                        socialType,
+                        resp.getData().getOpenid());
+        if (!unbindResp.isSuccess()) {
+            throw new ServerException(unbindResp.getMsg(), unbindResp.getCode());
+        }
+        log.info("[handleSocialUnbind] userId={}, socialType={}", userId, socialType);
+    }
+
+    /** 查询当前用户在各平台的绑定列表（无 DML，不加 @Transactional） */
+    public List<AuthSocialBindListRespVO> handleSocialBindList(Long userId) {
+        BaseResponse<List<SocialUserRespDTO>> resp =
+                socialCommonApi.listSocialBindings(UserTypeEnum.ADMIN.getValue(), userId);
+        if (!resp.isSuccess() || resp.getData() == null) {
+            throw new ServerException(resp.getMsg(), resp.getCode());
+        }
+        return resp.getData().stream()
+                .map(
+                        dto -> {
+                            AuthSocialBindListRespVO item = new AuthSocialBindListRespVO();
+                            item.setSocialType(dto.getSocialType());
+                            item.setOpenid(dto.getOpenid());
+                            item.setNickname(dto.getNickname());
+                            item.setAvatar(dto.getAvatar());
+                            return item;
+                        })
+                .toList();
+    }
+
     // ============ 短信登录 ============
 
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleSmsLogin(
-            AuthSmsLoginReqVO reqVO, String loginIp, String userAgent) {
+            AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
+        String loginIp = request.getRemoteAddr();
         // 1. 校验短信验证码（RPC → infrabase，一次性消费）
         verifySmsCode(
                 reqVO.getMobile(),
@@ -192,7 +275,8 @@ public class AuthCommandHandler {
 
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleRegister(
-            AuthRegisterReqVO reqVO, String loginIp, String userAgent) {
+            AuthRegisterReqVO reqVO, HttpServletRequest request) {
+        String loginIp = request.getRemoteAddr();
         // 1. 校验验证码
         verifyCaptcha(
                 CAPTCHA_SCENE_REGISTER, reqVO.getCaptchaKey(), reqVO.getCaptchaVerification());
@@ -231,9 +315,9 @@ public class AuthCommandHandler {
 
     /**
      * TODO: 当前 {@code handleSendSmsCode} 缺少 Controller 端点暴露（无 POST /system/auth/send-sms-code）。 需在
+     *
      * AuthController 新增 sendSmsCode 端点，接收手机号 + 场景，调用此方法。 同时需补充图形验证码/频率限制，防止短信轰炸。
      */
-    /** 仅查询 + RPC 调用，无 DML，不加 @Transactional */
     public void handleSendSmsCode(String mobile, Integer scene, String clientIp) {
         io.adana.infinite.framework.common.infrabase.sms.dto.SmsCodeSendReqDTO reqDTO =
                 new io.adana.infinite.framework.common.infrabase.sms.dto.SmsCodeSendReqDTO();

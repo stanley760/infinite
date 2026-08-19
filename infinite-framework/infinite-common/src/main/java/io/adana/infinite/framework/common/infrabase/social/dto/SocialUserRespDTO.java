@@ -19,6 +19,9 @@ import lombok.NoArgsConstructor;
 @Schema(description = "社交用户响应")
 public class SocialUserRespDTO implements Serializable {
 
+    @Schema(description = "社交平台类型", example = "10")
+    private Integer socialType;
+
     @Schema(description = "社交用户 openid", example = "zsw")
     private String openid;
 

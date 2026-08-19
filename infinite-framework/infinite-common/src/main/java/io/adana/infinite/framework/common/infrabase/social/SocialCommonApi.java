@@ -4,17 +4,26 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserBindReqDTO;
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserRespDTO;
 import jakarta.validation.Valid;
+import java.util.List;
 
 /**
  * 社交用户跨服务 RPC 接口
  *
  * <p>由 {@code infinite-infrabase-biz} 提供 Dubbo 实现。调用方（如 system）通过 {@code @DubboReference} 注入。
  *
- * <p>当前基于 Spring Security OAuth2 Client + weixin-java 实现，未来可切换为 Authing 等 SaaS IdP。
+ * <p>基于 JustAuth 引擎实现，未来可切换为 Authing 等 SaaS IdP。
  *
  * @author stanley
  */
 public interface SocialCommonApi {
+
+    /**
+     * 生成第三方平台授权链接（含 state，写入 Redis 一次性消费）
+     *
+     * @param socialType 社交平台类型
+     * @return 授权跳转 URL
+     */
+    BaseResponse<String> getSocialAuthorizeUrl(Integer socialType);
 
     /**
      * 绑定社交用户（登录时可选绑定）
@@ -60,4 +69,13 @@ public interface SocialCommonApi {
      */
     BaseResponse<SocialUserRespDTO> getSocialUserByUserId(
             Integer userType, Long userId, Integer socialType);
+
+    /**
+     * 查询用户在各平台已绑定的社交账号列表
+     *
+     * @param userType 用户类型
+     * @param userId 用户编号
+     * @return 绑定的社交账号列表（含平台类型/openid/昵称/头像，未绑定任何平台时为空列表）
+     */
+    BaseResponse<List<SocialUserRespDTO>> listSocialBindings(Integer userType, Long userId);
 }
