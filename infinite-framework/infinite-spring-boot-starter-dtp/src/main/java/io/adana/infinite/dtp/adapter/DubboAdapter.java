@@ -2,7 +2,6 @@ package io.adana.infinite.dtp.adapter;
 
 import io.adana.infinite.dtp.config.DtpExecutorProps;
 import io.adana.infinite.dtp.support.ExecutorWrapper;
-
 import java.util.*;
 import java.util.concurrent.ThreadPoolExecutor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,9 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Dubbo Provider 线程池适配器（协议无关）。
  *
- * <p>通过 Dubbo 3.x 官方的 ExecutorRepository
- * 解析业务线程池： dubbo / tri(triple) / rest 等主流协议的 Provider 线程池均注册于该仓库，按 ProviderModel 的 serviceUrl
- * 逐一解析后按实例去重纳管。 切换协议配置（{@code dubbo.protocol.name}）不影响纳管，避免旧版仅支持 DubboProtocol 单协议反射的局限。
+ * <p>通过 Dubbo 3.x 官方的 ExecutorRepository 解析业务线程池： dubbo / tri(triple) / rest 等主流协议的 Provider
+ * 线程池均注册于该仓库，按 ProviderModel 的 serviceUrl 逐一解析后按实例去重纳管。 切换协议配置（{@code
+ * dubbo.protocol.name}）不影响纳管，避免旧版仅支持 DubboProtocol 单协议反射的局限。
  *
  * <p>仅支持 Dubbo 3.x（Spring Cloud Alibaba 2025.x 配套版本）。
  *

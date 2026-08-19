@@ -2,8 +2,6 @@ package io.adana.infinite.framework.rpc.config;
 
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.config.ConsumerConfig;
-import org.apache.dubbo.config.ProviderConfig;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -83,37 +81,27 @@ public class DubboSentinelAutoConfiguration {
     }
 
     /**
-     * 当 Sentinel 开关关闭时，通过 Dubbo ConsumerConfig 排除 Sentinel Consumer ClusterFilter
+     * 当 Sentinel 开关关闭时，通过 BeanPostProcessor 为既有 ProviderConfig/ConsumerConfig 追加 Sentinel Filter
+     * 排除标记
      *
-     * <p>Dubbo 支持在 filter 配置中使用 {@code -filterName} 前缀来排除指定 Filter。 Sentinel Dubbo3 Consumer
-     * ClusterFilter 名称为 {@code sentinel.dubbo.consumer.filter}。
+     * <p>不创建新的 ProviderConfig/ConsumerConfig Bean（避免与 {@code
+     * DubboGovernanceDefaultsAutoConfiguration} 的治理兜底 Bean 冲突），而是在容器内既有
+     * ProviderConfig/ConsumerConfig Bean 初始化后， 向其 {@code filter} 属性追加 {@code
+     * -sentinel.dubbo.provider.filter} / {@code -sentinel.dubbo.consumer.filter}。
+     *
+     * <p>Dubbo 支持在 filter 配置中使用 {@code -filterName} 前缀来排除指定 Filter。 Sentinel Dubbo3 Provider
+     * ClusterFilter 名称为 {@code sentinel.dubbo.provider.filter}， Consumer ClusterFilter 名称为 {@code
+     * sentinel.dubbo.consumer.filter}。
      */
     @Bean
     @ConditionalOnProperty(
             prefix = "infinite.rpc.sentinel",
             name = "enabled",
             havingValue = "false")
-    public ConsumerConfig sentinelExcludeConsumerConfig() {
-        ConsumerConfig config = new ConsumerConfig();
-        config.setFilter("-sentinel.dubbo.consumer.filter");
-        log.debug("[Sentinel-Dubbo3] Excluded Sentinel consumer filter via ConsumerConfig");
-        return config;
-    }
-
-    /**
-     * 当 Sentinel 开关关闭时，通过 Dubbo ProviderConfig 排除 Sentinel Provider ClusterFilter
-     *
-     * <p>Sentinel Dubbo3 Provider ClusterFilter 名称为 {@code sentinel.dubbo.provider.filter}。
-     */
-    @Bean
-    @ConditionalOnProperty(
-            prefix = "infinite.rpc.sentinel",
-            name = "enabled",
-            havingValue = "false")
-    public ProviderConfig sentinelExcludeProviderConfig() {
-        ProviderConfig config = new ProviderConfig();
-        config.setFilter("-sentinel.dubbo.provider.filter");
-        log.debug("[Sentinel-Dubbo3] Excluded Sentinel provider filter via ProviderConfig");
-        return config;
+    public SentinelFilterExclusionBeanPostProcessor sentinelFilterExclusionBeanPostProcessor() {
+        log.info(
+                "[Sentinel-Dubbo3] Registering BeanPostProcessor to exclude Sentinel filters "
+                        + "on existing ProviderConfig/ConsumerConfig beans");
+        return new SentinelFilterExclusionBeanPostProcessor();
     }
 }

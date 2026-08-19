@@ -12,7 +12,7 @@ spring:
         port: 8719
       username: ENC(J0Jnk5OLgsYSSJtz/lJDAAJp70MLaRRl/kVjTK42eCENTv7vNEezptF/aiDPTROi)
       password: ENC(f1iCxrWGG/tqFVFccDyYhksbaIhOlXTie6eMvXBQ4bZfFACEByP3FOUWL/wdvtaN)
-
+      eager: true
   datasource:
     druid:
       initial-size: 5

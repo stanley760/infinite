@@ -18,23 +18,9 @@ spring:
         server-addr: ${spring.cloud.nacos.server-addr}
         namespace: ${spring.cloud.nacos.discovery.namespace}
     # ===== Sentinel: Consumer 端熔断降级 =====
-    # system 作为 Consumer 调用 infrabase Dubbo RPC，当下游异常/慢调用时主动熔断快速失败
-    # 资源名格式: 接口全限定名:方法名（由 sentinel-apache-dubbo3-adapter ConsumerFilter 自动生成）
-    sentinel:
-      transport:
-        dashboard: localhost:8080
-        port: 8721
-      eager: true
-      datasource:
-        # 熔断降级规则（核心：下游异常/慢调用时快速失败）
-        degrade:
-          nacos:
-            server-addr: ${spring.cloud.nacos.server-addr}
-            namespace: ${spring.cloud.nacos.discovery.namespace:dev}
-            dataId: ${spring.application.name}-degrade-rules
-            groupId: SENTINEL_GROUP
-            data-type: json
-            rule-type: degrade
+    # 规则数据源由 infinite-spring-boot-starter-rpc 按约定自动装配：
+    #   dataId: infinite-system-{flow,degrade}-rules（groupId=SENTINEL_GROUP），业务侧仅需在 Nacos 配置规则 JSON
+    # transport 配置由 registercenter 共享配置（infinite-microservice.yml）统一下发
 
   # ===== 数据源 =====
   datasource:

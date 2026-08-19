@@ -317,6 +317,28 @@ infinite:
 
 ---
 
+## 7.5 Sentinel 规则数据源约定装配
+
+引入 `spring-cloud-starter-alibaba-sentinel` 后，starter 自动按约定注册 flow + degrade 两类 Nacos 规则数据源，
+业务服务**仅需在 Nacos 配置规则 JSON**，无需在本地 yml 重复数据源样板：
+
+| 约定项 | 值 |
+|---|---|
+| dataId | `${spring.application.name}-flow-rules` / `${spring.application.name}-degrade-rules` |
+| groupId | `SENTINEL_GROUP`（与定制版 Dashboard 推送约定一致） |
+| server-addr / namespace | 复用 `spring.cloud.nacos.server-addr` / `spring.cloud.nacos.discovery.namespace` |
+
+让位规则（显式配置永远优先）：
+
+- `infinite.rpc.sentinel.enabled=false`（Provider 侧如 infrabase）→ 整体跳过
+- 用户已为某 rule-type 显式配置数据源 → 该类型不自动装配
+- 约定属性以最低优先级注入（`addLast`），任何精确 key 的显式配置均可覆盖
+
+实现：`SentinelNacosRuleDefaultsEnvironmentPostProcessor`（EnvironmentPostProcessor，晚于 ConfigData 加载，
+能读到本地 yml 与 per-app Nacos 配置）。
+
+---
+
 ## 8. 配置参考
 
 ```yaml
@@ -330,6 +352,7 @@ infinite:
       prometheus-enabled: true  # Prometheus 端点暴露（默认 true，false 不暴露 Dubbo 指标到 Prometheus）
     sentinel:
       enabled: true          # Sentinel 限流降级（默认 true）
+      datasource-enabled: true  # Nacos 规则数据源约定装配（默认 true，见 §7.5）
     access-log:
       enabled: true          # RPC 访问日志（默认 true）
     graceful-shutdown:

@@ -21,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
  *       enabled: true
  *     sentinel:
  *       enabled: true
+ *       datasource-enabled: true
  *     access-log:
  *       enabled: true
  *     graceful-shutdown:
@@ -79,6 +80,18 @@ public class DubboServiceLifecycleProperties {
          * <p>开启后 Provider/Consumer 侧自动接入 Sentinel 限流降级。 规则通过 Sentinel Dashboard 或 Nacos 数据源配置。
          */
         private boolean enabled = true;
+
+        /**
+         * 是否按约定自动装配 Nacos 规则数据源（flow + degrade）
+         *
+         * <p>开启后自动注册 {@code spring.cloud.sentinel.datasource.{flow,degrade}.nacos.*}： dataId 约定
+         * {@code ${spring.application.name}-{ruleType}-rules}，groupId {@code SENTINEL_GROUP}。
+         * 业务服务仅需在 Nacos 配置对应规则 JSON，无需在本地 yml 重复数据源样板。
+         *
+         * <p>用户已为某 rule-type 显式配置数据源时，该类型不自动装配（显式配置优先）。 前提：classpath 存在
+         * spring-cloud-starter-alibaba-sentinel（数据源的真正创建由其 SentinelDataSourceHandler 完成）。
+         */
+        private boolean datasourceEnabled = true;
     }
 
     @Data

@@ -17,10 +17,11 @@ import org.springframework.core.env.Environment;
  */
 @Slf4j
 @SpringDubboApplication
-public class UserApplication {
+public class InfiniteSystemApplication {
     public static void main(String[] args) throws UnknownHostException {
 
-        ConfigurableApplicationContext context = SpringApplication.run(UserApplication.class, args);
+        ConfigurableApplicationContext context =
+                SpringApplication.run(InfiniteSystemApplication.class, args);
         Environment env = context.getEnvironment();
         String appName = env.getProperty("spring.application.name");
         String port = env.getProperty("server.port");
