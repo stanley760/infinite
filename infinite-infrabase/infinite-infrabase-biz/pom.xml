@@ -34,6 +34,11 @@
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-rpc</artifactId>
         </dependency>
+        <!-- 动态线程池：Dubbo Provider 线程池纳管（监控/告警/Nacos 动态调参） -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-dtp</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-registercenter</artifactId>

@@ -10,19 +10,13 @@ import io.adana.infinite.system.application.command.tenant.query.TenantQueryHand
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
 /**
  * @author stanley
  */
 @Slf4j
-@DubboService(
-        version = RpcConstant.SYSTEM_VERSION,
-        group = RpcConstant.SYSTEM_GROUP,
-        timeout = 5000,
-        retries = 2,
-        loadbalance = LoadbalanceRules.ROUND_ROBIN)
+@DubboService(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
 @RequiredArgsConstructor
 public class TenantRpcServiceImpl implements TenantCommonApi {
 

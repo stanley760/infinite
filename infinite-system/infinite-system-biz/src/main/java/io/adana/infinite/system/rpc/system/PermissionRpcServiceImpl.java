@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.util.CollectionUtils;
 
@@ -35,12 +34,7 @@ import org.springframework.util.CollectionUtils;
  * @author ss
  */
 @Slf4j
-@DubboService(
-        version = RpcConstant.SYSTEM_VERSION,
-        group = RpcConstant.SYSTEM_GROUP,
-        timeout = 5000,
-        retries = 2,
-        loadbalance = LoadbalanceRules.ROUND_ROBIN)
+@DubboService(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
 @RequiredArgsConstructor
 public class PermissionRpcServiceImpl implements PermissionCommonApi, PermissionRpcApi {
 

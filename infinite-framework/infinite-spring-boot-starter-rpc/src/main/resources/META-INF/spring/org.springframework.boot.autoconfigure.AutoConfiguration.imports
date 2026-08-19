@@ -1,4 +1,5 @@
 io.adana.infinite.framework.rpc.config.DubboApplicationConfigAutoConfiguration
+io.adana.infinite.framework.rpc.config.DubboGovernanceDefaultsAutoConfiguration
 io.adana.infinite.framework.rpc.config.DubboServiceLifecycleAutoConfiguration
 io.adana.infinite.framework.rpc.config.DubboMetricsConfiguration
 io.adana.infinite.framework.rpc.config.DubboAccessLogAutoConfiguration

@@ -10,7 +10,6 @@ import io.adana.infinite.system.application.command.logger.OperateLogCreateComma
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
 /**
@@ -22,12 +21,7 @@ import org.apache.dubbo.config.annotation.DubboService;
  */
 @Slf4j
 @RequiredArgsConstructor
-@DubboService(
-        version = RpcConstant.SYSTEM_VERSION,
-        group = RpcConstant.SYSTEM_GROUP,
-        timeout = 5000,
-        retries = 2,
-        loadbalance = LoadbalanceRules.ROUND_ROBIN)
+@DubboService(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
 public class OperateLogRpcServiceImpl implements OperateLogCommonApi {
 
     private final OperateLogCommandHandler commandHandler;

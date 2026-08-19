@@ -114,16 +114,16 @@ public class DubboServiceLifecycleProperties {
         /**
          * 首选序列化方式
          *
-         * <p>可选值：hessian2（默认）、fastjson2
+         * <p>可选值：fastjson2（默认）、hessian2
          *
          * <ul>
-         *   <li>hessian2 — Dubbo 协议默认，二进制序列化，性能高
-         *   <li>fastjson2 — Dubbo 3.x 推荐，JSON 二进制格式，安全性更好，跨语言兼容
+         *   <li>fastjson2 — Dubbo 3.x 推荐（Triple 协议原生），JSON 二进制格式，安全性更好，跨语言兼容
+         *   <li>hessian2 — dubbo 协议默认，二进制序列化，性能高
          * </ul>
          *
-         * <p>对应 Dubbo 配置：dubbo.protocol.prefer-serialization
+         * <p>对应 Dubbo 配置：dubbo.protocol.prefer-serialization（协商机制， 切换期两种序列化并存）
          */
-        private String prefer = "hessian2";
+        private String prefer = "fastjson2";
 
         /**
          * 是否启用序列化安全检查

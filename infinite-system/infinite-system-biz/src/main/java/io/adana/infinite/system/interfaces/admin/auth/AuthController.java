@@ -69,8 +69,7 @@ public class AuthController {
     @Operation(summary = "社交登录")
     public BaseResponse<AuthLoginRespVO> socialLogin(
             @Valid @RequestBody AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
-        OAuth2AccessToken token =
-                authCommandHandler.handleSocialLogin(reqVO, request);
+        OAuth2AccessToken token = authCommandHandler.handleSocialLogin(reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
     }
 
@@ -109,9 +108,7 @@ public class AuthController {
     @Operation(summary = "短信登录")
     public BaseResponse<AuthLoginRespVO> smsLogin(
             @Valid @RequestBody AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
-        OAuth2AccessToken token =
-                authCommandHandler.handleSmsLogin(
-                        reqVO, request);
+        OAuth2AccessToken token = authCommandHandler.handleSmsLogin(reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
     }
 
@@ -120,9 +117,7 @@ public class AuthController {
     @Operation(summary = "注册")
     public BaseResponse<AuthLoginRespVO> register(
             @Valid @RequestBody AuthRegisterReqVO reqVO, HttpServletRequest request) {
-        OAuth2AccessToken token =
-                authCommandHandler.handleRegister(
-                        reqVO, request);
+        OAuth2AccessToken token = authCommandHandler.handleRegister(reqVO, request);
         return BaseResponse.success(toLoginRespVO(token));
     }
 

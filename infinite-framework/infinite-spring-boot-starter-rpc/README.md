@@ -37,7 +37,7 @@ dubbo:
   application:
     name: ${spring.application.name}
   protocol:
-    name: dubbo
+    name: tri        # Triple 协议（Dubbo 3.x 推荐）
     port: 20880
   registry:
     address: nacos://127.0.0.1:8848
@@ -58,8 +58,10 @@ public interface UserService {
 
 ### 2.2 Provider：暴露服务
 
+治理参数（timeout/retries）由框架级兜底统一提供（见 §5），注解只声明接口身份（version/group）：
+
 ```java
-@DubboService(version = "1.0.0", timeout = 5000)
+@DubboService(version = "1.0.0", group = "my_group")
 public class UserServiceImpl implements UserService {
     @Override
     public UserDTO getById(Long id) { /* ... */ }
@@ -234,6 +236,20 @@ lifecycleManager.offlineService("com.example.UserService:1.0.0:default");
 
 ---
 
+## 5. 治理参数框架级兜底
+
+「注解管身份、配置管治理」：`@DubboService`/`@DubboReference` 注解只声明 version/group（接口身份），
+timeout/retries 等治理参数由 `DubboGovernanceDefaultsAutoConfiguration` 提供全局兜底：
+
+| 参数 | 兜底值 | 说明 |
+|---|---|---|
+| `retries` | `0` | **默认不重试**。非幂等写接口被 failover 重试会引发重复副作用（如 refresh token rotation 误判），幂等读接口可显式开启 |
+| `timeout` | `5000` | 消费/提供两侧 5s，与历史注解默认一致 |
+
+兜底 Bean 带 `@ConditionalOnMissingBean`：`dubbo.provider.*` / `dubbo.consumer.*` 配置或自定义 Bean 可覆盖；引用处注解显式声明的参数优先级最高。
+
+---
+
 ## 6. 序列化方式
 
 Dubbo 3.3.0 内置两种序列化，**无需额外依赖即可使用**：
@@ -245,27 +261,26 @@ Dubbo 3.3.0 内置两种序列化，**无需额外依赖即可使用**：
 
 ### 6.1 当前默认
 
-- 使用 `dubbo` 协议 → 默认 **Hessian2** 序列化
-- 使用 `tri`（Triple）协议 → 默认 **FastJson2** 序列化
+- 框架默认 `prefer=fastjson2`（Triple 协议推荐，协商机制：client 首选 fastjson2、server 兼容 hessian2，滚动升级安全）
+- 通过 `DubboProtocolPreferSerializationBeanPostProcessor` 为既有 ProtocolConfig 设置默认值（不额外注册 ProtocolConfig，避免双协议导出）；用户显式配置 `dubbo.protocol.prefer-serialization` 时优先
 
 ### 6.2 切换首选序列化
 
-通过 Dubbo 原生配置项切换（如将 dubbo 协议切换为 fastjson2）：
-
-```yaml
-dubbo:
-  protocol:
-    name: dubbo
-    prefer-serialization: fastjson2  # 首选序列化（可选 hessian2 / fastjson2）
-```
-
-或通过 infinite 配置（自动设置，无需手动配置 Dubbo 原生项）：
+通过 infinite 配置（框架通过 BPP 自动应用到既有 ProtocolConfig，无需手动配置 Dubbo 原生项）：
 
 ```yaml
 infinite:
   rpc:
     serialization:
-      prefer: fastjson2  # 自动注册 ProtocolConfig，设置 preferSerialization
+      prefer: fastjson2  # 默认值；设为 hessian2 回退 Dubbo 原生默认
+```
+
+或直接使用 Dubbo 原生配置项（显式配置优先于框架默认值）：
+
+```yaml
+dubbo:
+  protocol:
+    prefer-serialization: fastjson2  # 首选序列化（可选 hessian2 / fastjson2）
 ```
 
 ### 6.3 序列化安全加固
@@ -321,7 +336,7 @@ infinite:
       enabled: true          # 优雅停机（默认 true）
       timeout-ms: 30000      # 等待在途请求超时（默认 30s）
     serialization:
-      prefer: hessian2       # 首选序列化（默认 hessian2；设为 fastjson2 自动注册 ProtocolConfig）
+      prefer: fastjson2       # 首选序列化（默认 fastjson2，协商机制；设为 hessian2 回退 Dubbo 原生默认）
       security-check-enabled: false  # 序列化安全检查（默认关闭，生产建议开启）
       allow-list:             # 白名单包前缀
         - io.adana

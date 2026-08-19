@@ -26,9 +26,8 @@ import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindListRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialLoginReqVO;
-import java.util.List;
-
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -144,7 +143,8 @@ public class AuthCommandHandler {
     // ============ 社交登录（已绑定用户走此入口）============
 
     @Transactional(rollbackFor = Exception.class)
-    public OAuth2AccessToken handleSocialLogin(AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
+    public OAuth2AccessToken handleSocialLogin(
+            AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
         String loginIp = request.getRemoteAddr();
         // 1. code 换取社交用户 + 查绑定关系（RPC → infrabase）
         BaseResponse<SocialUserRespDTO> resp =
@@ -249,8 +249,7 @@ public class AuthCommandHandler {
     // ============ 短信登录 ============
 
     @Transactional(rollbackFor = Exception.class)
-    public OAuth2AccessToken handleSmsLogin(
-            AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
+    public OAuth2AccessToken handleSmsLogin(AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
         String loginIp = request.getRemoteAddr();
         // 1. 校验短信验证码（RPC → infrabase，一次性消费）
         verifySmsCode(
@@ -274,8 +273,7 @@ public class AuthCommandHandler {
     // ============ 注册 ============
 
     @Transactional(rollbackFor = Exception.class)
-    public OAuth2AccessToken handleRegister(
-            AuthRegisterReqVO reqVO, HttpServletRequest request) {
+    public OAuth2AccessToken handleRegister(AuthRegisterReqVO reqVO, HttpServletRequest request) {
         String loginIp = request.getRemoteAddr();
         // 1. 校验验证码
         verifyCaptcha(
@@ -316,7 +314,7 @@ public class AuthCommandHandler {
     /**
      * TODO: 当前 {@code handleSendSmsCode} 缺少 Controller 端点暴露（无 POST /system/auth/send-sms-code）。 需在
      *
-     * AuthController 新增 sendSmsCode 端点，接收手机号 + 场景，调用此方法。 同时需补充图形验证码/频率限制，防止短信轰炸。
+     * <p>AuthController 新增 sendSmsCode 端点，接收手机号 + 场景，调用此方法。 同时需补充图形验证码/频率限制，防止短信轰炸。
      */
     public void handleSendSmsCode(String mobile, Integer scene, String clientIp) {
         io.adana.infinite.framework.common.infrabase.sms.dto.SmsCodeSendReqDTO reqDTO =

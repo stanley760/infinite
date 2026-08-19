@@ -32,9 +32,10 @@ import org.springframework.context.event.ContextRefreshedEvent;
  * <p>首选序列化通过 {@code infinite.rpc.serialization.prefer} 配置：
  *
  * <ul>
- *   <li>{@code prefer=hessian2}（默认）— Dubbo 默认行为，无需额外配置
- *   <li>{@code prefer=fastjson2} — 自动注册 {@link ProtocolConfig}，设置 {@code
- *       preferSerialization="fastjson2"}
+ *   <li>{@code prefer=fastjson2}（默认）— Triple 协议推荐，通过 {@link
+ *       DubboProtocolPreferSerializationBeanPostProcessor} 为既有 ProtocolConfig 设置默认值。 Dubbo 的
+ *       prefer-serialization 为协商机制：客户端首选 fastjson2，服务端仍兼容 hessian2，滚动升级安全
+ *   <li>{@code prefer=hessian2} — 回退 Dubbo 原生默认行为
  * </ul>
  *
  * <p><b>序列化安全白名单</b>：通过 {@link ContextRefreshedEvent} 监听器在容器就绪后 将配置注册到 Dubbo 的 {@link
@@ -62,23 +63,23 @@ public class DubboSerializationAutoConfiguration {
     }
 
     /**
-     * 当首选序列化为 fastjson2 时，自动设置 Dubbo ProtocolConfig
+     * 为容器内所有 {@link ProtocolConfig} Bean 应用首选序列化默认值
      *
-     * <p>通过注册 {@link ProtocolConfig} Bean 设置 {@code preferSerialization}， 使 Dubbo 自动使用 fastjson2
-     * 序列化，无需用户手动在 YAML 中配置 {@code dubbo.protocol.prefer-serialization}。
+     * <p>不注册额外的 ProtocolConfig Bean（服务 yml 通常已有 {@code dubbo.protocol.*}， 再注册一个会被 Dubbo
+     * 视为双协议导出，引发端口冲突/重复暴露）， 而是通过 {@link DubboProtocolPreferSerializationBeanPostProcessor} 在既有 Bean
+     * 上设置默认值：
      *
-     * <p>当 {@code prefer=hessian2}（默认）时不注册此 Bean， 因为 Dubbo 默认就是 hessian2。
+     * <ul>
+     *   <li>用户显式配置 {@code dubbo.protocol.prefer-serialization} 时（属性绑定先于本处理器）， 保持用户值
+     *   <li>未显式配置时，应用 {@code infinite.rpc.serialization.prefer} 的值（默认 fastjson2）
+     * </ul>
      */
     @Bean
-    @ConditionalOnProperty(
-            prefix = "infinite.rpc.serialization",
-            name = "prefer",
-            havingValue = "fastjson2")
-    public ProtocolConfig fastjson2ProtocolConfig() {
-        ProtocolConfig config = new ProtocolConfig();
-        config.setPreferSerialization("fastjson2");
-        log.info("[Serialization] Protocol prefer-serialization auto-configured to fastjson2");
-        return config;
+    public DubboProtocolPreferSerializationBeanPostProcessor
+            dubboProtocolPreferSerializationBeanPostProcessor(
+                    DubboServiceLifecycleProperties properties) {
+        return new DubboProtocolPreferSerializationBeanPostProcessor(
+                properties.getSerialization().getPrefer());
     }
 
     /**
