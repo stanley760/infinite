@@ -51,4 +51,9 @@ public class XxlJobConfiguration {
         executor.setLogRetentionDays(properties.getLogRetentionDays());
         return executor;
     }
+
+    @Bean
+    public XxlJobTenantAdapter xxlJobTenantAdapter() {
+        return new XxlJobTenantAdapter();
+    }
 }

@@ -1,17 +1,17 @@
 package io.adana.infinite.framework.web.domain.enums;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
 /**
+ * 分片上传策略路由键
+ *
+ * <p>每个枚举值对应一个 {@code SliceUploadTemplate} 实现， 由 {@code FileUploadStrategyRouter} 在构造时建立 {@code
+ * EnumMap} 索引。
+ *
  * @author stanley
  */
-@AllArgsConstructor
-@Getter
 public enum UploadMode {
-    RANDOM_ACCESS("RandomFileUploadStrategy"),
+    /** RandomAccessFile 顺序定位写分片 */
+    RANDOM_ACCESS,
 
-    MAPPED_BYTEBUFFER("MappedByteBufferStrategy");
-
-    private final String value;
+    /** MappedByteBuffer 内存映射写分片 */
+    MAPPED_BYTEBUFFER
 }

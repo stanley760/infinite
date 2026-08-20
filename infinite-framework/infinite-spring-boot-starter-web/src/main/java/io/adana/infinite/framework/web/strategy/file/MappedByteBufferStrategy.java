@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.strategy.file;
 
-import io.adana.infinite.framework.web.annotation.StrategyHandleType;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
+import io.adana.infinite.framework.web.domain.enums.UploadMode;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.template.SliceUploadTemplate;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
@@ -11,8 +11,8 @@ import java.io.RandomAccessFile;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.Objects;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * @author ywb
@@ -20,13 +20,18 @@ import lombok.extern.slf4j.Slf4j;
  * @version 1.0
  */
 @Slf4j
-@StrategyHandleType("MappedByteBufferStrategy")
-@RequiredArgsConstructor
+@Component
 public class MappedByteBufferStrategy extends SliceUploadTemplate {
 
     private final FilePathUtil filePathUtil;
 
     private final FileUploadProperties properties;
+
+    public MappedByteBufferStrategy(FilePathUtil filePathUtil, FileUploadProperties properties) {
+        super(UploadMode.MAPPED_BYTEBUFFER);
+        this.filePathUtil = filePathUtil;
+        this.properties = properties;
+    }
 
     @Override
     public boolean upload(FileUploadRequestDTO param) {

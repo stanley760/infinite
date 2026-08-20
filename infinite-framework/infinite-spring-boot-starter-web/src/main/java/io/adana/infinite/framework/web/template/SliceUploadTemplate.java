@@ -9,6 +9,7 @@ import io.adana.infinite.framework.common.system.file.dto.FileInfoCreateReqDTO;
 import io.adana.infinite.framework.common.utils.DateUtil;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
+import io.adana.infinite.framework.web.domain.enums.UploadMode;
 import io.adana.infinite.framework.web.service.strategy.StrategyBizHandleService;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
@@ -32,8 +33,19 @@ import org.apache.dubbo.config.annotation.DubboReference;
 public abstract class SliceUploadTemplate
         implements StrategyBizHandleService<FileUploadRequestDTO, FileUploadDTO> {
 
+    /** 上传模式（路由键），由子类构造时声明 */
+    private final UploadMode mode;
+
     @DubboReference(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
     protected FileInfoCommonApi fileInfoCommonApi;
+
+    protected SliceUploadTemplate(UploadMode mode) {
+        this.mode = mode;
+    }
+
+    public UploadMode getMode() {
+        return mode;
+    }
 
     public abstract boolean upload(FileUploadRequestDTO param);
 

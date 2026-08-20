@@ -68,6 +68,11 @@ public class ElasticJobConfig implements InitializingBean {
     }
 
     @Bean
+    public ElasticJobTenantAdapter elasticJobTenantAdapter() {
+        return new ElasticJobTenantAdapter();
+    }
+
+    @Bean
     @ConditionalOnProperty(prefix = "infinite.elastic.job", name = "type", havingValue = "log")
     public TracingConfiguration<Void> jobEventLogConfiguration() {
         // 日志模式使用空配置，实际通过 SLF4J 输出

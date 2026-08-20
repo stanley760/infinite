@@ -1,7 +1,7 @@
 package io.adana.infinite.framework.web.strategy.file;
 
-import io.adana.infinite.framework.web.annotation.StrategyHandleType;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
+import io.adana.infinite.framework.web.domain.enums.UploadMode;
 import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.template.SliceUploadTemplate;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
@@ -9,8 +9,8 @@ import io.adana.infinite.framework.web.utils.FileUtil;
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.util.Objects;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 分片上传策略实现类 存在一个位置指示器，指向当前读写处的位置，当前读写n个字节后，文件指示器将指向这n个字节后面的下一个字节处。
@@ -21,13 +21,18 @@ import lombok.extern.slf4j.Slf4j;
  * @version 1.0
  */
 @Slf4j
-@StrategyHandleType("RandomFileUploadStrategy")
-@RequiredArgsConstructor
+@Component
 public class RandomFileUploadStrategy extends SliceUploadTemplate {
 
     private final FilePathUtil filePathUtil;
 
     private final FileUploadProperties poperties;
+
+    public RandomFileUploadStrategy(FilePathUtil filePathUtil, FileUploadProperties poperties) {
+        super(UploadMode.RANDOM_ACCESS);
+        this.filePathUtil = filePathUtil;
+        this.poperties = poperties;
+    }
 
     @Override
     public boolean upload(FileUploadRequestDTO param) {

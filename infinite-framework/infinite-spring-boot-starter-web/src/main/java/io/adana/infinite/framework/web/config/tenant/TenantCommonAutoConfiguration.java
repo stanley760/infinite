@@ -2,6 +2,7 @@ package io.adana.infinite.framework.web.config.tenant;
 
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.common.domain.po.TenantProperties;
+import io.adana.infinite.framework.common.job.TenantJobFrameworkAdapter;
 import io.adana.infinite.framework.common.system.tenant.TenantCommonApi;
 import io.adana.infinite.framework.web.aspect.TenantIgnoreAspect;
 import io.adana.infinite.framework.web.aspect.job.TenantJobAspect;
@@ -9,6 +10,7 @@ import io.adana.infinite.framework.web.filters.TenantContextWebFilter;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import io.adana.infinite.framework.web.service.tenant.TenantFrameworkServiceImpl;
 import org.apache.dubbo.config.annotation.DubboReference;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -38,8 +40,10 @@ public class TenantCommonAutoConfiguration {
     }
 
     @Bean
-    public TenantJobAspect tenantJobAspect(TenantFrameworkService tenantFrameworkService) {
-        return new TenantJobAspect(tenantFrameworkService);
+    public TenantJobAspect tenantJobAspect(
+            TenantFrameworkService tenantFrameworkService,
+            ObjectProvider<TenantJobFrameworkAdapter> frameworkAdapters) {
+        return new TenantJobAspect(tenantFrameworkService, frameworkAdapters);
     }
 
     @Bean

@@ -12,6 +12,7 @@ import io.adana.infinite.framework.web.domain.enums.FileCheckMd5Status;
 import io.adana.infinite.framework.web.domain.enums.UploadMode;
 import io.adana.infinite.framework.web.exception.FileException;
 import io.adana.infinite.framework.web.service.file.FileService;
+import io.adana.infinite.framework.web.service.file.FileUploadStrategyRouter;
 import io.adana.infinite.framework.web.service.file.callback.FileCallback;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
@@ -40,12 +41,17 @@ public class FileServiceImpl implements FileService {
 
     private final FilePathUtil filePathUtil;
 
+    private final FileUploadStrategyRouter uploadStrategyRouter;
+
     private final AtomicInteger atomicInteger = new AtomicInteger(0);
 
     public FileServiceImpl(
-            @Qualifier("fileUploadCache") Cache<String, String> cache, FilePathUtil filePathUtil) {
+            @Qualifier("fileUploadCache") Cache<String, String> cache,
+            FilePathUtil filePathUtil,
+            FileUploadStrategyRouter uploadStrategyRouter) {
         this.cache = cache;
         this.filePathUtil = filePathUtil;
+        this.uploadStrategyRouter = uploadStrategyRouter;
     }
 
     private final ExecutorService executorService =
@@ -107,7 +113,8 @@ public class FileServiceImpl implements FileService {
     @Override
     public FileUploadDTO sliceUpload(FileUploadRequestDTO params) {
         try {
-            completionService.submit(new FileCallback(params, UploadMode.RANDOM_ACCESS.getValue()));
+            completionService.submit(
+                    new FileCallback(params, UploadMode.RANDOM_ACCESS, uploadStrategyRouter));
 
             return completionService.take().get();
         } catch (InterruptedException | ExecutionException e) {

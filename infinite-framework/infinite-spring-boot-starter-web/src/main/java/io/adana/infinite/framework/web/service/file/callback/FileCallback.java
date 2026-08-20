@@ -1,8 +1,9 @@
 package io.adana.infinite.framework.web.service.file.callback;
 
-import io.adana.infinite.framework.web.context.FileUploadContext;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
+import io.adana.infinite.framework.web.domain.enums.UploadMode;
+import io.adana.infinite.framework.web.service.file.FileUploadStrategyRouter;
 import java.util.concurrent.Callable;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -18,11 +19,13 @@ public class FileCallback implements Callable<FileUploadDTO> {
 
     private FileUploadRequestDTO param;
 
-    private String name;
+    private UploadMode mode;
+
+    private FileUploadStrategyRouter uploadStrategyRouter;
 
     @Override
     public FileUploadDTO call() throws Exception {
 
-        return FileUploadContext.INSTANCE.getInstance(name).deal(param);
+        return uploadStrategyRouter.get(mode).deal(param);
     }
 }
