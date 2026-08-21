@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
  *   <li>超时后强制退出
  * </ol>
  *
+ * <p>lifecycle manager 缺失时（非 Web 应用或 lifecycle 关闭）跳过第 1 步，仅等待在途请求完成。
+ *
  * <p>配合 K8s 的 {@code terminationGracePeriodSeconds} 和 {@code preStop} 钩子使用，可实现零丢包滚动发布。
  *
  * @author stanley
@@ -34,6 +36,7 @@ public class DubboGracefulShutdownManager {
     /** 计数归零通知锁（替代轮询） */
     private final Object countLock = new Object();
 
+    /** 可为 null：非 Web 应用或 lifecycle 关闭时无 manager，停机仅等待在途请求 */
     private final DubboServiceLifecycleManager lifecycleManager;
 
     public DubboGracefulShutdownManager(
@@ -72,12 +75,18 @@ public class DubboGracefulShutdownManager {
     public void gracefulShutdown() {
         log.info("[GracefulShutdown] Starting graceful shutdown...");
 
-        // 1. 下线所有 Dubbo 服务（拒绝新请求）
-        try {
-            lifecycleManager.offlineAllServices();
-            log.info("[GracefulShutdown] All Dubbo services offline.");
-        } catch (Exception e) {
-            log.warn("[GracefulShutdown] Failed to offline services", e);
+        // 1. 下线所有 Dubbo 服务（拒绝新请求）；lifecycle manager 缺失时降级为仅等待在途请求
+        if (lifecycleManager != null) {
+            try {
+                lifecycleManager.offlineAllServices();
+                log.info("[GracefulShutdown] All Dubbo services offline.");
+            } catch (Exception e) {
+                log.warn("[GracefulShutdown] Failed to offline services", e);
+            }
+        } else {
+            log.info(
+                    "[GracefulShutdown] Lifecycle manager unavailable (non-web application or "
+                            + "lifecycle disabled), skip offlining services");
         }
 
         // 2. 等待在途请求完成（使用 wait/notify 替代轮询）

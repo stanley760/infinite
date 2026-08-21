@@ -1,6 +1,6 @@
 # infinite-spring-boot-starter-rpc
 
-Dubbo + Feign RPC 集成 starter，提供服务调用、上下文传播、服务治理等能力。
+Dubbo RPC 集成 starter，提供服务调用、上下文传播、服务治理等能力。
 
 ---
 
@@ -73,8 +73,6 @@ public class UserServiceImpl implements UserService {
 
 ### 2.3 Consumer：引用服务
 
-**方式一：@DubboReference（原生）**
-
 ```java
 @Service
 public class UserConsumerService {
@@ -87,30 +85,6 @@ public class UserConsumerService {
     }
 }
 ```
-
-**方式二：@FeignClient（声明式，底层 Dubbo 协议）**
-
-```java
-@FeignClient(name = "userService")
-public interface UserServiceClient {
-
-    @GetMapping("/user/{id}")
-    UserDTO getById(@PathVariable("id") Long id);
-
-    @GetMapping("/users")
-    List<UserDTO> listAll();
-}
-```
-
-启动类需添加 `@EnableFeignClients`：
-
-```java
-@SpringDubboApplication
-@EnableFeignClients(basePackages = "com.example.client")
-public class ConsumerApplication { /* ... */ }
-```
-
-> Feign 调用 Dubbo 由 `DubboFeignBuilder` 自动桥接，无需额外配置。
 
 ---
 
@@ -129,6 +103,8 @@ Consumer → Provider 调用时，自动传播以下上下文信息：
 ### 3.1 零配置（推荐）
 
 当 `infinite-spring-boot-starter-security` 与 `infinite-spring-boot-starter-rpc` 同时在 classpath 时，`SecurityRpcContextAutoConfiguration` 自动注册 `ContextHolder` Bean，无需任何配置。
+
+上下文传播由 `infinite.rpc.context-propagation.enabled` 独立控制（默认开启），不依赖 Web 环境与 `infinite.rpc.lifecycle.*` 配置，纯 Dubbo Provider（非 Web 应用）同样生效。
 
 ### 3.2 自定义上下文提取
 
@@ -344,12 +320,13 @@ infinite:
 ```yaml
 infinite:
   rpc:
+    context-propagation:
+      enabled: true          # Consumer -> Provider 上下文传播（默认 true，独立于 Web 环境与 lifecycle 开关）
     lifecycle:
       enabled: true          # 服务生命周期管理（默认 true）
       auto-online: true      # 启动时自动上线所有服务（默认 true，设为 false 需手动上线）
     metrics:
-      enabled: true          # Dubbo Metrics 收集开关（默认 true，false 禁用内部指标收集）
-      prometheus-enabled: true  # Prometheus 端点暴露（默认 true，false 不暴露 Dubbo 指标到 Prometheus）
+      enabled: true          # Dubbo Metrics 收集开关（默认 true，false 禁用内部指标收集；指标经 dubbo-metrics-default + micrometer 暴露）
     sentinel:
       enabled: true          # Sentinel 限流降级（默认 true）
       datasource-enabled: true  # Nacos 规则数据源约定装配（默认 true，见 §7.5）

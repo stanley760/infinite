@@ -1,14 +1,10 @@
 package io.adana.infinite.framework.rpc.config;
 
 import io.adana.infinite.framework.rpc.endpoint.DubboServiceLifecycleEndpoint;
-import io.adana.infinite.framework.rpc.filter.ContextPropagationConsumerFilter;
-import io.adana.infinite.framework.rpc.filter.InFlightRequestFilter;
-import io.adana.infinite.framework.rpc.manager.DubboGracefulShutdownManager;
 import io.adana.infinite.framework.rpc.manager.DubboServiceLifecycleManager;
 import io.adana.infinite.framework.rpc.properties.DubboServiceLifecycleProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.spring.ServiceBean;
-import org.springframework.beans.factory.DisposableBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -21,15 +17,20 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
 
 /**
- * Dubbo 服务生命周期管理与增强自动配置
+ * Dubbo 服务生命周期管理自动配置
  *
  * <p>装配内容：
  *
  * <ul>
- *   <li>DubboServiceLifecycleManager — 服务上线/下线管理
- *   <li>DubboGracefulShutdownManager — 优雅停机（@PreDestroy 下线 + 等待在途）
- *   <li>InFlightRequestFilter — 在途请求计数（注入 ShutdownManager）
+ *   <li>DubboServiceLifecycleManager - 服务上线/下线管理
+ *   <li>启动时自动上线监听（auto-online）
+ *   <li>Dubbo 服务生命周期 Actuator 端点
  * </ul>
+ *
+ * <p>注意：上下文传播、访问日志与优雅停机的装配收敛至 {@link DubboFilterChainAutoConfiguration}， 不依赖 Web 环境与本配置的开关。
+ *
+ * <p>本配置面向 Web 应用（Actuator 端点需要 Web 环境）；纯 Dubbo Provider 中不装配， 优雅停机自动降级为仅等待在途请求（见 {@code
+ * DubboFilterChainAutoConfiguration}）。
  *
  * @author infinite
  */
@@ -47,52 +48,11 @@ public class DubboServiceLifecycleAutoConfiguration {
 
     private final ApplicationContext applicationContext;
     private final ApplicationEventPublisher eventPublisher;
-    private final DubboServiceLifecycleProperties properties;
 
     public DubboServiceLifecycleAutoConfiguration(
-            DubboServiceLifecycleProperties properties,
-            ApplicationContext applicationContext,
-            ApplicationEventPublisher eventPublisher) {
-        this.properties = properties;
+            ApplicationContext applicationContext, ApplicationEventPublisher eventPublisher) {
         this.applicationContext = applicationContext;
         this.eventPublisher = eventPublisher;
-        // 注入 ApplicationContext 到 Consumer Filter（Filter 通过 Dubbo SPI 加载，非 Spring Bean）
-        ContextPropagationConsumerFilter.setApplicationContext(applicationContext);
-        log.info(
-                "Dubbo Service Lifecycle Management enabled: {}",
-                properties.getLifecycle().isEnabled());
-    }
-
-    /**
-     * 注册上下文传播激活参数 Customizer
-     *
-     * <p>{@code ContextPropagationConsumerFilter} 使用 {@code @Activate(value=...)} 条件激活， 需要 URL
-     * 中包含对应参数。本 Customizer 向统一 ApplicationConfig.parameters 中注入激活参数。
-     */
-    @Bean
-    @ConditionalOnProperty(
-            prefix = "infinite.rpc.lifecycle",
-            name = "enabled",
-            havingValue = "true",
-            matchIfMissing = true)
-    public DubboApplicationConfigCustomizer contextPropagationCustomizer() {
-        return config -> config.getParameters().put("infinite.context.propagation.enabled", "true");
-    }
-
-    /**
-     * 注册优雅停机激活参数 Customizer
-     *
-     * <p>{@code InFlightRequestFilter} 使用 {@code @Activate(value=...)} 条件激活， 需要 URL 中包含对应参数。本
-     * Customizer 向统一 ApplicationConfig.parameters 中注入激活参数。
-     */
-    @Bean
-    @ConditionalOnProperty(
-            prefix = "infinite.rpc.graceful-shutdown",
-            name = "enabled",
-            havingValue = "true",
-            matchIfMissing = true)
-    public DubboApplicationConfigCustomizer gracefulShutdownCustomizer() {
-        return config -> config.getParameters().put("infinite.graceful.shutdown.enabled", "true");
     }
 
     @Bean
@@ -119,44 +79,6 @@ public class DubboServiceLifecycleAutoConfiguration {
             log.info("[Lifecycle] Auto-online all Dubbo services...");
             lifecycleManager.onlineAllServices();
         };
-    }
-
-    @Bean
-    @ConditionalOnProperty(
-            prefix = "infinite.rpc.graceful-shutdown",
-            name = "enabled",
-            havingValue = "true",
-            matchIfMissing = true)
-    public DubboGracefulShutdownManager dubboGracefulShutdownManager(
-            DubboServiceLifecycleManager lifecycleManager) {
-        long timeoutMs = properties.getGracefulShutdown().getTimeoutMs();
-        DubboGracefulShutdownManager shutdownManager =
-                new DubboGracefulShutdownManager(lifecycleManager, timeoutMs);
-        // 注入到 InFlightRequestFilter（Filter 通过 SPI 加载，无法直接 Spring 注入）
-        InFlightRequestFilter.setShutdownManager(shutdownManager);
-        log.info("[GracefulShutdown] Enabled with timeout={}ms", timeoutMs);
-        return shutdownManager;
-    }
-
-    /**
-     * 注册 Filter 静态引用清理回调
-     *
-     * <p>在 Spring 容器关闭时清理 Filter 的静态引用，防止内存泄漏。 Filter 通过 Dubbo SPI 加载，非 Spring
-     * Bean，其静态引用不会随容器关闭自动释放。
-     */
-    @Bean
-    public FilterCleanupCallback filterCleanupCallback() {
-        return new FilterCleanupCallback();
-    }
-
-    /** Filter 静态引用清理回调 */
-    static class FilterCleanupCallback implements DisposableBean {
-        @Override
-        public void destroy() {
-            ContextPropagationConsumerFilter.cleanup();
-            InFlightRequestFilter.cleanup();
-            log.info("[Lifecycle] Filter static references cleaned up");
-        }
     }
 
     /**

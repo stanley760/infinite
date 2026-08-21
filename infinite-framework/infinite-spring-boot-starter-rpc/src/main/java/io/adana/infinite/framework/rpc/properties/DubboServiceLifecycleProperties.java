@@ -54,6 +54,9 @@ public class DubboServiceLifecycleProperties {
     /** 序列化配置 */
     private Serialization serialization = new Serialization();
 
+    /** 上下文传播配置 */
+    private ContextPropagation contextPropagation = new ContextPropagation();
+
     @Data
     public static class Lifecycle {
         /** 是否启用服务生命周期管理功能 */
@@ -65,11 +68,14 @@ public class DubboServiceLifecycleProperties {
 
     @Data
     public static class Metrics {
-        /** 是否启用 Micrometer 指标收集 */
+        /**
+         * 是否启用 Dubbo 内部 Metrics 收集
+         *
+         * <p>设为 false 时通过 ApplicationConfig 注入 {@code dubbo.metrics.enabled=false}， 禁用 Dubbo
+         * 内部指标收集（Filter、Collector 不激活）。 指标暴露依赖 dubbo-metrics-default + micrometer（classpath 存在时经
+         * /actuator/prometheus 输出）。
+         */
         private boolean enabled = true;
-
-        /** 是否启用 Prometheus 端点 (/actuator/prometheus) */
-        private boolean prometheusEnabled = true;
     }
 
     @Data
@@ -120,6 +126,17 @@ public class DubboServiceLifecycleProperties {
          */
         @Min(1000)
         private long timeoutMs = 30000;
+    }
+
+    @Data
+    public static class ContextPropagation {
+        /**
+         * 是否启用 Consumer -> Provider 上下文传播
+         *
+         * <p>开启后 RPC 调用自动携带 traceId、用户身份、租户等 Attachment。 独立于 Web 环境与 {@code
+         * infinite.rpc.lifecycle.*} 配置，纯 Dubbo Provider（非 Web 应用）同样生效。
+         */
+        private boolean enabled = true;
     }
 
     @Data

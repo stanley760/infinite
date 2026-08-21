@@ -73,9 +73,8 @@ public class DubboApplicationConfigAutoConfiguration {
      *
      * <p>当 {@code infinite.rpc.metrics.enabled=true}（默认）时， 不注册此 Customizer，Dubbo 按默认行为收集指标。
      *
-     * <p>注意：此 Customizer 必须在本配置类中注册，而非 {@code DubboMetricsConfiguration}， 因为 {@code
-     * DubboMetricsConfiguration} 的类级别条件为 {@code enabled=true}， 导致 {@code enabled=false}
-     * 的方法级别条件永远无法满足。
+     * <p>注意：此 Customizer 直接注册在本配置类中。原 DubboMetricsConfiguration 不提供任何有行为意义的 Bean， 已随配置收敛删除；若放入带
+     * {@code enabled=true} 类级别条件的配置类， 本处 {@code enabled=false} 的方法级别条件将永远无法满足。
      */
     @Bean
     @ConditionalOnProperty(prefix = "infinite.rpc.metrics", name = "enabled", havingValue = "false")
