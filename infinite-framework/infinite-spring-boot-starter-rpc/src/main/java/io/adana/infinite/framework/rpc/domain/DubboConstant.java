@@ -13,12 +13,6 @@ public class DubboConstant {
         // do nothing for it.
     }
 
-    public static final String GROUP = "org.apache.dubbo";
-
-    public static final String NAME = "apache dubbo";
-
-    public static final String UTF_8 = "UTF-8";
-
     /**
      * 获取 Dubbo 版本号
      *

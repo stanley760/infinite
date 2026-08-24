@@ -286,10 +286,29 @@ infinite:
 | Filter | 侧 | order | 说明 |
 |---|---|---|---|
 | `contextPropagationConsumerFilter` | Consumer | -9000 | 上下文传播：注入 traceId、userId 等 Attachment |
+| `exceptionDecodeConsumerFilter` | Consumer | -8900 | 异常解码：异常反序列化退化时，从 Attachment 还原业务异常（见 §7.1） |
 | `contextPropagationProviderFilter` | Provider | -9000 | 上下文接收：从 Attachment 还原到 RpcContext |
 | `rpcAccessLogFilter` | Both | -8000 | 访问日志：记录接口、方法、耗时，慢调用（>3s）WARN 级别 |
-| `providerExceptionFilter` | Provider | -7000 | 异常处理：捕获非 RpcException，包装为 `RpcException(BIZ_EXCEPTION)` |
+| `providerExceptionFilter` | Provider | -7000 | 异常处理：记录堆栈并将业务异常 code/msg 写入响应 Attachment（见 §7.1） |
 | `inFlightRequestFilter` | Provider | -6000 | 在途请求计数：配合优雅停机等待请求完成 |
+
+### 7.1 异常传播契约
+
+Provider 抛出的异常通过两条通道传递给 Consumer，业务错误码跨进程稳定：
+
+1. **主通道（类型化异常）**：`ServerException` 等业务异常实例随响应**原样传递**（不包装）。消费方 classpath 存在异常类型时（`infinite-common` 必在依赖中），`code`/`msg` 完整保留，可直接 catch 处理。
+2. **降级通道（Attachment）**：`providerExceptionFilter` 将 `x-exception-code` / `x-exception-msg` 写入响应 Attachment。当异常反序列化退化（消费方收到 `RpcException`，如异常类型不在消费方 classpath、序列化失败）时，`exceptionDecodeConsumerFilter` 依据 Attachment 还原为 `ServerException(code, msg)`：
+
+```java
+// Consumer 端：统一按业务异常处理，无需解析 RpcException
+try {
+    userService.getById(id);
+} catch (ServerException e) {
+    log.warn("业务失败: code={}, msg={}", e.getCode(), e.getMsg());
+}
+```
+
+> RpcException（超时、序列化失败等框架异常）不携带 code 标记，原样透传，保留框架语义；无业务错误码的未知异常仅写 `x-exception-msg`。
 
 ---
 

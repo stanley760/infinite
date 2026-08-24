@@ -2,4 +2,5 @@ contextPropagationConsumerFilter=io.adana.infinite.framework.rpc.filter.ContextP
 contextPropagationProviderFilter=io.adana.infinite.framework.rpc.filter.ContextPropagationProviderFilter
 rpcAccessLogFilter=io.adana.infinite.framework.rpc.filter.RpcAccessLogFilter
 providerExceptionFilter=io.adana.infinite.framework.rpc.filter.ProviderExceptionFilter
+exceptionDecodeConsumerFilter=io.adana.infinite.framework.rpc.filter.ConsumerExceptionDecodeFilter
 inFlightRequestFilter=io.adana.infinite.framework.rpc.filter.InFlightRequestFilter
