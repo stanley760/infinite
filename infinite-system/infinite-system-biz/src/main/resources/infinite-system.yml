@@ -5,6 +5,15 @@ kafka:
     enabled-isolation: true
     annotation-enabled: true
 
+leaf:
+  name: system_id_dev
+  coordinator:
+    type: etcd
+  snowflake:
+    enable: true
+    # 过期阈值，超过此时间未上报心跳的节点将被回收
+    # 建议: 远大于心跳间隔(3s)，生产环境建议 30s-60s
+    node-expired-threshold-ms: 30000
 # ===== 安全配置 (infinite-spring-boot-starter-security) =====
 infinite:
   security:
@@ -25,3 +34,12 @@ infinite:
       controller: "**.interface.app.**"
     admin-ui:
       url: http://localhost:8080
+  etcd:
+    endpoints: http://192.168.215.3:2379
+    connect-timeout: 10000
+    request-timeout: 10000
+    retry:
+      enabled: true
+      max-attempts: 5
+      initial-backoff-ms: 200
+      max-backoff-ms: 3000

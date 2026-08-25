@@ -61,10 +61,18 @@
         </dependency>
         <!-- Sentinel: Consumer 端熔断降级（system → infrabase Dubbo RPC 调用） -->
         <!-- rpc-starter 已含 sentinel-apache-dubbo3-adapter（Consumer Filter 自动注册） -->
-        <!-- 本依赖提供 spring.cloud.sentinel.datasource Nacos 动态规则加载 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+        <!-- rpc-starter 的 SentinelNacosRuleDefaultsEnvironmentPostProcessor 会自动注入
+             spring.cloud.sentinel.datasource.flow/degrade.nacos.* 约定属性；绑定这些属性需要
+             DataSourcePropertiesConfiguration（位于 sentinel-datasource），而 SCA sentinel
+             starter 不默认携带该可选依赖，必须显式引入 sentinel-datasource-nacos 传递获得，
+             否则启动报 ClassNotFoundException: ...datasource.config.DataSourcePropertiesConfiguration -->
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-datasource-nacos</artifactId>
         </dependency>
     </dependencies>
     <build>

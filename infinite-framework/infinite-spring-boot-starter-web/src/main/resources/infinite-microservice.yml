@@ -1,11 +1,5 @@
 spring:
   cloud:
-    nacos:
-      discovery:
-        enabled: true
-        server-addr: 127.0.0.1:8848
-        group: dev
-        namespace: 04eb5bcc-8f57-435d-93b1-ace12b2f4bcd
     sentinel:
       transport:
         dashboard: localhost:8080
@@ -38,11 +32,11 @@ spring:
 
   data:
     redis:
-      cluster:
-        nodes:
-          - 127.0.0.1:7000
-          - 127.0.0.1:7001
-          - 127.0.0.1:7002
+      host: 192.168.215.2          # Redis 服务器地址（单机默认 localhost 或 127.0.0.1）
+      port: 6379               # Redis 服务器端口（默认 6379）
+      #      cluster:
+      #        nodes:
+      #          - 192.168.215.2:6379
       password: 123456
 
 infinite:
@@ -51,14 +45,14 @@ infinite:
     penetration-protect: true
 
     local:
-      default:                          # 缓存组名称
+      default: # 缓存组名称
         type: caffeine                  # 本地缓存类型：caffeine / linkedHashMap
         limit: 100                      # 最大元素数量
         keyConvertor: fastjson2         # key转换器：fastjson2 / jackson / none
         expireAfterWrite: 1000          # 写入后过期时间（毫秒）
         expireAfterAccess: 5000         # 访问后过期时间（毫秒）
     remote:
-      default:                          # area name
+      default: # area name
         type: springdata                # 使用 Spring Data Redis 实现
         key-prefix: "infinite:"
         value-encoder: FASTJSON2        # 值编码器

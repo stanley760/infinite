@@ -28,10 +28,10 @@ public class LoginLogMessage implements Serializable {
     private String key;
 
     /** 消息来源 */
-    private String source = "system";
+    @Builder.Default private String source = "system";
 
     /** 跟踪 ID（由 Kafka 框架 header 传播，此处仅做记录） */
-    private String traceId = TraceUtils.getTraceId();
+    @Builder.Default private String traceId = TraceUtils.getTraceId();
 
     /** 用户编号（登录失败可能为 null） */
     private Long userId;
