@@ -2,6 +2,8 @@ package io.adana.infinite.framework.rpc.filter;
 
 import io.adana.infinite.framework.common.context.ContextHolder;
 import io.adana.infinite.framework.common.context.ContextInfo;
+import io.adana.infinite.framework.common.context.GrayContextHolder;
+import io.adana.infinite.framework.common.domain.consts.GrayConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +47,16 @@ public class ContextPropagationConsumerFilter implements Filter {
         String traceId = TraceUtils.getTraceId();
         if (traceId != null && !traceId.isEmpty()) {
             invocation.setAttachment(ATTACHMENT_TRACE_ID, traceId);
+        }
+
+        // 灰度上下文透传：全链路灰度（网关决策 -> Web -> Dubbo -> ...）
+        String grayVersion = GrayContextHolder.getGrayVersion();
+        if (grayVersion != null && !grayVersion.isEmpty()) {
+            invocation.setAttachment(GrayConstants.HEADER_GRAY_VERSION, grayVersion);
+        }
+        String grayTag = GrayContextHolder.getGrayTag();
+        if (grayTag != null && !grayTag.isEmpty()) {
+            invocation.setAttachment(GrayConstants.ATTACHMENT_GRAY_TAG, grayTag);
         }
 
         ContextHolder holder = resolveContextHolder();
