@@ -2,6 +2,7 @@ package io.adana.infinite.gateway.filter.loadbalancer;
 
 import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.*;
 
+import io.adana.infinite.gateway.gray.GrayRouteResolver;
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
@@ -25,8 +26,9 @@ import reactor.core.publisher.Mono;
 /**
  * 灰度负载均衡全局过滤器。
  *
- * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin
- * 负载均衡策略，实现基于 header[version] 的灰度路由。
+ * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin 负载均衡策略：先经
+ * {@link GrayRouteResolver} 计算灰度决策（显式 header[version] / force 白名单 / 权重随机），再按决策版本筛选实例并支持 STRICT
+ * 严格回退。
  *
  * <p>由于 {@link ReactiveLoadBalancerClientFilter#choose} 是 private 方法，无法重写， 因此复制其核心逻辑并替换 choose 实现。
  *
@@ -50,6 +52,9 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
 
     private final LoadBalancerClientFactory clientFactory;
     private final GatewayLoadBalancerProperties properties;
+
+    /** 灰度路由决策器：计算本次请求的目标版本与回退策略 */
+    private final GrayRouteResolver grayRouteResolver;
 
     /** 优先级高于默认的 ReactiveLoadBalancerClientFilter， 确保灰度路由先于默认负载均衡器处理。 */
     @Override
@@ -98,10 +103,16 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
             DefaultRequest<RequestDataContext> lbRequest,
             String serviceId,
             Set<LoadBalancerLifecycle> lifecycleProcessors) {
+        // 计算灰度决策（Task 6 会将决策上移到 filter() 并经参数传递，避免重复计算）
+        GrayRouteResolver.Decision decision =
+                grayRouteResolver
+                        .resolve(serviceId, lbRequest.getContext().getClientRequest().getHeaders())
+                        .orElse(null);
         GrayLoadBalancer loadBalancer =
                 new GrayLoadBalancer(
                         clientFactory.getLazyProvider(serviceId, ServiceInstanceListSupplier.class),
-                        serviceId);
+                        serviceId,
+                        decision);
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onStart(lbRequest));
         return loadBalancer.choose(lbRequest);
     }
