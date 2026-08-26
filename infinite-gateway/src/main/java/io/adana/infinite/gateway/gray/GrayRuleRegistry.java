@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -15,20 +14,20 @@ import org.springframework.util.StringUtils;
 /**
  * 灰度规则内存注册表
  *
- * <p>Nacos 监听器（GrayRuleNacosConfig）在配置变更时全量刷新， 负载均衡链路无锁读取。非法规则（缺 serviceId、负权重、重复版本、权重和为
- * 0）在刷新时丢弃并告警。
+ * <p>Nacos 监听器（GrayRuleNacosConfig）在配置变更时全量刷新（不可变 Map 整体原子替换）， 负载均衡链路无锁读取。非法规则（缺
+ * serviceId、负权重、重复版本、权重和为 0）在刷新时丢弃并告警。
  *
  * @author stanley
  */
 @Slf4j
 public class GrayRuleRegistry {
 
-    private final Map<String, GrayRule> rules = new ConcurrentHashMap<>();
+    private volatile Map<String, GrayRule> rules = Map.of();
 
-    /** 全量替换，返回被校验丢弃的规则数 */
+    /** 全量替换（构建新的不可变 Map 后整体赋值，读端无空窗），返回被校验丢弃的规则数 */
     public int refresh(List<GrayRule> newRules) {
         if (CollectionUtils.isEmpty(newRules)) {
-            rules.clear();
+            rules = Map.of();
             return 0;
         }
         Map<String, GrayRule> validated = new HashMap<>();
@@ -36,14 +35,16 @@ public class GrayRuleRegistry {
         for (GrayRule rule : newRules) {
             String error = validate(rule);
             if (error != null) {
-                log.warn("[GrayRule] 丢弃非法规则 serviceId={}: {}", rule.getServiceId(), error);
+                log.warn(
+                        "[GrayRule] 丢弃非法规则 serviceId={}: {}",
+                        rule == null ? "null" : rule.getServiceId(),
+                        error);
                 discarded++;
                 continue;
             }
             validated.put(rule.getServiceId(), rule);
         }
-        rules.clear();
-        rules.putAll(validated);
+        rules = Collections.unmodifiableMap(validated);
         return discarded;
     }
 

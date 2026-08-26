@@ -72,6 +72,28 @@ class GrayRuleRegistryTest {
     }
 
     @Test
+    void refresh_nullElement_discardedNotNpe() {
+        GrayRuleRegistry registry = new GrayRuleRegistry();
+
+        assertEquals(1, registry.refresh(Arrays.asList((GrayRule) null)));
+        assertNull(registry.get("infinite-system"));
+    }
+
+    @Test
+    void refresh_replacesPreviousRules() {
+        GrayRuleRegistry registry = new GrayRuleRegistry();
+        GrayRule a = new GrayRule();
+        a.setServiceId("infinite-system");
+        registry.refresh(List.of(a));
+
+        GrayRule b = new GrayRule();
+        b.setServiceId("infinite-infrabase");
+        assertEquals(0, registry.refresh(List.of(b)));
+        assertNull(registry.get("infinite-system"));
+        assertNotNull(registry.get("infinite-infrabase"));
+    }
+
+    @Test
     void get_unknownServiceId_returnsNull() {
         assertNull(new GrayRuleRegistry().get("nope"));
     }
