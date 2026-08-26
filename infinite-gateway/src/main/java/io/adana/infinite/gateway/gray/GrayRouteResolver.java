@@ -44,11 +44,13 @@ public class GrayRouteResolver {
             return Optional.empty();
         }
 
-        // 2. 强制规则（畸形规则直接跳过，避免热路径 NPE，降级到后续 force 规则/权重决策）
+        // 2. 强制规则（畸形规则直接跳过，降级到后续 force 规则/权重决策；
+        //    version 为空也跳过，避免 Decision(null) 在负载均衡处触发 NPE）
         if (!CollectionUtils.isEmpty(rule.getForceRules())) {
             for (GrayRule.ForceRule forceRule : rule.getForceRules()) {
                 if (!StringUtils.hasText(forceRule.getHeaderName())
-                        || CollectionUtils.isEmpty(forceRule.getHeaderValues())) {
+                        || CollectionUtils.isEmpty(forceRule.getHeaderValues())
+                        || !StringUtils.hasText(forceRule.getVersion())) {
                     continue;
                 }
                 String value = headers.getFirst(forceRule.getHeaderName());

@@ -75,6 +75,26 @@ class GrayRouteResolverTest {
     }
 
     @Test
+    void forceRule_blankVersion_skippedNoNpe() {
+        GrayRule rule = ruleOf("ALL", vw("v1", 100));
+        GrayRule.ForceRule force = new GrayRule.ForceRule();
+        force.setHeaderName("x-user-id");
+        force.setHeaderValues(List.of("1"));
+        force.setVersion(null);
+        rule.setForceRules(List.of(force));
+        registry.refresh(List.of(rule));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-user-id", "1");
+        // 畸形 force 规则（version 缺失，validate 不校验 forceRules 的 version）应被跳过，
+        // 不产生 Decision(null, "force") 导致负载均衡处 NPE，降级到权重决策
+        GrayRouteResolver.Decision d = resolver.resolve("infinite-system", headers).orElseThrow();
+        assertEquals("v1", d.version());
+        assertEquals("weight", d.source());
+        assertFalse(d.strict());
+    }
+
+    @Test
     void weightDistribution_roughlyProportional() {
         registry.refresh(List.of(ruleOf("ALL", vw("v1", 90), vw("v2", 10))));
 
