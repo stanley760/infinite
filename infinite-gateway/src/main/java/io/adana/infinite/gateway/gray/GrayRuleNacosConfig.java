@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JavaType;
 
 /**
  * 灰度规则的 Nacos 监听装配
@@ -121,12 +123,32 @@ public class GrayRuleNacosConfig {
             return;
         }
         try {
-            List<GrayRule> rules = JacksonUtil.parseToList(json, GrayRule.class);
+            List<GrayRule> rules = parseRules(json);
             int discarded = grayRuleRegistry.refresh(rules);
             log.info("[GrayRule] 规则刷新完成：生效 {} 条，丢弃 {} 条", grayRuleRegistry.all().size(), discarded);
         } catch (Exception e) {
             log.error("[GrayRule] 规则解析失败，保留旧规则", e);
         }
+    }
+
+    /**
+     * 解析灰度规则 JSON（数组）为规则列表。
+     *
+     * <p>不使用 {@link JacksonUtil#parseToList(String, Class)}：其内部吞掉 DatabindException 返回空列表，会导致“合法
+     * JSON 但形状错误”（对象非数组、weight 非数字等）的载荷被误当成 空规则集而清空全部灰度规则。本方法对任何解析/形状错误都直接抛出异常，由调用方保留旧规则。
+     *
+     * <p>项目使用 Jackson 3（tools.jackson），异常均为运行时异常，无受检 throws 声明。
+     *
+     * @param json 规则 JSON 文本
+     * @return 解析出的规则列表
+     * @throws JacksonException 语法错误或形状错误时抛出
+     */
+    static List<GrayRule> parseRules(String json) {
+        JavaType type =
+                JacksonUtil.OBJECT_MAPPER
+                        .getTypeFactory()
+                        .constructCollectionType(List.class, GrayRule.class);
+        return JacksonUtil.OBJECT_MAPPER.readValue(json, type);
     }
 
     private ConfigService initConfigService() {
