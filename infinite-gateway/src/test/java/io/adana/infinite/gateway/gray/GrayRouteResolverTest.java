@@ -56,6 +56,25 @@ class GrayRouteResolverTest {
     }
 
     @Test
+    void forceRule_nullHeaderValues_skippedNoNpe() {
+        GrayRule rule = ruleOf("ALL", vw("v1", 100));
+        GrayRule.ForceRule force = new GrayRule.ForceRule();
+        force.setHeaderName("x-user-id");
+        force.setHeaderValues(null);
+        force.setVersion("v2");
+        rule.setForceRules(List.of(force));
+        registry.refresh(List.of(rule));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-user-id", "1");
+        // 畸形 force 规则（headerValues 为 null，JSON 笔误）应被跳过，不抛 NPE，降级到权重决策
+        GrayRouteResolver.Decision d = resolver.resolve("infinite-system", headers).orElseThrow();
+        assertEquals("v1", d.version());
+        assertEquals("weight", d.source());
+        assertFalse(d.strict());
+    }
+
+    @Test
     void weightDistribution_roughlyProportional() {
         registry.refresh(List.of(ruleOf("ALL", vw("v1", 90), vw("v2", 10))));
 
