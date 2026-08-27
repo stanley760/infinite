@@ -1,5 +1,6 @@
 package io.adana.infinite.framework.web.config.tenant;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.enums.WebFilterOrderEnum;
 import io.adana.infinite.framework.common.domain.po.TenantProperties;
 import io.adana.infinite.framework.common.job.TenantJobFrameworkAdapter;
@@ -26,7 +27,8 @@ import org.springframework.context.annotation.Bean;
 @EnableConfigurationProperties(TenantProperties.class)
 public class TenantCommonAutoConfiguration {
 
-    @DubboReference private TenantCommonApi tenantCommonApi;
+    @DubboReference(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
+    private TenantCommonApi tenantCommonApi;
 
     @Bean
     @ConditionalOnMissingBean(TenantFrameworkService.class)

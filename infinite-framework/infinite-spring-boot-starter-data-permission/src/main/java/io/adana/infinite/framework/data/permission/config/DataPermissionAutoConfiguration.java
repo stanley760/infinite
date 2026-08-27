@@ -11,11 +11,13 @@ import io.adana.infinite.framework.data.permission.rule.DataPermissionRuleFactor
 import java.util.List;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Role;
 import org.springframework.context.event.EventListener;
 
 /**
@@ -59,7 +61,8 @@ public class DataPermissionAutoConfiguration {
     }
 
     @Bean
-    public DataPermissionAnnotationAdvisor dataPermissionAnnotationAdvisor() {
+    @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
+    public static DataPermissionAnnotationAdvisor dataPermissionAnnotationAdvisor() {
         return new DataPermissionAnnotationAdvisor();
     }
 

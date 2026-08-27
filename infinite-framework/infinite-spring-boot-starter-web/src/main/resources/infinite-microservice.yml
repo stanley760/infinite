@@ -24,6 +24,12 @@ spring:
       max-pool-prepared-statement-per-connection-size: 20
       filters: stat,wall
       connection-properties: druid.stat.slowSqlMillis=200
+      # 1. 核心配置：获取连接失败后，是否中断重试。设为 true 可阻止无限刷屏
+      break-after-acquire-failure: true
+      # 2. 连接失败后的最大重试次数。设为 1 表示失败 1 次后就放弃
+      connection-error-retry-attempts: 1
+      # 3. (可选) 两次连接错误之间的间隔时间(毫秒)，设大一点可以减少报错频率
+      time-between-connect-error-millis: 60000
 
   security:
     user:
@@ -58,4 +64,9 @@ infinite:
         value-encoder: FASTJSON2        # 值编码器
         value-decoder: FASTJSON2        # 值解码器
         expire-after-write-in-millis: 2592000000  # 30天
-
+  etcd:
+    enable: true
+    # 多个地址用逗号分隔
+    endpoints: http://127.0.0.1:2379
+    connect-timeout: 5000
+    request-timeout: 5000

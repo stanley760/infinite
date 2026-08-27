@@ -34,12 +34,3 @@ infinite:
       controller: "**.interface.app.**"
     admin-ui:
       url: http://localhost:8080
-  etcd:
-    endpoints: http://192.168.215.3:2379
-    connect-timeout: 10000
-    request-timeout: 10000
-    retry:
-      enabled: true
-      max-attempts: 5
-      initial-backoff-ms: 200
-      max-backoff-ms: 3000

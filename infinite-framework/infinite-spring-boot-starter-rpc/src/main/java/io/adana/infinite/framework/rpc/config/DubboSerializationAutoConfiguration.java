@@ -11,6 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.core.env.Environment;
 
 /**
  * Dubbo 序列化配置自动装配
@@ -75,11 +76,14 @@ public class DubboSerializationAutoConfiguration {
      * </ul>
      */
     @Bean
-    public DubboProtocolPreferSerializationBeanPostProcessor
-            dubboProtocolPreferSerializationBeanPostProcessor(
-                    DubboServiceLifecycleProperties properties) {
-        return new DubboProtocolPreferSerializationBeanPostProcessor(
-                properties.getSerialization().getPrefer());
+    public static DubboProtocolPreferSerializationBeanPostProcessor
+            dubboProtocolPreferSerializationBeanPostProcessor(Environment environment) {
+        // 直接读 Environment 而非注入 DubboServiceLifecycleProperties：
+        // BeanPostProcessor 在容器早期创建，注入属性 Bean 会迫使其被提前实例化，
+        // 触发 "not eligible for getting processed by all BeanPostProcessors" 警告。
+        // 默认值与 DubboServiceLifecycleProperties.Serialization#prefer 保持一致（fastjson2）。
+        String prefer = environment.getProperty("infinite.rpc.serialization.prefer", "fastjson2");
+        return new DubboProtocolPreferSerializationBeanPostProcessor(prefer);
     }
 
     /**

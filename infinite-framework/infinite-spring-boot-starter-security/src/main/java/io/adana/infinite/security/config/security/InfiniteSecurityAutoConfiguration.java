@@ -1,5 +1,7 @@
 package io.adana.infinite.security.config.security;
 
+import com.mzt.logapi.service.ILogRecordService;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.system.permission.PermissionCommonApi;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
 import io.adana.infinite.framework.common.utils.jwt.RemoteJwksPublicKeyProvider;
@@ -8,10 +10,12 @@ import io.adana.infinite.security.context.TransmittableThreadLocalSecurityContex
 import io.adana.infinite.security.filter.TokenAuthenticationFilter;
 import io.adana.infinite.security.handler.AccessDeniedHandlerImpl;
 import io.adana.infinite.security.handler.AuthenticationEntryPointImpl;
+import io.adana.infinite.security.service.operatelog.OperateLogRecordServiceImpl;
 import io.adana.infinite.security.service.security.SecurityFrameworkService;
 import io.adana.infinite.security.service.security.SecurityFrameworkServiceImpl;
 import jakarta.annotation.Resource;
 import java.time.Duration;
+import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.MethodInvokingFactoryBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -20,6 +24,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,6 +44,14 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 public class InfiniteSecurityAutoConfiguration {
 
     @Resource private SecurityProperties securityProperties;
+
+    @DubboReference(
+            version = RpcConstant.SYSTEM_VERSION,
+            group = RpcConstant.SYSTEM_GROUP,
+            timeout = 5000,
+            retries = 2,
+            check = false)
+    private PermissionCommonApi permissionApi;
 
     /** 认证失败处理类 Bean */
     @Bean
@@ -99,7 +112,7 @@ public class InfiniteSecurityAutoConfiguration {
     }
 
     @Bean("ss") // 使用 Spring Security 的缩写，方便使用
-    public SecurityFrameworkService securityFrameworkService(PermissionCommonApi permissionApi) {
+    public SecurityFrameworkService securityFrameworkService() {
         return new SecurityFrameworkServiceImpl(permissionApi);
     }
 
@@ -115,5 +128,11 @@ public class InfiniteSecurityAutoConfiguration {
         methodInvokingFactoryBean.setArguments(
                 TransmittableThreadLocalSecurityContextHolderStrategy.class.getName());
         return methodInvokingFactoryBean;
+    }
+
+    @Bean
+    @Primary
+    public ILogRecordService iLogRecordService() {
+        return new OperateLogRecordServiceImpl();
     }
 }

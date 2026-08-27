@@ -5,6 +5,7 @@ import java.lang.reflect.Field;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.kafka.config.MethodKafkaListenerEndpoint;
 import org.springframework.kafka.listener.MessageListenerContainer;
@@ -21,10 +22,21 @@ import org.springframework.util.StringUtils;
 @Slf4j
 public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
 
-    private final KafkaDestinationResolver destinationResolver;
+    /**
+     * 懒解析：BeanPostProcessor 在容器早期（其余 BeanPostProcessor 尚未注册完）创建， 若直接依赖 KafkaDestinationResolver
+     * 会迫使其与 KafkaConfiguration、KafkaEnhanceProperties 等被提前实例化， 触发 "not eligible for getting
+     * processed by all BeanPostProcessors" 警告。 ObjectProvider 延迟到真正处理 listener
+     * 容器时才解析，彼时容器已进入正常的单例初始化阶段。
+     */
+    private final ObjectProvider<KafkaDestinationResolver> destinationResolverProvider;
 
-    public KafkaListenerBeanPostProcessor(KafkaDestinationResolver destinationResolver) {
-        this.destinationResolver = destinationResolver;
+    public KafkaListenerBeanPostProcessor(
+            ObjectProvider<KafkaDestinationResolver> destinationResolverProvider) {
+        this.destinationResolverProvider = destinationResolverProvider;
+    }
+
+    private KafkaDestinationResolver destinationResolver() {
+        return destinationResolverProvider.getObject();
     }
 
     @Override
@@ -135,7 +147,7 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
             boolean modified = false;
 
             for (String topic : topics) {
-                String resolved = destinationResolver.topic(topic);
+                String resolved = destinationResolver().topic(topic);
                 resolvedTopics.add(resolved);
                 if (!topic.equals(resolved)) {
                     log.info(
@@ -174,7 +186,7 @@ public class KafkaListenerBeanPostProcessor implements BeanPostProcessor {
                 return;
             }
 
-            String resolvedGroupId = destinationResolver.consumerGroup(groupId);
+            String resolvedGroupId = destinationResolver().consumerGroup(groupId);
 
             if (!groupId.equals(resolvedGroupId)) {
                 groupIdField.set(endpoint, resolvedGroupId);

@@ -9,7 +9,6 @@ import io.adana.infinite.framework.mybatisflex.listener.FieldFillOnInsertListene
 import io.adana.infinite.framework.mybatisflex.listener.FieldFillOnUpdateListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
@@ -26,7 +25,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @AutoConfiguration(after = LeafIdConfiguration.class)
 @RequiredArgsConstructor
 @EnableTransactionManagement
-@MapperScan({"io.adana.infinite.**.mapper", "io.adana.infinite.**.dao"})
 @ConditionalOnClass(name = "com.mybatisflex.core.FlexGlobalConfig")
 public class MybatisFlexConfig implements MyBatisFlexCustomizer {
 

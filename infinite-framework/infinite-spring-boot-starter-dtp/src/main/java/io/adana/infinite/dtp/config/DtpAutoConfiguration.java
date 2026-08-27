@@ -96,7 +96,7 @@ public class DtpAutoConfiguration {
      * @return DtpBeanPostProcessor
      */
     @Bean
-    public DtpBeanPostProcessor dtpBeanPostProcessor() {
+    public static DtpBeanPostProcessor dtpBeanPostProcessor() {
         return new DtpBeanPostProcessor();
     }
 

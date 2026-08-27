@@ -2,6 +2,7 @@ package io.adana.infinite.security.service.operatelog;
 
 import com.mzt.logapi.beans.LogRecord;
 import com.mzt.logapi.service.ILogRecordService;
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.system.logger.OperateLogCommonApi;
 import io.adana.infinite.framework.common.system.logger.dto.OperateLogCreateReqDTO;
 import io.adana.infinite.framework.common.utils.ServletUtil;
@@ -9,10 +10,10 @@ import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.security.LoginUser;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.vavr.control.Try;
-import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.dubbo.config.annotation.DubboReference;
 
 /**
  * @author stanley
@@ -22,7 +23,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class OperateLogRecordServiceImpl implements ILogRecordService {
 
-    @Resource private OperateLogCommonApi operateLogApi;
+    @DubboReference(
+            version = RpcConstant.SYSTEM_VERSION,
+            group = RpcConstant.SYSTEM_GROUP,
+            timeout = 5000,
+            retries = 2,
+            check = false)
+    private OperateLogCommonApi operateLogApi;
 
     private static void fillUserFields(OperateLogCreateReqDTO reqDTO) {
         // 使用 SecurityFrameworkUtil。因为要考虑，rpc、mq、job，它其实不是 web；

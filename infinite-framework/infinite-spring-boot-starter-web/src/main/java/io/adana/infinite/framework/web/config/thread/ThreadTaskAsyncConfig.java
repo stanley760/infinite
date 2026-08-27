@@ -43,7 +43,7 @@ public class ThreadTaskAsyncConfig implements AsyncConfigurer {
     //    }
 
     @Bean
-    public BeanPostProcessor threadPoolTaskExecutorBeanPostProcessor() {
+    public static BeanPostProcessor threadPoolTaskExecutorBeanPostProcessor() {
         return new BeanPostProcessor() {
 
             @Override

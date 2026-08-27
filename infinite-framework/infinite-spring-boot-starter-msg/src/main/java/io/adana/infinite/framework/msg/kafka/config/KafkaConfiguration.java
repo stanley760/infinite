@@ -4,6 +4,7 @@ import io.adana.infinite.framework.msg.kafka.aspect.KafkaProducerAspect;
 import io.adana.infinite.framework.msg.kafka.core.DefaultKafkaOperations;
 import io.adana.infinite.framework.msg.kafka.core.KafkaDestinationResolver;
 import io.adana.infinite.framework.msg.kafka.core.KafkaOperations;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -64,7 +65,10 @@ public class KafkaConfiguration {
     /**
      * Kafka 消费者监听器后置处理器
      *
-     * <p>当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀
+     * <p>当启用环境隔离时，自动为 @KafkaListener 注解的 topics 和 groupId 添加环境后缀。
+     *
+     * <p>注入 {@link ObjectProvider} 而非直接依赖：BeanPostProcessor 在容器早期创建，直接依赖会把
+     * KafkaDestinationResolver（进而 KafkaConfiguration、KafkaEnhanceProperties）提前实例化。
      */
     @Bean
     @ConditionalOnMissingBean
@@ -72,8 +76,8 @@ public class KafkaConfiguration {
             prefix = "kafka.enhance",
             name = "enabled-isolation",
             havingValue = "true")
-    public KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(
-            KafkaDestinationResolver destinationResolver) {
+    public static KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(
+            ObjectProvider<KafkaDestinationResolver> destinationResolver) {
         return new KafkaListenerBeanPostProcessor(destinationResolver);
     }
 }

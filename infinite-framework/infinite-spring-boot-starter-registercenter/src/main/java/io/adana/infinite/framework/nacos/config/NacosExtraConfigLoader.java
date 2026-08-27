@@ -57,7 +57,7 @@ public class NacosExtraConfigLoader {
         // 加载扩展配置
         loadExtConfigs(composite, builder);
 
-        log.info(
+        log.debug(
                 "[NacosExtraConfigLoader] Loaded extra configs: {}",
                 composite.getPropertySources());
         return composite;
