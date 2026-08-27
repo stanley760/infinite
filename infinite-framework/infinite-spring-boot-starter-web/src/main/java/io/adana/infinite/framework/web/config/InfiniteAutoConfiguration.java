@@ -92,7 +92,6 @@ public class InfiniteAutoConfiguration {
     }
 
     @Bean
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public GlobalExceptionHandler globalExceptionHandler() {
         return new GlobalExceptionHandler(applicationName, apiErrorLogApi);
     }

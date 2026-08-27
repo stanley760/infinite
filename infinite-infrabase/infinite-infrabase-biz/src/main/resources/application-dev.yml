@@ -84,6 +84,8 @@ dubbo:
     threads: 200
   registry:
     address: nacos://${spring.cloud.nacos.server-addr}
+    username: ${spring.cloud.nacos.username}
+    password: ${spring.cloud.nacos.password}
     parameters:
       namespace: ${spring.cloud.nacos.discovery.namespace}
       group: DEFAULT_GROUP

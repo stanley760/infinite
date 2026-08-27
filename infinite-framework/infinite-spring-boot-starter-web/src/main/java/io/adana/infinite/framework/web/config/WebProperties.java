@@ -9,6 +9,9 @@ import lombok.NoArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+/**
+ * @author ss
+ */
 @ConfigurationProperties(prefix = "infinite.web")
 @Validated
 @Data
@@ -46,13 +49,5 @@ public class WebProperties {
          */
         @NotEmpty(message = "Controller 所在包不能为空")
         private String[] controller;
-    }
-
-    @Data
-    @Valid
-    public static class Ui {
-
-        /** 访问地址 */
-        private String url;
     }
 }
