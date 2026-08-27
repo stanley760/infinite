@@ -32,7 +32,8 @@ import reactor.core.publisher.Mono;
  * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin 负载均衡策略：先经
  * {@link GrayRouteResolver} 计算灰度决策（显式 header[version] / force 白名单 / 权重随机），再按决策版本筛选实例并支持 STRICT
  * 严格回退。命中决策时，将目标版本写入下游请求头 {@code x-gray-version}、回显到响应头，并按 serviceId/version/source 维度累加指标 {@code
- * gateway.gray.requests}。
+ * gateway.gray.requests}。未命中决策时（无规则/未启用），剥除客户端自带的 {@code x-gray-version} 请求头，防止部署 下游接力（web starter
+ * + infiniteGray LB）后客户端伪造该头绕过网关自选灰度版本；tag 头为既有开发者隔离机制，不做处理。
  *
  * <p>由于 {@link ReactiveLoadBalancerClientFilter#choose} 是 private 方法，无法重写， 因此复制其核心逻辑并替换 choose 实现。
  *
@@ -93,6 +94,24 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
                         .resolve(serviceId, lbRequest.getContext().getClientRequest().getHeaders())
                         .orElse(null);
 
+        // 无灰度决策（未启用/无规则）时剥除客户端自带的 x-gray-version，防止下游接力模式下伪造该头自选灰度版本；
+        // 有决策时 handleResponse 会 set 覆盖，无需处理；tag 头不动（既有开发者隔离机制）
+        ServerWebExchange sanitizedExchange =
+                (decision == null
+                                && exchange.getRequest()
+                                        .getHeaders()
+                                        .containsHeader(GrayConstants.HEADER_GRAY_VERSION))
+                        ? exchange.mutate()
+                                .request(
+                                        builder ->
+                                                builder.headers(
+                                                        h ->
+                                                                h.remove(
+                                                                        GrayConstants
+                                                                                .HEADER_GRAY_VERSION)))
+                                .build()
+                        : exchange;
+
         Set<LoadBalancerLifecycle> lifecycleProcessors = getLifecycleProcessors(serviceId);
 
         // 选择服务实例并处理结果
@@ -100,7 +119,7 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
                 .flatMap(
                         response ->
                                 handleResponse(
-                                        exchange,
+                                        sanitizedExchange,
                                         chain,
                                         response,
                                         lbRequest,

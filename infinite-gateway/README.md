@@ -14,7 +14,7 @@
 | **链路追踪** | OpenTelemetry traceId 透传，MDC 集成 |
 | **JSON 日志** | LogstashEncoder 输出 JSON，适配 Grafana Loki |
 | **Jackson 统一序列化** | LocalDateTime → 时间戳，Long → Number，WebFlux 编解码统一 |
-| **灰度路由** | 基于 header[version] + tag 的灰度负载均衡，Nacos 权重随机选择 |
+| **灰度发布** | 规则引擎 + 全链路灰度：header/白名单/权重决策，x-gray-version 透传下游接力（详见第 9 节） |
 | **Prometheus 监控** | Actuator + Micrometer 指标暴露 |
 
 ## 项目结构

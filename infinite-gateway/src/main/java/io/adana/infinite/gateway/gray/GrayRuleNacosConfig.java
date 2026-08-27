@@ -26,6 +26,10 @@ import tools.jackson.databind.JavaType;
  *
  * <p>结构参考 io.adana.infinite.gateway.config.DynamicRouteConfig。
  *
+ * <p>装配方式：{@link #grayRuleRegistry()} 声明为 static @Bean，容器无需本配置类实例即可先行创建该
+ * bean，再由构造器注入本类（@Configuration 构造器依赖自身静态 @Bean 是安全的）；严禁在构造器中 自调用 @Bean
+ * 方法——ConfigurationClassEnhancer 拦截器在构造期尚未注入 beanFactory，会抛 IllegalStateException 导致网关启动失败。
+ *
  * @author stanley
  */
 @Slf4j
@@ -50,20 +54,22 @@ public class GrayRuleNacosConfig {
 
     public GrayRuleNacosConfig(
             GrayProperties grayProperties,
+            GrayRuleRegistry grayRuleRegistry,
             @Value("${spring.cloud.nacos.server-addr}") String nacosServerAddr,
             @Value("${spring.cloud.nacos.discovery.namespace}") String nacosNamespace,
             @Value("${spring.cloud.nacos.username}") String nacosUsername,
             @Value("${spring.cloud.nacos.password}") String nacosPassword) {
         this.grayProperties = grayProperties;
-        this.grayRuleRegistry = grayRuleRegistry();
+        this.grayRuleRegistry = grayRuleRegistry;
         this.nacosServerAddr = nacosServerAddr;
         this.nacosNamespace = nacosNamespace;
         this.nacosUsername = nacosUsername;
         this.nacosPassword = nacosPassword;
     }
 
+    /** 静态 @Bean：不依赖本配置类实例即可创建，供构造器注入（见类 Javadoc 装配方式说明） */
     @Bean
-    public GrayRuleRegistry grayRuleRegistry() {
+    public static GrayRuleRegistry grayRuleRegistry() {
         return new GrayRuleRegistry();
     }
 
