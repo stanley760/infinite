@@ -330,36 +330,98 @@ export LOG_MAX_FILE_SIZE=200MB
 
 ---
 
-### 9. 灰度路由
+### 9. 灰度发布
 
-基于请求 header 中的 `version` 和 `tag` 实现 Gateway 层灰度路由，支持按版本和标签筛选服务实例，并结合 Nacos 权重进行随机选择。
+路由 URI 使用 `grayLb://` 启用灰度负载均衡：版本决策由 Nacos 灰度规则引擎驱动（显式 header / 白名单 / 比例权重），决策版本通过 `x-gray-version` 请求头透传到下游，配合 web/rpc starter 实现全链路灰度。
 
-#### 核心组件
+#### 9.1 能力总览
 
-| 组件 | 职责 |
+| 能力 | 机制 | 生效位置 |
+|------|------|---------|
+| 版本灰度（显式） | 请求头 `version` 匹配实例 `metadata[version]` | Gateway |
+| 比例灰度 | Nacos 规则 `versions` 权重随机 | Gateway（规则引擎） |
+| 白名单灰度 | Nacos 规则 `forceRules` 按请求头固定版本 | Gateway（规则引擎） |
+| 严格回退 | 规则 `fallback=STRICT`，无匹配实例拒绝请求 | Gateway |
+| 全链路灰度 | `x-gray-version` 请求头 → `GrayContextHolder` → Dubbo attachment | web/rpc starter |
+| Dubbo 灰度 | `infiniteGray` LoadBalance 按 `gray-version` 参数匹配 provider | rpc starter |
+| 观测 | 指标 `gateway_gray_requests_total` + 响应头回显 + `/gateway/gray/rules` | Gateway |
+
+#### 9.2 规则配置（Nacos）
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `infinite.gray.enabled` | `true` | 是否启用灰度规则引擎（false 时退回仅 header 驱动行为） |
+| `infinite.gray.dataId` | `infinite-gateway-gray-rules` | 灰度规则 Data ID |
+| `infinite.gray.group` | `DEFAULT_GROUP` | 灰度规则 Group |
+
+规则内容为 JSON 数组，每条规则对应一个服务：
+
+```json
+[
+  {
+    "serviceId": "infinite-system",
+    "enabled": true,
+    "fallback": "STRICT",
+    "versions": [
+      { "version": "v1", "weight": 90 },
+      { "version": "v2", "weight": 10 }
+    ],
+    "forceRules": [
+      { "headerName": "x-user-id", "headerValues": ["1", "2"], "version": "v2" }
+    ]
+  }
+]
+```
+
+字段说明：
+
+| 字段 | 说明 |
 |------|------|
-| `GrayReactiveLoadBalancerClientFilter` | 全局过滤器，拦截 `grayLb://` 路由请求 |
-| `GrayLoadBalancer` | 负载均衡核心，按 version + tag 筛选实例，权重随机选择 |
+| `serviceId` | 服务名，需与路由 `grayLb://` 的 host 一致 |
+| `enabled` | 是否启用该服务规则；`false` 时退回仅 header 驱动行为 |
+| `fallback` | 无匹配实例时的回退策略：`ALL`（默认，回退全量实例）/ `STRICT`（拒绝请求，返回 404/503） |
+| `versions` | 版本权重列表，按权重随机分流，版本匹配实例 `metadata[version]` |
+| `versions[].version` | 目标版本 |
+| `versions[].weight` | 流量权重（非负整数，相对值） |
+| `forceRules` | 强制规则列表，请求头命中即固定版本（白名单场景） |
+| `forceRules[].headerName` | 请求头名（如 `x-user-id`） |
+| `forceRules[].headerValues` | 命中值集合（精确匹配） |
+| `forceRules[].version` | 命中后路由到的版本 |
 
-#### 工作流程
+**加载与容错行为**：
 
-```
-请求 → Gateway 路由匹配 → grayLb://infinite-system
-         │
-         ▼
-  GrayReactiveLoadBalancerClientFilter（order 更高，优先拦截）
-         │
-         ▼
-  GrayLoadBalancer.choose(request)
-         │
-         ├─ 1. 提取 header[version]  → 按 metadata[version] 筛选实例
-         ├─ 2. 提取 header[tag]      → 按 metadata[tag] 筛选实例
-         │     （无匹配时回退到全量实例）
-         │
-         └─ 3. Nacos 权重随机选择 → 返回 ServiceInstance
-```
+- 规则变更通过 Nacos 发布热更新，秒级生效，无需重启网关
+- 单条规则非法时仅丢弃该条并记录告警日志：缺 `serviceId`、`version` 为空或重复、`weight` 为负、`versions` 权重总和为 0
+- JSON 解析失败（语法错误或结构不符，如整体非数组、`weight` 非数字）时保留旧规则，不会误清空
+- 发布空内容或空数组即清空全部灰度规则（注意：作用于该 dataId 下**所有服务**，不只单个服务）
+- 查询当前生效规则：`GET /gateway/gray/rules`（只读；规则变更统一走 Nacos 发布，网关不提供写接口）
 
-#### 路由配置
+#### 9.3 决策优先级
+
+对每个 `grayLb://` 请求，版本决策优先级从高到低：
+
+| 优先级 | 决策来源 | 行为 | 指标 source |
+|--------|---------|------|------------|
+| 1 | 显式请求头 `version` | 按 header 值筛选实例；无匹配实例时总是回退全量（STRICT 不生效） | `header` |
+| 2 | `forceRules` 白名单 | 请求头命中 `headerValues` 即固定版本；畸形条目（`headerName`/`headerValues`/`version` 为空）跳过 | `force` |
+| 3 | `versions` 权重随机 | 按权重随机选定版本 | `weight` |
+| 4 | 均未命中（无规则/未启用/versions 为空） | 不做版本筛选，全量实例参与（既有行为） | 无指标 |
+
+**回退语义**（决策版本无匹配实例时）：
+
+- `fallback=ALL`（默认）：回退全量实例，请求不失败
+- `fallback=STRICT`：网关直接拒绝请求（404/503）；仅对 force/weight 决策生效，显式 header 决策恒为宽松回退
+
+版本与 tag 筛选完成后，在候选实例内按 **Nacos 实例权重**随机选择（`metadata["nacos.weight"]`，默认 1.0），实例级权重与版本灰度相互独立。
+
+**标签过滤（tag，开发者联调隔离，独立于规则引擎）**：
+
+| 请求 header | 实例 metadata | 匹配结果 |
+|------------|--------------|---------|
+| 无 `tag` header | — | 仅无 tag 的实例参与（避免打到本地开发实例）；无 tag 实例为空时回退全量 |
+| `tag: stanley` | 有 `tag=stanley` 的实例 | 仅匹配实例参与选择；无匹配时回退全量 |
+
+#### 9.4 全链路灰度
 
 路由 URI 使用 `grayLb://` 代替 `lb://` 即可启用灰度：
 
@@ -381,65 +443,92 @@ export LOG_MAX_FILE_SIZE=200MB
 | URI Scheme | 负载均衡策略 |
 |-----------|------------|
 | `lb://服务名` | 默认 RoundRobin |
-| `grayLb://服务名` | 灰度负载均衡（version + tag + 权重） |
+| `grayLb://服务名` | 灰度负载均衡（规则决策 + version + tag + 权重随机） |
 
-#### 灰度规则
+Gateway 命中灰度决策后：
 
-**版本匹配（version）**：
+1. 将决策版本写入下游请求头 `x-gray-version`，供全链路灰度与日志排查使用
+2. 同时回显到响应头 `x-gray-version`，联调/验收直接可见本次命中版本
 
-| 请求 header | 实例 metadata | 匹配结果 |
-|------------|--------------|---------|
-| 无 `version` header | — | 所有实例参与选择 |
-| `version: v2` | 有 `version=v2` 的实例 | 仅匹配实例参与选择 |
-| `version: v2` | 无 `version=v2` 的实例 | 回退到全量实例 |
+下游接力配置：
 
-**标签匹配（tag）**：
+| 链路 | 机制 | 配置 |
+|------|------|------|
+| 业务服务（HTTP 入口） | web starter 自动注册 `GrayContextWebFilter`，解析 `x-gray-version`/`tag` 请求头到 `GrayContextHolder` | 升级 starter 即生效，无需额外配置 |
+| 服务间 Dubbo 调用 | `ContextPropagation` consumer/provider 过滤器自动附加/恢复 `x-gray-version` 与 `x-gray-tag` | 升级 starter 即生效 |
+| Dubbo 灰度负载均衡 | `infiniteGray` LoadBalance 按 provider URL 参数 `gray-version` 匹配；无 attachment 或无匹配实例时回退全量 provider（宽松，不拒绝） | 消费端显式配置 `dubbo.consumer.loadbalance: infiniteGray`（不默认开启） |
+| Dubbo 灰度实例标记 | 灰度 provider 以 `dubbo.provider.parameters.gray-version` 标记自身 | 值须与 Nacos 实例 `metadata.version` 保持一致 |
 
-| 请求 header | 实例 metadata | 匹配结果 |
-|------------|--------------|---------|
-| 无 `tag` header | — | 仅无 tag 的实例参与（避免打到本地开发实例） |
-| `tag: stanley` | 有 `tag=stanley` 的实例 | 仅匹配实例参与选择 |
-| `tag: stanley` | 无 `tag=stanley` 的实例 | 回退到全量实例 |
-
-#### Nacos 实例配置
-
-在 Nacos 控制台为灰度实例设置 metadata 和权重：
+Dubbo 侧配置示例：
 
 ```yaml
-# 灰度实例（v2 版本）
-spring:
-  cloud:
-    nacos:
-      discovery:
-        metadata:
-          version: v2        # 灰度版本标识
-        weight: 0.1          # 灰度流量比例（10%）
+# 消费端：启用灰度负载均衡（需显式配置，不自动激活）
+dubbo:
+  consumer:
+    loadbalance: infiniteGray
 
-# 正式实例（默认版本）
-spring:
-  cloud:
-    nacos:
-      discovery:
-        metadata:
-          version: v1        # 或不设置，作为默认版本
-        weight: 0.9          # 正式流量比例（90%）
+# 灰度提供端：标记灰度版本（与 Nacos metadata.version 同值）
+dubbo:
+  provider:
+    parameters:
+      gray-version: v2
 ```
 
-#### 请求示例
+Nacos 实例侧（灰度实例注册元数据）：
+
+```yaml
+spring:
+  cloud:
+    nacos:
+      discovery:
+        metadata:
+          version: v2   # 灰度版本标识，与 dubbo gray-version 保持同值
+```
+
+请求示例：
 
 ```bash
-# 灰度请求 — 路由到 v2 实例
+# 显式指定版本 — 路由到 v2 实例
 curl -H "version: v2" http://localhost:9000/system/user/list
 
 # 标签请求 — 路由到指定开发者的实例
 curl -H "tag: stanley" http://localhost:9000/system/user/list
 
-# 组合使用 — 路由到指定开发者的 v2 实例
-curl -H "version: v2" -H "tag: stanley" http://localhost:9000/system/user/list
-
-# 正常请求 — 不带 header，走全量实例
+# 正常请求 — 由规则引擎按权重分流；无规则时走全量实例
 curl http://localhost:9000/system/user/list
+
+# 查看响应回显的命中版本
+curl -si http://localhost:9000/system/user/list | grep -i x-gray-version
+
+# 查询当前生效的灰度规则（只读）
+curl http://localhost:9000/gateway/gray/rules
 ```
+
+#### 9.5 指标与排查
+
+**Prometheus 指标**：计数器 `gateway_gray_requests_total`，标签 `serviceId` / `version` / `source`（决策来源：`header` / `force` / `weight`）。
+
+```promql
+# 各版本流量速率
+sum by (version) (rate(gateway_gray_requests_total[5m]))
+
+# 某服务灰度版本流量占比
+sum(rate(gateway_gray_requests_total{serviceId="infinite-system", version="v2"}[5m]))
+  / sum(rate(gateway_gray_requests_total{serviceId="infinite-system"}[5m]))
+
+# 各决策来源命中情况（显式/白名单/权重）
+sum by (source) (rate(gateway_gray_requests_total[5m]))
+```
+
+注意：未命中决策（该服务无规则/未启用）或无匹配实例被拒绝（STRICT 拒绝路径，404/503）的请求**不产生指标**，排查 404 需结合响应与网关日志（`严格模式下没有版本` 的 WARN 日志）。
+
+**排查三板斧**：
+
+1. 响应头 `x-gray-version`：本次请求实际命中的版本（未命中决策时无该头）
+2. `GET /gateway/gray/rules`：当前网关生效的灰度规则
+3. Nacos 控制台：实例 `metadata.version` 是否与规则版本匹配
+
+逐步放量、全量、回滚的完整操作流程见 [docs/gray-release-runbook.md](docs/gray-release-runbook.md)。
 
 ---
 
