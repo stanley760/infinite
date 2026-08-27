@@ -3,6 +3,7 @@ package io.adana.infinite.gateway.filter.loadbalancer;
 import com.alibaba.cloud.nacos.balancer.NacosBalancer;
 import io.adana.infinite.framework.common.utils.EnvUtil;
 import io.adana.infinite.framework.common.utils.collection.CollectionUtil;
+import io.adana.infinite.gateway.gray.GrayRouteResolver;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,13 +21,16 @@ import reactor.core.publisher.Mono;
 /**
  * 灰度负载均衡器。
  *
- * <p>根据请求 header[version] 匹配服务实例 metadata[version]：
+ * <p>版本筛选依据由 {@link GrayRouteResolver} 在构造前计算并传入的灰度决策（{@code grayDecision}，来源：显式 header[version] /
+ * force 白名单 / versions 权重随机）：
  *
  * <ol>
- *   <li>假如请求的 header[version] 为空，则不进行筛选，所有服务实例都参与选择
- *   <li>如果 metadata[version] 都不匹配，则不进行筛选，所有服务实例都参与选择
- *   <li>匹配到的实例列表，按 Nacos weight 进行随机权重选择
+ *   <li>决策为空（null），则不进行版本筛选，所有服务实例都参与选择（既有行为）
+ *   <li>决策非空且存在 metadata[version] 匹配的实例，则仅匹配实例参与选择
+ *   <li>决策非空但无匹配实例：STRICT（严格回退）返回 {@link EmptyResponse} 拒绝请求；ALL （宽松回退）回退全量实例
  * </ol>
+ *
+ * <p>版本筛选后仍执行 tag 过滤，再按 Nacos weight 进行随机权重选择。
  *
  * <p>权重来源（优先级从高到低）：
  *
@@ -42,8 +46,6 @@ import reactor.core.publisher.Mono;
 @Slf4j
 public class GrayLoadBalancer implements ReactorServiceInstanceLoadBalancer {
 
-    private static final String VERSION = "version";
-
     /** 用于获取 serviceId 对应的服务实例的列表 */
     private final ObjectProvider<ServiceInstanceListSupplier> serviceInstanceListSupplierProvider;
 
@@ -54,9 +56,12 @@ public class GrayLoadBalancer implements ReactorServiceInstanceLoadBalancer {
      */
     private final String serviceId;
 
+    /** 本次请求的灰度决策（由 {@link GrayRouteResolver} 计算）；null 表示不做版本筛选（既有行为） */
+    private final GrayRouteResolver.Decision grayDecision;
+
     @Override
     public Mono<Response<ServiceInstance>> choose(Request request) {
-        // 获得 HttpHeaders 属性，实现从 header 中获取 version
+        // 获得 HttpHeaders 属性，用于 tag 过滤（版本筛选已由 grayDecision 承担）
         HttpHeaders headers =
                 ((RequestDataContext) request.getContext()).getClientRequest().getHeaders();
         // 选择实例
@@ -74,21 +79,28 @@ public class GrayLoadBalancer implements ReactorServiceInstanceLoadBalancer {
             return new EmptyResponse();
         }
 
-        // 筛选满足 version 条件的实例列表
-        String version = headers.getFirst(VERSION);
-        List<ServiceInstance> chooseInstances;
-        if (StringUtils.isEmpty(version)) {
-            chooseInstances = instances;
-        } else {
+        // 筛选满足灰度决策版本的实例列表
+        List<ServiceInstance> chooseInstances = instances;
+        if (grayDecision != null) {
             chooseInstances =
                     CollectionUtil.filterList(
                             instances,
-                            instance -> version.equals(instance.getMetadata().get("version")));
+                            instance ->
+                                    grayDecision
+                                            .version()
+                                            .equals(instance.getMetadata().get("version")));
             if (CollectionUtils.isEmpty(chooseInstances)) {
+                if (grayDecision.strict()) {
+                    log.warn(
+                            "[getInstanceResponse][serviceId({}) 严格模式下没有版本({})的服务实例，拒绝请求]",
+                            serviceId,
+                            grayDecision.version());
+                    return new EmptyResponse();
+                }
                 log.warn(
                         "[getInstanceResponse][serviceId({}) 没有满足版本({})的服务实例列表，直接使用所有服务实例列表]",
                         serviceId,
-                        version);
+                        grayDecision.version());
                 chooseInstances = instances;
             }
         }

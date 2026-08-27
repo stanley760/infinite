@@ -1,6 +1,8 @@
 package io.adana.infinite.framework.rpc.filter;
 
+import io.adana.infinite.framework.common.context.GrayContextHolder;
 import io.adana.infinite.framework.common.context.TenantContextHolder;
+import io.adana.infinite.framework.common.domain.consts.GrayConstants;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.common.constants.CommonConstants;
@@ -20,6 +22,16 @@ public class ContextPropagationProviderFilter implements Filter, BaseFilter.List
                 invocation.getAttachment(ContextPropagationConsumerFilter.ATTACHMENT_TRACE_ID);
         if (traceId != null && !traceId.isEmpty()) {
             TraceUtils.putMdc(traceId);
+        }
+
+        // 灰度上下文恢复：从 attachments 还原到 GrayContextHolder，供业务侧与下游 Consumer 读取
+        String grayVersion = invocation.getAttachment(GrayConstants.HEADER_GRAY_VERSION);
+        if (grayVersion != null && !grayVersion.isEmpty()) {
+            GrayContextHolder.setGrayVersion(grayVersion);
+        }
+        String grayTag = invocation.getAttachment(GrayConstants.ATTACHMENT_GRAY_TAG);
+        if (grayTag != null && !grayTag.isEmpty()) {
+            GrayContextHolder.setGrayTag(grayTag);
         }
 
         String userId =
@@ -78,12 +90,14 @@ public class ContextPropagationProviderFilter implements Filter, BaseFilter.List
     public void onResponse(Result result, Invoker<?> invoker, Invocation invocation) {
         TraceUtils.clearMdc();
         TenantContextHolder.clear();
+        GrayContextHolder.clear();
     }
 
     @Override
     public void onError(Throwable t, Invoker<?> invoker, Invocation invocation) {
         TraceUtils.clearMdc();
         TenantContextHolder.clear();
+        GrayContextHolder.clear();
         log.warn(
                 "[ContextPropagation] Provider error for {}: {}",
                 invocation.getServiceName(),

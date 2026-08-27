@@ -2,11 +2,15 @@ package io.adana.infinite.gateway.filter.loadbalancer;
 
 import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.*;
 
+import io.adana.infinite.framework.common.domain.consts.GrayConstants;
+import io.adana.infinite.gateway.gray.GrayRouteResolver;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.loadbalancer.*;
 import org.springframework.cloud.gateway.config.GatewayLoadBalancerProperties;
@@ -25,8 +29,11 @@ import reactor.core.publisher.Mono;
 /**
  * 灰度负载均衡全局过滤器。
  *
- * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin
- * 负载均衡策略，实现基于 header[version] 的灰度路由。
+ * <p>拦截 URI scheme 为 {@code grayLb://} 的路由请求，使用 {@link GrayLoadBalancer} 替代默认的 RoundRobin 负载均衡策略：先经
+ * {@link GrayRouteResolver} 计算灰度决策（显式 header[version] / force 白名单 / 权重随机），再按决策版本筛选实例并支持 STRICT
+ * 严格回退。命中决策时，将目标版本写入下游请求头 {@code x-gray-version}、回显到响应头，并按 serviceId/version/source 维度累加指标 {@code
+ * gateway.gray.requests}。未命中决策时（无规则/未启用），剥除客户端自带的 {@code x-gray-version} 请求头，防止部署 下游接力（web starter
+ * + infiniteGray LB）后客户端伪造该头绕过网关自选灰度版本；tag 头为既有开发者隔离机制，不做处理。
  *
  * <p>由于 {@link ReactiveLoadBalancerClientFilter#choose} 是 private 方法，无法重写， 因此复制其核心逻辑并替换 choose 实现。
  *
@@ -51,6 +58,12 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
     private final LoadBalancerClientFactory clientFactory;
     private final GatewayLoadBalancerProperties properties;
 
+    /** 灰度路由决策器：计算本次请求的目标版本与回退策略 */
+    private final GrayRouteResolver grayRouteResolver;
+
+    /** 指标注册器（ObjectProvider 兼容无监控环境，取不到时静默跳过指标上报） */
+    private final ObjectProvider<MeterRegistry> meterRegistryProvider;
+
     /** 优先级高于默认的 ReactiveLoadBalancerClientFilter， 确保灰度路由先于默认负载均衡器处理。 */
     @Override
     public int getOrder() {
@@ -74,48 +87,79 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         // 准备负载均衡请求
         String serviceId = url.getHost();
         DefaultRequest<RequestDataContext> lbRequest = buildLbRequest(exchange, serviceId);
+
+        // 计算灰度决策（在 filter() 计算一次，经参数透传给 choose/handleResponse，避免重复计算）
+        GrayRouteResolver.Decision decision =
+                grayRouteResolver
+                        .resolve(serviceId, lbRequest.getContext().getClientRequest().getHeaders())
+                        .orElse(null);
+
+        // 无灰度决策（未启用/无规则）时剥除客户端自带的 x-gray-version，防止下游接力模式下伪造该头自选灰度版本；
+        // 有决策时 handleResponse 会 set 覆盖，无需处理；tag 头不动（既有开发者隔离机制）
+        ServerWebExchange sanitizedExchange =
+                (decision == null
+                                && exchange.getRequest()
+                                        .getHeaders()
+                                        .containsHeader(GrayConstants.HEADER_GRAY_VERSION))
+                        ? exchange.mutate()
+                                .request(
+                                        builder ->
+                                                builder.headers(
+                                                        h ->
+                                                                h.remove(
+                                                                        GrayConstants
+                                                                                .HEADER_GRAY_VERSION)))
+                                .build()
+                        : exchange;
+
         Set<LoadBalancerLifecycle> lifecycleProcessors = getLifecycleProcessors(serviceId);
 
         // 选择服务实例并处理结果
-        return choose(lbRequest, serviceId, lifecycleProcessors)
+        return choose(lbRequest, serviceId, decision, lifecycleProcessors)
                 .flatMap(
                         response ->
                                 handleResponse(
-                                        exchange,
+                                        sanitizedExchange,
                                         chain,
                                         response,
                                         lbRequest,
+                                        serviceId,
                                         url,
                                         schemePrefix,
-                                        lifecycleProcessors));
+                                        lifecycleProcessors,
+                                        decision));
     }
 
     // ==================== 核心逻辑 ====================
 
-    /** 使用灰度负载均衡器选择服务实例。 */
+    /** 使用灰度负载均衡器选择服务实例（decision 由 filter() 计算后传入，可能为 null 表示不筛选版本）。 */
     @SuppressWarnings("rawtypes")
     private Mono<Response<ServiceInstance>> choose(
             DefaultRequest<RequestDataContext> lbRequest,
             String serviceId,
+            GrayRouteResolver.Decision decision,
             Set<LoadBalancerLifecycle> lifecycleProcessors) {
         GrayLoadBalancer loadBalancer =
                 new GrayLoadBalancer(
                         clientFactory.getLazyProvider(serviceId, ServiceInstanceListSupplier.class),
-                        serviceId);
+                        serviceId,
+                        decision);
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onStart(lbRequest));
         return loadBalancer.choose(lbRequest);
     }
 
-    /** 处理负载均衡选择结果：成功则构建新 URL 继续过滤链，失败则抛出 404。 */
+    /** 处理负载均衡选择结果：成功则透传灰度决策（下游请求头 / 响应回显 / 指标）、构建新 URL 继续过滤链，失败则抛出 404。 */
     @SuppressWarnings("rawtypes")
     private Mono<Void> handleResponse(
             ServerWebExchange exchange,
             GatewayFilterChain chain,
             Response<ServiceInstance> response,
             DefaultRequest<RequestDataContext> lbRequest,
+            String serviceId,
             URI originalUrl,
             String schemePrefix,
-            Set<LoadBalancerLifecycle> lifecycleProcessors) {
+            Set<LoadBalancerLifecycle> lifecycleProcessors,
+            GrayRouteResolver.Decision decision) {
         if (!response.hasServer()) {
             lifecycleProcessors.forEach(
                     lifecycle ->
@@ -129,11 +173,47 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         }
 
         ServiceInstance instance = response.getServer();
-        URI requestUrl = buildRequestUrl(exchange, instance, originalUrl, schemePrefix);
 
-        // 更新 exchange 属性
-        exchange.getAttributes().put(GATEWAY_REQUEST_URL_ATTR, requestUrl);
-        exchange.getAttributes().put(GATEWAY_LOADBALANCER_RESPONSE_ATTR, response);
+        if (decision != null) {
+            String version = decision.version();
+            // 1. 决策版本写入下游请求头，供全链路灰度（阶段二）与日志排查使用
+            exchange =
+                    exchange.mutate()
+                            .request(
+                                    builder ->
+                                            builder.headers(
+                                                    h ->
+                                                            h.set(
+                                                                    GrayConstants
+                                                                            .HEADER_GRAY_VERSION,
+                                                                    version)))
+                            .build();
+            // 2. 响应头回显，联调/验收时直接可见命中版本
+            exchange.getResponse().getHeaders().set(GrayConstants.HEADER_GRAY_VERSION, version);
+            // 3. 指标：按服务/版本/决策来源计数（无 MeterRegistry 环境下静默跳过）
+            MeterRegistry meterRegistry = meterRegistryProvider.getIfAvailable();
+            if (meterRegistry != null) {
+                meterRegistry
+                        .counter(
+                                "gateway.gray.requests",
+                                "serviceId",
+                                serviceId,
+                                "version",
+                                version,
+                                "source",
+                                decision.source())
+                        .increment();
+            }
+        }
+
+        // 注意：exchange 被 mutate 重建后，需在新 exchange 上重建请求 URL 并重设属性；
+        // 另以 final 变量承接，供后续 lambda 捕获
+        ServerWebExchange routedExchange = exchange;
+        URI requestUrl = buildRequestUrl(routedExchange, instance, originalUrl, schemePrefix);
+
+        // 更新 exchange 属性（mutate 后的 exchange 与原 exchange 共享属性 Map）
+        routedExchange.getAttributes().put(GATEWAY_REQUEST_URL_ATTR, requestUrl);
+        routedExchange.getAttributes().put(GATEWAY_LOADBALANCER_RESPONSE_ATTR, response);
         lifecycleProcessors.forEach(lifecycle -> lifecycle.onStartRequest(lbRequest, response));
 
         if (log.isTraceEnabled()) {
@@ -145,13 +225,23 @@ public class GrayReactiveLoadBalancerClientFilter implements GlobalFilter, Order
         }
 
         // 继续过滤链 + 生命周期回调
-        return chain.filter(exchange)
+        return chain.filter(routedExchange)
                 .doOnSuccess(
                         v ->
                                 notifyComplete(
-                                        lifecycleProcessors, lbRequest, exchange, response, null))
+                                        lifecycleProcessors,
+                                        lbRequest,
+                                        routedExchange,
+                                        response,
+                                        null))
                 .doOnError(
-                        t -> notifyComplete(lifecycleProcessors, lbRequest, exchange, response, t));
+                        t ->
+                                notifyComplete(
+                                        lifecycleProcessors,
+                                        lbRequest,
+                                        routedExchange,
+                                        response,
+                                        t));
     }
 
     // ==================== 辅助方法 ====================
