@@ -64,13 +64,13 @@ infinite:
     connect-timeout: 5000
     request-timeout: 5000
 
-leaf:
-  enable: true
-  name: my-app
-  coordinator:
-    type: etcd
-  snowflake:
+  id:
     enable: true
+    name: my-app
+    coordinator:
+      type: etcd
+    snowflake:
+      enable: true
 ```
 
 ### 3. API 使用示例
@@ -295,13 +295,13 @@ infinite:
 ### 从 ZooKeeper 迁移到 etcd
 
 1. **添加 etcd 依赖**
-2. **修改配置**：`leaf.coordinator.type=etcd`
+2. **修改配置**：`infinite.id.coordinator.type=etcd`
 3. **配置 etcd 地址**：`infinite.etcd.endpoints`
 4. **无需修改代码**：API 兼容层确保平滑迁移
 
 ### 回滚到 ZooKeeper
 
-只需修改配置：`leaf.coordinator.type=zookeeper`
+只需修改配置：`infinite.id.coordinator.type=zookeeper`
 
 ## 参考资料
 

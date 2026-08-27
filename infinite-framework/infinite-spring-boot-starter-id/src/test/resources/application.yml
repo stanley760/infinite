@@ -7,6 +7,5 @@ spring:
 infinite:
   etcd:
     enable: true
-
-leaf:
-  enable: true
+  id:
+    enable: true

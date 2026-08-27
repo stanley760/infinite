@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  * 线程池监控器，定时采集所有注册线程池的指标快照，触发告警检查并推送指标到采集后端。
  *
  * <p>由 {@link io.adana.infinite.dtp.config.DtpAutoConfiguration} 装配， 容器启动后开始调度，周期为 {@code
- * dtp.monitor-interval}（默认 5 秒）。
+ * infinite.dtp.monitor-interval}（默认 5 秒）。
  *
  * @author stanley
  * @version 1.0

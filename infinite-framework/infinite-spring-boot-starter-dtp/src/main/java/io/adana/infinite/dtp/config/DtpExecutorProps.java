@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 import lombok.Data;
 
 /**
- * 单个动态线程池的配置项，对应 {@code dtp.executors[*]} 下的一个线程池。
+ * 单个动态线程池的配置项，对应 {@code infinite.dtp.executors[*]} 下的一个线程池。
  *
  * @author stanley
  * @version 1.0

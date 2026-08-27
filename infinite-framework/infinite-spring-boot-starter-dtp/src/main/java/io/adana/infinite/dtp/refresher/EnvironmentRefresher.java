@@ -13,7 +13,7 @@ import org.springframework.core.env.Environment;
  * Spring Environment 刷新器。
  *
  * <p>监听 {@link EnvironmentChangeEvent}（Spring Cloud Context 提供，{@code /actuator/refresh} 端点或
- * 配置中心变更会触发），当变更的 key 含有 {@code dtp.} 前缀时，重新绑定 DtpProperties 并刷新注册中心。
+ * 配置中心变更会触发），当变更的 key 含有 {@code infinite.dtp.} 前缀时，重新绑定 DtpProperties 并刷新注册中心。
  *
  * <p>适用场景：本地 application.yml 热更新、非 Nacos 配置中心、手动调用 refresh 端点。
  *
@@ -24,7 +24,7 @@ import org.springframework.core.env.Environment;
 @Slf4j
 public class EnvironmentRefresher extends AbstractRefresher {
 
-    private static final String DTP_PREFIX = "dtp.";
+    private static final String DTP_PREFIX = "infinite.dtp.";
 
     private volatile boolean started = false;
 
@@ -69,7 +69,7 @@ public class EnvironmentRefresher extends AbstractRefresher {
                 keys);
         // 直接从当前 Environment 重新绑定，无需配置文本
         DtpProperties newProps = new DtpProperties();
-        binder.bind("dtp", Bindable.ofInstance(newProps));
+        binder.bind("infinite.dtp", Bindable.ofInstance(newProps));
         DtpRegistry.refresh(newProps);
         log.info("DtpRefresher [environment] refresh done");
     }

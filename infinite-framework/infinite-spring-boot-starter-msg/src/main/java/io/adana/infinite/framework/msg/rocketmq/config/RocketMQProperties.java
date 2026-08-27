@@ -6,14 +6,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * RocketMQ 增强功能配置属性
  *
- * <p>配置前缀：rocketmq.enhance
+ * <p>配置前缀：infinite.rocketmq.enhance
  *
  * @author stanley
  * @version v1.0
  * @since 1.0.0
  */
 @Data
-@ConfigurationProperties(prefix = "rocketmq.enhance")
+@ConfigurationProperties(prefix = "infinite.rocketmq.enhance")
 public class RocketMQProperties {
 
     /**

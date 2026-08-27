@@ -26,7 +26,7 @@ import org.springframework.core.env.Environment;
 /**
  * leaf 分布式 id 自动配置类。
  *
- * <p>etcd / zookeeper 两个 starter 在本模块均为 optional 依赖，消费方按 {@code leaf.coordinator.type} 引入其中之一即可：类型为
+ * <p>etcd / zookeeper 两个 starter 在本模块均为 optional 依赖，消费方按 {@code infinite.id.coordinator.type} 引入其中之一即可：类型为
  * {@code zookeeper} 时引入 infinite-spring-boot-starter-zookeeper；类型为 {@code etcd} 时引入
  * infinite-spring-boot-starter-etcd。
  *
@@ -51,10 +51,10 @@ public class LeafIdConfiguration {
      * Snowflake 初始化。
      *
      * <p>用 {@link ObjectProvider} 延迟解析 {@link CoordinatorApi}，在协调器适配器未装配（未引入 对应 starter 或 {@code
-     * leaf.coordinator.type} 配错）时给出明确错误，而非 NoSuchBeanDefinition。
+     * infinite.id.coordinator.type} 配错）时给出明确错误，而非 NoSuchBeanDefinition。
      */
     @Bean
-    @ConditionalOnProperty(value = "leaf.enable", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(value = "infinite.id.enable", havingValue = "true", matchIfMissing = true)
     public SnowflakeInitialize snowflakeInitialize(
             LeafProperties leafProperties,
             ObjectProvider<CoordinatorApi> coordinator,
@@ -65,7 +65,7 @@ public class LeafIdConfiguration {
                     "No CoordinatorApi bean is available. Please introduce"
                             + " infinite-spring-boot-starter-etcd or"
                             + " infinite-spring-boot-starter-zookeeper matching"
-                            + " leaf.coordinator.type, and ensure the corresponding"
+                            + " infinite.id.coordinator.type, and ensure the corresponding"
                             + " infinite.etcd.enable / infinite.zookeeper.enable is true.");
         }
         return new SnowflakeInitialize(leafProperties, api, environment);
@@ -83,19 +83,19 @@ public class LeafIdConfiguration {
     }
 
     @Bean
-    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    @ConditionalOnProperty(value = "infinite.id.segment.enable", havingValue = "true")
     public SegmentRepository segmentRepository(LeafProperties leafProperties) {
         return new JdbcSegmentRepository(leafProperties);
     }
 
     @Bean
-    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    @ConditionalOnProperty(value = "infinite.id.segment.enable", havingValue = "true")
     public SegmentIDGen segmentIDGen(SegmentRepository segmentRepository) {
         return new SegmentIDGen(segmentRepository);
     }
 
     @Bean
-    @ConditionalOnProperty(value = "leaf.segment.enable", havingValue = "true")
+    @ConditionalOnProperty(value = "infinite.id.segment.enable", havingValue = "true")
     public SegmentService segmentService(LeafProperties leafProperties, SegmentIDGen segmentIDGen) {
         return new SegmentService(leafProperties, segmentIDGen);
     }
@@ -103,7 +103,7 @@ public class LeafIdConfiguration {
     /** ZooKeeper 协调器装配：仅在 zookeeper starter 位于 classpath 且类型匹配时生效。 */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "io.adana.infinite.framework.zookeeper.api.ZookeeperCuratorApi")
-    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "zookeeper")
+    @ConditionalOnProperty(name = "infinite.id.coordinator.type", havingValue = "zookeeper")
     static class ZookeeperCoordinatorConfiguration {
 
         @Bean
@@ -123,7 +123,7 @@ public class LeafIdConfiguration {
     /** etcd 协调器装配：仅在 etcd starter 位于 classpath 且类型匹配时生效。 */
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "io.adana.infinite.framework.etcd.api.EtcdClientApi")
-    @ConditionalOnProperty(name = "leaf.coordinator.type", havingValue = "etcd")
+    @ConditionalOnProperty(name = "infinite.id.coordinator.type", havingValue = "etcd")
     static class EtcdCoordinatorConfiguration {
 
         @Bean

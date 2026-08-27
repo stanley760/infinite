@@ -48,12 +48,14 @@
 
 ```yaml
 rocketmq:
-  enabled: true
   name-server: 127.0.0.1:9876
   producer:
     group: order-service-producer
 
-rocketmq.enhance:
+infinite.rocketmq:
+  enabled: true                # 框架增强总开关
+
+infinite.rocketmq.enhance:
   enabled-isolation: true      # 启用环境隔离
   environment: dev             # 可选，不配置则从 spring.profiles.active 自动获取
   annotation-enabled: true     # 启用注解功能
@@ -62,10 +64,10 @@ rocketmq.enhance:
 #### Kafka 基础配置
 
 ```yaml
-kafka:
+infinite.kafka:
   enabled: true
 
-kafka.enhance:
+infinite.kafka.enhance:
   enabled-isolation: true      # 启用环境隔离
   environment: dev             # 可选，不配置则从 spring.profiles.active 自动获取
   annotation-enabled: true     # 启用注解功能
@@ -114,12 +116,12 @@ spring:
   profiles:
     active: dev
 
-rocketmq:
+infinite.rocketmq:
   enhance:
     enabled-isolation: true
     # environment 不配置，自动使用 "dev"
 
-kafka:
+infinite.kafka:
   enhance:
     enabled-isolation: true
     # environment 不配置，自动使用 "dev"
@@ -139,7 +141,6 @@ kafka:
 
 ```yaml
 rocketmq:
-  enabled: true
   name-server: 127.0.0.1:9876
   producer:
     group: order-service-producer
@@ -148,7 +149,10 @@ rocketmq:
     retry-times-when-send-async-failed: 2
     retry-next-server: true
 
-rocketmq.enhance:
+infinite.rocketmq:
+  enabled: true
+
+infinite.rocketmq.enhance:
   enabled-isolation: true
   environment: dev
   annotation-enabled: true
@@ -489,10 +493,10 @@ public class PaymentEventListener implements RocketMQListener<PaymentMessage> {
 ### Kafka 完整配置示例
 
 ```yaml
-kafka:
+infinite.kafka:
   enabled: true
 
-kafka.enhance:
+infinite.kafka.enhance:
   enabled-isolation: true
   environment: dev
   annotation-enabled: true
@@ -529,7 +533,7 @@ spring:
       acks: all
       batch-size: 32768              # 32KB
       linger-ms: 5                   # 5ms
-      transaction-id-prefix: ${kafka.enhance.transaction.transactional-id-prefix}
+      transaction-id-prefix: ${infinite.kafka.enhance.transaction.transactional-id-prefix}
       properties:
         enable.idempotence: true     # 开启幂等性
         retries: 3                   # 生产者重试次数
@@ -615,7 +619,7 @@ Kafka 支持与 Spring 事务集成，保证数据库操作和消息发送的原
 #### 配置事务
 
 ```yaml
-kafka:
+infinite.kafka:
   enhance:
     transaction:
       enabled: true
@@ -625,7 +629,7 @@ kafka:
 spring:
   kafka:
     producer:
-      transaction-id-prefix: ${kafka.enhance.transaction.transactional-id-prefix}
+      transaction-id-prefix: ${infinite.kafka.enhance.transaction.transactional-id-prefix}
       properties:
         enable.idempotence: true  # 必须开启幂等性
 ```
@@ -674,7 +678,7 @@ public class OrderService {
 #### 重试机制
 
 ```yaml
-kafka:
+infinite.kafka:
   enhance:
     retry:
       enabled: true
@@ -693,7 +697,7 @@ kafka:
 #### DLT 死信队列
 
 ```yaml
-kafka:
+infinite.kafka:
   enhance:
     dlt:
       enabled: true
@@ -1008,11 +1012,11 @@ spring:
   profiles:
     active: dev
 
-kafka:
+infinite.kafka:
   enhance:
     enabled-isolation: true
 
-rocketmq:
+infinite.rocketmq:
   enhance:
     enabled-isolation: true
 ```

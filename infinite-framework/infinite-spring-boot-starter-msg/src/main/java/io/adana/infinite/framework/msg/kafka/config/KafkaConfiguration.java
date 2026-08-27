@@ -25,7 +25,7 @@ import org.springframework.util.StringUtils;
  */
 @AutoConfiguration(after = KafkaAutoConfiguration.class)
 @ConditionalOnClass(KafkaTemplate.class)
-@ConditionalOnProperty(prefix = "kafka", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "infinite.kafka", name = "enabled", havingValue = "true")
 @EnableConfigurationProperties(KafkaEnhanceProperties.class)
 public class KafkaConfiguration {
 
@@ -54,7 +54,7 @@ public class KafkaConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnProperty(
-            prefix = "kafka.enhance",
+            prefix = "infinite.kafka.enhance",
             name = "annotation-enabled",
             havingValue = "true",
             matchIfMissing = true)
@@ -73,7 +73,7 @@ public class KafkaConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnProperty(
-            prefix = "kafka.enhance",
+            prefix = "infinite.kafka.enhance",
             name = "enabled-isolation",
             havingValue = "true")
     public static KafkaListenerBeanPostProcessor kafkaListenerBeanPostProcessor(

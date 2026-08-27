@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 启动 Banner 打印器，容器就绪后输出 Infinite DTP 的 ASCII 图标、版本与仓库地址。
  *
- * <p>通过 {@code dtp.enabled-banner=false} 关闭。
+ * <p>通过 {@code infinite.dtp.enabled-banner=false} 关闭。
  *
  * @author stanley
  * @version 1.0

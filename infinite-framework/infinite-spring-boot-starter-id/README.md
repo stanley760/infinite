@@ -70,16 +70,15 @@
 #### 使用 ZooKeeper（默认）
 
 ```yaml
-leaf:
-  enable: true
-  name: order-service
-  # 默认使用 zookeeper，可省略此配置
-  coordinator:
-    type: zookeeper
-  snowflake:
-    enable: true
-
 infinite:
+  id:
+    enable: true
+    name: order-service
+    # 默认使用 zookeeper，可省略此配置
+    coordinator:
+      type: zookeeper
+    snowflake:
+      enable: true
   zookeeper:
     enable: true
     endpoints: localhost:2181
@@ -90,16 +89,15 @@ infinite:
 #### 使用 etcd
 
 ```yaml
-leaf:
-  enable: true
-  name: order-service
-  # 指定使用 etcd
-  coordinator:
-    type: etcd
-  snowflake:
-    enable: true
-
 infinite:
+  id:
+    enable: true
+    name: order-service
+    # 指定使用 etcd
+    coordinator:
+      type: etcd
+    snowflake:
+      enable: true
   etcd:
     enable: true
     # 多个地址用逗号分隔
@@ -155,14 +153,14 @@ BaseResponse<String> user = distributedIdApi.getNextId("U", "user");
 
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
-| `leaf.enable` | 是否启用 Leaf | `true` |
-| `leaf.name` | 应用名称，用于标识不同的业务 | - |
-| `leaf.coordinator.type` | 协调器类型：`zookeeper` 或 `etcd` | `zookeeper` |
-| `leaf.snowflake.enable` | 是否启用 Snowflake 算法 | `true` |
-| `leaf.segment-enable` | 是否启用 Segment 模式 | `false` |
-| `leaf.url` | 数据库连接 URL（Segment 模式必需） | - |
-| `leaf.username` | 数据库用户名（Segment 模式必需） | - |
-| `leaf.password` | 数据库密码（Segment 模式必需） | - |
+| `infinite.id.enable` | 是否启用分布式 ID | `true` |
+| `infinite.id.name` | 应用名称，用于标识不同的业务 | - |
+| `infinite.id.coordinator.type` | 协调器类型：`zookeeper` 或 `etcd` | `zookeeper` |
+| `infinite.id.snowflake.enable` | 是否启用 Snowflake 算法 | `true` |
+| `infinite.id.segment.enable` | 是否启用 Segment 模式 | `false` |
+| `infinite.id.jdbc.url` | 数据库连接 URL（Segment 模式必需） | - |
+| `infinite.id.jdbc.username` | 数据库用户名（Segment 模式必需） | - |
+| `infinite.id.jdbc.password` | 数据库密码（Segment 模式必需） | - |
 
 ### ZooKeeper 配置项
 
@@ -270,24 +268,26 @@ spring:
   application:
     name: order-service
 
-leaf:
-  enable: true
-  name: order-service
-  # 启用 Segment 模式
-  segment-enable: true
-  # 数据库配置
-  url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8&useSSL=false
-  username: root
-  password: your_password
-  
-  # 可选：同时启用 Snowflake 模式
-  snowflake:
-    enable: false
-  coordinator:
-    type: etcd
-
-# 如果同时启用 Snowflake，需要配置协调器
 infinite:
+  id:
+    enable: true
+    name: order-service
+    # 启用 Segment 模式
+    segment:
+      enable: true
+    # 数据库配置
+    jdbc:
+      url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8&useSSL=false
+      username: root
+      password: your_password
+
+    # 可选：同时启用 Snowflake 模式
+    snowflake:
+      enable: false
+    coordinator:
+      type: etcd
+
+  # 如果同时启用 Snowflake，需要配置协调器
   etcd:
     enable: false
 ```
@@ -295,16 +295,19 @@ infinite:
 #### 仅使用 Segment 模式
 
 ```yaml
-leaf:
-  enable: true
-  name: order-service
-  segment-enable: true
-  url: jdbc:mysql://localhost:3306/leaf
-  username: root
-  password: password
-  # 关闭 Snowflake
-  snowflake:
-    enable: false
+infinite:
+  id:
+    enable: true
+    name: order-service
+    segment:
+      enable: true
+    jdbc:
+      url: jdbc:mysql://localhost:3306/leaf
+      username: root
+      password: password
+    # 关闭 Snowflake
+    snowflake:
+      enable: false
 ```
 
 ### Segment API 使用
@@ -425,11 +428,13 @@ distributedIdApi.getNextId("payment");
 使用连接池提升性能：
 
 ```yaml
-leaf:
-  url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8
-  username: root
-  password: password
-  # 建议使用 HikariCP 或 Druid 连接池
+infinite:
+  id:
+    jdbc:
+      url: jdbc:mysql://localhost:3306/leaf?useUnicode=true&characterEncoding=utf8
+      username: root
+      password: password
+      # 建议使用 HikariCP 或 Druid 连接池
 ```
 
 #### 4. 定期清理
@@ -630,14 +635,14 @@ workerId=0
 ### 从 ZooKeeper 切换到 etcd
 
 1. 添加 etcd 依赖，移除 ZooKeeper 依赖（可选保留）
-2. 修改配置文件 `leaf.coordinator.type=etcd`
+2. 修改配置文件 `infinite.id.coordinator.type=etcd`
 3. 配置 etcd 连接信息
 4. 重启应用
 
 ### 从 etcd 切换到 ZooKeeper
 
 1. 添加 ZooKeeper 依赖
-2. 修改配置文件 `leaf.coordinator.type=zookeeper` 或删除该配置（默认为 ZooKeeper）
+2. 修改配置文件 `infinite.id.coordinator.type=zookeeper` 或删除该配置（默认为 ZooKeeper）
 3. 配置 ZooKeeper 连接信息
 4. 重启应用
 
@@ -652,7 +657,7 @@ workerId=0
 ```java
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(value = "leaf.coordinator.type", havingValue = "consul")
+@ConditionalOnProperty(value = "infinite.id.coordinator.type", havingValue = "consul")
 public class ConsulCoordinatorAdapter implements CoordinatorApi {
     // 实现接口方法
 }

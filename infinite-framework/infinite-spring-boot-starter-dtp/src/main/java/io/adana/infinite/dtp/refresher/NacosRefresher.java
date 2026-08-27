@@ -46,10 +46,10 @@ public class NacosRefresher extends AbstractRefresher {
             NacosConfigManager nacosConfigManager) {
         super(dtpProperties, environment);
         this.nacosConfigManager = nacosConfigManager;
-        this.dataId = environment.getProperty("dtp.nacos.data-id", "dtp");
+        this.dataId = environment.getProperty("infinite.dtp.nacos.data-id", "dtp");
         this.group =
                 environment.getProperty(
-                        "dtp.nacos.group",
+                        "infinite.dtp.nacos.group",
                         environment.getProperty(
                                 "spring.cloud.nacos.config.group", "DEFAULT_GROUP"));
     }

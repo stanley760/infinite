@@ -36,7 +36,7 @@ import org.springframework.util.StringUtils;
 @AutoConfiguration(after = RocketMQAutoConfiguration.class)
 @ConditionalOnClass(value = RocketMQTemplate.class)
 @ConditionalOnProperty(
-        prefix = "rocketmq",
+        prefix = "infinite.rocketmq",
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
@@ -81,7 +81,7 @@ public class RocketMQConfiguration {
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnProperty(
-            prefix = "rocketmq.enhance",
+            prefix = "infinite.rocketmq.enhance",
             name = "annotation-enabled",
             havingValue = "true",
             matchIfMissing = true)

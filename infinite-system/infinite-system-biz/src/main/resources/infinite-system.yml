@@ -1,21 +1,21 @@
 # ===== Kafka 增强配置 (infinite-spring-boot-starter-msg) =====
-kafka:
-  enabled: true
-  enhance:
-    enabled-isolation: true
-    annotation-enabled: true
-
-leaf:
-  name: system_id_dev
-  coordinator:
-    type: etcd
-  snowflake:
-    enable: true
-    # 过期阈值，超过此时间未上报心跳的节点将被回收
-    # 建议: 远大于心跳间隔(3s)，生产环境建议 30s-60s
-    node-expired-threshold-ms: 30000
-# ===== 安全配置 (infinite-spring-boot-starter-security) =====
+# ===== 分布式 ID (infinite-spring-boot-starter-id) =====
 infinite:
+  kafka:
+    enabled: true
+    enhance:
+      enabled-isolation: true
+      annotation-enabled: true
+  id:
+    name: system_id_dev
+    coordinator:
+      type: etcd
+    snowflake:
+      enable: true
+      # 过期阈值，超过此时间未上报心跳的节点将被回收
+      # 建议: 远大于心跳间隔(3s)，生产环境建议 30s-60s
+      node-expired-threshold-ms: 30000
+  # ===== 安全配置 (infinite-spring-boot-starter-security) =====
   security:
     token-header: Authorization
     token-parameter: token

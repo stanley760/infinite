@@ -6,12 +6,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Kafka 增强功能配置属性
  *
- * <p>配置前缀：kafka.enhance
+ * <p>配置前缀：infinite.kafka.enhance
  *
  * @author stanley
  */
 @Data
-@ConfigurationProperties(prefix = "kafka.enhance")
+@ConfigurationProperties(prefix = "infinite.kafka.enhance")
 public class KafkaEnhanceProperties {
 
     /**

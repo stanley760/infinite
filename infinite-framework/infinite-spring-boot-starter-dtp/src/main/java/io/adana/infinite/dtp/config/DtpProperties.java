@@ -28,7 +28,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @date 2026-08-12
  */
 @Data
-@ConfigurationProperties(prefix = "dtp")
+@ConfigurationProperties(prefix = "infinite.dtp")
 public class DtpProperties {
 
     /** 是否启用 dtp starter。 */

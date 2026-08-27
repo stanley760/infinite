@@ -19,7 +19,7 @@ import org.springframework.util.backoff.ExponentialBackOff;
  */
 @Slf4j
 @Configuration
-@ConditionalOnProperty(prefix = "kafka.enhance.retry", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "infinite.kafka.enhance.retry", name = "enabled", havingValue = "true")
 public class KafkaConsumerErrorHandlerConfiguration {
 
     private final KafkaEnhanceProperties properties;
@@ -34,7 +34,7 @@ public class KafkaConsumerErrorHandlerConfiguration {
      * <p>当没有业务自定义 CommonErrorHandler 时,使用此默认实现 支持指数退避重试和死信队列
      */
     @Bean
-    @ConditionalOnProperty(prefix = "kafka.enhance.dlt", name = "enabled", havingValue = "true")
+    @ConditionalOnProperty(prefix = "infinite.kafka.enhance.dlt", name = "enabled", havingValue = "true")
     public CommonErrorHandler kafkaCommonErrorHandler(
             KafkaOperations<Object, Object> kafkaTemplate) {
 

@@ -385,7 +385,7 @@ public class NacosRefresher extends AbstractRefresher {
 
 #### EnvironmentRefresher
 
-监听 Spring Cloud 的 `EnvironmentChangeEvent`，变更 key 含 `dtp.` 前缀时重新绑定并刷新。适用于本地 yml 热更新和 `/actuator/refresh` 端点。
+监听 Spring Cloud 的 `EnvironmentChangeEvent`，变更 key 含 `infinite.dtp.` 前缀时重新绑定并刷新。适用于本地 yml 热更新和 `/actuator/refresh` 端点。
 
 ### 3.5 监控告警层
 
@@ -515,7 +515,7 @@ public class MicrometerCollector implements MetricsCollector {
 
 #### MetricsCollectorComposite
 
-组合模式，按 `dtp.collector-types` 配置聚合多个采集器。`@Primary` 注解确保 `DtpMonitor` 注入的是组合采集器。
+组合模式，按 `infinite.dtp.collector-types` 配置聚合多个采集器。`@Primary` 注解确保 `DtpMonitor` 注入的是组合采集器。
 
 ### 3.7 三方适配器层
 
@@ -582,7 +582,7 @@ public interface DtpAdapter {
 ### 4.1 完整配置
 
 ```yaml
-dtp:
+infinite.dtp:
   # 基础配置
   enabled: true                    # 总开关，默认 true
   enabled-banner: true             # 启动 banner
@@ -682,7 +682,7 @@ dtp:
 ### 4.2 最小配置
 
 ```yaml
-dtp:
+infinite.dtp:
   enabled: true
   enabled-collect: true
   executors:
@@ -755,7 +755,7 @@ topk(10, dtp_current_load)
 在 yml 中声明线程池配置，`auto-create: true` 时 starter 自动创建 Bean：
 
 ```yaml
-dtp:
+infinite.dtp:
   executors:
     - thread-pool-name: orderExecutor
       auto-create: true
@@ -853,7 +853,7 @@ DtpRegistry.refresh(props);
 在 yml 中配置对应参数即可动态刷新：
 
 ```yaml
-dtp:
+infinite.dtp:
   tomcat-tp:
     core-pool-size: 10
     maximum-pool-size: 200
@@ -909,7 +909,7 @@ public class SlackNotifier extends AbstractNotifier {
 配置中使用：
 
 ```yaml
-dtp:
+infinite.dtp:
   platforms:
     - platform: slack
       webhook: https://hooks.slack.com/services/xxx
@@ -935,7 +935,7 @@ public class CustomCollector implements MetricsCollector {
 配置中启用：
 
 ```yaml
-dtp:
+infinite.dtp:
   collector-types:
     - custom
 ```

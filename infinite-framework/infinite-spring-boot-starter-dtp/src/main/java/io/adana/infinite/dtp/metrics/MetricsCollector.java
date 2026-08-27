@@ -15,7 +15,7 @@ import io.adana.infinite.dtp.monitor.ThreadPoolStats;
 public interface MetricsCollector {
 
     /**
-     * 采集器类型标识，对应 {@code dtp.collector-types} 配置项。
+     * 采集器类型标识，对应 {@code infinite.dtp.collector-types} 配置项。
      *
      * @return 类型标识
      */

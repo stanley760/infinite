@@ -58,7 +58,7 @@ import org.springframework.core.env.Environment;
 @Configuration
 @EnableConfigurationProperties(DtpProperties.class)
 @ConditionalOnProperty(
-        prefix = "dtp",
+        prefix = "infinite.dtp",
         name = "enabled",
         havingValue = "true",
         matchIfMissing = true)
@@ -78,7 +78,7 @@ public class DtpAutoConfiguration {
     /**
      * 启动 Banner 打印器，容器刷新完成时输出 Infinite DTP 的 ASCII 图标、版本与仓库地址。
      *
-     * <p>通过 {@code dtp.enabled-banner=false} 关闭。
+     * <p>通过 {@code infinite.dtp.enabled-banner=false} 关闭。
      *
      * @param dtpProperties 全局配置
      * @return Banner 打印监听器
@@ -101,7 +101,7 @@ public class DtpAutoConfiguration {
     }
 
     /**
-     * 自动创建注册器：容器就绪后遍历 {@code dtp.executors[*]}， 对 {@code autoCreate=true} 的配置项调用 {@link
+     * 自动创建注册器：容器就绪后遍历 {@code infinite.dtp.executors[*]}， 对 {@code autoCreate=true} 的配置项调用 {@link
      * DtpExecutorBuilder} 创建线程池并注册到 {@link DtpRegistry}。
      *
      * <p>消费 DtpExecutorProps 的 executorType / queueType / rejectedHandlerType 等全部配置项， 使 {@code
@@ -369,7 +369,7 @@ public class DtpAutoConfiguration {
     }
 
     /**
-     * 组合采集器，按 {@code dtp.collector-types} 配置聚合多个采集器； 未配置时默认使用全部已注册的采集器。
+     * 组合采集器，按 {@code infinite.dtp.collector-types} 配置聚合多个采集器； 未配置时默认使用全部已注册的采集器。
      *
      * @param dtpProperties 全局配置
      * @param collectors 所有已注册的采集器

@@ -66,7 +66,7 @@ public enum DistributedIdException implements ResultCode {
     /** Segment mode must be enabled in configuration */
     SEGMENT_MODE_ENABLE_ERROR(
             ResultCodeEnum.SYSTEM_ERROR,
-            "Segment mode must be enabled in configuration (leaf.segment.enable=true)"),
+            "Segment mode must be enabled in configuration (infinite.id.segment.enable=true)"),
 
     /** Batch size out of range */
     BATCH_SIZE_OUT_OF_RANGE(

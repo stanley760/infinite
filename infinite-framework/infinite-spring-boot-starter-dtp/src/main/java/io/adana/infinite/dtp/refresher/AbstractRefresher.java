@@ -75,7 +75,7 @@ public abstract class AbstractRefresher implements Refresher {
         MapConfigurationPropertySource ps = new MapConfigurationPropertySource(properties);
         Binder refreshBinder = new Binder(ps);
         DtpProperties target = new DtpProperties();
-        refreshBinder.bind("dtp", Bindable.ofInstance(target));
+        refreshBinder.bind("infinite.dtp", Bindable.ofInstance(target));
         return target;
     }
 }

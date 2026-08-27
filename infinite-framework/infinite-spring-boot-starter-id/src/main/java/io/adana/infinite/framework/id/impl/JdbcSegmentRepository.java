@@ -144,7 +144,7 @@ public class JdbcSegmentRepository implements SegmentRepository {
 
         if (url == null || username == null || password == null) {
             throw new ServerException(
-                    "Database connection properties not configured. Please set leaf.jdbc.url, leaf.jdbc.username, leaf.jdbc.password",
+                    "Database connection properties not configured. Please set infinite.id.jdbc.url, infinite.id.jdbc.username, infinite.id.jdbc.password",
                     DistributedIdException.DATABASE_ALLOCATION_FAILED.getCode());
         }
 
