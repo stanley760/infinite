@@ -26,8 +26,8 @@ import org.springframework.core.env.Environment;
 /**
  * leaf 分布式 id 自动配置类。
  *
- * <p>etcd / zookeeper 两个 starter 在本模块均为 optional 依赖，消费方按 {@code infinite.id.coordinator.type} 引入其中之一即可：类型为
- * {@code zookeeper} 时引入 infinite-spring-boot-starter-zookeeper；类型为 {@code etcd} 时引入
+ * <p>etcd / zookeeper 两个 starter 在本模块均为 optional 依赖，消费方按 {@code infinite.id.coordinator.type}
+ * 引入其中之一即可：类型为 {@code zookeeper} 时引入 infinite-spring-boot-starter-zookeeper；类型为 {@code etcd} 时引入
  * infinite-spring-boot-starter-etcd。
  *
  * <p><b>本类（外层）禁止直接引用 etcd/zookeeper 的 Class</b>：注解中的 Class 引用在生成 bean
@@ -54,7 +54,10 @@ public class LeafIdConfiguration {
      * infinite.id.coordinator.type} 配错）时给出明确错误，而非 NoSuchBeanDefinition。
      */
     @Bean
-    @ConditionalOnProperty(value = "infinite.id.enable", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            value = "infinite.id.enable",
+            havingValue = "true",
+            matchIfMissing = true)
     public SnowflakeInitialize snowflakeInitialize(
             LeafProperties leafProperties,
             ObjectProvider<CoordinatorApi> coordinator,

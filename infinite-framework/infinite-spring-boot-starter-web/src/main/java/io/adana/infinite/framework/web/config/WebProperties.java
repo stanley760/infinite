@@ -24,7 +24,6 @@ public class WebProperties {
                     "/admin-api",
                     new String[] {"**.controller.admin.**", "**.interfaces.admin.**"});
 
-
     @Data
     @AllArgsConstructor
     @NoArgsConstructor

@@ -17,7 +17,10 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 
 @AutoConfiguration(after = {KafkaAutoConfiguration.class, KafkaConfiguration.class})
 @ConditionalOnClass({CommonErrorHandler.class, KafkaTemplate.class})
-@ConditionalOnProperty(prefix = "infinite.kafka.enhance.retry", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(
+        prefix = "infinite.kafka.enhance.retry",
+        name = "enabled",
+        havingValue = "true")
 public class KafkaErrorHandlingConfiguration {
 
     @Bean
