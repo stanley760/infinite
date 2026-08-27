@@ -24,8 +24,6 @@ public class WebProperties {
                     "/admin-api",
                     new String[] {"**.controller.admin.**", "**.interfaces.admin.**"});
 
-    @NotNull(message = "Admin UI 不能为空")
-    private Ui adminUi;
 
     @Data
     @AllArgsConstructor

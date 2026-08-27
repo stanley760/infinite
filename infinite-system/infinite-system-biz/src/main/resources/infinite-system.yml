@@ -32,5 +32,3 @@ infinite:
     app-api:
       prefix: /app-api
       controller: "**.interface.app.**"
-    admin-ui:
-      url: http://localhost:8080
