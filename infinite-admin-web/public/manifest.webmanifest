@@ -1,0 +1,17 @@
+{
+  "name": "Infinite Admin · 管理后台",
+  "short_name": "Infinite Admin",
+  "description": "动物之森风格的 infinite 后台管理系统（PC / App / 小程序三端适配）",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f8f0",
+  "theme_color": "#19c8b9",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

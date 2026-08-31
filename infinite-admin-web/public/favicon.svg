@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!--
+    Infinite Admin favicon
+    与 animal-island-ui 设计令牌同源：羊皮纸底 #fffbe7、薄荷青主色 #19c8b9 /
+    #01b0a7、岛民绿 #6fba2c，圆角胶囊造型与 UI 一致。
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe7"/>
+      <stop offset="1" stop-color="#e6f9f6"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#19c8b9"/>
+      <stop offset="1" stop-color="#01b0a7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角卡片底（与 Card 组件一致的大圆角） -->
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#bg)"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="none" stroke="#19c8b9" stroke-opacity="0.25" stroke-width="3"/>
+
+  <!-- 「无限」符号：主色描边 + 游戏按钮式的 3D 底边 -->
+  <path
+    d="M48 52 C60 52 68 84 80 84 C92 84 92 52 80 52 C68 52 60 84 48 84 C36 84 36 52 48 52 Z"
+    fill="none" stroke="#01b0a7" stroke-width="13"
+    stroke-linejoin="round" stroke-linecap="round" transform="translate(0 3)"/>
+  <path
+    d="M48 52 C60 52 68 84 80 84 C92 84 92 52 80 52 C68 52 60 84 48 84 C36 84 36 52 48 52 Z"
+    fill="none" stroke="url(#ink)" stroke-width="13"
+    stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- 岛民小叶子（动物之森经典意象），从右环上生长出来 -->
+  <path d="M88 44 C90 30 102 20 116 22 C118 34 108 46 94 46 Z" fill="#6fba2c"/>
+  <path d="M94 42 C100 36 107 30 113 27" fill="none" stroke="#8ac68a" stroke-width="4" stroke-linecap="round"/>
+</svg>

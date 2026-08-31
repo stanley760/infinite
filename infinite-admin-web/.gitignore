@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+*.local
+*.tsbuildinfo
+.env
+.npm-cache-tmp
+.DS_Store
+.capacitor
+android
+ios

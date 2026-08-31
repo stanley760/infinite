@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+# 供应链冷却期豁免：animal-island-ui 是本项目的设计系统基座，团队自控发布节奏
+minimumReleaseAgeExclude:
+  - animal-island-ui

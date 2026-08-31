@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "Infinite Admin",
+    "navigationBarBackgroundColor": "#fffbe7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f8f8f0"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
