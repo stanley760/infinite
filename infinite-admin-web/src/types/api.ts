@@ -34,6 +34,28 @@ export interface AuthSmsLoginReq {
   code: string;
 }
 
+/**
+ * 三方登录平台类型（与后端 SocialTypeEnum 对齐）
+ * GITHUB=10 / GOOGLE=20 / DINGTALK=30 / LARK=40
+ */
+export type SocialType = 10 | 20 | 30 | 40;
+
+export const SOCIAL_TYPE = {
+  GITHUB: 10,
+  GOOGLE: 20,
+  DINGTALK: 30,
+  LARK: 40,
+} as const;
+
+/** 三方授权回调后登录请求（POST /system/auth/social-login） */
+export interface AuthSocialLoginReq {
+  type: SocialType;
+  /** 授权码（OAuth 授权码模式） */
+  code: string;
+  /** 防 CSRF state，由 /social-auth-url 下发 */
+  state: string;
+}
+
 export interface AuthRegisterReq {
   username: string;
   password: string;

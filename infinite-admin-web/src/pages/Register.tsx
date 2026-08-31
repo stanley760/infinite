@@ -9,10 +9,10 @@ import {
   FormItem,
   Input,
   Notification,
-  Time,
   Title,
 } from 'animal-island-ui';
 import CaptchaModal from '@/components/CaptchaModal';
+import { useIslandLoading } from '@/components/IslandLoading';
 import type { CaptchaValue } from '@/components/SliderCaptcha';
 import { register } from '@/api/auth';
 import { ApiError } from '@/api/request';
@@ -29,6 +29,7 @@ interface RegisterFormValues {
 export default function Register() {
   const navigate = useNavigate();
   const { login: onLoginSuccess } = useAuth();
+  const { play } = useIslandLoading();
   const [captchaOpen, setCaptchaOpen] = useState(false);
   const [formValues, setFormValues] = useState<RegisterFormValues | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -54,6 +55,7 @@ export default function Register() {
       onLoginSuccess(resp);
       Notification.success({ message: '欢迎登岛！', description: '新岛民账号创建成功，正在进入小岛。' });
       navigate('/', { replace: true });
+      void play(1600);
     } catch (e) {
       if (e instanceof ApiError) {
         Notification.error({ message: '注册失败', description: e.message });
@@ -73,10 +75,6 @@ export default function Register() {
       <span className="auth-scene__cloud auth-scene__cloud--3" />
 
       <div className="auth-panel">
-        <div className="auth-panel__time">
-          <Time type="hud" />
-        </div>
-
         <Title size="large" color="app-yellow">
           注册新岛民
         </Title>

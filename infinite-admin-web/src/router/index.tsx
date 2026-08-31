@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useAuth } from '@/store/auth';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
+import SocialLoginCallback from '@/pages/SocialLoginCallback';
 import Dashboard from '@/pages/Dashboard';
 import Profile from '@/pages/Profile';
 import UserPage from '@/pages/system/UserPage';
@@ -34,6 +35,8 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
+      {/* 三方登录回调（各平台 redirect-uri 指向 /social-login/:type） */}
+      <Route path="/social-login/:type" element={<SocialLoginCallback />} />
 
       <Route
         path="/"

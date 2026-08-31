@@ -74,12 +74,6 @@ body {
   z-index: 1;
 }
 
-.auth-panel__time {
-  position: absolute;
-  top: -76px;
-  right: 0;
-}
-
 .auth-form-footer {
   display: flex;
   justify-content: space-between;

@@ -8,18 +8,18 @@ import {
   Form,
   FormItem,
   Input,
-  Loading,
   Notification,
-  Time,
   Title,
   Typewriter,
 } from 'animal-island-ui';
+import { useIslandLoading } from '@/components/IslandLoading';
 import CaptchaModal from '@/components/CaptchaModal';
 import type { CaptchaValue } from '@/components/SliderCaptcha';
-import { login, smsLogin } from '@/api/auth';
+import { login, smsLogin, socialAuthUrl } from '@/api/auth';
 import { ApiError } from '@/api/request';
 import { useAuth } from '@/store/auth';
-import type { AuthLoginResp } from '@/types/api';
+import type { AuthLoginResp, SocialType } from '@/types/api';
+import { SOCIAL_TYPE } from '@/types/api';
 
 interface LoginFormValues {
   [key: string]: unknown;
@@ -32,13 +32,14 @@ interface LoginFormValues {
 /** 点击后等待滑块验证码的动作：密码登录 / 发送短信验证码 */
 type PendingAction = { type: 'password' } | { type: 'send-sms' } | null;
 
-/** 登录成功后的小岛过场动画阶段 */
-type LoadingStage = 'idle' | 'showing' | 'closing';
+/** 小岛过场动画展示时长（之后光圈收合） */
+const ISLAND_SHOW_MS = 1600;
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login: onLoginSuccess } = useAuth();
+  const { play } = useIslandLoading();
   const [form] = Form.useForm();
 
   // false = 用户名 + 密码（账号登录）；true = 手机号 + 短信验证码（短信登录）
@@ -47,26 +48,8 @@ export default function Login() {
   const [pending, setPending] = useState<PendingAction>(null);
   const [submitting, setSubmitting] = useState(false);
   const [smsCountdown, setSmsCountdown] = useState(0);
-  // 登录成功后播放小岛过场动画，播完再进入后台
-  const [loadingStage, setLoadingStage] = useState<LoadingStage>('idle');
 
   const from = (location.state as { from?: string } | null)?.from ?? '/';
-
-  // 小岛过场：showing 1.6s 后光圈收合（closing），收合完毕再跳转后台
-  useEffect(() => {
-    if (loadingStage === 'showing') {
-      const timer = setTimeout(() => setLoadingStage('closing'), 1600);
-      return () => clearTimeout(timer);
-    }
-    if (loadingStage === 'closing') {
-      // 光圈收合时长由 Loading 内部按视口尺寸计算，这里取略大于最长时长的保守值
-      const timer = setTimeout(() => {
-        setLoadingStage('idle');
-        navigate(from, { replace: true });
-      }, 900);
-      return () => clearTimeout(timer);
-    }
-  }, [loadingStage, from, navigate]);
 
   // 短信验证码倒计时（每秒一步，卸载自动清理）
   useEffect(() => {
@@ -78,8 +61,10 @@ export default function Login() {
   const handleLoginSuccess = (resp: AuthLoginResp) => {
     onLoginSuccess(resp);
     Notification.success({ message: '登岛成功！', description: '欢迎来到 Infinite，开始愉快的管理之旅吧。' });
-    // 先播放小岛过场动画，动画结束后由 effect 跳转
-    setLoadingStage('showing');
+    // 立即切路由（守卫/深链跳转）；小岛过场由根级 Provider 播放，
+    // 动画跨越路由切换覆盖在后台页面之上，光圈收合时"揭示"新页面
+    navigate(from, { replace: true });
+    void play(ISLAND_SHOW_MS);
   };
 
   const handleApiError = (e: unknown) => {
@@ -175,10 +160,6 @@ export default function Login() {
       <span className="auth-scene__cloud auth-scene__cloud--3" />
 
       <div className="auth-panel">
-        <div className="auth-panel__time">
-          <Time type="hud" />
-        </div>
-
         <Title size="large" color="app-teal">
           Infinite · 管理后台
         </Title>
@@ -186,7 +167,7 @@ export default function Login() {
         <Card>
           <div className="auth-card-body">
             <Typewriter speed={40}>
-              <p className="auth-card__intro">欢迎回到小岛！出示岛民证或手机号验证码，都可以登岛哦。</p>
+              <p className="auth-card__intro">欢迎回到小岛！请出示您的岛民证或手机号</p>
             </Typewriter>
 
             <Form
@@ -282,13 +263,6 @@ export default function Login() {
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 0 }}>
         <Footer type="sea" />
       </div>
-
-      {/* 登录成功的小岛过场动画（动物之森式黑幕 + 光圈收合） */}
-      {loadingStage !== 'idle' ? (
-        <div className="island-loading-overlay">
-          <Loading active={loadingStage === 'showing'} />
-        </div>
-      ) : null}
     </div>
   );
 }

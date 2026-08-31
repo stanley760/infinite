@@ -6,7 +6,6 @@ import {
   Icon,
   Loading,
   Notification,
-  Time,
 } from 'animal-island-ui';
 import { NAV_ITEMS, findNavTitle, type NavItem } from '@/config/nav';
 import { useAuth } from '@/store/auth';
@@ -148,7 +147,6 @@ export default function AdminLayout() {
               {pageTitle}
             </div>
             <div className="admin-header__actions">
-              <Time type="hud" />
               <div className="admin-header__user">
                 <Icon name="icon-camera" size={22} />
                 {nickname}
