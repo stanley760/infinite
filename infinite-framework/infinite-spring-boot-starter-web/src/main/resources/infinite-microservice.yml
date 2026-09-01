@@ -46,6 +46,14 @@ spring:
       password: 123456
 
 infinite:
+  security:
+    # 通用免登录路径（所有微服务共享，经 SecurityProperties.permitAllUrls 生效）
+    permit-all-urls:
+      - /v3/api-docs/**
+      - /webjars/**
+      - /swagger-ui/**
+      - /actuator/**
+      - /druid/**
   cache:
     penetration-protect: true
 

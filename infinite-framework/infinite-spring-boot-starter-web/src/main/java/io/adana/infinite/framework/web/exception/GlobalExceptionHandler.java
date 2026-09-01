@@ -334,18 +334,6 @@ public class GlobalExceptionHandler {
         return BaseResponse.error(ex.getCode(), ex.getMessage());
     }
 
-    /**
-     * deal the situation which is not found.
-     *
-     * @param e exception
-     * @return {@link BaseResponse}
-     */
-    @ExceptionHandler(NoHandlerFoundException.class)
-    public BaseResponse<String> noHandlerFoundExceptionHandler(Exception e) {
-        log.error(e.getMessage(), e);
-        return BaseResponse.error(ResultCodeEnum.RESULT_NOT_FOUND, "路径不存在，请检查路径是否正确");
-    }
-
     /** 处理系统异常，兜底处理所有的一切 */
     @ExceptionHandler(value = Exception.class)
     public BaseResponse<?> defaultExceptionHandler(HttpServletRequest req, Throwable ex) {

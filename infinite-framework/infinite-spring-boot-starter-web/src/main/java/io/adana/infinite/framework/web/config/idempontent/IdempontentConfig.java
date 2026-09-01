@@ -10,6 +10,7 @@ import io.adana.infinite.framework.web.resolver.impl.DefaultIdempotentResolver;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
 import java.time.Duration;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
@@ -44,7 +45,8 @@ public class IdempontentConfig {
      */
     @Bean
     public IdempotentAspect idempotentAspect(
-            Cache<String, String> idempotentCache, List<IdempotentResolver> resolvers) {
+            @Qualifier("idempotentCache") Cache<String, String> idempotentCache,
+            List<IdempotentResolver> resolvers) {
         return new IdempotentAspect(idempotentCache, resolvers);
     }
 

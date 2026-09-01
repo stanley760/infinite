@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.context.ApplicationContext;
@@ -36,7 +37,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 /**
  * 自定义的 Spring Security 配置适配器实现
  *
- * @author 芋道源码
+ * @author ss
  */
 @AutoConfiguration
 @AutoConfigureOrder(-1) // 目的：先于 Spring Security 自动配置，避免一键改包后，org.* 基础包无法生效
@@ -58,9 +59,12 @@ public class InfiniteWebSecurityConfigurerAdapter {
     /**
      * 自定义的权限映射 Bean 们
      *
+     * <p>应用没有自定义的 {@link AuthorizeRequestsCustomizer} 时允许为空，避免注入空集合失败
+     *
      * @see #filterChain(HttpSecurity)
      */
-    @Resource private List<AuthorizeRequestsCustomizer> authorizeRequestsCustomizers;
+    @Autowired(required = false)
+    private List<AuthorizeRequestsCustomizer> authorizeRequestsCustomizers = List.of();
 
     @Resource private ApplicationContext applicationContext;
 
