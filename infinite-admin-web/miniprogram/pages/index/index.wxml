@@ -1,7 +1,7 @@
 <view class="page">
   <web-view wx:if="{{h5Url}}" src="{{h5Url}}" bindmessage="onMessage" binderror="onError"></web-view>
   <view wx:else class="fallback">
-    <view class="fallback__title">正在连接无限岛…</view>
+    <view class="fallback__title">正在连接infinite…</view>
     <view class="fallback__desc">若长时间未加载，请检查 H5 服务地址配置（app.js 中的 h5Url）。</view>
   </view>
 </view>
