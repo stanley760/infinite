@@ -459,6 +459,35 @@ export function mockMiddleware(req: MockReq, res: MockRes, next: Next) {
       return ok(res, createSession(user.id));
     }
 
+    // ---------- 三方登录（演示：模拟平台授权完成后直接回跳前端回调页） ----------
+    if (method === 'GET' && path === '/system/auth/social-auth-url') {
+      const type = query.get('type') ?? '';
+      // 与后端 SocialTypeEnum 对齐：GITHUB=10 / GOOGLE=20 / DINGTALK=30 / LARK=40
+      if (!['10', '20', '30', '40'].includes(type)) {
+        return fail(res, 400, '不支持的社交平台类型: ' + (type || '(空)'));
+      }
+      // 真实链路：后端经 JustAuth 生成平台授权链接（含写入 Redis 的 state）。
+      // Mock 环境无平台凭据，直接生成一次性 code + state 并回跳前端回调页，
+      // 模拟"用户已在平台侧点击同意授权"。
+      const code = 'mock-code-' + Math.random().toString(36).slice(2, 12);
+      const state = 'mock-state-' + Math.random().toString(36).slice(2, 12);
+      return ok(res, '/social-login/' + type + '?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
+    }
+
+    if (method === 'POST' && path === '/system/auth/social-login') {
+      const { code, state } = body as Record<string, string>;
+      if (!code || !state) {
+        return fail(res, 400, '回调参数缺少 code 或 state');
+      }
+      // 真实链路：RPC 到 infrabase 用 code 换取社交用户并查绑定关系，
+      // 未绑定时报 4007（AUTH_THIRD_LOGIN_NOT_BIND）。Mock 视任意有效
+      // code/state 为已绑定 admin（西施惠）的社交账号，直接发放会话。
+      const user = users.find((u) => u.id === 1);
+      if (!user) return fail(res, 401, '用户不存在');
+      user.loginDate = now();
+      return ok(res, createSession(user.id));
+    }
+
     if (method === 'POST' && path === '/system/auth/logout') {
       const auth = req.headers?.['authorization'];
       const token = (Array.isArray(auth) ? auth[0] : auth)?.replace(/^Bearer\s+/i, '');

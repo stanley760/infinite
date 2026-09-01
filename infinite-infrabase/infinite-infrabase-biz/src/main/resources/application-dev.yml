@@ -46,27 +46,29 @@ spring:
 # ===== 社交登录 JustAuth 客户端 =====
 # platform key = SocialTypeEnum.name().toLowerCase()，新增平台必须保持该约定
 # GITHUB/GOOGLE/DINGTALK（钉钉新版 v1.0，uuid=unionId）走 JustAuth 内置实现；LARK 走自定义 AuthLarkRequest（uuid=open_id）
+# redirect-uri 必须指向前端三方登录回调页 /social-login/:type（type=10/20/30/40），
+# 且与各平台开放平台后台登记的回调地址完全一致，否则平台侧拒绝回调
 # 生产凭证放 Nacos 远程 infinite-infrabase.yml，本地仅为开发占位
 justauth:
   type:
     github:
       client-id: ${GITHUB_CLIENT_ID:github-client-id}
       client-secret: ${GITHUB_CLIENT_SECRET:github-client-secret}
-      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      redirect-uri: ${GITHUB_REDIRECT_URI:http://127.0.0.1:5173/social-login/10}
       scopes: read:user
     google:
       client-id: ${GOOGLE_CLIENT_ID:google-client-id}
       client-secret: ${GOOGLE_CLIENT_SECRET:google-client-secret}
-      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      redirect-uri: ${GOOGLE_REDIRECT_URI:http://127.0.0.1:5173/social-login/20}
       scopes: openid,profile,email
     dingtalk:
       client-id: ${DINGTALK_CLIENT_ID:dingtalk-client-id}
       client-secret: ${DINGTALK_CLIENT_SECRET:dingtalk-client-secret}
-      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      redirect-uri: ${DINGTALK_REDIRECT_URI:http://127.0.0.1:5173/social-login/30}
     lark:
       client-id: ${LARK_CLIENT_ID:lark-client-id}
       client-secret: ${LARK_CLIENT_SECRET:lark-client-secret}
-      redirect-uri: ${SOCIAL_REDIRECT_URI:http://127.0.0.1:8080/social-callback}
+      redirect-uri: ${LARK_REDIRECT_URI:http://127.0.0.1:5173/social-login/40}
 
 # ===== MyBatis-Flex =====
 mybatis-flex:

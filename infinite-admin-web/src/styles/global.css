@@ -102,6 +102,56 @@ body {
   margin: -4px 4px 0;
 }
 
+/* 三方登录区：GitHub / Google / 钉钉 / 飞书 圆形图标按钮 */
+.auth-social {
+  margin: 18px 4px 0;
+}
+
+.auth-social__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--animal-spacing-md);
+  font-size: var(--animal-font-size-sm);
+  font-weight: 500;
+  color: var(--animal-text-color-secondary);
+}
+
+/* 标题两侧的短虚线（代替装饰性符号，纯 CSS 线条） */
+.auth-social__caption::before,
+.auth-social__caption::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--animal-border-color-light);
+}
+
+.auth-social__list {
+  display: flex;
+  justify-content: center;
+  gap: var(--animal-spacing-lg);
+  margin-top: var(--animal-spacing-md);
+}
+
+/* 圆形图标按钮：固定 48x48，药丸圆角(50px)自动成圆，仅调布局不改组件配色 */
+.auth-social__btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--animal-motion-duration-fast) var(--animal-motion-ease);
+}
+
+.auth-social__btn:hover {
+  transform: translateY(-2px);
+}
+
+.auth-social__btn:active {
+  transform: translateY(1px);
+}
+
 /* 底部注册链接区固定吸底，内容高度变化时位置稳定 */
 .auth-card-footer {
   margin-top: auto;

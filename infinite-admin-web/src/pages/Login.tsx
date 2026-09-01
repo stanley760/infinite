@@ -7,11 +7,17 @@ import {
   Footer,
   Form,
   FormItem,
+  Icon,
   Input,
   Notification,
   Title,
+  Tooltip,
   Typewriter,
 } from 'animal-island-ui';
+import githubIcon from '@/assets/icons/github.svg';
+import googleIcon from '@/assets/icons/google.svg';
+import dingtalkIcon from '@/assets/icons/dingtalk.svg';
+import larkIcon from '@/assets/icons/lark.svg';
 import { useIslandLoading } from '@/components/IslandLoading';
 import CaptchaModal from '@/components/CaptchaModal';
 import type { CaptchaValue } from '@/components/SliderCaptcha';
@@ -35,6 +41,17 @@ type PendingAction = { type: 'password' } | { type: 'send-sms' } | null;
 /** 小岛过场动画展示时长（之后光圈收合） */
 const ISLAND_SHOW_MS = 1600;
 
+/**
+ * 登录页支持的三方登录平台（type 与后端 SocialTypeEnum 对齐：
+ * GITHUB=10 / GOOGLE=20 / DINGTALK=30 / LARK=40）
+ */
+const SOCIAL_PROVIDERS: { type: SocialType; label: string; icon: string }[] = [
+  { type: SOCIAL_TYPE.GITHUB, label: 'GitHub', icon: githubIcon },
+  { type: SOCIAL_TYPE.GOOGLE, label: 'Google', icon: googleIcon },
+  { type: SOCIAL_TYPE.DINGTALK, label: '钉钉', icon: dingtalkIcon },
+  { type: SOCIAL_TYPE.LARK, label: '飞书', icon: larkIcon },
+];
+
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,6 +65,8 @@ export default function Login() {
   const [pending, setPending] = useState<PendingAction>(null);
   const [submitting, setSubmitting] = useState(false);
   const [smsCountdown, setSmsCountdown] = useState(0);
+  // 正在获取授权链接的三方平台（按钮转圈，跳转后整页离开）
+  const [socialLoading, setSocialLoading] = useState<SocialType | null>(null);
 
   const from = (location.state as { from?: string } | null)?.from ?? '/';
 
@@ -81,6 +100,29 @@ export default function Login() {
       message: '验证码已发送',
       description: '演示环境验证码为 1234；接入真实短信通道后以手机短信为准。',
     });
+  };
+
+  /**
+   * 三方登录：先向后端要授权链接（GET /social-auth-url，含 state 防 CSRF），
+   * 拿到后整页跳转。用户在平台侧完成授权后带 code + state 回跳
+   * /social-login/:type，由 SocialLoginCallback 页换取本系统登录态。
+   */
+  const handleSocialLogin = async (type: SocialType) => {
+    setSocialLoading(type);
+    try {
+      const url = await socialAuthUrl(type);
+      if (!url) {
+        throw new ApiError(-2, '授权链接为空，请稍后重试');
+      }
+      window.location.href = url;
+    } catch (e) {
+      if (e instanceof ApiError) {
+        Notification.error({ message: '三方登录失败', description: e.message });
+      } else {
+        Notification.error({ message: '三方登录失败', description: '未知错误，请稍后重试' });
+      }
+      setSocialLoading(null);
+    }
   };
 
   /** 切换登录方式：账号字段在用户名 / 手机号之间切换，清空已输入内容与校验状态 */
@@ -234,6 +276,27 @@ export default function Login() {
               <Button type="link" htmlType="button" onClick={toggleMode}>
                 {smsMode ? '使用账号密码登录' : '短信验证码登录'}
               </Button>
+            </div>
+
+            {/* 三方登录：获取授权链接后整页跳转，平台回跳 /social-login/:type 换取登录态 */}
+            <div className="auth-social">
+              <div className="auth-social__caption">或使用伙伴账号登岛</div>
+              <div className="auth-social__list">
+                {SOCIAL_PROVIDERS.map((provider) => (
+                  <Tooltip key={provider.type} title={`使用 ${provider.label} 账号登岛`} placement="top">
+                    <Button
+                      type="default"
+                      htmlType="button"
+                      className="auth-social__btn"
+                      aria-label={`使用 ${provider.label} 账号登岛`}
+                      loading={socialLoading === provider.type}
+                      onClick={() => void handleSocialLogin(provider.type)}
+                    >
+                      <Icon src={provider.icon} size={22} />
+                    </Button>
+                  </Tooltip>
+                ))}
+              </div>
             </div>
 
             <div className="auth-card-footer">
