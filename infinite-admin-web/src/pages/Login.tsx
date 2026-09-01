@@ -3,6 +3,7 @@ import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   Button,
   Card,
+  Carousel,
   Divider,
   Footer,
   Form,
@@ -50,6 +51,28 @@ const SOCIAL_PROVIDERS: { type: SocialType; label: string; icon: string }[] = [
   { type: SOCIAL_TYPE.GOOGLE, label: 'Google', icon: googleIcon },
   { type: SOCIAL_TYPE.DINGTALK, label: '钉钉', icon: dingtalkIcon },
   { type: SOCIAL_TYPE.LARK, label: '飞书', icon: larkIcon },
+];
+
+/** 左侧轮播图：小岛风景三连拍（文案与 animal-island-ui Carousel 文档示例同款） */
+const ISLAND_SLIDES = [
+  {
+    title: '花园漫步',
+    description: '在盛开的花丛间寻找今天的小惊喜。',
+    image:
+      'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=animal%20crossing%20flower%20garden%20tulips%20roses%20colorful%20hybrid%20flowers%20nintendo&image_size=landscape_16_9',
+  },
+  {
+    title: '落日长滩',
+    description: '阳光沙滩长椅人们都在享受假期的惬意',
+    image:
+      'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=animal%20crossing%20beach%20sunset%20palm%20trees%20coconut%20nintendo%20cute&image_size=landscape_16_9',
+  },
+  {
+    title: '温暖小屋',
+    description: '回到自己的房间，慢慢布置喜欢的家具。',
+    image:
+      'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Animal%20Crossing%20style%20illustration%2C%20cozy%20wooden%20cottage%20interior%20with%20warm%20lamp%20light%2C%20green%20plants%20and%20soft%20furniture%2C%20soft%20pastel%20colors%2C%20cozy%20game%20art&image_size=landscape_4_3',
+  },
 ];
 
 export default function Login() {
@@ -196,7 +219,7 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-scene">
+    <div className="auth-scene auth-scene--split">
       <span className="auth-scene__cloud auth-scene__cloud--1" />
       <span className="auth-scene__cloud auth-scene__cloud--2" />
       <span className="auth-scene__cloud auth-scene__cloud--3" />
@@ -310,6 +333,21 @@ export default function Login() {
             </div>
           </div>
         </Card>
+      </div>
+
+      {/* 左侧小岛风景轮播：宽屏分栏展示（DOM 靠后、CSS order 摆到左侧，键盘用户优先聚焦表单），窄屏自动隐藏 */}
+      <div className="auth-carousel">
+        <Carousel autoplay interval={4000} loop aria-label="小岛风景轮播">
+          {ISLAND_SLIDES.map((slide) => (
+            <figure className="auth-carousel__slide" key={slide.title}>
+              <img src={slide.image} alt={slide.title}/>
+              <figcaption className="auth-carousel__caption">
+                <strong>{slide.title}</strong>
+                <span>{slide.description}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </Carousel>
       </div>
 
       {/* 滑块验证码弹窗：密码登录 / 获取短信验证码时才弹出，不直接显示在页面上 */}

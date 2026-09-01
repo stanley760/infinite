@@ -16,14 +16,20 @@ interface SliderCaptchaProps {
   refreshSignal?: number;
 }
 
-/** 滑块宽度与轨道内边距 —— 必须与 global.css 中 .slider-captcha__track / __handle 保持一致 */
-const HANDLE_WIDTH = 52;
-const TRACK_INSET = 4;
+/**
+ * 手柄宽度：与拼图块同宽（后端拼图块约 44-50px）。
+ * 商用滑块（腾讯防水墙等）的可达性保证：手柄与轨道完全贴合起步，
+ * 满行程 = 轨道宽 - 手柄宽；由于"缺口位置 + 拼图块自身宽度 ≤ 画布宽"，
+ * 手柄宽度 ≈ 拼图块宽度时满行程必然覆盖任意缺口位置。
+ * 必须与 global.css 中 .slider-captcha__handle 的 width 保持一致。
+ */
+const HANDLE_WIDTH = 44;
 
 /**
  * 滑块拼图验证码 —— 对接 infinite /admin-api/system/captcha/get。
  * 后端返回背景图 + 拼图块（Base64），用户拖动滑块到缺口位置，
  * captchaVerification = 拼图块相对背景图左缘的横向偏移（背景图原始像素）。
+ * 拖动采用商用标准逻辑：拼图块与手柄 1:1 同步位移，所见即所得。
  */
 export default function SliderCaptcha({ scene = 'login', onChange, refreshSignal = 0 }: SliderCaptchaProps) {
   const [captchaKey, setCaptchaKey] = useState('');
@@ -66,14 +72,15 @@ export default function SliderCaptcha({ scene = 'login', onChange, refreshSignal
   }, [load]);
 
   // Pointer 拖拽（PC 鼠标 / 移动端触摸统一处理）
+  // 商用滑块标准逻辑：拼图块与手柄 1:1 同步位移（手跟拼图走，所见即所得），
+  // 手柄从轨道最左贴合起步、拖到最右贴合结束（maxX = 轨道宽 - 手柄宽）
   useEffect(() => {
     if (!dragging) return;
 
     const onMove = (e: PointerEvent) => {
       const track = trackRef.current;
       if (!track) return;
-      const trackW = track.clientWidth;
-      const maxX = Math.max(0, trackW - HANDLE_WIDTH - TRACK_INSET * 2);
+      const maxX = Math.max(0, track.clientWidth - HANDLE_WIDTH);
       const dx = e.clientX - startRef.current.pointerX;
       const next = Math.min(maxX, Math.max(0, startRef.current.baseX + dx));
       dragXRef.current = next;
@@ -86,7 +93,7 @@ export default function SliderCaptcha({ scene = 'login', onChange, refreshSignal
       const canvas = canvasRef.current;
       const displayW = canvas?.clientWidth ?? 1;
       const naturalW = naturalWidthRef.current || displayW;
-      // 换算为背景图原始像素坐标
+      // 换算为背景图原始像素坐标：1:1 拖动下该值即拼图块左缘的实际位置
       const verification = Math.round((dragXRef.current / Math.max(1, displayW)) * naturalW);
       onChange?.({ captchaKey, captchaVerification: String(verification) });
     };

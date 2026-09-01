@@ -17,6 +17,8 @@ export default function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  // PC 侧栏折叠态：收起后仅显示图标，点击 header 汉堡按钮切换
+  const [collapsed, setCollapsed] = useState(false);
 
   const visibleNavs = useMemo<NavItem[]>(() => {
     return NAV_ITEMS.filter((item) => hasPermission(item.permission));
@@ -51,9 +53,10 @@ export default function AdminLayout() {
       key={item.path}
       to={item.path}
       className={`admin-nav-item ${active ? 'admin-nav-item--active' : ''}`}
+      title={item.title}
     >
       <Icon name={item.icon} size={22} />
-      <span>{item.title}</span>
+      <span className="admin-nav-item__label">{item.title}</span>
     </Link>
   );
 
@@ -123,21 +126,27 @@ export default function AdminLayout() {
   return (
     <div className="admin-shell">
       <div className="admin-shell__body">
-        <aside className="admin-sidebar">
-          <Link to="/" className="admin-sidebar__brand">
-            <Icon name="icon-map" size={30} bounce />
-            Infinite · Admin
-          </Link>
+        <aside className={`admin-sidebar ${collapsed ? 'admin-sidebar--collapsed' : ''}`}>
+          <div className="admin-sidebar__brand-row">
+            <Link to="/" className="admin-sidebar__brand" title="Infinite · Admin">
+              <Icon name="icon-map" size={30} bounce />
+              <span className="admin-sidebar__brand-text">Infinite · Admin</span>
+            </Link>
+            <button
+              type="button"
+              className={`admin-sidebar__collapse ${collapsed ? 'admin-sidebar__collapse--collapsed' : ''}`}
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label={collapsed ? '展开侧栏' : '收起侧栏'}
+              aria-expanded={!collapsed}
+            >
+              <span className="admin-sidebar__collapse-icon" />
+            </button>
+          </div>
           <nav className="admin-sidebar__nav">
             {visibleNavs.map((item) =>
               renderNavItem(item, item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path)),
             )}
           </nav>
-          <div className="admin-sidebar__footer">
-            Infinite Admin
-            <br />
-            Animal Crossing Style
-          </div>
         </aside>
 
         <div className="admin-main">

@@ -74,7 +74,7 @@ export default function SocialLoginCallback() {
           description: `已通过 ${platformName} 账号登岛，开始愉快的管理之旅吧。`,
         });
         navigate('/', { replace: true });
-        void play(5000);
+        void play(1600);
       } catch (e) {
         const desc = e instanceof ApiError ? e.message : '未知错误，请稍后重试';
         bail(`${platformName} 登录失败`, desc);

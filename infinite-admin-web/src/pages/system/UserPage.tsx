@@ -342,7 +342,7 @@ export default function UserPage() {
               <Button type="primary" htmlType="submit">
                 搜索
               </Button>
-              <Button onClick={onReset}>重置</Button>
+              <Button onClick={onReset} type="primary" ghost>重置</Button>
               {hasPermission('system::user:create') ? (
                 <Button type="primary" onClick={openCreate}>
                   新增用户

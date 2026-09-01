@@ -257,7 +257,7 @@ export default function RolePage() {
               <Button type="primary" htmlType="submit">
                 搜索
               </Button>
-              <Button onClick={onReset}>重置</Button>
+              <Button onClick={onReset} type="primary" ghost>重置</Button>
               {hasPermission('system::role:create') ? (
                 <Button type="primary" onClick={openCreate}>
                   新增角色
