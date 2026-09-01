@@ -28,7 +28,7 @@ public interface CacheManager<K, V> {
     /**
      * create or get Cache instance.
      *
-     * @see QuickJavaConfig#newBuilder(String)
+     * @see QuickJavaConfig#newBuilder(String, String)
      */
     Cache<K, V> getOrCreateCache(QuickJavaConfig config);
 

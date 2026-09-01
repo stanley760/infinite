@@ -27,7 +27,6 @@ public class FileUploadCacheConfig {
      * @return {@link Cache}
      */
     @Bean
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public Cache<String, String> fileUploadCache(CacheManager<String, String> cacheManager) {
         return cacheManager.getOrCreateCache(
                 QuickJavaConfig.newBuilder("fileUpload").expire(Duration.ofDays(30)).build());

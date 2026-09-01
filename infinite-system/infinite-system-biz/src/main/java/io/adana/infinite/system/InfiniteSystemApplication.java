@@ -1,5 +1,6 @@
 package io.adana.infinite.system;
 
+import io.adana.infinite.framework.cache.annotation.EnableMethodCache;
 import io.adana.infinite.framework.rpc.annotation.SpringDubboApplication;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -17,6 +18,7 @@ import org.springframework.core.env.Environment;
  */
 @Slf4j
 @SpringDubboApplication
+@EnableMethodCache(basePackages = "io.adana.infinite.system")
 public class InfiniteSystemApplication {
     public static void main(String[] args) throws UnknownHostException {
 

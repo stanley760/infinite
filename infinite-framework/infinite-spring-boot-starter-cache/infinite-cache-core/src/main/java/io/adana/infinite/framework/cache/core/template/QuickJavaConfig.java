@@ -38,7 +38,7 @@ public class QuickJavaConfig {
     private CacheLoader<?, ?> loader;
 
     public static Builder newBuilder(String name) {
-        return new Builder().groupName(name);
+        return new Builder().groupName("default").name(name);
     }
 
     public static Builder newBuilder(String groupName, String name) {

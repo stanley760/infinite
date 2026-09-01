@@ -10,7 +10,6 @@ import io.adana.infinite.framework.cache.lettuce.manager.LettuceRedisConnectionM
 import io.lettuce.core.AbstractRedisClient;
 import io.lettuce.core.api.StatefulConnection;
 import io.lettuce.core.pubsub.StatefulRedisPubSubConnection;
-import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -32,9 +31,12 @@ public class LettuceRedisCacheBuilder extends ExternalCacheBuilder<LettuceRedisC
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <K, V> LettuceRedisCacheConfig<K, V> getConfig() {
-        return Optional.ofNullable((LettuceRedisCacheConfig<K, V>) this.config)
-                .orElseGet(LettuceRedisCacheConfig::new);
+        if (this.config == null) {
+            this.config = new LettuceRedisCacheConfig<>();
+        }
+        return (LettuceRedisCacheConfig<K, V>) this.config;
     }
 
     @Override

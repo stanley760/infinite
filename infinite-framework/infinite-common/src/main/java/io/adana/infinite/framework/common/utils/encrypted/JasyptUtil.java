@@ -166,8 +166,8 @@ public class JasyptUtil {
         System.out.println("YAML usage: ENC(" + encrypted + ")");
 
         // 验证解密
-        String encrypted1 = "cVhorEZzAsvo7g3rxPvKEv/xwo2oN3Aiy5o4Z9v5iflCN2pjkC8s3Y0nM/paGb+P";
-        String decrypted = decrypt(encrypted1, password, 1000);
+        String encrypted1 = "bxTssV5YjSPrhuKbXBEEREfFHdOjGzfdam9HKe/rJeTBjmqgCgKyJ82eJBvh7+Rcd3OhM1HqvhifmYAP9LRUwiPmSIFNMH5PD8UUuHbBUfgNU5O83Yiz50cAy64nHVZF3YgfYTX3MPqTDvNyRk/OCwVW2djYBe5kVMsq94dbgf/JKOFK/0kPk+QaVwmu/Rrj";
+        String decrypted = decrypt(encrypted1, password, 600000);
         System.out.println("Decrypted:  " + decrypted);
         System.out.println("Verify:     " + (plainText.equals(decrypted) ? "PASS" : "FAIL"));
     }

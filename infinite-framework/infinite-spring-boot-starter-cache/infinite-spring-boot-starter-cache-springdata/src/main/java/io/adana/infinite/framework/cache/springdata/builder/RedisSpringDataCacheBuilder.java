@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.springdata.cache.RedisSpringDataCache;
 import io.adana.infinite.framework.cache.springdata.config.RedisSpringDataCacheConfig;
 import io.adana.infinite.framework.cache.springdata.manage.SpringDataBroadcastManager;
-import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
@@ -29,9 +28,12 @@ public class RedisSpringDataCacheBuilder extends ExternalCacheBuilder<RedisSprin
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <K, V> RedisSpringDataCacheConfig<K, V> getConfig() {
-        return Optional.ofNullable((RedisSpringDataCacheConfig<K, V>) this.config)
-                .orElseGet(RedisSpringDataCacheConfig::new);
+        if (this.config == null) {
+            this.config = new RedisSpringDataCacheConfig<>();
+        }
+        return (RedisSpringDataCacheConfig<K, V>) this.config;
     }
 
     @Override

@@ -47,7 +47,6 @@ spring:
 
 infinite:
   cache:
-    enable-method-cache: true
     penetration-protect: true
 
     local:
@@ -64,6 +63,7 @@ infinite:
         value-encoder: FASTJSON2        # 值编码器
         value-decoder: FASTJSON2        # 值解码器
         expire-after-write-in-millis: 2592000000  # 30天
+        broadcastChannel: infinite-cache-broadcast
   etcd:
     enable: true
     # 多个地址用逗号分隔
@@ -99,3 +99,13 @@ infinite:
         - classpath*:db/data/**/*.sql
         # 可以添加更多路径
         # - classpath*:sql/data/**/*.sql
+
+  file:
+    upload:
+      default-chunk-size: 5                      # 默认分片大小（MB），前端未传 chunkSize 时使用
+      upload-root-dir: /infinite/upload          # Linux 上传根目录
+      upload-window-root: "D:"                   # Windows 盘符前缀，实际路径 = D: + /infinite/upload
+      thread:
+        maxSize: 16                              # 分片上传线程池大小
+      queue:
+        maxSize: 500                             # 分片上传等待队列长度

@@ -7,10 +7,10 @@ public class CacheConfigException extends CacheException {
     static final String MESSAGE = "it errors on config of cache";
 
     public CacheConfigException(String message) {
-        super(message == null || message.isBlank() ? message : MESSAGE);
+        super(message == null || message.isBlank() ? MESSAGE : message);
     }
 
     public CacheConfigException(String message, Throwable cause) {
-        super(message == null || message.isBlank() ? message : MESSAGE, cause);
+        super(message == null || message.isBlank() ? MESSAGE : message, cause);
     }
 }

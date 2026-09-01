@@ -21,7 +21,6 @@ import org.springframework.data.redis.listener.Topic;
 
 /**
  * @author stanley
- * @description:
  * @date 2025-06-13 14:18
  * @version 1.0
  */

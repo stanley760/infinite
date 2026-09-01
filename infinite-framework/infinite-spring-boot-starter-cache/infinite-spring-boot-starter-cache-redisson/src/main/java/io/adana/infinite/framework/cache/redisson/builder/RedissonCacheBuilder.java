@@ -6,7 +6,6 @@ import io.adana.infinite.framework.cache.core.manager.CacheManager;
 import io.adana.infinite.framework.cache.redisson.cache.RedissonCache;
 import io.adana.infinite.framework.cache.redisson.config.RedissonCacheConfig;
 import io.adana.infinite.framework.cache.redisson.manager.RedissonBroadcastManager;
-import java.util.Optional;
 import org.redisson.api.RedissonClient;
 
 /**
@@ -28,10 +27,12 @@ public class RedissonCacheBuilder extends ExternalCacheBuilder<RedissonCacheBuil
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <K, V> RedissonCacheConfig<K, V> getConfig() {
-
-        return Optional.ofNullable((RedissonCacheConfig<K, V>) this.config)
-                .orElseGet(RedissonCacheConfig::new);
+        if (this.config == null) {
+            this.config = new RedissonCacheConfig<>();
+        }
+        return (RedissonCacheConfig<K, V>) this.config;
     }
 
     @Override
