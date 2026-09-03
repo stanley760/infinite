@@ -20,7 +20,7 @@ public class JwtIssuerProperties {
     /**
      * RS256 私钥（PKCS#8 PEM 或 Base64，推荐经 KMS/环境变量注入，不进 git）
      *
-     * <p>未配置时启动生成临时密钥对（仅限开发环境，重启后旧 token 全部失效）
+     * <p>未配置时走集群共享模式：首次启动自动生成 2048 位密钥对并落库（t_oauth2_jwt_key）， 全集群节点共用同一把密钥，重启不失效
      */
     private String privateKey;
 

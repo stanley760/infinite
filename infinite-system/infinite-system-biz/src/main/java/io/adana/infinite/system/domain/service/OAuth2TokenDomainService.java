@@ -33,15 +33,13 @@ import org.springframework.stereotype.Service;
  * <p>签发（在线）：validateClient 不变 → RS256 私钥签发 JWT access token（无状态，不落库） + 不透明 UUID refresh
  * token（落库，吊销锚点）+ Redis 版本快照。
  *
- * <p>校验（离线）：本地验签 + ver 比对（user.token_version），供 RPC 调用方过渡使用； 网关 / security-starter
- * 已改为各自本地验签，不再远程调用。
+ * <p>校验（离线）：本地验签 + ver 比对（user.token_version）。网关 / security-starter 各自本地验签 （JWKS + Redis
+ * 快照），不远程调用；本方法为领域内省能力保留（如未来的 token introspection 端点）。
  *
  * <p>吊销：踢下线/登出/泄露 → user.token_version + 1（DB）+ 重写 Redis 快照 → 存量 JWT 即时失效。
  *
  * <p>刷新：rotation + 重用检测 —— 每次刷新轮换 refresh token（旧 token 标记 rotated）； 检测到已轮换 token
  * 被再次使用即判定泄露，删除整个令牌族 + ver+1。
- *
- * <p>设计见 docs/plan/jwt-local-verification.md §3.4。
  *
  * @author stanley
  */

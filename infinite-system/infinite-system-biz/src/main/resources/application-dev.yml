@@ -52,9 +52,10 @@ spring:
 infinite:
   security:
     jwt:
-      issuer: infinite-system
-      # RS256 私钥（PKCS#8 PEM 或 Base64），生产经 KMS/环境变量注入，不进 git；
-      # 未配置时启动生成临时密钥对（仅限开发，重启后已签发 token 全部失效）
+      issuer: ${spring.application.name}
+      # RS256 私钥（PKCS#8 PEM 或 Base64），生产推荐经 KMS/环境变量注入，不进 git；
+      # 未配置时走集群共享模式：首次启动自动生成 2048 位密钥并落库（t_oauth2_jwt_key），
+      # 全集群节点共用同一把密钥，重启不失效 —— 多节点部署无需手工生成
       # 方式一：genpkey 直接输出 PKCS#8
       # openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt-private.pem
       #
