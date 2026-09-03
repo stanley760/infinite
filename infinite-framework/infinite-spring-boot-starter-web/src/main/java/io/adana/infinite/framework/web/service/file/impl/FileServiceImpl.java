@@ -5,17 +5,18 @@ import io.adana.infinite.framework.common.domain.consts.FileConstant;
 import io.adana.infinite.framework.common.domain.consts.SymbolConstant;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.DateUtil;
-import io.adana.infinite.framework.common.utils.file.YmlUtil;
 import io.adana.infinite.framework.web.domain.dto.FileUploadDTO;
 import io.adana.infinite.framework.web.domain.dto.FileUploadRequestDTO;
 import io.adana.infinite.framework.web.domain.enums.FileCheckMd5Status;
 import io.adana.infinite.framework.web.domain.enums.UploadMode;
+import io.adana.infinite.framework.web.domain.po.FileUploadProperties;
 import io.adana.infinite.framework.web.exception.FileException;
 import io.adana.infinite.framework.web.service.file.FileService;
 import io.adana.infinite.framework.web.service.file.FileUploadStrategyRouter;
 import io.adana.infinite.framework.web.service.file.callback.FileCallback;
 import io.adana.infinite.framework.web.utils.FilePathUtil;
 import io.adana.infinite.framework.web.utils.FileUtil;
+import jakarta.annotation.PreDestroy;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -27,7 +28,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Service;
 
 /**
  * @author ywb
@@ -35,7 +35,6 @@ import org.springframework.stereotype.Service;
  * @version 1.0
  */
 @Slf4j
-@Service
 public class FileServiceImpl implements FileService {
     private final Cache<String, String> cache;
 
@@ -45,37 +44,38 @@ public class FileServiceImpl implements FileService {
 
     private final AtomicInteger atomicInteger = new AtomicInteger(0);
 
+    private final ExecutorService executorService;
+
+    private final CompletionService<FileUploadDTO> completionService;
+
     public FileServiceImpl(
             @Qualifier("fileUploadCache") Cache<String, String> cache,
             FilePathUtil filePathUtil,
-            FileUploadStrategyRouter uploadStrategyRouter) {
+            FileUploadStrategyRouter uploadStrategyRouter,
+            FileUploadProperties properties) {
         this.cache = cache;
         this.filePathUtil = filePathUtil;
         this.uploadStrategyRouter = uploadStrategyRouter;
+        // 线程池与队列大小为可选配置：未配置时使用 FileUploadProperties 中的默认值
+        this.executorService =
+                Executors.newFixedThreadPool(
+                        properties.getThreadMaxSize(),
+                        (r) -> {
+                            String threadName = "uploadPool-" + atomicInteger.getAndIncrement();
+                            Thread thread = new Thread(r);
+                            thread.setName(threadName);
+                            return thread;
+                        });
+        this.completionService =
+                new ExecutorCompletionService<>(
+                        executorService, new LinkedBlockingDeque<>(properties.getQueueMaxSize()));
     }
 
-    private final ExecutorService executorService =
-            Executors.newFixedThreadPool(
-                    Integer.parseInt(
-                            Objects.requireNonNull(
-                                            YmlUtil.getValue("infinite.file.upload.thread.maxSize"))
-                                    .toString()),
-                    (r) -> {
-                        String threadName = "uploadPool-" + atomicInteger.getAndIncrement();
-                        Thread thread = new Thread(r);
-                        thread.setName(threadName);
-                        return thread;
-                    });
-
-    private final CompletionService<FileUploadDTO> completionService =
-            new ExecutorCompletionService<>(
-                    executorService,
-                    new LinkedBlockingDeque<>(
-                            Integer.parseInt(
-                                    Objects.requireNonNull(
-                                                    YmlUtil.getValue(
-                                                            "infinite.file.upload.queue.maxSize"))
-                                            .toString())));
+    /** 容器关闭时释放分片上传线程池，避免线程泄漏 */
+    @PreDestroy
+    public void shutdown() {
+        executorService.shutdown();
+    }
 
     @Override
     public FileUploadDTO upload(FileUploadRequestDTO params) throws IOException {

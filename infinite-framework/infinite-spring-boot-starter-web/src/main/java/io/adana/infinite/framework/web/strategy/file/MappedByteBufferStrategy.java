@@ -12,7 +12,6 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 /**
  * @author ywb
@@ -20,7 +19,6 @@ import org.springframework.stereotype.Component;
  * @version 1.0
  */
 @Slf4j
-@Component
 public class MappedByteBufferStrategy extends SliceUploadTemplate {
 
     private final FilePathUtil filePathUtil;

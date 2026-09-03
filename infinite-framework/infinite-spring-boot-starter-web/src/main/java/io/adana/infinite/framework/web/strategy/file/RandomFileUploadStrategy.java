@@ -10,7 +10,6 @@ import java.io.File;
 import java.io.RandomAccessFile;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 /**
  * 分片上传策略实现类 存在一个位置指示器，指向当前读写处的位置，当前读写n个字节后，文件指示器将指向这n个字节后面的下一个字节处。
@@ -21,7 +20,6 @@ import org.springframework.stereotype.Component;
  * @version 1.0
  */
 @Slf4j
-@Component
 public class RandomFileUploadStrategy extends SliceUploadTemplate {
 
     private final FilePathUtil filePathUtil;

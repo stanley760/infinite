@@ -15,18 +15,15 @@ management:
     tags:
       application: ${spring.application.name}
 
-# ===== 文件上传配置（FileServiceImpl 构造时经 YmlUtil 直接读取本文件，必须放在 application.yml 本体） =====
+# ===== 文件上传配置 =====
+# enable 为总开关（默认关闭）：不配置 infinite.file 时，文件上传相关 Bean 全部不装配，启动不受影响；
+# 置为 true 后其余参数均为可选，未配置项使用框架默认值（可放在任意 profile / Nacos）
 infinite:
   file:
+    enable: true
     upload:
-      # 默认分片大小（MB），前端请求未携带 chunkSize 时使用
-      default-chunk-size: 5
-      # 上传根目录（Linux）；Windows 下实际路径 = upload-window-root + upload-root-dir
-      upload-root-dir: /infinite/upload
+      default-chunk-size: 5              # 默认分片大小（MB）
+      upload-root-dir: /infinite/upload  # 上传根目录（Linux）；Windows 实际路径 = upload-window-root + upload-root-dir
       upload-window-root: "D:"
-      # 分片上传线程池大小（YmlUtil 读取，必须是嵌套结构，不能写成 thread-max-size）
-      thread:
-        maxSize: 16
-      # 分片上传等待队列长度（同上）
-      queue:
-        maxSize: 500
+      thread-max-size: 16                # 分片上传线程池大小
+      queue-max-size: 500                # 分片上传等待队列长度

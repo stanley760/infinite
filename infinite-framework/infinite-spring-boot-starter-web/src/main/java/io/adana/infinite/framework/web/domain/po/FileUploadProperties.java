@@ -15,13 +15,18 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = FileConstant.FILE_UPLOAD_PREFIX)
 public class FileUploadProperties {
 
-    private Long defaultChunkSize;
+    /** 默认分片大小（MB），前端请求未携带 chunkSize 时使用 */
+    private Long defaultChunkSize = 5L;
 
-    private String uploadRootDir;
+    /** 上传根目录（Linux）；Windows 下实际路径 = upload-window-root + upload-root-dir */
+    private String uploadRootDir = "/infinite/upload";
 
-    private String uploadWindowRoot;
+    /** Windows 盘符前缀（如 "D:"），非 Windows 环境不参与拼接 */
+    private String uploadWindowRoot = "";
 
-    private Integer threadMaxSize;
+    /** 分片上传线程池大小 */
+    private Integer threadMaxSize = 16;
 
-    private Integer queueMaxSize;
+    /** 分片上传等待队列长度 */
+    private Integer queueMaxSize = 500;
 }

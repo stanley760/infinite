@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 /**
  * 分片上传策略路由器
@@ -15,13 +14,13 @@ import org.springframework.stereotype.Component;
  * 构造器注入所有 {@code SliceUploadTemplate} 实现， 按 {@link UploadMode} 建立 {@code EnumMap} 索引，路由为 O(1)
  * 数组访问，零反射。
  *
- * <p>新增上传模式：实现 {@code SliceUploadTemplate} 并标注 {@code @Component}， 构造器传入对应 {@code UploadMode}
- * 即被自动纳入路由，无需任何配置。
+ * <p>新增上传模式：实现 {@code SliceUploadTemplate}，构造器传入对应 {@code UploadMode}， 以 {@code @Bean} 或
+ * {@code @Component} 注册后即被自动纳入路由。注意：自定义策略依赖 {@code FilePathUtil} 等基础 Bean， 仅应在 {@code
+ * infinite.file.enable=true} 时注册（建议同样标注该条件）。
  *
  * @author stanley
  */
 @Slf4j
-@Component
 public class FileUploadStrategyRouter {
 
     private final Map<UploadMode, SliceUploadTemplate> strategyMap;
