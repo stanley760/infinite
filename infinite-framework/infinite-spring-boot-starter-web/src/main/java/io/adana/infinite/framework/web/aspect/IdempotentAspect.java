@@ -62,11 +62,8 @@ public class IdempotentAspect {
      */
     @Before("@annotation(idempotent)")
     private void beforeAnnotation(JoinPoint joinPoint, Idempotent idempotent) {
-        log.info("invoking the annotation of idempotent...");
-        log.info(
-                "####the method: {}, parameters: {}",
-                joinPoint.getSignature(),
-                joinPoint.getArgs());
+        // 仅记录方法签名：参数可能含敏感字段（如注册接口的明文密码），不得入日志
+        log.debug("idempotent check: method({})", joinPoint.getSignature());
         // get the implementation class of idempotentResolver
         IdempotentResolver idempotentResolver = keyResolvers.get(idempotent.argsResolver());
         Asserts.isFalse(Objects.isNull(idempotentResolver))

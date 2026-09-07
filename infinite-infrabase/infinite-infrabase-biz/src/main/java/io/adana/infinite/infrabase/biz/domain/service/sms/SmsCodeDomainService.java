@@ -1,17 +1,19 @@
 package io.adana.infinite.infrabase.biz.domain.service.sms;
 
+import io.adana.infinite.framework.common.infrabase.sms.enums.SmsSceneEnum;
+import io.adana.infinite.infrabase.biz.infrastructure.config.SmsProperties;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
  * 短信验证码领域服务
  *
- * <p>基于 Redisson（Redis）实现验证码的生成、存储、校验、一次性消费。 天然支持分布式多实例。
+ * <p>基于 Redisson（Redis）实现验证码的生成、存储、校验、一次性消费。 天然支持分布式多实例。 发送经 {@link
+ * SmsSendDomainService}（模板编码化，渠道/模板由 DB 驱动热更新）。
  *
  * <ul>
  *   <li>验证码 6 位随机数字，TTL 10 分钟
@@ -35,14 +37,18 @@ public class SmsCodeDomainService {
     private static final String MOCK_CODE = "1234";
 
     private final RedissonClient redissonClient;
-    private final SmsSender smsSender;
+    private final SmsSendDomainService smsSendDomainService;
 
-    @Value("${infinite.sms.mock:true}")
-    private boolean mockMode;
+    /** mock 模式（兼容配置 infinite.sms.mock=true 时不发送真实短信，开发零配置兜底） */
+    private final boolean mockMode;
 
-    public SmsCodeDomainService(RedissonClient redissonClient, SmsSender smsSender) {
+    public SmsCodeDomainService(
+            RedissonClient redissonClient,
+            SmsSendDomainService smsSendDomainService,
+            SmsProperties smsProperties) {
         this.redissonClient = redissonClient;
-        this.smsSender = smsSender;
+        this.smsSendDomainService = smsSendDomainService;
+        this.mockMode = smsProperties.isMockMode();
     }
 
     /**
@@ -77,9 +83,19 @@ public class SmsCodeDomainService {
             // 4. 设置频率限制标记
             rateBucket.set("1", RATE_LIMIT_SECONDS, TimeUnit.SECONDS);
 
-            // 5. 发送短信（mock 模式跳过）
+            // 5. 发送短信（模板编码化，参数日志脱敏）；失败时清理频控标记与验证码，允许立即重试
             if (!mockMode) {
-                smsSender.send(mobile, code, scene);
+                try {
+                    smsSendDomainService.sendByCode(
+                            SmsSceneEnum.sceneOf(scene).getTemplateCode(),
+                            mobile,
+                            java.util.Map.of("code", code),
+                            true);
+                } catch (Exception e) {
+                    rateBucket.delete();
+                    codeBucket.delete();
+                    throw e;
+                }
             }
 
             log.info(

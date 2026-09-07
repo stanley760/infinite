@@ -114,8 +114,8 @@ infinite:
     provider: slider  # slider / aliyun / tencent
   # 短信验证码配置
   sms:
-    mock: true       # 开发环境 mock 模式（固定验证码 1234）
-    provider: mock  # mock / aliyun / tencent
+    provider: mock  # 主开关：mock / aliyun / tencent（mock=不发真实短信，固定验证码 1234）；真实厂商需配置凭据与 scene→模板映射，缺失时启动报错
+    # mock: true    # 已废弃：语义由 provider 统一，保留兼容
   # 登录风控配置
   login-risk:
     max-fail-count: 5       # 用户名最大失败次数

@@ -1,36 +1,68 @@
 package io.adana.infinite.infrabase.biz.domain.service.sms;
 
+import com.tencentcloudapi.common.Credential;
+import com.tencentcloudapi.common.exception.TencentCloudSDKException;
+import com.tencentcloudapi.common.profile.ClientProfile;
+import com.tencentcloudapi.common.profile.HttpProfile;
+import com.tencentcloudapi.sms.v20190711.SmsClient;
+import com.tencentcloudapi.sms.v20190711.models.SendSmsRequest;
+import com.tencentcloudapi.sms.v20190711.models.SendSmsResponse;
+import com.tencentcloudapi.sms.v20190711.models.SendStatus;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 /**
  * 腾讯云短信发送实现
  *
- * <p>TODO: 未实现。接入腾讯云短信 SaaS 时需完成以下工作：
+ * <p>使用 {@code sms.v20190711} API（本地仓库 3.1.217 聚合包的 v20210111 缺 SendSms 模型类）； 与 v20210111 的参数名差异：
+ * {@code SmsSdkAppid}（小写 ppid）、{@code Sign}、{@code TemplateID}，成功判定 {@code SendStatus.Code ==
+ * "Ok"}。 手机号补 {@code +86} 前缀（E.164）；模板变量按 params 顺序传 {@code TemplateParamSet}。
  *
- * <ol>
- *   <li>引入 {@code com.tencentcloudapi:tencentcloud-sdk-sms} SDK 依赖
- *   <li>在 application.yml / Nacos 配置 {@code infinite.sms.provider=tencent}
- *   <li>配置 SecretId/SecretKey/SdkAppId/SignName/TemplateId（生产环境经 KMS/环境变量注入）
- *   <li>实现 {@link #send} 方法，调用腾讯云 SendSms API
- *   <li>补充发送失败重试 + 异步发送（避免阻塞调用方线程）
- *   <li>补充短信模板变量（验证码、过期时间等）
- * </ol>
- *
- * <p>当前配置 {@code infinite.sms.provider=tencent} 时启动会抛出 {@code UnsupportedOperationException}。
+ * <p>TODO: 升级 SDK（含 v20210111 模型）后可迁移新版 API。
  *
  * @author stanley
  */
 @Slf4j
-@Component
-@ConditionalOnProperty(prefix = "infinite.sms", name = "provider", havingValue = "tencent")
 public class TencentSmsSender implements SmsSender {
 
+    private static final String SMS_ENDPOINT = "sms.tencentcloudapi.com";
+
+    private final SmsChannelConfig config;
+    private final SmsClient client;
+
+    public TencentSmsSender(SmsChannelConfig config) {
+        this.config = config;
+        Credential credential = new Credential(config.apiKey(), config.apiSecret());
+        HttpProfile httpProfile = new HttpProfile();
+        httpProfile.setEndpoint(SMS_ENDPOINT);
+        ClientProfile clientProfile = new ClientProfile();
+        clientProfile.setHttpProfile(httpProfile);
+        String region = config.region() != null ? config.region() : "ap-guangzhou";
+        this.client = new SmsClient(credential, region, clientProfile);
+    }
+
     @Override
-    public void send(String mobile, String code, Integer scene) {
-        // TODO: 接入腾讯云短信 SDK 实现
-        throw new UnsupportedOperationException(
-                "TencentSmsSender 尚未实现，请配置 infinite.sms.provider=mock");
+    public void send(String mobile, String providerTemplateId, Map<String, String> params) {
+        SendSmsRequest request = new SendSmsRequest();
+        // 腾讯云要求 E.164 格式，库内手机号为 11 位裸号
+        request.setPhoneNumberSet(new String[] {"+86" + mobile});
+        // v20190711 参数名：SmsSdkAppid / Sign / TemplateID（与 v20210111 大小写不同）
+        request.setSmsSdkAppid(config.sdkAppId());
+        request.setSign(config.signName());
+        request.setTemplateID(providerTemplateId);
+        request.setTemplateParamSet(params.values().toArray(new String[0]));
+
+        SendSmsResponse response;
+        try {
+            response = client.SendSms(request);
+        } catch (TencentCloudSDKException e) {
+            throw new IllegalStateException("腾讯云短信调用失败: " + e.getMessage(), e);
+        }
+        SendStatus status = response.getSendStatusSet()[0];
+        if (!"Ok".equals(status.getCode())) {
+            throw new IllegalStateException(
+                    "腾讯云短信发送失败: " + status.getMessage() + " (code=" + status.getCode() + ")");
+        }
+        log.info("[TencentSmsSender] 发送成功: mobile={}, template={}", mobile, providerTemplateId);
     }
 }

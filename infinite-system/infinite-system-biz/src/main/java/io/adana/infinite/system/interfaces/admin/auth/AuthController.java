@@ -2,6 +2,8 @@ package io.adana.infinite.system.interfaces.admin.auth;
 
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.framework.web.annotation.Idempotent;
+import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
 import io.adana.infinite.security.config.security.SecurityProperties;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.adana.infinite.system.application.command.auth.AuthCommandHandler;
@@ -12,6 +14,7 @@ import io.adana.infinite.system.dto.response.AuthPermissionInfoRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSendSmsReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindListRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindReqVO;
@@ -67,6 +70,10 @@ public class AuthController {
     @PostMapping("/social-login")
     @PermitAll
     @Operation(summary = "社交登录")
+    @Idempotent(
+            argument = "#reqVO.code",
+            message = "登录请求重复提交，请稍后重试",
+            argsResolver = IdempotentSpringELResolver.class)
     public BaseResponse<AuthLoginRespVO> socialLogin(
             @Valid @RequestBody AuthSocialLoginReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token = authCommandHandler.handleSocialLogin(reqVO, request);
@@ -103,6 +110,15 @@ public class AuthController {
         return BaseResponse.success(authCommandHandler.handleSocialBindList(requireLoginUserId()));
     }
 
+    @PostMapping("/send-sms-code")
+    @PermitAll
+    @Operation(summary = "发送短信验证码（图形验证码前置 + 60s 频控）")
+    public BaseResponse<Boolean> sendSmsCode(
+            @Valid @RequestBody AuthSendSmsReqVO reqVO, HttpServletRequest request) {
+        authCommandHandler.handleSendSmsCode(reqVO, request.getRemoteAddr());
+        return BaseResponse.success(true);
+    }
+
     @PostMapping("/sms-login")
     @PermitAll
     @Operation(summary = "短信登录")
@@ -115,6 +131,10 @@ public class AuthController {
     @PostMapping("/register")
     @PermitAll
     @Operation(summary = "注册")
+    @Idempotent(
+            argument = "#reqVO.username",
+            message = "注册请求重复提交，请稍后重试",
+            argsResolver = IdempotentSpringELResolver.class)
     public BaseResponse<AuthLoginRespVO> register(
             @Valid @RequestBody AuthRegisterReqVO reqVO, HttpServletRequest request) {
         OAuth2AccessToken token = authCommandHandler.handleRegister(reqVO, request);
@@ -139,6 +159,10 @@ public class AuthController {
     @PostMapping("/refresh-token")
     @PermitAll
     @Operation(summary = "刷新访问令牌")
+    @Idempotent(
+            argument = "#refreshToken",
+            message = "刷新请求重复提交，请稍后重试",
+            argsResolver = IdempotentSpringELResolver.class)
     public BaseResponse<AuthLoginRespVO> refreshToken(
             @Parameter(description = "刷新令牌") @RequestParam("refreshToken") String refreshToken) {
         OAuth2AccessToken token = authCommandHandler.handleRefreshToken(refreshToken);

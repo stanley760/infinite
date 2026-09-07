@@ -1,36 +1,83 @@
 package io.adana.infinite.infrabase.biz.domain.service.sms;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.aliyuncs.CommonRequest;
+import com.aliyuncs.CommonResponse;
+import com.aliyuncs.DefaultAcsClient;
+import com.aliyuncs.IAcsClient;
+import com.aliyuncs.exceptions.ClientException;
+import com.aliyuncs.http.MethodType;
+import com.aliyuncs.http.ProtocolType;
+import com.aliyuncs.profile.DefaultProfile;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 /**
  * 阿里云短信发送实现
  *
- * <p>TODO: 未实现。接入阿里云短信 SaaS 时需完成以下工作：
+ * <p>经 {@code aliyun-java-sdk-core} 的 {@link CommonRequest} 通用 RPC 调用 {@code Dysmsapi} SendSms（无需
+ * dysmsapi 专用 SDK）。注意本地 core 4.5.10 为旧式 API（{@code setVersion/setAction}，无 Sys 前缀）， 且需 {@link
+ * DefaultProfile#addEndpoint} 手动注册产品端点。模板变量序列化为 JSON（{"code":"..."}）。
  *
- * <ol>
- *   <li>引入 {@code com.aliyun:dysmsapi20170525} SDK 依赖
- *   <li>在 application.yml / Nacos 配置 {@code infinite.sms.provider=aliyun}
- *   <li>配置 AccessKey/Secret/SignName/TemplateCode（生产环境经 KMS/环境变量注入）
- *   <li>实现 {@link #send} 方法，调用阿里云 SendSms API
- *   <li>补充发送失败重试 + 异步发送（避免阻塞调用方线程）
- *   <li>补充短信模板变量（验证码、过期时间等）
- * </ol>
- *
- * <p>当前配置 {@code infinite.sms.provider=aliyun} 时启动会抛出 {@code UnsupportedOperationException}。
+ * <p>TODO: 升级 core 至 4.6+ 后可改用 setSys* 方法并移除手动端点注册。
  *
  * @author stanley
  */
 @Slf4j
-@Component
-@ConditionalOnProperty(prefix = "infinite.sms", name = "provider", havingValue = "aliyun")
 public class AliyunSmsSender implements SmsSender {
 
+    private static final String SMS_REGION = "cn-hangzhou";
+    private static final String SMS_PRODUCT = "Dysmsapi";
+    private static final String SMS_DOMAIN = "dysmsapi.aliyuncs.com";
+    private static final String SMS_VERSION = "2017-05-25";
+    private static final String SMS_ACTION = "SendSms";
+
+    private final SmsChannelConfig config;
+    private final IAcsClient client;
+
+    public AliyunSmsSender(SmsChannelConfig config) {
+        this.config = config;
+        try {
+            // 旧版 core 未内置 Dysmsapi 端点映射，需手动注册（幂等，重复注册无害）
+            DefaultProfile.addEndpoint(SMS_REGION, SMS_REGION, SMS_PRODUCT, SMS_DOMAIN);
+        } catch (ClientException e) {
+            throw new IllegalStateException("注册阿里云短信端点失败: " + e.getErrMsg(), e);
+        }
+        DefaultProfile profile =
+                DefaultProfile.getProfile(SMS_REGION, config.apiKey(), config.apiSecret());
+        this.client = new DefaultAcsClient(profile);
+    }
+
     @Override
-    public void send(String mobile, String code, Integer scene) {
-        // TODO: 接入阿里云短信 SDK 实现
-        throw new UnsupportedOperationException(
-                "AliyunSmsSender 尚未实现，请配置 infinite.sms.provider=mock");
+    public void send(String mobile, String providerTemplateId, Map<String, String> params) {
+        CommonRequest request = new CommonRequest();
+        request.setProtocol(ProtocolType.HTTPS);
+        request.setMethod(MethodType.POST);
+        request.setProduct(SMS_PRODUCT);
+        request.setVersion(SMS_VERSION);
+        request.setAction(SMS_ACTION);
+        request.setRegionId(SMS_REGION);
+        request.putQueryParameter("PhoneNumbers", mobile);
+        request.putQueryParameter("SignName", config.signName());
+        request.putQueryParameter("TemplateCode", providerTemplateId);
+        request.putQueryParameter("TemplateParam", JSON.toJSONString(params));
+
+        CommonResponse response;
+        try {
+            response = client.getCommonResponse(request);
+        } catch (ClientException e) {
+            throw new IllegalStateException("阿里云短信调用失败: " + e.getErrMsg(), e);
+        }
+        JSONObject body = JSON.parseObject(response.getData());
+        if (!"OK".equalsIgnoreCase(body.getString("Code"))) {
+            throw new IllegalStateException(
+                    "阿里云短信发送失败: "
+                            + body.getString("Message")
+                            + " (code="
+                            + body.getString("Code")
+                            + ")");
+        }
+        log.info("[AliyunSmsSender] 发送成功: mobile={}, template={}", mobile, providerTemplateId);
     }
 }

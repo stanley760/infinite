@@ -10,9 +10,11 @@ import io.adana.infinite.framework.common.infrabase.captcha.dto.CaptchaVerifyReq
 import io.adana.infinite.framework.common.infrabase.loginrisk.LoginRiskCommonApi;
 import io.adana.infinite.framework.common.infrabase.loginrisk.dto.LoginRiskCheckReqDTO;
 import io.adana.infinite.framework.common.infrabase.loginrisk.dto.LoginRiskRecordReqDTO;
+import io.adana.infinite.framework.common.infrabase.sms.enums.SmsSceneEnum;
 import io.adana.infinite.framework.common.infrabase.social.SocialCommonApi;
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserBindReqDTO;
 import io.adana.infinite.framework.common.infrabase.social.dto.SocialUserRespDTO;
+import io.adana.infinite.infrabase.api.loginlog.LoginLogTypeEnum;
 import io.adana.infinite.system.domain.exception.AuthException;
 import io.adana.infinite.system.domain.model.aggregate.OAuth2AccessToken;
 import io.adana.infinite.system.domain.model.aggregate.User;
@@ -23,6 +25,7 @@ import io.adana.infinite.system.domain.service.UserDomainService;
 import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthRegisterReqVO;
+import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSendSmsReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSmsLoginReqVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialBindListRespVO;
 import io.adana.infinite.system.interfaces.admin.auth.vo.AuthSocialLoginReqVO;
@@ -52,6 +55,7 @@ public class AuthCommandHandler {
     private static final String DEFAULT_CLIENT_ID = "default";
     private static final String CAPTCHA_SCENE_LOGIN = "login";
     private static final String CAPTCHA_SCENE_REGISTER = "register";
+    private static final String CAPTCHA_SCENE_SMS = "sms";
 
     private final UserRepository userRepository;
     private final PasswordEncryptionService passwordEncryptionService;
@@ -116,7 +120,7 @@ public class AuthCommandHandler {
                     null,
                     UserTypeEnum.ADMIN.getValue(),
                     reqVO.getUsername(),
-                    io.adana.infinite.infrabase.api.loginlog.LoginLogTypeEnum.LOGIN_USERNAME,
+                    LoginLogTypeEnum.LOGIN_USERNAME,
                     false,
                     e.getMessage(),
                     loginIp,
@@ -135,7 +139,9 @@ public class AuthCommandHandler {
         }
 
         // 5. 签发令牌 + 记录成功
-        OAuth2AccessToken token = createTokenAfterLoginSuccess(user, reqVO.getUsername(), loginIp);
+        OAuth2AccessToken token =
+                createTokenAfterLoginSuccess(
+                        user, reqVO.getUsername(), loginIp, LoginLogTypeEnum.LOGIN_USERNAME);
         recordLoginResult(reqVO.getUsername(), loginIp, true);
         return token;
     }
@@ -157,7 +163,10 @@ public class AuthCommandHandler {
             throw new ServerException(AuthException.AUTH_THIRD_LOGIN_NOT_BIND);
         }
 
-        // 2. 查本地用户
+        // 2. 风控前置检查（IP 黑名单 / 身份锁定，社交身份以 openid 为键）
+        checkLoginRisk("social_" + resp.getData().getOpenid(), loginIp);
+
+        // 3. 查本地用户
         User user =
                 userRepository
                         .findById(
@@ -165,8 +174,9 @@ public class AuthCommandHandler {
                                         resp.getData().getUserId()))
                         .orElseThrow(() -> new ServerException(AuthException.AUTH_USER_NOT_EXISTS));
 
-        // 3. 签发令牌
-        return createTokenAfterLoginSuccess(user, user.getUsername(), loginIp);
+        // 4. 签发令牌
+        return createTokenAfterLoginSuccess(
+                user, user.getUsername(), loginIp, LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
     // ============ 社交绑定管理（登录态，个人中心）============
@@ -251,23 +261,23 @@ public class AuthCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleSmsLogin(AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
         String loginIp = request.getRemoteAddr();
-        // 1. 校验短信验证码（RPC → infrabase，一次性消费）
-        verifySmsCode(
-                reqVO.getMobile(),
-                reqVO.getCode(),
-                io.adana.infinite.framework.common.infrabase.sms.enums.SmsSceneEnum.ADMIN_LOGIN
-                        .getScene(),
-                loginIp);
+        // 1. 风控前置检查（账号锁定 / IP 黑名单）
+        checkLoginRisk(reqVO.getMobile(), loginIp);
 
-        // 2. 按手机号查用户
+        // 2. 校验短信验证码（RPC → infrabase，一次性消费）
+        verifySmsCode(
+                reqVO.getMobile(), reqVO.getCode(), SmsSceneEnum.ADMIN_LOGIN.getScene(), loginIp);
+
+        // 3. 按手机号查用户
         User user =
                 userRepository
                         .findByMobile(reqVO.getMobile())
                         .orElseThrow(
                                 () -> new ServerException(AuthException.AUTH_MOBILE_NOT_EXISTS));
 
-        // 3. 签发令牌
-        return createTokenAfterLoginSuccess(user, reqVO.getMobile(), loginIp);
+        // 4. 签发令牌
+        return createTokenAfterLoginSuccess(
+                user, reqVO.getMobile(), loginIp, LoginLogTypeEnum.LOGIN_MOBILE);
     }
 
     // ============ 注册 ============
@@ -279,19 +289,33 @@ public class AuthCommandHandler {
         verifyCaptcha(
                 CAPTCHA_SCENE_REGISTER, reqVO.getCaptchaKey(), reqVO.getCaptchaVerification());
 
-        // 2. 校验唯一性 + 创建用户
-        userDomainService.validateUserUnique(null, reqVO.getUsername(), null, null);
+        // 2. 校验唯一性（用户名 + 手机号）+ 创建用户
+        userDomainService.validateUserUnique(null, reqVO.getUsername(), reqVO.getMobile(), null);
         User user =
                 userDomainService.createUser(
-                        reqVO.getUsername(), reqVO.getPassword(), reqVO.getNickname());
+                        reqVO.getUsername(),
+                        reqVO.getPassword(),
+                        reqVO.getNickname(),
+                        reqVO.getMobile());
         userRepository.save(user);
 
-        // 3. 签发令牌
+        // 3. 可选：注册即绑定社交账号（快捷登录两步流程：社交授权 → 补账号信息 → 注册即完成绑定）
+        if (reqVO.getSocialType() != null) {
+            bindSocialUser(
+                    user.getUserId().getValue(),
+                    UserTypeEnum.ADMIN.getValue(),
+                    reqVO.getSocialType(),
+                    reqVO.getSocialCode(),
+                    reqVO.getSocialState());
+        }
+
+        // 4. 签发令牌
         log.info(
                 "[handleRegister] userId={}, username={}",
                 user.getUserId().getValue(),
                 reqVO.getUsername());
-        return createTokenAfterLoginSuccess(user, reqVO.getUsername(), loginIp);
+        return createTokenAfterLoginSuccess(
+                user, reqVO.getUsername(), loginIp, LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
     // ============ 注销 / 刷新（保持不变）============
@@ -312,15 +336,19 @@ public class AuthCommandHandler {
     // ============ 发送短信验证码 ============
 
     /**
-     * TODO: 当前 {@code handleSendSmsCode} 缺少 Controller 端点暴露（无 POST /system/auth/send-sms-code）。 需在
+     * 发送短信验证码（管理员登录场景）
      *
-     * <p>AuthController 新增 sendSmsCode 端点，接收手机号 + 场景，调用此方法。 同时需补充图形验证码/频率限制，防止短信轰炸。
+     * <p>图形验证码前置校验（scene=sms，需与前端生成验证码时的 scene 一致，防短信轰炸）； 60s/手机号频控由 infrabase 侧 Redis 限流兜底。
      */
-    public void handleSendSmsCode(String mobile, Integer scene, String clientIp) {
+    public void handleSendSmsCode(AuthSendSmsReqVO reqVO, String clientIp) {
+        // 1. 图形验证码前置（防轰炸第一道闸）
+        verifyCaptcha(CAPTCHA_SCENE_SMS, reqVO.getCaptchaKey(), reqVO.getCaptchaVerification());
+
+        // 2. RPC 发送（场景服务端固定为管理员登录，防止滥用其他场景）
         io.adana.infinite.framework.common.infrabase.sms.dto.SmsCodeSendReqDTO reqDTO =
                 new io.adana.infinite.framework.common.infrabase.sms.dto.SmsCodeSendReqDTO();
-        reqDTO.setMobile(mobile);
-        reqDTO.setScene(scene);
+        reqDTO.setMobile(reqVO.getMobile());
+        reqDTO.setScene(SmsSceneEnum.ADMIN_LOGIN.getScene());
         reqDTO.setClientIp(clientIp);
         BaseResponse<Boolean> resp = smsCodeCommonApi.sendSmsCode(reqDTO);
         if (!resp.isSuccess()) {
@@ -344,9 +372,13 @@ public class AuthCommandHandler {
         return user;
     }
 
-    /** 登录成功后统一：状态校验 → 记录登录信息 → 签发令牌 → 异步登录日志 */
+    /**
+     * 登录成功后统一：状态校验 → 记录登录信息 → 签发令牌 → 异步登录日志
+     *
+     * @param logType 登录方式（账号密码/短信/社交），写入登录日志
+     */
     private OAuth2AccessToken createTokenAfterLoginSuccess(
-            User user, String username, String loginIp) {
+            User user, String username, String loginIp, LoginLogTypeEnum logType) {
         validateUserStatus(user);
         if (loginIp != null) {
             user.recordLogin(loginIp);
@@ -363,7 +395,7 @@ public class AuthCommandHandler {
                 user.getUserId().getValue(),
                 UserTypeEnum.ADMIN.getValue(),
                 username,
-                io.adana.infinite.infrabase.api.loginlog.LoginLogTypeEnum.LOGIN_USERNAME,
+                logType,
                 true,
                 null,
                 loginIp,

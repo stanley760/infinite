@@ -42,11 +42,28 @@ public class UserDomainService {
      * @return 用户聚合根
      */
     public User createUser(String username, String plainPassword, String nickname) {
+        return createUser(username, plainPassword, nickname, null);
+    }
+
+    /**
+     * 创建用户（含可选手机号）。
+     *
+     * @param username 用户名
+     * @param plainPassword 明文密码
+     * @param nickname 昵称
+     * @param mobile 手机号（可选，唯一性由调用方经 {@link #validateUserUnique} 校验）
+     * @return 用户聚合根
+     */
+    public User createUser(String username, String plainPassword, String nickname, String mobile) {
         // 创建密码值对象
         Password password = new Password(plainPassword, passwordEncryptionService);
 
         // 创建用户聚合根（ID 由持久化层自动生成）
-        return User.create(username, password, nickname);
+        User user = User.create(username, password, nickname);
+        if (StringUtils.isNotBlank(mobile)) {
+            user.setMobile(mobile);
+        }
+        return user;
     }
 
     /**

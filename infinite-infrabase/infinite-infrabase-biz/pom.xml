@@ -53,6 +53,16 @@
             <groupId>me.zhyd.oauth</groupId>
             <artifactId>JustAuth</artifactId>
         </dependency>
+        <!-- 腾讯云短信 SDK（TencentSmsSender） -->
+        <dependency>
+            <groupId>com.tencentcloudapi</groupId>
+            <artifactId>tencentcloud-sdk-java</artifactId>
+        </dependency>
+        <!-- 阿里云 SDK Core（AliyunSmsSender 经 CommonRequest 调用短信 API） -->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>aliyun-java-sdk-core</artifactId>
+        </dependency>
         <!-- Kafka: 登录日志异步落库 -->
         <dependency>
             <groupId>io.adana</groupId>
