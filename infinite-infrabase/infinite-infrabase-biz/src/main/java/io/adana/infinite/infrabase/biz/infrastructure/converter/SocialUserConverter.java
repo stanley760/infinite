@@ -15,7 +15,6 @@ import org.mapstruct.ReportingPolicy;
 public interface SocialUserConverter {
 
     @Mapping(source = "socialUserId.value", target = "id")
-    @Mapping(target = "deleted", ignore = true)
     SocialUserEntity toEntity(SocialUser socialUser);
 
     /** 领域模型 ← PO */

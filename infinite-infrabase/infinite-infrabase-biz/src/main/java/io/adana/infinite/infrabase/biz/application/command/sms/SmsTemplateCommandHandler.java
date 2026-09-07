@@ -53,29 +53,21 @@ public class SmsTemplateCommandHandler {
         validateParamsConsistency(cmd.getContent(), params);
 
         SmsTemplate template =
-                cmd.getId() != null
-                        ? smsTemplateRepository
-                                .findById(cmd.getId())
-                                .orElseThrow(
-                                        () -> new IllegalStateException("短信模板不存在: " + cmd.getId()))
-                        : SmsTemplate.create(
-                                cmd.getName(),
-                                cmd.getCode(),
-                                cmd.getChannelId(),
-                                cmd.getProviderTemplateId(),
-                                cmd.getContent() == null ? "" : cmd.getContent(),
-                                params,
-                                cmd.getStatus() == null ? 1 : cmd.getStatus(),
-                                cmd.getRemark());
+                SmsTemplate.create(
+                        cmd.getName(),
+                        cmd.getCode(),
+                        cmd.getChannelId(),
+                        cmd.getProviderTemplateId(),
+                        cmd.getContent() == null ? "" : cmd.getContent(),
+                        params,
+                        cmd.getStatus() == null ? 1 : cmd.getStatus(),
+                        cmd.getRemark());
         if (cmd.getId() != null) {
-            template.setName(cmd.getName());
-            template.setCode(cmd.getCode());
-            template.setChannelId(cmd.getChannelId());
-            template.setProviderTemplateId(cmd.getProviderTemplateId());
-            template.setContent(cmd.getContent() == null ? "" : cmd.getContent());
-            template.setParams(params);
-            template.setStatus(cmd.getStatus() == null ? 1 : cmd.getStatus());
-            template.setRemark(cmd.getRemark());
+            // 更新：确认存在后以新值重建并回填ID（聚合核心字段无 setter）
+            smsTemplateRepository
+                    .findById(cmd.getId())
+                    .orElseThrow(() -> new IllegalStateException("短信模板不存在: " + cmd.getId()));
+            template.assignId(cmd.getId());
         }
         smsTemplateRepository.save(template);
         smsConfigCache.invalidateAndBroadcast();

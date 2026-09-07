@@ -16,7 +16,7 @@ import lombok.Data;
 @Table("t_infra_login_log")
 public class LoginLogEntity {
 
-    @Id(keyType = KeyType.Auto)
+    @Id(keyType = KeyType.Generator, value = "definedId")
     private Long id;
 
     private Long userId;

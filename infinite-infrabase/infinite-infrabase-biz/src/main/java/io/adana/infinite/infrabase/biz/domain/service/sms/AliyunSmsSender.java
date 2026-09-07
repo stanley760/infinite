@@ -17,10 +17,8 @@ import lombok.extern.slf4j.Slf4j;
  * 阿里云短信发送实现
  *
  * <p>经 {@code aliyun-java-sdk-core} 的 {@link CommonRequest} 通用 RPC 调用 {@code Dysmsapi} SendSms（无需
- * dysmsapi 专用 SDK）。注意本地 core 4.5.10 为旧式 API（{@code setVersion/setAction}，无 Sys 前缀）， 且需 {@link
- * DefaultProfile#addEndpoint} 手动注册产品端点。模板变量序列化为 JSON（{"code":"..."}）。
- *
- * <p>TODO: 升级 core 至 4.6+ 后可改用 setSys* 方法并移除手动端点注册。
+ * dysmsapi 专用 SDK）。core 4.6+ 使用 {@code setSys*} 新式 API，且 {@code setSysDomain} 直接指定产品域名，
+ * 客户端跳过端点解析，无需 {@code DefaultProfile.addEndpoint} 手动注册。模板变量序列化为 JSON（{"code":"..."}）。
  *
  * @author stanley
  */
@@ -38,12 +36,6 @@ public class AliyunSmsSender implements SmsSender {
 
     public AliyunSmsSender(SmsChannelConfig config) {
         this.config = config;
-        try {
-            // 旧版 core 未内置 Dysmsapi 端点映射，需手动注册（幂等，重复注册无害）
-            DefaultProfile.addEndpoint(SMS_REGION, SMS_REGION, SMS_PRODUCT, SMS_DOMAIN);
-        } catch (ClientException e) {
-            throw new IllegalStateException("注册阿里云短信端点失败: " + e.getErrMsg(), e);
-        }
         DefaultProfile profile =
                 DefaultProfile.getProfile(SMS_REGION, config.apiKey(), config.apiSecret());
         this.client = new DefaultAcsClient(profile);
@@ -52,12 +44,14 @@ public class AliyunSmsSender implements SmsSender {
     @Override
     public void send(String mobile, String providerTemplateId, Map<String, String> params) {
         CommonRequest request = new CommonRequest();
-        request.setProtocol(ProtocolType.HTTPS);
-        request.setMethod(MethodType.POST);
-        request.setProduct(SMS_PRODUCT);
-        request.setVersion(SMS_VERSION);
-        request.setAction(SMS_ACTION);
-        request.setRegionId(SMS_REGION);
+        request.setSysProtocol(ProtocolType.HTTPS);
+        request.setSysMethod(MethodType.POST);
+        request.setSysProduct(SMS_PRODUCT);
+        request.setSysVersion(SMS_VERSION);
+        request.setSysAction(SMS_ACTION);
+        request.setSysRegionId(SMS_REGION);
+        // 直接指定产品域名，客户端跳过端点解析（无需 addEndpoint 注册）
+        request.setSysDomain(SMS_DOMAIN);
         request.putQueryParameter("PhoneNumbers", mobile);
         request.putQueryParameter("SignName", config.signName());
         request.putQueryParameter("TemplateCode", providerTemplateId);

@@ -39,9 +39,9 @@
         <commons-io.version>2.15.1</commons-io.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <justauth.version>1.16.7</justauth.version>
-        <!--    短信 SDK（腾讯云聚合包含 SMS；阿里云经 core 通用 RPC 调用，无需 dysmsapi 专用包）    -->
-        <tencentcloud.sdk.version>3.1.217</tencentcloud.sdk.version>
-        <aliyun.sdk.core.version>4.5.10</aliyun.sdk.core.version>
+        <!--    短信 SDK   -->
+        <tencentcloud.sdk.version>4.0.11</tencentcloud.sdk.version>
+        <aliyun.sdk.core.version>4.6.3</aliyun.sdk.core.version>
         <transmittable.thread.local.version>2.14.5</transmittable.thread.local.version>
         <guava.version>33.6.0-jre</guava.version>
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
@@ -293,7 +293,7 @@
                 <artifactId>JustAuth</artifactId>
                 <version>${justauth.version}</version>
             </dependency>
-            <!-- 腾讯云短信（聚合 SDK，含 sms.v20210111） -->
+            <!-- 腾讯云短信（聚合 SDK，仅含 sms.v20190711 模型；如需 v20210111 须换 tencentcloud-sdk-java-sms 专用包） -->
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
                 <artifactId>tencentcloud-sdk-java</artifactId>

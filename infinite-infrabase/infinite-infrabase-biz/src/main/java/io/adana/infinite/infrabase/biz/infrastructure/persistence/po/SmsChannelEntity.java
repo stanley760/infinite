@@ -16,6 +16,7 @@ import lombok.Data;
 @Table("t_infra_sms_channel")
 public class SmsChannelEntity {
 
+    @Id(keyType = KeyType.Generator, value = "definedId")
     private Long id;
 
     private String name;

@@ -14,11 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 腾讯云短信发送实现
  *
- * <p>使用 {@code sms.v20190711} API（本地仓库 3.1.217 聚合包的 v20210111 缺 SendSms 模型类）； 与 v20210111 的参数名差异：
- * {@code SmsSdkAppid}（小写 ppid）、{@code Sign}、{@code TemplateID}，成功判定 {@code SendStatus.Code ==
- * "Ok"}。 手机号补 {@code +86} 前缀（E.164）；模板变量按 params 顺序传 {@code TemplateParamSet}。
- *
- * <p>TODO: 升级 SDK（含 v20210111 模型）后可迁移新版 API。
+ * <p>使用 {@code sms.v20190711} API（聚合 SDK 4.0.11 仅含 v20190711 模型，不含 v20210111， 如需新版须改用 {@code
+ * tencentcloud-sdk-java-sms} 专用包）； 与 v20210111 的参数名差异： {@code SmsSdkAppid}（小写 ppid）、{@code
+ * Sign}、{@code TemplateID}，成功判定 {@code SendStatus.Code == "Ok"}。 手机号补 {@code +86} 前缀（E.164）；模板变量按
+ * params 顺序传 {@code TemplateParamSet}。
  *
  * @author stanley
  */

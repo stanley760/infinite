@@ -19,10 +19,8 @@ import org.springframework.stereotype.Service;
  *   <li>验证码 6 位随机数字，TTL 10 分钟
  *   <li>发送频率限制：同一手机号 60 秒内仅能发送一次
  *   <li>校验：getAndDelete 原子操作，一次性消费
- *   <li>开发环境（{@code infinite.sms.mock=true}）固定验证码 1234，不发送真实短信
+ *   <li>开发环境（{@code infinite.sms.provider=mock}）固定验证码 1234，不发送真实短信
  * </ul>
- *
- * <p>TODO: 切换阿里云/腾讯云短信 SaaS：替换 {@link SmsSender} 实现即可，验证码生成/校验逻辑不变。
  *
  * @author stanley
  */
@@ -39,7 +37,7 @@ public class SmsCodeDomainService {
     private final RedissonClient redissonClient;
     private final SmsSendDomainService smsSendDomainService;
 
-    /** mock 模式（兼容配置 infinite.sms.mock=true 时不发送真实短信，开发零配置兜底） */
+    /** mock 模式（infinite.sms.provider=mock 时不发送真实短信，开发零配置兜底） */
     private final boolean mockMode;
 
     public SmsCodeDomainService(

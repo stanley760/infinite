@@ -112,10 +112,9 @@ infinite:
   captcha:
     enable: true
     provider: slider  # slider / aliyun / tencent
-  # 短信验证码配置
+  # 短信验证码配置（渠道/模板/凭据由 DB 管理，此处仅开发兜底开关）
   sms:
-    provider: mock  # 主开关：mock / aliyun / tencent（mock=不发真实短信，固定验证码 1234）；真实厂商需配置凭据与 scene→模板映射，缺失时启动报错
-    # mock: true    # 已废弃：语义由 provider 统一，保留兼容
+    provider: mock  # mock=不发真实短信，固定验证码 1234；置为其他值走 DB 渠道真实发送
   # 登录风控配置
   login-risk:
     max-fail-count: 5       # 用户名最大失败次数

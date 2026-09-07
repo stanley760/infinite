@@ -39,14 +39,6 @@ public class SmsTemplate {
 
     @Setter private String remark;
 
-    @Setter private String name;
-
-    @Setter private String code;
-
-    @Setter private Long channelId;
-
-    @Setter private String providerTemplateId;
-
     public boolean isEnabled() {
         return Integer.valueOf(1).equals(status);
     }
