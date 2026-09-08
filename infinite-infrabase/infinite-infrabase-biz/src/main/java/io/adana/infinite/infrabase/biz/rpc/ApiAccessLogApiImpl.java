@@ -8,7 +8,6 @@ import io.adana.infinite.infrabase.biz.application.command.logger.ApiAccessLogCo
 import io.adana.infinite.infrabase.biz.application.command.logger.ApiAccessLogCreateCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.dubbo.common.constants.LoadbalanceRules;
 import org.apache.dubbo.config.annotation.DubboService;
 
 /**
@@ -20,12 +19,7 @@ import org.apache.dubbo.config.annotation.DubboService;
  */
 @Slf4j
 @RequiredArgsConstructor
-@DubboService(
-        version = RpcConstant.INFRABASE_VERSION,
-        group = RpcConstant.INFRABASE_GROUP,
-        timeout = 5000,
-        retries = 2,
-        loadbalance = LoadbalanceRules.ROUND_ROBIN)
+@DubboService(version = RpcConstant.INFRABASE_VERSION, group = RpcConstant.INFRABASE_GROUP)
 public class ApiAccessLogApiImpl implements ApiAccessLogCommonApi {
 
     private final ApiAccessLogCommandHandler commandHandler;

@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -26,6 +27,7 @@ public class SmsLogController {
 
     @PostMapping("/page")
     @Operation(summary = "分页查询（按手机号/模板/状态）")
+    @PreAuthorize("@ss.hasPermission('infrabase::sms-log:query')")
     public BaseResponse<PageResult<SmsLogResponse>> page(
             @Valid @RequestBody SmsLogPageQuery query) {
         return BaseResponse.success(smsLogCommandHandler.handlePage(query));

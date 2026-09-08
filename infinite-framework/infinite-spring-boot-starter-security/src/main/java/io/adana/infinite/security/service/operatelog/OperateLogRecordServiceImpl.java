@@ -26,8 +26,6 @@ public class OperateLogRecordServiceImpl implements ILogRecordService {
     @DubboReference(
             version = RpcConstant.SYSTEM_VERSION,
             group = RpcConstant.SYSTEM_GROUP,
-            timeout = 5000,
-            retries = 2,
             check = false)
     private OperateLogCommonApi operateLogApi;
 

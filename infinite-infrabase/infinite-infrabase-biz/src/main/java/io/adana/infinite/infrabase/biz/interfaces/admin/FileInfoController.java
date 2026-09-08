@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -28,6 +29,7 @@ public class FileInfoController {
 
     @PostMapping
     @Operation(summary = "创建文件信息")
+    @PreAuthorize("@ss.hasPermission('infrabase::file-info:create')")
     public BaseResponse<Long> createFileInfo(@Valid @RequestBody FileInfoCreateCommand command) {
         return BaseResponse.success(fileInfoCommandHandler.handleCreate(command));
     }

@@ -4,12 +4,13 @@ import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.infrabase.api.domain.dto.SmsChannelResponse;
 import io.adana.infinite.infrabase.biz.application.command.sms.SmsChannelCommandHandler;
 import io.adana.infinite.infrabase.biz.application.command.sms.SmsChannelSaveCommand;
-import io.adana.infinite.infrabase.biz.application.command.sms.SmsIdCommand;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -29,18 +30,21 @@ public class SmsChannelController {
 
     @PostMapping
     @Operation(summary = "创建/更新渠道（id 为空=创建；凭据留空=不变更）")
+    @PreAuthorize("@ss.hasPermission('infrabase::sms-channel:create')")
     public BaseResponse<Long> save(@Valid @RequestBody SmsChannelSaveCommand cmd) {
         return BaseResponse.success(smsChannelCommandHandler.handleSave(cmd));
     }
 
-    @DeleteMapping("/delete")
+    @DeleteMapping("/{id}")
     @Operation(summary = "删除渠道")
-    public BaseResponse<Boolean> delete(@Valid @RequestBody SmsIdCommand cmd) {
-        return BaseResponse.of(smsChannelCommandHandler.handleDelete(cmd.getId()), "删除失败");
+    @PreAuthorize("@ss.hasPermission('infrabase::sms-channel:delete')")
+    public BaseResponse<Boolean> delete(@Parameter(description = "渠道ID") @PathVariable Long id) {
+        return BaseResponse.of(smsChannelCommandHandler.handleDelete(id), "删除失败");
     }
 
     @GetMapping("/list")
     @Operation(summary = "渠道列表（凭据脱敏）")
+    @PreAuthorize("@ss.hasPermission('infrabase::sms-channel:query')")
     public BaseResponse<List<SmsChannelResponse>> list() {
         return BaseResponse.success(smsChannelCommandHandler.handleList());
     }

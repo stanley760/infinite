@@ -1,5 +1,6 @@
 package io.adana.infinite.system.interfaces.admin.captcha;
 
+import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.infrabase.captcha.CaptchaCommonApi;
 import io.adana.infinite.framework.common.infrabase.captcha.dto.CaptchaGenerateReqDTO;
@@ -30,11 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class CaptchaController {
 
     @DubboReference(
-            version = "${dubbo.reference.infrabase.version:1.0.0}",
-            group = "${dubbo.reference.infrabase.group:infinite_infrabase_group}",
-            check = false,
-            timeout = 3000,
-            retries = 0)
+            version = RpcConstant.INFRABASE_VERSION,
+            group = RpcConstant.INFRABASE_GROUP,
+            check = false)
     private CaptchaCommonApi captchaCommonApi;
 
     @GetMapping("/get")

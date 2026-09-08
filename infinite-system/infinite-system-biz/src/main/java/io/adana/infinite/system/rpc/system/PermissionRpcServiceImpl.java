@@ -6,7 +6,6 @@ import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.system.permission.PermissionCommonApi;
 import io.adana.infinite.framework.common.system.permission.dto.DeptDataPermissionRespDTO;
-import io.adana.infinite.system.api.permission.PermissionRpcApi;
 import io.adana.infinite.system.domain.model.aggregate.Menu;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.repository.MenuRepository;
@@ -27,7 +26,7 @@ import org.springframework.util.CollectionUtils;
 /**
  * 权限 RPC 服务实现
  *
- * <p>同时实现框架级 {@link PermissionCommonApi}（供 {@code @ss} 权限校验）与系统级 {@link PermissionRpcApi}。
+ * <p>实现框架级 {@link PermissionCommonApi}，供 {@code @ss} 权限校验及跨服务权限查询。
  *
  * <p>权限校验模型： 用户 → 角色（启用） → 菜单（启用） → menu.permission 标识。 超级管理员角色（{@code SUPER_ADMIN}）直接放行所有权限。
  *
@@ -36,7 +35,7 @@ import org.springframework.util.CollectionUtils;
 @Slf4j
 @DubboService(version = RpcConstant.SYSTEM_VERSION, group = RpcConstant.SYSTEM_GROUP)
 @RequiredArgsConstructor
-public class PermissionRpcServiceImpl implements PermissionCommonApi, PermissionRpcApi {
+public class PermissionRpcServiceImpl implements PermissionCommonApi {
 
     /** 超级管理员角色编码，拥有该角色的用户直接通过所有权限校验 */
     private static final String SUPER_ADMIN_ROLE_CODE = "SUPER_ADMIN";
@@ -89,44 +88,44 @@ public class PermissionRpcServiceImpl implements PermissionCommonApi, Permission
         return success(new DeptDataPermissionRespDTO());
     }
 
-    // ===== PermissionRpcApi =====
+    // ===== PermissionCommonApi 扩展方法 =====
 
     @Override
-    public Set<Long> getRoleMenuIds(Long roleId) {
+    public BaseResponse<Set<Long>> getRoleMenuIds(Long roleId) {
         log.info("RPC call: getRoleMenuIds, roleId={}", roleId);
-        return roleMenuRepository.findMenuIdsByRoleId(roleId);
+        return success(roleMenuRepository.findMenuIdsByRoleId(roleId));
     }
 
     @Override
-    public Set<Long> getUserRoleIds(Long userId) {
+    public BaseResponse<Set<Long>> getUserRoleIds(Long userId) {
         log.info("RPC call: getUserRoleIds, userId={}", userId);
         List<Long> roleIds = userRoleRepository.findRoleIdsByUserId(userId);
-        return new HashSet<>(roleIds);
+        return success(new HashSet<>(roleIds));
     }
 
     @Override
-    public Set<Long> getUserIdsByRoleIds(Collection<Long> roleIds) {
+    public BaseResponse<Set<Long>> getUserIdsByRoleIds(Collection<Long> roleIds) {
         log.info("RPC call: getUserIdsByRoleIds, roleIds={}", roleIds);
         if (roleIds == null || roleIds.isEmpty()) {
-            return Set.of();
+            return success(Set.of());
         }
         Set<Long> userIds = new HashSet<>();
         for (Long roleId : roleIds) {
             userIds.addAll(userRoleRepository.findUserIdsByRoleId(roleId));
         }
-        return userIds;
+        return success(userIds);
     }
 
     @Override
-    public boolean hasPermission(Long userId, String permission) {
+    public BaseResponse<Boolean> hasPermission(Long userId, String permission) {
         log.info("RPC call: hasPermission, userId={}, permission={}", userId, permission);
         if (permission == null || permission.isEmpty()) {
-            return false;
+            return success(false);
         }
         if (hasSuperAdminRole(userId)) {
-            return true;
+            return success(true);
         }
-        return getUserPermissionStrings(userId).contains(permission);
+        return success(getUserPermissionStrings(userId).contains(permission));
     }
 
     // ===== 私有方法 =====

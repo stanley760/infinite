@@ -67,33 +67,25 @@ public class AuthCommandHandler {
     @DubboReference(
             version = RpcConstant.INFRABASE_VERSION,
             group = RpcConstant.INFRABASE_GROUP,
-            check = false,
-            timeout = 3000,
-            retries = 0)
+            check = false)
     private CaptchaCommonApi captchaCommonApi;
 
     @DubboReference(
             version = RpcConstant.INFRABASE_VERSION,
             group = RpcConstant.INFRABASE_GROUP,
-            check = false,
-            timeout = 5000,
-            retries = 0)
+            check = false)
     private SocialCommonApi socialCommonApi;
 
     @DubboReference(
             version = RpcConstant.INFRABASE_VERSION,
             group = RpcConstant.INFRABASE_GROUP,
-            check = false,
-            timeout = 3000,
-            retries = 0)
+            check = false)
     private LoginRiskCommonApi loginRiskCommonApi;
 
     @DubboReference(
             version = RpcConstant.INFRABASE_VERSION,
             group = RpcConstant.INFRABASE_GROUP,
-            check = false,
-            timeout = 3000,
-            retries = 0)
+            check = false)
     private io.adana.infinite.framework.common.infrabase.sms.SmsCodeCommonApi smsCodeCommonApi;
 
     @Value("${infinite.captcha.enable:true}")
