@@ -2,6 +2,7 @@ package io.adana.infinite.system.infrastructure.security;
 
 import com.mybatisflex.core.query.QueryWrapper;
 import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
@@ -16,7 +17,11 @@ import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.RSAPublicKeySpec;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.DataAccessException;
@@ -30,16 +35,17 @@ import org.springframework.stereotype.Component;
  *
  * <ol>
  *   <li>配置注入：{@code infinite.security.jwt.private-key}（生产推荐，经 KMS/环境变量注入）；
- *   <li>数据库共享密钥：未配置时从 {@code t_oauth2_jwt_key} 按 issuer 加载； 表中无记录则生成 2048 位 RS256 密钥对并落库（多节点并发插入由
- *       {@code uk_issuer} 唯一键仲裁，输者回读赢者密钥）， 全集群共享、重启不失效。
+ *   <li>数据库共享密钥：未配置时从 {@code t_oauth2_jwt_key} 按 issuer 加载全部启用密钥（status=1）， 签名取最新一把（create_time
+ *       DESC, id DESC）；表中无记录则生成 2048 位 RS256 密钥对并落库。
  * </ol>
  *
  * <p>懒加载说明：密钥在首次签发/JWKS 拉取时加载（非构造期），避免早于 DDL 自动建表（ApplicationReadyEvent）访问表。
  *
  * <p>kid：配置优先（轮换时更新），否则使用密钥指纹（RFC 7638 thumbprint）。公钥经 JWKS 端点暴露给校验方（网关 / security-starter）。
  *
- * <p>轮换策略：更换 private-key + key-id 配置后重启，或更新表中记录并刷新 kid；新 key 签发、旧 key 随校验方 JWKS 缓存刷新自然淘汰（最长 token
- * TTL 后全部失效）。
+ * <p>轮换策略（多密钥并存）：插入新密钥行（status=1）后重启即切换签名密钥；旧密钥行保持 status=1 会在 JWKS 中继续发布，保证轮换窗口内旧 token 仍可验签，待旧
+ * token 全部过期后置 status=0 下线（下一次 JWKS 刷新自然摘除）。多节点冷启动竞争插入时各节点可能短暂各持一把签名密钥，JWKS 实时查询会把所有启用密钥都发布出去， 所有
+ * token 均可验签，重启后按统一排序收敛到同一把。
  *
  * @author stanley
  */
@@ -58,11 +64,11 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
 
     private volatile boolean initialized;
 
-    /** 当前签名密钥（含公私钥与 kid），懒加载 */
+    /** 当前签名密钥（含公私钥与 kid，最新启用密钥），懒加载 */
     private RSAKey signingKey;
 
-    /** 公钥（加载时从 signingKey 提取缓存，避免每次验签抛检查异常） */
-    private RSAPublicKey publicKey;
+    /** 验签公钥缓存（kid → 公钥，含轮换并存的历史启用密钥），DB 路径可能有多个 */
+    private final Map<String, RSAPublicKey> verificationKeys = new ConcurrentHashMap<>();
 
     private JwtTokenSigner signer;
 
@@ -95,25 +101,66 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
         }
     }
 
-    /** 公钥集合（JWKS 格式，仅含公钥），供 JWKS 端点暴露 */
+    /**
+     * 公钥集合（JWKS 格式，仅含公钥），供 JWKS 端点暴露
+     *
+     * <p>DB 路径实时查询全部启用公钥：轮换新密钥落库后立即对校验方发布（免重启）； 查询失败降级返回启动时缓存的公钥快照。 端点为低频访问（校验方约 10
+     * 分钟轮询一次），单次点查无性能压力。
+     */
     public JWKSet jwkSet() {
         ensureInitialized();
-        return new JWKSet(signingKey.toPublicJWK());
+        // 配置注入路径：单密钥（KMS 注入，无轮换并存需求）
+        if ("configured".equals(keySource)) {
+            return new JWKSet(signingKey.toPublicJWK());
+        }
+        try {
+            List<JWK> jwks = new ArrayList<>();
+            for (OAuth2JwtKeyEntity entity : findActiveEntities()) {
+                jwks.add(toPublicJwk(entity));
+            }
+            if (!jwks.isEmpty()) {
+                return new JWKSet(jwks);
+            }
+        } catch (Exception e) {
+            log.warn("[JwtKeyManager] JWKS 实时查询失败, 降级返回缓存公钥快照, 原因({})", e.getMessage());
+        }
+        // 降级：启动时加载的公钥快照（至少含当前签名密钥）
+        List<JWK> fallback =
+                verificationKeys.entrySet().stream()
+                        .map(e -> (JWK) new RSAKey.Builder(e.getValue()).keyID(e.getKey()).build())
+                        .toList();
+        return new JWKSet(fallback);
     }
 
     /**
      * 按 kid 取公钥（system 自身本地验签用，不走 JWKS HTTP）
      *
+     * <p>缓存未命中时（可能是本节点启动后才插入的轮换密钥）实时点查数据库兜底， 命中则回填缓存，保证滚动重启期间未重启节点也能验签新密钥 token。
+     *
      * @param kid 密钥编号
-     * @return 公钥；不匹配返回 null
+     * @return 公钥；不存在返回 null
      */
     @Override
     public RSAPublicKey getByKid(String kid) {
         ensureInitialized();
-        if (!signingKey.getKeyID().equals(kid)) {
+        RSAPublicKey cached = verificationKeys.get(kid);
+        if (cached != null) {
+            return cached;
+        }
+        if ("configured".equals(keySource)) {
             return null;
         }
-        return publicKey;
+        try {
+            OAuth2JwtKeyEntity entity = findActiveByKid(kid);
+            if (entity != null) {
+                RSAPublicKey publicKey = derivePublicKey(parsePrivateKey(entity.getPrivateKey()));
+                verificationKeys.putIfAbsent(entity.getKid(), publicKey);
+                return publicKey;
+            }
+        } catch (Exception e) {
+            log.warn("[JwtKeyManager] 按 kid 点查密钥失败, kid({}) 原因({})", kid, e.getMessage());
+        }
+        return null;
     }
 
     // ===== 内部：懒加载 =====
@@ -124,16 +171,18 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
         }
         this.signingKey = loadKey();
         try {
-            this.publicKey = signingKey.toRSAPublicKey();
+            RSAPublicKey publicKey = signingKey.toRSAPublicKey();
+            this.verificationKeys.put(signingKey.getKeyID(), publicKey);
             this.signer = new JwtTokenSigner(signingKey.toRSAPrivateKey(), signingKey.getKeyID());
         } catch (JOSEException e) {
             throw new IllegalStateException("[JwtKeyManager] 提取签名密钥公私钥失败: " + e.getMessage(), e);
         }
         log.info(
-                "[JwtKeyManager] 初始化完成, issuer({}), kid({}), keySource({})",
+                "[JwtKeyManager] 初始化完成, issuer({}), kid({}), keySource({}), 验签公钥数量({})",
                 issuer,
                 signingKey.getKeyID(),
-                keySource);
+                keySource,
+                verificationKeys.size());
         this.initialized = true;
     }
 
@@ -162,8 +211,8 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
     }
 
     private RSAKey loadOrCreateFromDatabase() {
-        OAuth2JwtKeyEntity existing = findByIssuer();
-        if (existing == null) {
+        List<OAuth2JwtKeyEntity> actives = findActiveEntities();
+        if (actives.isEmpty()) {
             try {
                 RSAKey generated = generateKey();
                 OAuth2JwtKeyEntity entity =
@@ -175,12 +224,13 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
                 jwtKeyMapper.insert(entity);
                 this.keySource = "db-generated";
                 log.info("[JwtKeyManager] 数据库无签名密钥, 已自动生成 2048 位 RS256 密钥并落库（全集群共享）");
+                cacheVerificationKey(generated);
                 return generated;
             } catch (DuplicateKeyException e) {
                 // 多节点并发竞争：另一节点先插入成功，回读共享密钥
                 log.info("[JwtKeyManager] 密钥插入竞争失败（他节点已生成）, 回读共享密钥");
-                existing = findByIssuer();
-                if (existing == null) {
+                actives = findActiveEntities();
+                if (actives.isEmpty()) {
                     throw new IllegalStateException(
                             "[JwtKeyManager] 密钥竞争插入后仍未读到记录, issuer=" + issuer);
                 }
@@ -190,27 +240,28 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
         }
         this.keySource = "db-shared";
         try {
-            RSAPrivateKey privateKey = parsePrivateKey(existing.getPrivateKey());
-            RSAPublicKey publicKey = derivePublicKey(privateKey);
-            return new RSAKey.Builder(publicKey)
-                    .privateKey(privateKey)
-                    .keyID(existing.getKid())
-                    .build();
+            // 签名取最新一把；其余启用密钥（轮换并存的历史密钥）仅参与验签
+            OAuth2JwtKeyEntity signingEntity = actives.get(0);
+            RSAKey signingKey = toPrivateKeyHolder(signingEntity);
+            for (OAuth2JwtKeyEntity entity : actives) {
+                cacheVerificationKey(toPrivateKeyHolder(entity));
+            }
+            return signingKey;
         } catch (Exception e) {
             throw new IllegalStateException(
-                    "[JwtKeyManager] 加载数据库共享私钥失败（issuer="
-                            + issuer
-                            + ", kid="
-                            + existing.getKid()
-                            + "）: "
-                            + e.getMessage(),
-                    e);
+                    "[JwtKeyManager] 加载数据库共享私钥失败（issuer=" + issuer + "）: " + e.getMessage(), e);
         }
     }
 
-    private OAuth2JwtKeyEntity findByIssuer() {
+    /** 全部启用密钥（status=1），按 create_time DESC, id DESC 排序，最新一把在前 */
+    private List<OAuth2JwtKeyEntity> findActiveEntities() {
         try {
-            return jwtKeyMapper.selectOneByQuery(QueryWrapper.create().where("issuer = ?", issuer));
+            return jwtKeyMapper.selectListByQuery(
+                    QueryWrapper.create()
+                            .where("issuer = ?", issuer)
+                            .and("status = ?", 1)
+                            .orderBy("create_time", false)
+                            .orderBy("id", false));
         } catch (DataAccessException e) {
             throw new IllegalStateException(
                     "[JwtKeyManager] 读取 JWT 密钥表失败: 请确认表 t_oauth2_jwt_key 已创建"
@@ -219,6 +270,14 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
                             + e.getMessage(),
                     e);
         }
+    }
+
+    private OAuth2JwtKeyEntity findActiveByKid(String kid) {
+        return jwtKeyMapper.selectOneByQuery(
+                QueryWrapper.create()
+                        .where("issuer = ?", issuer)
+                        .and("kid = ?", kid)
+                        .and("status = ?", 1));
     }
 
     /** kid：配置优先，否则用公钥指纹（RFC 7638） */
@@ -258,15 +317,32 @@ public class JwtKeyManager implements JwtPublicKeyProvider {
 
     /** 从 CRT 私钥推导公钥（openssl 生成的 PKCS#8 RSA 私钥均为 CRT 形式） */
     private RSAPublicKey derivePublicKey(RSAPrivateKey privateKey) throws Exception {
-        if (!(privateKey instanceof RSAPrivateCrtKey)) {
+        if (!(privateKey instanceof RSAPrivateCrtKey crtKey)) {
             throw new IllegalStateException(
                     "private-key 不是 CRT 形式, 无法推导公钥; 请使用 openssl genrsa 生成的 PKCS#8 私钥");
         }
-        RSAPrivateCrtKey crtKey = (RSAPrivateCrtKey) privateKey;
         return (RSAPublicKey)
                 KeyFactory.getInstance("RSA")
                         .generatePublic(
                                 new RSAPublicKeySpec(
                                         crtKey.getModulus(), crtKey.getPublicExponent()));
+    }
+
+    /** 由库表记录还原含私钥的 RSAKey（kid 取表内值） */
+    private RSAKey toPrivateKeyHolder(OAuth2JwtKeyEntity entity) throws Exception {
+        RSAPrivateKey privateKey = parsePrivateKey(entity.getPrivateKey());
+        RSAPublicKey publicKey = derivePublicKey(privateKey);
+        return new RSAKey.Builder(publicKey).privateKey(privateKey).keyID(entity.getKid()).build();
+    }
+
+    /** 由库表记录构建仅公钥 JWK（JWKS 发布用） */
+    private RSAKey toPublicJwk(OAuth2JwtKeyEntity entity) throws Exception {
+        RSAPublicKey publicKey = derivePublicKey(parsePrivateKey(entity.getPrivateKey()));
+        return new RSAKey.Builder(publicKey).keyID(entity.getKid()).build();
+    }
+
+    /** 公钥加入验签缓存 */
+    private void cacheVerificationKey(RSAKey key) throws JOSEException {
+        verificationKeys.putIfAbsent(key.getKeyID(), key.toRSAPublicKey());
     }
 }
