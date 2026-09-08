@@ -36,9 +36,9 @@ public class SecurityFrameworkUtil {
      */
     public static String obtainAuthorization(
             HttpServletRequest request, String headerName, String parameterName) {
-        // 1. 获得 Token。优先级：Header > Parameter
+        // 1. 获得 Token。优先级：Header > Parameter（原实现条件写反，header token 会被 parameter 覆盖）
         String token = request.getHeader(headerName);
-        if (StringUtils.hasLength(token)) {
+        if (!StringUtils.hasLength(token)) {
             token = request.getParameter(parameterName);
         }
         if (!StringUtils.hasText(token)) {

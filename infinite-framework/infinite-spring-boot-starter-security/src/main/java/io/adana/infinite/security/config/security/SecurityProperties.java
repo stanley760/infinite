@@ -50,6 +50,9 @@ public class SecurityProperties {
     /** JWT 本地验签配置（校验方） */
     private Jwt jwt = new Jwt();
 
+    /** 网关 login-user header 信任配置 */
+    private LoginUser loginUser = new LoginUser();
+
     /**
      * JWT 本地验签配置
      *
@@ -66,5 +69,22 @@ public class SecurityProperties {
 
         /** JWKS 公钥缓存刷新间隔 */
         private Duration cacheRefresh = Duration.ofMinutes(10);
+    }
+
+    /**
+     * 网关 login-user header 信任配置
+     *
+     * <p>未配置 secret 时沿用旧行为（无条件信任 login-user header，仅靠网关剥离客户端同名 header 防御）； 配置 secret
+     * 后必须验签通过才信任，验签失败回退 token 本地验签路径， 防御内网直连服务端口伪造 login-user
+     */
+    @Data
+    public static class LoginUser {
+
+        /**
+         * HMAC-SHA256 签名密钥（与网关共享，经 Nacos 共享配置下发）
+         *
+         * <p>对应网关配置 {@code infinite.security.login-user.secret}，两侧必须一致
+         */
+        private String secret;
     }
 }

@@ -2,6 +2,7 @@ package io.adana.infinite.gateway.utils;
 
 import io.adana.infinite.framework.common.utils.MapUtil;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
+import io.adana.infinite.framework.common.utils.security.LoginUserHeaderSigner;
 import io.adana.infinite.gateway.filter.token.LoginUser;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -52,19 +53,28 @@ public class SecurityFrameworkUtil {
     /**
      * 移除请求头的用户
      *
+     * <p>同时移除 login-user 与其签名头 login-user-sign，防止客户端伪造（含配合下游验签的防御纵深）
+     *
      * @param exchange 请求
      * @return 请求
      */
     public static ServerWebExchange removeLoginUser(ServerWebExchange exchange) {
         // 如果不包含，直接返回
-        if (!exchange.getRequest().getHeaders().containsHeader(LOGIN_USER_HEADER)) {
+        if (!exchange.getRequest().getHeaders().containsHeader(LOGIN_USER_HEADER)
+                && !exchange.getRequest()
+                        .getHeaders()
+                        .containsHeader(LoginUserHeaderSigner.SIGN_HEADER)) {
             return exchange;
         }
         // 如果包含，则移除。参考 RemoveRequestHeaderGatewayFilterFactory 实现
         ServerHttpRequest request =
                 exchange.getRequest()
                         .mutate()
-                        .headers(httpHeaders -> httpHeaders.remove(LOGIN_USER_HEADER))
+                        .headers(
+                                httpHeaders -> {
+                                    httpHeaders.remove(LOGIN_USER_HEADER);
+                                    httpHeaders.remove(LoginUserHeaderSigner.SIGN_HEADER);
+                                })
                         .build();
         return exchange.mutate().request(request).build();
     }
@@ -90,17 +100,36 @@ public class SecurityFrameworkUtil {
     }
 
     /**
-     * 将 user 并设置到 login-user 的请求头，使用 json 存储值
+     * 将 user 并设置到 login-user 的请求头，使用 json 存储值（不签名，兼容旧调用方）
      *
      * @param builder 请求
      * @param user 用户
      */
     public static void setLoginUserHeader(ServerHttpRequest.Builder builder, LoginUser user) {
+        setLoginUserHeader(builder, user, null);
+    }
+
+    /**
+     * 将 user 并设置到 login-user 的请求头，使用 json 存储值
+     *
+     * <p>配置共享密钥时同步附加 HMAC-SHA256 签名头（login-user-sign）， 供下游验签防御内网直连伪造 login-user
+     *
+     * @param builder 请求
+     * @param user 用户
+     * @param secret 签名密钥（{@code infinite.security.login-user.secret}），为空不签名
+     */
+    public static void setLoginUserHeader(
+            ServerHttpRequest.Builder builder, LoginUser user, String secret) {
         try {
             String userStr = JacksonUtil.toJsonString(user);
             // 编码，避免中文乱码
             userStr = URLEncoder.encode(userStr, StandardCharsets.UTF_8);
             builder.header(LOGIN_USER_HEADER, userStr);
+            // 签名针对 URL 编码后的原始值，下游须在解码前验签
+            String sign = LoginUserHeaderSigner.sign(userStr, secret);
+            if (sign != null) {
+                builder.header(LoginUserHeaderSigner.SIGN_HEADER, sign);
+            }
         } catch (Exception ex) {
             log.error("[setLoginUserHeader][序列化 user({}) 发生异常]", user, ex);
             throw ex;

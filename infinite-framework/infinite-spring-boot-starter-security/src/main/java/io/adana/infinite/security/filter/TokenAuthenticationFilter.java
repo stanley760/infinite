@@ -5,6 +5,7 @@ import io.adana.infinite.framework.common.utils.ServletUtil;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenClaimsDTO;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
+import io.adana.infinite.framework.common.utils.security.LoginUserHeaderSigner;
 import io.adana.infinite.framework.web.exception.GlobalExceptionHandler;
 import io.adana.infinite.framework.web.utils.WebFrameworkUtil;
 import io.adana.infinite.security.LoginUser;
@@ -149,6 +150,18 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         String loginUserStr = request.getHeader(SecurityFrameworkUtil.LOGIN_USER_HEADER);
         if (StringUtils.isEmpty(loginUserStr)) {
             return null;
+        }
+        // 签名校验：配置了共享密钥时必须验签通过才信任（防内网直连伪造 login-user），
+        // 失败则忽略该 header 回退 token 本地验签路径
+        String secret = securityProperties.getLoginUser().getSecret();
+        if (StringUtils.isNotEmpty(secret)) {
+            String sign = request.getHeader(LoginUserHeaderSigner.SIGN_HEADER);
+            if (!LoginUserHeaderSigner.verify(loginUserStr, sign, secret)) {
+                log.warn(
+                        "[buildLoginUserByHeader][login-user header 签名校验失败, 忽略该 header"
+                                + "（疑似伪造, 回退 token 验签路径）]");
+                return null;
+            }
         }
         try {
             loginUserStr = URLDecoder.decode(loginUserStr, StandardCharsets.UTF_8);

@@ -6,6 +6,7 @@ import com.alibaba.nacos.common.utils.StringUtils;
 import io.adana.infinite.framework.common.utils.LocalDateTimeUtil;
 import io.adana.infinite.framework.common.utils.TraceUtils;
 import io.adana.infinite.framework.common.utils.json.JacksonUtil;
+import io.adana.infinite.gateway.config.AccessLogProperties;
 import io.adana.infinite.gateway.utils.SecurityFrameworkUtil;
 import io.adana.infinite.gateway.utils.WebFrameworkUtil;
 import jakarta.annotation.Resource;
@@ -56,8 +57,13 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     @Resource private CodecConfigurer codecConfigurer;
 
+    @Resource private AccessLogProperties accessLogProperties;
+
     /**
      * 打印日志
+     *
+     * <p>敏感信息（password/token/secret/captcha 等 body 字段、authorization/cookie/login-user 等头） 始终脱敏；body
+     * 按 max-body-length 截断。
      *
      * @param gatewayLog 网关日志
      */
@@ -74,27 +80,29 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
             values.put("schema", gatewayLog.getSchema());
 
             values.put("requestUrl", gatewayLog.getRequestUrl());
-            values.put("queryParams", gatewayLog.getQueryParams().toSingleValueMap());
+            values.put(
+                    "queryParams",
+                    AccessLogSanitizer.sanitizeQueryParams(gatewayLog.getQueryParams()));
             values.put(
                     "requestBody",
-                    JacksonUtil.isJson(gatewayLog.getRequestBody())
-                            ? JacksonUtil.parseToObject(gatewayLog.getRequestBody(), String.class)
-                            : gatewayLog.getRequestBody());
+                    AccessLogSanitizer.sanitizeBody(
+                            gatewayLog.getRequestBody(), accessLogProperties.getMaxBodyLength()));
             values.put(
                     "requestHeaders",
-                    JacksonUtil.toJsonString(gatewayLog.getRequestHeaders().toSingleValueMap()));
+                    JacksonUtil.toJsonString(
+                            AccessLogSanitizer.sanitizeHeaders(gatewayLog.getRequestHeaders())));
             values.put("userIp", gatewayLog.getUserIp());
 
             values.put(
                     "responseBody",
-                    JacksonUtil.isJson(gatewayLog.getResponseBody())
-                            ? JacksonUtil.parseToObject(gatewayLog.getResponseBody(), String.class)
-                            : gatewayLog.getResponseBody());
+                    AccessLogSanitizer.sanitizeBody(
+                            gatewayLog.getResponseBody(), accessLogProperties.getMaxBodyLength()));
             values.put(
                     "responseHeaders",
                     gatewayLog.getResponseHeaders() != null
                             ? JacksonUtil.toJsonString(
-                                    gatewayLog.getResponseHeaders().toSingleValueMap())
+                                    AccessLogSanitizer.sanitizeHeaders(
+                                            gatewayLog.getResponseHeaders()))
                             : null);
             values.put("httpStatus", gatewayLog.getHttpStatus());
             values.put(
@@ -135,9 +143,14 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
         // 继续 filter 过滤
         MediaType mediaType = request.getHeaders().getContentType();
-        // 适合 JSON 和 Form 提交的请求
-        if (MediaType.APPLICATION_FORM_URLENCODED.isCompatibleWith(mediaType)
-                || MediaType.APPLICATION_JSON.isCompatibleWith(mediaType)) {
+        // 适合 JSON 和 Form 提交的请求；开关关闭或 content-length 超上限时不缓存请求体（防内存放大）
+        long contentLength = request.getHeaders().getContentLength();
+        boolean cacheableBody =
+                accessLogProperties.isIncludeRequestBody()
+                        && contentLength <= accessLogProperties.getBodyCacheLimit();
+        if (cacheableBody
+                && (MediaType.APPLICATION_FORM_URLENCODED.isCompatibleWith(mediaType)
+                        || MediaType.APPLICATION_JSON.isCompatibleWith(mediaType))) {
             return filterWithRequestBody(exchange, chain, gatewayLog);
         }
         return filterWithoutRequestBody(exchange, chain, gatewayLog);
@@ -224,11 +237,19 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                     gatewayLog.setResponseHeaders(response.getHeaders());
                     gatewayLog.setHttpStatus((HttpStatus) response.getStatusCode());
 
+                    // 响应体捕获开关 + 大小门控：开关关闭或 content-length 已知且超上限时
+                    // 直接透传，不做全量 buffer（防内存放大）
+                    long responseLength = response.getHeaders().getContentLength();
+                    boolean captureBody =
+                            accessLogProperties.isIncludeResponseBody()
+                                    && responseLength <= accessLogProperties.getBodyCacheLimit();
+
                     // 获取响应类型，如果是 json 就打印
                     String originalResponseContentType =
                             exchange.getAttribute(
                                     ServerWebExchangeUtils.ORIGINAL_RESPONSE_CONTENT_TYPE_ATTR);
-                    if (StringUtils.isNotBlank(originalResponseContentType)
+                    if (captureBody
+                            && StringUtils.isNotBlank(originalResponseContentType)
                             && originalResponseContentType.contains("application/json")) {
                         Flux<? extends DataBuffer> fluxBody = Flux.from(body);
                         return super.writeWith(

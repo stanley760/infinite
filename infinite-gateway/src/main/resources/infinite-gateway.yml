@@ -5,8 +5,9 @@ spring:
         webflux:
           discovery:
             locator:
-              lower-case-service-id: true
-              enabled: true
+              # 必须关闭：locator 会为任意注册服务自动生成 /{service-id}/** 路由，
+              # 形成绕过显式路由/白名单语义的旁路通道（如 /infinite-system/admin-api/**）
+              enabled: false
           # 路由配置项，对应 RouteDefinition 数组
           routes:
             ## infinite-system 服务

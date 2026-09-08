@@ -11,6 +11,7 @@ import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -50,11 +51,19 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
     /** Reactive Redis（ver 比对 + info 快照；缺失时 fail-open 仅验签） */
     private final ReactiveStringRedisTemplate stringRedisTemplate;
 
+    /**
+     * login-user header 签名密钥（{@code infinite.security.login-user.secret}， 与下游服务共享）；
+     * 未配置时不签名（过渡期兼容），配置后下游仅信任带有效签名的 login-user
+     */
+    private final String loginUserSecret;
+
     public LoginTokenAuthFilter(
             ObjectProvider<JwtTokenVerifier> jwtTokenVerifier,
-            ObjectProvider<ReactiveStringRedisTemplate> stringRedisTemplate) {
+            ObjectProvider<ReactiveStringRedisTemplate> stringRedisTemplate,
+            @Value("${infinite.security.login-user.secret:}") String loginUserSecret) {
         this.jwtTokenVerifier = jwtTokenVerifier.getIfAvailable();
         this.stringRedisTemplate = stringRedisTemplate.getIfAvailable();
+        this.loginUserSecret = loginUserSecret;
     }
 
     @Override
@@ -86,7 +95,7 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
                         user -> {
                             // 1. 设置登录用户到 exchange 上下文
                             SecurityFrameworkUtil.setLoginUser(finalExchange, user);
-                            // 2. 序列化到 login-user 请求头（URL 编码），转发下游
+                            // 2. 序列化到 login-user 请求头（URL 编码 + HMAC 签名），转发下游
                             ServerWebExchange newExchange =
                                     finalExchange
                                             .mutate()
@@ -94,7 +103,9 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
                                                     builder ->
                                                             SecurityFrameworkUtil
                                                                     .setLoginUserHeader(
-                                                                            builder, user))
+                                                                            builder,
+                                                                            user,
+                                                                            loginUserSecret))
                                             .build();
                             return chain.filter(newExchange);
                         })
