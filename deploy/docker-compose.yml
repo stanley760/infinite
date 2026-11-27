@@ -1,0 +1,359 @@
+# ============================================================
+# infinite 本地开发中间件编排
+# 仅运行中间件；业务应用（gateway / system / infrabase / web）在宿主机本地启动
+# 用法：docker compose -f dev-env/docker-compose.yml up -d
+# 所有端口均映射到 127.0.0.1，应用配置保持 127.0.0.1 即可连接
+# ============================================================
+name: infinite-dev
+
+services:
+  # -------------------- MySQL 8.0 --------------------
+  mysql:
+    image: mysql:8.0
+    container_name: infinite-mysql
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-infinite}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # 首次初始化（仅空数据卷执行）；按依赖顺序编号
+      - ../infinite-system/infinite-system-biz/src/main/resources/sql/rbac_tables.sql:/docker-entrypoint-initdb.d/01_rbac_tables.sql:ro
+      - ../infinite-system/infinite-system-biz/src/main/resources/sql/rbac_init_data.sql:/docker-entrypoint-initdb.d/02_rbac_init_data.sql:ro
+      - ../infinite-system/infinite-system-biz/src/main/resources/sql/sys_tables.sql:/docker-entrypoint-initdb.d/03_sys_tables.sql:ro
+      - ../infinite-infrabase/infinite-infrabase-biz/src/main/resources/sql/infra_script.sql:/docker-entrypoint-initdb.d/04_infra_script.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  # -------------------- Redis --------------------
+  redis:
+    image: redis:7-alpine
+    container_name: infinite-redis
+    restart: unless-stopped
+    command: ["sh", "-c", "redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # -------------------- Kafka（KRaft 单节点，无需 Zookeeper） --------------------
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: infinite-kafka
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,INTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:9092,INTERNAL://kafka:9094
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 15
+
+  # -------------------- Nacos 3.x（注册中心 + 配置中心） --------------------
+  nacos:
+    # 与项目 nacos-client:3.1.1（SCA 2025.1.0.0）匹配；3.x 需要 JDK 17（镜像自带）
+    image: docker.m.daocloud.io/nacos/nacos-server:v3.1.1
+    container_name: infinite-nacos
+    restart: unless-stopped
+    environment:
+      MODE: standalone
+      # dev 环境关闭鉴权：pom.xml 中 Nacos 账号密码是 ENC 密文，关闭后不影响本地启动
+      NACOS_AUTH_ENABLE: "false"
+      # Nacos 3.x 强制要求设置 token 与 server identity，即使关闭鉴权
+      NACOS_AUTH_TOKEN: "${NACOS_AUTH_TOKEN:-XkAhcnFopnom54da9GjkoC4fu4AYg8mfGFf056xuuQ/zx82JyMtsGpzdPH4T8j7S}"
+      NACOS_AUTH_IDENTITY_KEY: dev
+      NACOS_AUTH_IDENTITY_VALUE: dev
+      # 3.x console/admin 独立鉴权，本地关闭以便 init 脚本调用 v3 admin API
+      NACOS_AUTH_CONSOLE_ENABLE: "false"
+      NACOS_AUTH_ADMIN_ENABLE: "false"
+      # 开启 v1/v2 API 兼容（旧客户端 + init 脚本的 config 接口），见挂载的 application.properties
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      TZ: Asia/Shanghai
+    ports:
+      - "8848:8848"   # Nacos HTTP API
+      - "8088:8080"   # Nacos 3.x Console（宿主机 8080 留给 Sentinel）
+      - "9848:9848"   # gRPC client
+      - "9849:9849"   # gRPC server
+    volumes:
+      - nacos-logs:/home/nacos/logs
+      - ./nacos/application.properties:/home/nacos/conf/application.properties:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # -------------------- etcd --------------------
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.15
+    container_name: infinite-etcd
+    restart: unless-stopped
+    command:
+      - /usr/local/bin/etcd
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://127.0.0.1:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://127.0.0.1:2380
+      - --initial-cluster=default=http://127.0.0.1:2380
+      - --data-dir=/etcd-data
+    ports:
+      - "2379:2379"
+    volumes:
+      - etcd-data:/etcd-data
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health", "--endpoints=http://127.0.0.1:2379"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # -------------------- Sentinel Dashboard --------------------
+  # 使用项目已构建的 jar（start-local.sh 会自动拷贝/构建）
+  sentinel:
+    build:
+      context: ./sentinel
+      dockerfile: Dockerfile
+    image: infinite/sentinel-dashboard:local
+    container_name: infinite-sentinel
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      # 覆盖 Maven dev profile 过滤写入的 127.0.0.1:8848（容器内指向自己，不可用）
+      NACOS_SERVER_ADDR: nacos:8848
+      # 解密 application.yml 中 Nacos 账号密码的 ENC(...) 密文
+      INFINITE_ENCRYPT_PASSWORD: ${INFINITE_ENCRYPT_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      nacos:
+        condition: service_healthy
+      nacos-init:
+        condition: service_completed_successfully
+
+  # -------------------- 一次性初始化：创建 Nacos dev 命名空间 --------------------
+  # Dockerfile 在本目录；脚本见 init-nacos.sh
+  nacos-init:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: infinite-nacos-init
+    restart: "no"
+    depends_on:
+      nacos:
+        condition: service_healthy
+    environment:
+      NACOS_ADDR: http://nacos:8848
+      NACOS_NAMESPACE_ID: ${NACOS_NAMESPACE_ID:-4944eedd-09a9-44a0-afcb-d94dc67991cc}
+      NACOS_NAMESPACE_NAME: ${NACOS_NAMESPACE_NAME:-dev}
+    volumes:
+      # 首次启动把项目内的共享配置模板与 Sentinel 规则种子发布到 Nacos
+      - ../infinite-framework/infinite-spring-boot-starter-web/src/main/resources/infinite-common.yml:/seed/infinite-common.yml:ro
+      - ../infinite-framework/infinite-spring-boot-starter-web/src/main/resources/infinite-microservice.yml:/seed/infinite-microservice.yml:ro
+      - ../infinite-gateway/src/main/resources/sentinel/sentinel-gw-flow-rules.json:/seed/infinite-gateway-gw-flow-rules.json:ro
+      - ../infinite-gateway/src/main/resources/sentinel/sentinel-gw-api-rules.json:/seed/infinite-gateway-gw-api-rules.json:ro
+      - ../infinite-system/infinite-system-biz/src/main/resources/sentinel/infinite-system-degrade-rules.json:/seed/infinite-system-degrade-rules.json:ro
+      # 应用级配置（dev profile 从 Nacos 导入，含网关路由）
+      - ../infinite-gateway/src/main/resources/infinite-gateway.yml:/seed/infinite-gateway.yml:ro
+      - ../infinite-system/infinite-system-biz/src/main/resources/infinite-system.yml:/seed/infinite-system.yml:ro
+
+  # ==================== 监控告警（profiles: monitoring） ====================
+  # 仅 docker compose --profile monitoring up 或 start-local.sh 默认启用
+  prometheus:
+    image: docker.m.daocloud.io/prom/prometheus:v3.2.0
+    container_name: infinite-prometheus
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    user: "0:0"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    # 业务应用跑在宿主机，Prometheus 需经 host-gateway 反向抓取
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  alertmanager:
+    image: docker.m.daocloud.io/prom/alertmanager:v0.28.1
+    container_name: infinite-alertmanager
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9093/-/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  grafana:
+    image: docker.m.daocloud.io/grafana/grafana:11.5.0
+    container_name: infinite-grafana
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin123456}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # -------------------- 链路追踪：OTel Collector + Tempo --------------------
+  otel-collector:
+    image: docker.m.daocloud.io/otel/opentelemetry-collector-contrib:0.114.0
+    container_name: infinite-otel-collector
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command: ["--config=/etc/otel/collector-config.yml"]
+    ports:
+      - "4317:4317"     # OTLP gRPC <- 宿主机 JVM 应用
+      - "4318:4318"     # OTLP HTTP
+      - "13133:13133"   # health_check
+    volumes:
+      - ./monitoring/otel/collector-config.yml:/etc/otel/collector-config.yml:ro
+    depends_on:
+      tempo:
+        condition: service_healthy
+    # 镜像为 distroless，无 shell/wget，不做容器级健康检查（start-local.sh 做端口等待）
+
+  tempo:
+    image: docker.m.daocloud.io/grafana/tempo:2.5.0
+    container_name: infinite-tempo
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command: ["-config.file=/etc/tempo/tempo.yml"]
+    ports:
+      - "3200:3200"     # HTTP API / Grafana datasource；4317/4318 仅在 compose 内网
+    volumes:
+      - ./monitoring/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo-data:/var/tempo
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3200/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+
+  node-exporter:
+    image: docker.m.daocloud.io/prom/node-exporter:v1.8.2
+    container_name: infinite-node-exporter
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host:ro,rslave
+
+  mysqld-exporter:
+    image: docker.m.daocloud.io/prom/mysqld-exporter:v0.16.0
+    container_name: infinite-mysqld-exporter
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    # v0.16 起不再读取 DATA_SOURCE_NAME，改用 --config.my-cnf
+    command: ["--config.my-cnf=/etc/mysqld-exporter/my.cnf"]
+    volumes:
+      - ./monitoring/mysqld-exporter/my.cnf:/etc/mysqld-exporter/my.cnf:ro
+    ports:
+      - "9104:9104"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  redis-exporter:
+    image: docker.m.daocloud.io/oliver006/redis_exporter:v1.67.0
+    container_name: infinite-redis-exporter
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
+    ports:
+      - "9121:9121"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  kafka-exporter:
+    image: docker.m.daocloud.io/danielqsj/kafka-exporter:v1.7.0
+    container_name: infinite-kafka-exporter
+    restart: unless-stopped
+    profiles: ["monitoring"]
+    command: ["--kafka.server=kafka:9094", "--log.level=warn"]
+    ports:
+      - "9308:9308"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  redis-data:
+  kafka-data:
+  nacos-logs:
+  etcd-data:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  tempo-data:

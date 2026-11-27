@@ -43,6 +43,15 @@
             <groupId>io.adana</groupId>
             <artifactId>infinite-spring-boot-starter-registercenter</artifactId>
         </dependency>
+        <!-- Prometheus 端点：starter 中 registry 为 optional，业务侧必须显式引入 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
         <!-- Redisson: 验证码存储 + 登录风控计数（分布式安全） -->
         <dependency>
             <groupId>org.redisson</groupId>

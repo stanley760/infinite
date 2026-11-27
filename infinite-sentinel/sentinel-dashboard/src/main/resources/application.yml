@@ -18,11 +18,27 @@ logging:
 
 auth:
   filter:
-    exclude-urls: /,/auth/login,/auth/logout,/registry/machine,/version
+    exclude-urls: /,/auth/login,/auth/logout,/registry/machine,/version,/actuator/prometheus,/actuator/health
     exclude-url-suffixes: htm,html,js,css,map,ico,ttf,woff,png
   username: sentinel
   password: sentinel
   enabled: true
+
+# Prometheus 桥接：把 Sentinel 内存指标暴露给监控栈
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      access: unrestricted
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 sentinel:
   dashboard:

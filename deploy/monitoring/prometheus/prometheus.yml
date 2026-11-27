@@ -1,0 +1,51 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    env: dev
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  # 业务应用跑在宿主机（Windows），经 WSL vEthernet 网关抓取。
+  # Kiri 的 host.docker.internal 指向 WSL 网桥 172.18.0.1，无法访问 Windows 端口，
+  # 因此使用 Windows 侧 vEthernet (WSL) 地址，可用 .env 覆盖。
+  - job_name: business-apps
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - 192.168.80.1:9000   # gateway
+          - 192.168.80.1:9001   # system
+          - 192.168.80.1:9999   # infrabase
+
+  # Sentinel fork 桥接（pom 增加 actuator+micrometer 后生效）
+  - job_name: sentinel-dashboard
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["sentinel:8080"]
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+  - job_name: mysqld-exporter
+    static_configs:
+      - targets: ["mysqld-exporter:9104"]
+  - job_name: redis-exporter
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+  - job_name: kafka-exporter
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]

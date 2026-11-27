@@ -31,6 +31,10 @@ pnpm dev          # http://localhost:5173
 # 开发（直连真实网关：先启动 nacos / infinite-gateway / infinite-system / infinite-infrabase）
 pnpm dev:server   # VITE_ENABLE_MOCK=false，请求代理到 127.0.0.1:9000
 
+`bash deploy/start-local.sh` 会启动本地后端和前端真实接口模式（`pnpm run dev:server`）。
+首次初始化 MySQL 数据卷时会执行 `infinite-system/infinite-system-biz/src/main/resources/sql/rbac_init_data.sql`；
+该脚本包含前端 Mock 的静态演示数据，演示账号密码统一为 `admin123`。已有 MySQL 数据卷不会自动重放初始化脚本。
+
 # 构建
 pnpm build
 ```
@@ -47,7 +51,7 @@ pnpm build
 
 ### 对接真实后端
 
-1. 启动 nacos 及 `infinite-gateway`（9000）、`infinite-system`、`infinite-infrabase`
+1. 启动 nacos 及 `infinite-gateway`（9000）、`infinite-system`、`infinite-infrabase`；Nacos 3.x 控制台地址为 `http://127.0.0.1:8088/`（8848 是 API 端口）
 2. `pnpm dev:server`（或修改 `.env.development` 中 `VITE_GATEWAY_URL`）
 3. 登录白名单已由网关 `security.ignore.white-url` 放行，无需额外配置
 

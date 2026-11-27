@@ -1,0 +1,42 @@
+{
+  "uid": "infinite-sentinel",
+  "title": "Infinite / Sentinel",
+  "tags": ["infinite", "sentinel"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Pass QPS",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum by (app, resource) (sentinel_pass_qps)", "legendFormat": "{{app}} / {{resource}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Block QPS",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum by (app, resource) (sentinel_block_qps)", "legendFormat": "{{app}} / {{resource}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Exception QPS",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum by (app, resource) (sentinel_exception_qps)", "legendFormat": "{{app}} / {{resource}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Avg RT (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        { "expr": "sum by (app, resource) (sentinel_avg_rt_ms)", "legendFormat": "{{app}} / {{resource}}" }
+      ]
+    }
+  ]
+}

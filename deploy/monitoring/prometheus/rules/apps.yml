@@ -1,0 +1,77 @@
+groups:
+  - name: infinite-apps
+    rules:
+      - alert: AppDown
+        expr: up{job="business-apps"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "应用不可达: {{ $labels.instance }}"
+
+      - alert: High5xxRate
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          / clamp_min(sum by (application) (rate(http_server_requests_seconds_count[5m])), 0.001) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5xx 率超 5%: {{ $labels.application }}"
+
+      - alert: JvmHeapHigh
+        expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "JVM 堆使用率 >85%: {{ $labels.application }}"
+
+      - alert: DtpQueueHigh
+        expr: dtp_queue_size / clamp_min(dtp_queue_capacity, 1) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "线程池队列积压: {{ $labels.thread_pool_name }}"
+
+      - alert: DtpRejectSpike
+        expr: delta(dtp_reject_count[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "线程池拒绝任务: {{ $labels.thread_pool_name }}"
+
+      - alert: EtcdDisconnected
+        expr: etcd_client_connected == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "etcd 客户端断开: {{ $labels.application }}"
+
+      - alert: MiddlewareExporterDown
+        expr: up{job=~"mysqld-exporter|redis-exporter|kafka-exporter|node-exporter"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "中间件 exporter 下线: {{ $labels.job }}"
+
+      # 以下两条依赖 Sentinel Prometheus 桥接
+      - alert: SentinelBlockSurge
+        expr: sum by (app, resource) (sentinel_block_qps) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sentinel 限流激增: {{ $labels.app }} / {{ $labels.resource }}"
+
+      - alert: SentinelDashboardDown
+        expr: up{job="sentinel-dashboard"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sentinel Dashboard 不可达"
