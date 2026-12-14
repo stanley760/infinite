@@ -18,6 +18,12 @@ import lombok.Getter;
 @Getter
 public class Role extends StatusAggregateRoot {
 
+    /** 系统管理员角色编码：拥有该角色的用户直接通过所有功能权限校验 */
+    public static final String SUPER_ADMIN_CODE = "SUPER_ADMIN";
+
+    /** 租户管理员角色编码：平台创建租户时，为租户管理员账号自动创建的角色 */
+    public static final String TENANT_ADMIN_CODE = "tenant_admin";
+
     private final String code;
     // ===== 标识 =====
     private RoleId roleId;

@@ -62,6 +62,11 @@ export function resetPassword(userId: number, newPassword: string) {
   );
 }
 
+/** 踢用户下线：该用户所有设备的登录态立即失效 */
+export function kickUser(userId: number) {
+  return request.put<boolean>(`/admin-api/system/users/${userId}/kick`);
+}
+
 /** operation: 0-禁用 1-启用 2-锁定 3-解锁 */
 export function changeUserStatus(userId: number, operation: 0 | 1 | 2 | 3) {
   return request.put<boolean>(`/admin-api/system/users/${userId}/status`, { operation });

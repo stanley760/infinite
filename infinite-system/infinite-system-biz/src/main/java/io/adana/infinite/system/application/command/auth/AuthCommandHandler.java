@@ -1,5 +1,6 @@
 package io.adana.infinite.system.application.command.auth;
 
+import io.adana.infinite.framework.common.context.TenantContextHolder;
 import io.adana.infinite.framework.common.domain.consts.RpcConstant;
 import io.adana.infinite.framework.common.domain.enums.UserTypeEnum;
 import io.adana.infinite.framework.common.exception.Asserts;
@@ -64,6 +65,9 @@ public class AuthCommandHandler {
     private final io.adana.infinite.system.application.command.loginlog.LoginLogCommandHandler
             loginLogCommandHandler;
 
+    private final io.adana.infinite.system.application.command.tenant.query.TenantQueryHandler
+            tenantQueryHandler;
+
     @DubboReference(
             version = RpcConstant.INFRABASE_VERSION,
             group = RpcConstant.INFRABASE_GROUP,
@@ -96,18 +100,18 @@ public class AuthCommandHandler {
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleLogin(AuthLoginReqVO reqVO, String loginIp, String userAgent) {
         // 1. 风控前置检查（账号是否被锁定 / IP 是否被拉黑）
-        checkLoginRisk(reqVO.getUsername(), loginIp);
+        checkLoginRisk(riskKey(reqVO.getUsername()), loginIp);
 
         // 2. 校验验证码
         verifyCaptcha(CAPTCHA_SCENE_LOGIN, reqVO.getCaptchaKey(), reqVO.getCaptchaVerification());
 
-        // 3. 账号密码校验
+        // 3. 账号密码校验（按当前租户查用户，天然限定在本租户内）
         User user;
         try {
             user = authenticate(reqVO.getUsername(), reqVO.getPassword());
         } catch (ServerException e) {
             // 记录失败（风控 + 登录日志）
-            recordLoginResult(reqVO.getUsername(), loginIp, false);
+            recordLoginResult(riskKey(reqVO.getUsername()), loginIp, false);
             loginLogCommandHandler.recordLoginLog(
                     null,
                     UserTypeEnum.ADMIN.getValue(),
@@ -134,7 +138,7 @@ public class AuthCommandHandler {
         OAuth2AccessToken token =
                 createTokenAfterLoginSuccess(
                         user, reqVO.getUsername(), loginIp, LoginLogTypeEnum.LOGIN_USERNAME);
-        recordLoginResult(reqVO.getUsername(), loginIp, true);
+        recordLoginResult(riskKey(reqVO.getUsername()), loginIp, true);
         return token;
     }
 
@@ -156,7 +160,7 @@ public class AuthCommandHandler {
         }
 
         // 2. 风控前置检查（IP 黑名单 / 身份锁定，社交身份以 openid 为键）
-        checkLoginRisk("social_" + resp.getData().getOpenid(), loginIp);
+        checkLoginRisk(riskKey("social_" + resp.getData().getOpenid()), loginIp);
 
         // 3. 查本地用户
         User user =
@@ -254,7 +258,7 @@ public class AuthCommandHandler {
     public OAuth2AccessToken handleSmsLogin(AuthSmsLoginReqVO reqVO, HttpServletRequest request) {
         String loginIp = request.getRemoteAddr();
         // 1. 风控前置检查（账号锁定 / IP 黑名单）
-        checkLoginRisk(reqVO.getMobile(), loginIp);
+        checkLoginRisk(riskKey(reqVO.getMobile()), loginIp);
 
         // 2. 校验短信验证码（RPC → infrabase，一次性消费）
         verifySmsCode(
@@ -281,7 +285,11 @@ public class AuthCommandHandler {
         verifyCaptcha(
                 CAPTCHA_SCENE_REGISTER, reqVO.getCaptchaKey(), reqVO.getCaptchaVerification());
 
-        // 2. 校验唯一性（用户名 + 手机号）+ 创建用户
+        // 2. 注册是免登录入口：服务端强制校验租户的注册策略与账号配额（不依赖前端隐藏入口）
+        tenantQueryHandler.validateRegisterAllowed();
+        tenantQueryHandler.validateTenantUserQuota();
+
+        // 3. 校验唯一性（租户内的用户名 + 手机号）+ 创建用户
         userDomainService.validateUserUnique(null, reqVO.getUsername(), reqVO.getMobile(), null);
         User user =
                 userDomainService.createUser(
@@ -291,7 +299,7 @@ public class AuthCommandHandler {
                         reqVO.getMobile());
         userRepository.save(user);
 
-        // 3. 可选：注册即绑定社交账号（快捷登录两步流程：社交授权 → 补账号信息 → 注册即完成绑定）
+        // 4. 可选：注册即绑定社交账号（快捷登录两步流程：社交授权 → 补账号信息 → 注册即完成绑定）
         if (reqVO.getSocialType() != null) {
             bindSocialUser(
                     user.getUserId().getValue(),
@@ -301,7 +309,7 @@ public class AuthCommandHandler {
                     reqVO.getSocialState());
         }
 
-        // 4. 签发令牌
+        // 5. 签发令牌
         log.info(
                 "[handleRegister] userId={}, username={}",
                 user.getUserId().getValue(),
@@ -310,7 +318,7 @@ public class AuthCommandHandler {
                 user, reqVO.getUsername(), loginIp, LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
-    // ============ 注销 / 刷新（保持不变）============
+    // ============ 注销 / 刷新 ============
 
     @Transactional(rollbackFor = Exception.class)
     public void handleLogout(String accessToken) {
@@ -320,8 +328,16 @@ public class AuthCommandHandler {
         }
     }
 
+    /**
+     * 刷新访问令牌
+     *
+     * <p>续期前校验刷新令牌所属租户的状态：已停用 / 已到期的租户不再续期（与新访问令牌的租户一致，不取当前请求的租户头）。
+     */
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessToken handleRefreshToken(String refreshToken) {
+        oAuth2TokenDomainService
+                .getRefreshTokenTenantId(refreshToken)
+                .ifPresent(tenantQueryHandler::validateTenant);
         return oAuth2TokenDomainService.refreshAccessToken(refreshToken, DEFAULT_CLIENT_ID);
     }
 
@@ -432,9 +448,9 @@ public class AuthCommandHandler {
     }
 
     /** 风控前置检查（RPC → infrabase） */
-    private void checkLoginRisk(String username, String clientIp) {
+    private void checkLoginRisk(String riskKey, String clientIp) {
         LoginRiskCheckReqDTO reqDTO = new LoginRiskCheckReqDTO();
-        reqDTO.setUsername(username);
+        reqDTO.setUsername(riskKey);
         reqDTO.setClientIp(clientIp);
         BaseResponse<Boolean> resp = loginRiskCommonApi.checkLoginRisk(reqDTO);
         if (!resp.isSuccess()) {
@@ -442,17 +458,27 @@ public class AuthCommandHandler {
         }
     }
 
+    /**
+     * 风控键：租户模式下带租户前缀，不同租户的同名账号互不影响（A 租户的爆破不会锁住 B 租户的同名账号）
+     *
+     * <p>未开启租户功能时保持原有键值，兼容存量锁定记录。
+     */
+    private static String riskKey(String identifier) {
+        Long tenantId = TenantContextHolder.getTenantId();
+        return tenantId == null ? identifier : "t" + tenantId + ":" + identifier;
+    }
+
     /** 记录登录结果（RPC → infrabase） */
-    private void recordLoginResult(String username, String clientIp, boolean success) {
+    private void recordLoginResult(String riskKey, String clientIp, boolean success) {
         try {
             LoginRiskRecordReqDTO reqDTO = new LoginRiskRecordReqDTO();
-            reqDTO.setUsername(username);
+            reqDTO.setUsername(riskKey);
             reqDTO.setClientIp(clientIp);
             reqDTO.setSuccess(success);
             loginRiskCommonApi.recordLoginResult(reqDTO);
         } catch (Exception e) {
             // 风控 RPC 失败不阻断登录主流程
-            log.warn("[recordLoginResult] 风控 RPC 调用失败, username={}", username, e);
+            log.warn("[recordLoginResult] 风控 RPC 调用失败, riskKey={}", riskKey, e);
         }
     }
 

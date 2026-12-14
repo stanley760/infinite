@@ -11,6 +11,7 @@ import RolePage from '@/pages/system/RolePage';
 import MenuPage from '@/pages/system/MenuPage';
 import DeptPage from '@/pages/system/DeptPage';
 import PostPage from '@/pages/system/PostPage';
+import TenantPage from '@/pages/system/TenantPage';
 import AdminLayout from '@/layouts/AdminLayout';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -52,6 +53,7 @@ export default function AppRoutes() {
         <Route path="system/menu" element={<MenuPage />} />
         <Route path="system/dept" element={<DeptPage />} />
         <Route path="system/post" element={<PostPage />} />
+        <Route path="system/tenant" element={<TenantPage />} />
         <Route path="profile" element={<Profile />} />
       </Route>
 

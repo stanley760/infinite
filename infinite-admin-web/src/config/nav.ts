@@ -17,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/system/menu', title: '菜单管理', icon: 'icon-design', permission: 'system::menu:query' },
   { path: '/system/dept', title: '部门管理', icon: 'icon-helicopter', permission: 'system::dept:query' },
   { path: '/system/post', title: '岗位管理', icon: 'icon-diy', permission: 'system::post:query' },
+  { path: '/system/tenant', title: '租户管理', icon: 'icon-diy', permission: 'system::tenant:query' },
   { path: '/profile', title: '个人中心', icon: 'icon-camera', tabbar: true },
 ];
 

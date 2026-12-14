@@ -222,6 +222,66 @@ body {
   transform: translateY(1px);
 }
 
+/* ===== 租户识别（登录 / 注册第一步）===== */
+
+/* 已识别出租户：横幅显示「正在登录：某企业」 */
+.tenant-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--animal-spacing-md);
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--animal-primary-bg-color, #e6f9f6);
+}
+
+.tenant-banner__text {
+  min-width: 0;
+  font-size: var(--animal-font-size-sm);
+  color: var(--animal-text-color-secondary);
+}
+
+.tenant-banner__name {
+  margin-left: 6px;
+  font-size: 15px;
+  color: var(--animal-text-color, #725d42);
+  overflow-wrap: anywhere;
+}
+
+.tenant-gate__hint {
+  padding: 24px 4px;
+  text-align: center;
+  font-size: var(--animal-font-size-sm);
+  color: var(--animal-text-color-secondary);
+}
+
+/* 企业不可用（停用 / 到期 / 关闭注册）的提示区 */
+.tenant-gate__notice {
+  margin: 8px 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--animal-warning-bg-color, #fff7e0);
+  color: var(--animal-text-color, #725d42);
+}
+
+.tenant-gate__notice p {
+  margin: 0 0 12px;
+}
+
+.tenant-gate__error {
+  margin-bottom: 16px;
+  font-size: var(--animal-font-size-sm);
+  color: var(--animal-error-color, #d9534f);
+}
+
+/* 表单项下方的说明文字 */
+.tenant-form__hint {
+  margin: 6px 0 0;
+  font-size: var(--animal-font-size-sm);
+  color: var(--animal-text-color-secondary);
+}
+
 /* 底部注册链接区固定吸底，内容高度变化时位置稳定 */
 .auth-card-footer {
   margin-top: auto;

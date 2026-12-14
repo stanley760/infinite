@@ -1,6 +1,7 @@
 package io.adana.infinite.system.application.command.role;
 
 import io.adana.infinite.framework.common.exception.ServerException;
+import io.adana.infinite.system.domain.exception.RoleDomainException;
 import io.adana.infinite.system.domain.model.aggregate.Role;
 import io.adana.infinite.system.domain.model.valueobject.RoleId;
 import io.adana.infinite.system.domain.repository.RoleRepository;
@@ -22,11 +23,24 @@ import org.springframework.stereotype.Component;
 public class RoleCommandHandler {
 
     private final RoleRepository roleRepository;
+    private final io.adana.infinite.system.application.command.tenant.SystemTenantPolicy
+            systemTenantPolicy;
 
     public Long handleCreate(RoleCreateCommand command) {
         // 校验角色编码唯一性
         if (roleRepository.existsByCode(command.getCode())) {
             throw new ServerException("角色编码已存在: " + command.getCode());
+        }
+
+        // 系统保留项：系统管理员编码（SUPER_ADMIN）与「系统内置」类型只能由系统租户的成员创建。
+        // 系统管理员会跳过全部权限校验，普通租户若能自建该角色并分配给自己，就能绕过租户套餐的菜单范围。
+        if (!systemTenantPolicy.isSystemTenantMember()) {
+            if (Role.SUPER_ADMIN_CODE.equalsIgnoreCase(command.getCode())) {
+                throw RoleDomainException.ROLE_CODE_RESERVED.toException();
+            }
+            if (RoleTypeEnum.SYSTEM.getType().equals(command.getType())) {
+                throw RoleDomainException.ROLE_TYPE_NOT_ALLOWED.toException();
+            }
         }
 
         // 角色ID 由持久化层自动生成

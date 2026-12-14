@@ -6,6 +6,7 @@ import io.adana.infinite.framework.common.utils.jwt.JwtTokenConstants;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
 import io.adana.infinite.framework.common.utils.jwt.TokenVersionSnapshotDTO;
 import io.adana.infinite.gateway.utils.SecurityFrameworkUtil;
+import io.adana.infinite.gateway.utils.WebFrameworkUtil;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,9 @@ import reactor.core.publisher.Mono;
  *
  * <p>Redis 策略 fail-open：Redis 异常或快照缺失时跳过 ver 比对（仅验签放行），吊销延迟退化为 JWT TTL 兜底；Redis 正常时 ver
  * 不等即判已吊销，匿名放行（下游 401）。
+ *
+ * <p>租户：验签通过后，转发下游的 {@code tenant-id} 请求头一律改写为令牌中的 {@code tid}（与 login-user 头同样的防伪造策略）； 匿名请求（登录 /
+ * 注册等）的 {@code tenant-id} 由租户安全过滤器校验。
  *
  * <p>Caffeine 缓存已删除：本地验签为微秒级 CPU 操作，缓存只会引入吊销脏窗口。
  *
@@ -89,7 +93,9 @@ public class LoginTokenAuthFilter implements GlobalFilter, Ordered {
         }
 
         // 情况三，ver 比对（吊销检测）+ 构建登录用户；已吊销或无用户时匿名放行
-        ServerWebExchange finalExchange = exchange;
+        // 登录态请求的租户以令牌为准：覆盖客户端自报的 tenant-id，登录用户无法通过请求头切换租户
+        ServerWebExchange finalExchange =
+                WebFrameworkUtil.withTenantId(exchange, claims.getTenantId());
         return getLoginUser(claims)
                 .flatMap(
                         user -> {

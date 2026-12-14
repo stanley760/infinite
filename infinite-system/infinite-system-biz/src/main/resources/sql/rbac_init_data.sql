@@ -52,7 +52,18 @@ VALUES
   (110, '用户新增', 'system::user:create', 2, 1, 11, '', '', NULL, NULL, 1, 1, 0, 0),
   (111, '用户更新', 'system::user:update', 2, 2, 11, '', '', NULL, NULL, 1, 1, 0, 0),
   (112, '用户删除', 'system::user:delete', 2, 3, 11, '', '', NULL, NULL, 1, 1, 0, 0),
-  (113, '重置密码', 'system::user:update-pwd', 2, 4, 11, '', '', NULL, NULL, 1, 1, 0, 0);
+  (113, '重置密码', 'system::user:update-pwd', 2, 4, 11, '', '', NULL, NULL, 1, 1, 0, 0),
+  -- 租户管理与套餐管理：仅系统租户使用，不包含在租户套餐内
+  (16, '租户管理', 'system::tenant:query', 1, 6, 10, '/system/tenant', 'icon-helicopter', 'system/tenant/index', 'TenantManagement', 1, 1, 0, 0),
+  (114, '租户查询', 'system::tenant:query', 2, 1, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (115, '租户创建', 'system::tenant:create', 2, 2, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (116, '租户更新', 'system::tenant:update', 2, 3, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (117, '租户删除', 'system::tenant:delete', 2, 4, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (118, '套餐查询', 'system::package:query', 2, 5, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (119, '套餐创建', 'system::package:create', 2, 6, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (120, '套餐更新', 'system::package:update', 2, 7, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (121, '套餐删除', 'system::package:delete', 2, 8, 16, '', '', NULL, NULL, 1, 1, 0, 0),
+  (122, '踢下线', 'system::user:kick', 2, 5, 11, '', '', NULL, NULL, 1, 1, 0, 0);
 
 -- ===================== 用户 =====================
 -- 下列演示账号共用 admin123；BCrypt 哈希沿用后端已验证的管理员种子哈希。

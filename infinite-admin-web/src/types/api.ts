@@ -71,6 +71,26 @@ export interface AuthLoginResp {
   expiresTime: number;
 }
 
+// ==================== 租户识别 ====================
+
+/** 登录页识别出的租户（仅展示信息） */
+export interface TenantInfo {
+  id: number;
+  /** 企业代码 */
+  code: string;
+  name: string;
+  /** 注册策略：0-开放注册 1-关闭注册 */
+  registerType: number;
+}
+
+/** GET /system/tenant/resolve 响应 */
+export interface TenantResolveResp {
+  /** 租户功能是否开启；false 时登录 / 注册无需识别租户 */
+  tenantEnabled: boolean;
+  /** 识别出的租户；未识别到时为 null */
+  tenant: TenantInfo | null;
+}
+
 export interface PermissionUserVO {
   id: number;
   username: string;
@@ -106,6 +126,69 @@ export interface CaptchaResp {
   backgroundImage: string;
   sliderImage: string;
   type: string;
+}
+
+// ==================== 租户管理（平台侧） ====================
+
+export interface TenantItem {
+  id: number;
+  name: string;
+  /** 企业代码 */
+  code: string;
+  /** 0-禁用 1-启用 */
+  status: number;
+  contactName: string;
+  contactMobile?: string;
+  packageId: number;
+  /** 过期日期 YYYY-MM-DD */
+  expireTime?: string;
+  accountCount: number;
+  /** 0-开放注册 1-关闭注册 */
+  registerType: number;
+  /** 系统内置租户：不能删除、停用或更换套餐 */
+  systemTenant?: boolean;
+  createTime?: string;
+}
+
+export interface TenantPageQuery extends Partial<PageParam> {
+  name?: string;
+  code?: string;
+  status?: number;
+}
+
+export interface TenantCreateReq {
+  code: string;
+  name: string;
+  contactName: string;
+  contactMobile?: string;
+  packageId: number;
+  /** YYYY-MM-DD，不传默认一年 */
+  expireTime?: string;
+  accountCount: number;
+  registerType: number;
+  /** 随租户一起创建的管理员账号 */
+  adminUsername: string;
+  adminPassword: string;
+  adminNickname?: string;
+}
+
+export type TenantUpdateReq = Omit<TenantCreateReq, 'code' | 'adminUsername' | 'adminPassword' | 'adminNickname'> & {
+  id: number;
+};
+
+export interface TenantPackageItem {
+  id: number;
+  name: string;
+  status: number;
+  remark?: string;
+  menuIds: number[];
+}
+
+export interface TenantPackageReq {
+  id?: number;
+  name: string;
+  menuIds: number[];
+  remark?: string;
 }
 
 // ==================== 用户 ====================

@@ -1,7 +1,9 @@
 package io.adana.infinite.system.application.command.user;
 
+import io.adana.infinite.framework.common.domain.enums.UserTypeEnum;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.data.permission.util.DataPermissionUtils;
+import io.adana.infinite.security.util.SecurityFrameworkUtil;
 import io.adana.infinite.system.application.command.dept.query.DeptQueryHandler;
 import io.adana.infinite.system.application.command.post.query.PostQueryHandler;
 import io.adana.infinite.system.application.command.tenant.query.TenantQueryHandler;
@@ -13,9 +15,11 @@ import io.adana.infinite.system.dto.enums.UserStatusEnum;
 import io.adana.infinite.system.dto.enums.UserStatusOperationEnum;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CQRS 命令端 — 用户所有写操作
@@ -35,6 +39,8 @@ public class UserCommandHandler {
     private final TenantQueryHandler tenantQueryHandler;
     private final DeptQueryHandler deptQueryHandler;
     private final PostQueryHandler postQueryHandler;
+    private final io.adana.infinite.system.domain.service.OAuth2TokenDomainService
+            oAuth2TokenDomainService;
 
     // ===== 用户 CRUD =====
 
@@ -165,6 +171,29 @@ public class UserCommandHandler {
                             return u;
                         });
         return userRepository.save(user);
+    }
+
+    /**
+     * 踢用户下线
+     *
+     * <p>删除该用户的全部刷新令牌并提升令牌版本号，已签发的访问令牌立即失效。版本号按用户计数，因此是该用户的所有设备一起下线， 无法只踢某一台设备。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public boolean handleKick(Long userId) {
+        // 不允许把自己踢下线：当前请求也会立即失效，退出登录应使用「注销」
+        if (Objects.equals(userId, SecurityFrameworkUtil.getLoginUserId())) {
+            throw new ServerException("不能将自己踢下线，如需退出请使用注销");
+        }
+        // 关闭数据权限：校验用户存在、吊销令牌时按用户编号读取用户，不能受操作者的部门数据权限影响。
+        // 用户按当前租户查询，只能踢本租户的用户
+        DataPermissionUtils.executeIgnore(
+                () -> {
+                    userRepository.findOrThrow(new UserId(userId));
+                    oAuth2TokenDomainService.removeAccessToken(
+                            userId, UserTypeEnum.ADMIN.getValue());
+                });
+        log.info("[handleKick] userId={} 已被踢下线", userId);
+        return true;
     }
 
     // ===== 状态管理 =====

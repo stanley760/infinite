@@ -30,6 +30,7 @@ import {
   queryUserPage,
   queryUserRoles,
   assignUserRoles,
+  kickUser,
   resetPassword,
   updateUser,
 } from '@/api/system';
@@ -59,7 +60,7 @@ interface EditFormValues {
 const PAGE_SIZE = 10;
 
 export default function UserPage() {
-  const { hasPermission } = useAuth();
+  const { hasPermission, auth } = useAuth();
   const [searchForm] = Form.useForm<SearchValues>();
   const [editForm] = Form.useForm<EditFormValues>();
   const [rows, setRows] = useState<UserItem[]>([]);
@@ -83,6 +84,10 @@ export default function UserPage() {
   const [resetTarget, setResetTarget] = useState<UserItem | null>(null);
   const [newPassword, setNewPassword] = useState('');
   const [resetting, setResetting] = useState(false);
+
+  // 踢下线：确认后让该用户所有设备的登录态失效
+  const [kickTarget, setKickTarget] = useState<UserItem | null>(null);
+  const [kicking, setKicking] = useState(false);
 
   const [roleTarget, setRoleTarget] = useState<UserItem | null>(null);
   const [roleIds, setRoleIds] = useState<Array<string | number>>([]);
@@ -240,6 +245,21 @@ export default function UserPage() {
     }
   };
 
+  const onKick = async () => {
+    if (!kickTarget) return;
+    setKicking(true);
+    try {
+      await kickUser(kickTarget.id);
+      Notification.success({ message: '已踢下线', description: `用户 ${kickTarget.username} 在所有设备上的登录态已失效。` });
+      setKickTarget(null);
+      fetchPage(page);
+    } catch (e) {
+      Notification.error({ message: '操作失败', description: e instanceof ApiError ? e.message : '未知错误' });
+    } finally {
+      setKicking(false);
+    }
+  };
+
   const openAssignRoles = async (record: UserItem) => {
     setRoleTarget(record);
     setRoleIds([]);
@@ -295,6 +315,11 @@ export default function UserPage() {
           {hasPermission('system::user:update') && record.status !== 2 ? (
             <Button size="small" onClick={() => onToggleStatus(record)}>
               {record.status === 1 ? '禁用' : '启用'}
+            </Button>
+          ) : null}
+          {hasPermission('system::user:kick') && record.id !== auth?.userId ? (
+            <Button size="small" onClick={() => setKickTarget(record)}>
+              踢下线
             </Button>
           ) : null}
           {hasPermission('system::user:delete') ? (
@@ -439,6 +464,21 @@ export default function UserPage() {
         content={
           <>
             确定要删除用户 <strong>{deleteTarget?.username}</strong>（{deleteTarget?.nickname}）吗？该操作不可撤销。
+          </>
+        }
+      />
+
+      <ConfirmModal
+        open={!!kickTarget}
+        title="让这位用户下线？"
+        danger
+        loading={kicking}
+        confirmText="确认下线"
+        onClose={() => setKickTarget(null)}
+        onConfirm={onKick}
+        content={
+          <>
+            用户 <strong>{kickTarget?.username}</strong>（{kickTarget?.nickname}）在所有设备上的登录态会立即失效，需要重新登录。
           </>
         }
       />

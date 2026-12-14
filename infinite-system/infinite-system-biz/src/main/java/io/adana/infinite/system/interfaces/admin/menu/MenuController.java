@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 菜单控制器
  *
- * <p>直接注入命令处理器
+ * <p>菜单是全局数据（所有租户共用一份），增删改仅限系统租户的成员：普通租户的管理员即使拥有菜单权限，也不能修改影响所有租户的菜单。
  *
  * @author stanley
  */
@@ -32,14 +32,16 @@ public class MenuController {
 
     @PostMapping
     @Operation(summary = "创建菜单")
-    @PreAuthorize("@ss.hasPermission('system::menu:create')")
+    @PreAuthorize(
+            "@ss.hasPermission('system::menu:create') and @systemTenant.isSystemTenantMember()")
     public BaseResponse<Long> createMenu(@Valid @RequestBody MenuCreateCommand command) {
         return BaseResponse.success(menuCommandHandler.handleCreate(command));
     }
 
     @PutMapping("/{menuId}")
     @Operation(summary = "更新菜单")
-    @PreAuthorize("@ss.hasPermission('system::menu:update')")
+    @PreAuthorize(
+            "@ss.hasPermission('system::menu:update') and @systemTenant.isSystemTenantMember()")
     public BaseResponse<Boolean> updateMenu(
             @Parameter(description = "菜单ID") @PathVariable Long menuId,
             @Valid @RequestBody MenuUpdateCommand command) {
@@ -49,7 +51,8 @@ public class MenuController {
 
     @DeleteMapping("/{menuId}")
     @Operation(summary = "删除菜单")
-    @PreAuthorize("@ss.hasPermission('system::menu:delete')")
+    @PreAuthorize(
+            "@ss.hasPermission('system::menu:delete') and @systemTenant.isSystemTenantMember()")
     public BaseResponse<Boolean> deleteMenu(
             @Parameter(description = "菜单ID") @PathVariable Long menuId) {
         return BaseResponse.of(menuCommandHandler.handleDelete(menuId), "删除菜单失败");
@@ -57,7 +60,8 @@ public class MenuController {
 
     @DeleteMapping("/batch")
     @Operation(summary = "批量删除菜单")
-    @PreAuthorize("@ss.hasPermission('system::menu:delete')")
+    @PreAuthorize(
+            "@ss.hasPermission('system::menu:delete') and @systemTenant.isSystemTenantMember()")
     public BaseResponse<Boolean> deleteMenus(@RequestBody List<Long> menuIds) {
         return BaseResponse.of(menuCommandHandler.handleBatchDelete(menuIds), "批量删除菜单失败");
     }

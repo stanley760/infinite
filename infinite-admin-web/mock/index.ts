@@ -133,6 +133,7 @@ const menus: MockMenu[] = [
   { id: 111, name: '用户更新', permission: 'system::user:update', type: 2, sort: 2, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 112, name: '用户删除', permission: 'system::user:delete', type: 2, sort: 3, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 113, name: '重置密码', permission: 'system::user:update-pwd', type: 2, sort: 4, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
+  { id: 122, name: '踢下线', permission: 'system::user:kick', type: 2, sort: 5, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
 ];
 
 const users: MockUser[] = [
@@ -389,6 +390,20 @@ export function mockMiddleware(req: MockReq, res: MockRes, next: Next) {
       return ok(res, makeCaptcha());
     }
 
+    // ---------- 租户识别（Mock 未开启租户功能：登录 / 注册无需识别企业） ----------
+    if (method === 'GET' && path === '/system/tenant/resolve') {
+      return ok(res, { tenantEnabled: false, tenant: null });
+    }
+
+    // ---------- 租户管理（Mock 未开启租户功能：返回空数据） ----------
+    if (method === 'POST' && path === '/system/tenant/query/page') {
+      return ok(res, { records: [], pageNumber: 1, pageSize: 10, totalRow: 0, totalPage: 0 });
+    }
+
+    if (method === 'GET' && path === '/system/tenant-package/list') {
+      return ok(res, []);
+    }
+
     // ---------- 认证 ----------
     if (method === 'POST' && path === '/system/auth/login') {
       const { username, password, captchaKey, captchaVerification } = body as Record<string, string>;
@@ -604,6 +619,16 @@ export function mockMiddleware(req: MockReq, res: MockRes, next: Next) {
       const { oldPassword, newPassword } = body as Record<string, string>;
       if (oldPassword !== user.password) return fail(res, 400, '旧密码不正确');
       user.password = newPassword;
+      return ok(res, true);
+    }
+
+    m = match(path, '/system/users/:id/kick');
+    if (m && method === 'PUT') {
+      const userId = Number(m[1]);
+      const user = users.find((u) => u.id === userId);
+      if (!user) {
+        return fail(res, 4004, '用户不存在');
+      }
       return ok(res, true);
     }
 

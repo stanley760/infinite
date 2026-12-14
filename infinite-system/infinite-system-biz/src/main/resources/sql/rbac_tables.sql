@@ -69,7 +69,7 @@ CREATE TABLE `t_role` (
   `del_flag`             TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
   `tenant_id`            BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_role_code` (`code`)
+  UNIQUE KEY `uk_tenant_role_code` (`tenant_id`, `code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
 
 -- ========================================================================
@@ -114,6 +114,7 @@ CREATE TABLE `t_sys_user` (
   `post_ids`        VARCHAR(255) DEFAULT NULL          COMMENT '岗位编号列表(JSON)',
   `email`           VARCHAR(50)  DEFAULT ''            COMMENT '邮箱',
   `mobile`          VARCHAR(11)  DEFAULT ''            COMMENT '手机号码',
+  `mobile_key`      VARCHAR(11)  GENERATED ALWAYS AS (NULLIF(`mobile`, '')) STORED COMMENT '手机号唯一索引辅助列（空串转 NULL，同租户内允许多个未填手机号的用户）',
   `sex`             TINYINT      DEFAULT 0             COMMENT '性别：0-男，1-女',
   `avatar`          VARCHAR(100) DEFAULT ''            COMMENT '头像地址',
   `status`          TINYINT      NOT NULL DEFAULT 1    COMMENT '帐号状态：0-禁用，1-启用，2-锁定',
@@ -127,7 +128,8 @@ CREATE TABLE `t_sys_user` (
   `del_flag`        TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
   `tenant_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户编号',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_username` (`username`),
+  UNIQUE KEY `uk_tenant_username` (`tenant_id`, `username`),
+  UNIQUE KEY `uk_tenant_mobile` (`tenant_id`, `mobile_key`),
   KEY `idx_dept_id` (`dept_id`),
   KEY `idx_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户信息表';

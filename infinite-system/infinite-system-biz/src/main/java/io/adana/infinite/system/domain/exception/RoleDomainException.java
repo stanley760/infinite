@@ -1,5 +1,6 @@
 package io.adana.infinite.system.domain.exception;
 
+import io.adana.infinite.framework.common.exception.ServerException;
 import lombok.Getter;
 
 /**
@@ -41,7 +42,13 @@ public enum RoleDomainException {
     SYSTEM_ROLE_CANNOT_DISABLE(2010, "系统角色不能禁用"),
 
     /** 形成循环依赖 */
-    CIRCULAR_DEPENDENCY(2011, "形成循环依赖");
+    CIRCULAR_DEPENDENCY(2011, "形成循环依赖"),
+
+    /** 系统管理员编码保留给系统租户 */
+    ROLE_CODE_RESERVED(2012, "角色编码 SUPER_ADMIN 为系统管理员保留，仅系统租户可以创建"),
+
+    /** 系统内置角色只能由系统租户创建 */
+    ROLE_TYPE_NOT_ALLOWED(2013, "仅系统租户可以创建系统内置角色");
 
     private final int code;
     private final String message;
@@ -49,5 +56,10 @@ public enum RoleDomainException {
     RoleDomainException(int code, String message) {
         this.code = code;
         this.message = message;
+    }
+
+    /** 转换为可直接抛出的服务异常 */
+    public ServerException toException() {
+        return new ServerException(message, code);
     }
 }

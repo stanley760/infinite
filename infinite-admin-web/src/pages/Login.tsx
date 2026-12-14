@@ -21,6 +21,7 @@ import dingtalkIcon from '@/assets/icons/dingtalk.svg';
 import larkIcon from '@/assets/icons/lark.svg';
 import { useIslandLoading } from '@/components/IslandLoading';
 import CaptchaModal from '@/components/CaptchaModal';
+import TenantGate from '@/components/TenantGate';
 import type { CaptchaValue } from '@/components/SliderCaptcha';
 import { login, smsLogin, socialAuthUrl } from '@/api/auth';
 import { ApiError } from '@/api/request';
@@ -231,96 +232,99 @@ export default function Login() {
         <div style={{ height: 6 }} />
         <Card>
           <div className="auth-card-body">
-            <Typewriter speed={40}>
-              <p className="auth-card__intro">欢迎回到小岛！请出示您的岛民证或手机号</p>
-            </Typewriter>
+            {/* 租户识别先于认证：已识别企业后展示横幅与登录表单；未识别时先输入企业代码 */}
+            <TenantGate verb="正在登录">
+              <Typewriter speed={40}>
+                <p className="auth-card__intro">欢迎回到小岛！请出示您的岛民证或手机号</p>
+              </Typewriter>
 
-            <Form
-              layout="vertical"
-              form={form}
-              onFinish={(values) => onSubmit(values as unknown as LoginFormValues)}
-              initialValues={{ account: '', password: '', code: '' }}
-            >
-              {smsMode ? (
-                <FormItem
-                  label="手机号"
-                  name="account"
-                  rules={[
-                    { required: true, message: '请输入手机号' },
-                    { pattern: /^1\d{10}$/, message: '手机号格式不正确' },
-                  ]}
-                >
-                  <Input placeholder="请输入手机号" allowClear size="large" />
-                </FormItem>
-              ) : (
-                <FormItem
-                  label="用户名"
-                  name="account"
-                  rules={[
-                    { required: true, message: '请输入用户名' },
-                    { min: 4, max: 30, message: '账号长度为 4-30 位' },
-                  ]}
-                >
-                  <Input placeholder="请输入用户名（演示：admin）" allowClear size="large" />
-                </FormItem>
-              )}
+              <Form
+                layout="vertical"
+                form={form}
+                onFinish={(values) => onSubmit(values as unknown as LoginFormValues)}
+                initialValues={{ account: '', password: '', code: '' }}
+              >
+                {smsMode ? (
+                  <FormItem
+                    label="手机号"
+                    name="account"
+                    rules={[
+                      { required: true, message: '请输入手机号' },
+                      { pattern: /^1\d{10}$/, message: '手机号格式不正确' },
+                    ]}
+                  >
+                    <Input placeholder="请输入手机号" allowClear size="large" />
+                  </FormItem>
+                ) : (
+                  <FormItem
+                    label="用户名"
+                    name="account"
+                    rules={[
+                      { required: true, message: '请输入用户名' },
+                      { min: 4, max: 30, message: '账号长度为 4-30 位' },
+                    ]}
+                  >
+                    <Input placeholder="请输入用户名（演示：admin）" allowClear size="large" />
+                  </FormItem>
+                )}
 
-              {smsMode ? (
-                <FormItem
-                  label="短信验证码"
-                  name="code"
-                  rules={[{ required: true, message: '请输入短信验证码' }]}
-                >
-                  <Input
-                    placeholder="短信验证码（演示：1234）"
-                    size="large"
-                    suffix={
-                      <Button type="link" size="small" htmlType="button" onClick={handleGetSmsCode} disabled={smsCountdown > 0}>
-                        {smsCountdown > 0 ? `${smsCountdown}s 后重发` : '获取验证码'}
-                      </Button>
-                    }
-                  />
-                </FormItem>
-              ) : (
-                <FormItem label="密码" name="password" rules={[{ required: true, message: '请输入密码' }]}>
-                  <Input type="password" placeholder="请输入密码（演示：admin123）" size="large" />
-                </FormItem>
-              )}
+                {smsMode ? (
+                  <FormItem
+                    label="短信验证码"
+                    name="code"
+                    rules={[{ required: true, message: '请输入短信验证码' }]}
+                  >
+                    <Input
+                      placeholder="短信验证码（演示：1234）"
+                      size="large"
+                      suffix={
+                        <Button type="link" size="small" htmlType="button" onClick={handleGetSmsCode} disabled={smsCountdown > 0}>
+                          {smsCountdown > 0 ? `${smsCountdown}s 后重发` : '获取验证码'}
+                        </Button>
+                      }
+                    />
+                  </FormItem>
+                ) : (
+                  <FormItem label="密码" name="password" rules={[{ required: true, message: '请输入密码' }]}>
+                    <Input type="password" placeholder="请输入密码（演示：admin123）" size="large" />
+                  </FormItem>
+                )}
 
-              <FormItem>
-                <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
-                  登岛
+                <FormItem>
+                  <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
+                    登岛
+                  </Button>
+                </FormItem>
+              </Form>
+
+              {/* 同一表单内切换：用户名+密码 <-> 手机号+短信验证码 */}
+              <div className="auth-mode-link">
+                <Button type="link" htmlType="button" onClick={toggleMode}>
+                  {smsMode ? '使用账号密码登录' : '短信验证码登录'}
                 </Button>
-              </FormItem>
-            </Form>
-
-            {/* 同一表单内切换：用户名+密码 <-> 手机号+短信验证码 */}
-            <div className="auth-mode-link">
-              <Button type="link" htmlType="button" onClick={toggleMode}>
-                {smsMode ? '使用账号密码登录' : '短信验证码登录'}
-              </Button>
-            </div>
-
-            {/* 三方登录：获取授权链接后整页跳转，平台回跳 /social-login/:type 换取登录态 */}
-            <div className="auth-social">
-              <div className="auth-social__caption">或使用伙伴账号登岛</div>
-              <div className="auth-social__list">
-                {SOCIAL_PROVIDERS.map((provider) => (
-                  <Tooltip key={provider.type} title={`使用 ${provider.label} 账号登岛`} placement="top">
-                    <Button
-                      type="default"
-                      htmlType="button"
-                      className="auth-social__btn"
-                      aria-label={`使用 ${provider.label} 账号登岛`}
-                      loading={socialLoading === provider.type}
-                      onClick={() => void handleSocialLogin(provider.type)}
-                    >
-                      <Icon src={provider.icon} size={22} />
-                    </Button>
-                  </Tooltip>
-                ))}
               </div>
-            </div>
+
+              {/* 三方登录：获取授权链接后整页跳转，平台回跳 /social-login/:type 换取登录态 */}
+              <div className="auth-social">
+                <div className="auth-social__caption">或使用伙伴账号登岛</div>
+                <div className="auth-social__list">
+                  {SOCIAL_PROVIDERS.map((provider) => (
+                    <Tooltip key={provider.type} title={`使用 ${provider.label} 账号登岛`} placement="top">
+                      <Button
+                        type="default"
+                        htmlType="button"
+                        className="auth-social__btn"
+                        aria-label={`使用 ${provider.label} 账号登岛`}
+                        loading={socialLoading === provider.type}
+                        onClick={() => void handleSocialLogin(provider.type)}
+                      >
+                        <Icon src={provider.icon} size={22} />
+                      </Button>
+                    </Tooltip>
+                  ))}
+                </div>
+              </div>
+            </TenantGate>
 
             <div className="auth-card-footer">
               <Divider type="dashed-brown" />

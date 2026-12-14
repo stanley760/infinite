@@ -87,6 +87,15 @@ public class UserController {
                 "用户id:" + userId + "重置密码, 操作失败");
     }
 
+    @PutMapping("/{userId}/kick")
+    @Operation(summary = "踢用户下线（该用户所有设备的登录态立即失效）")
+    @PreAuthorize("@ss.hasPermission('system::user:kick')")
+    public BaseResponse<Boolean> kickUser(
+            @Parameter(description = "用户ID") @PathVariable Long userId) {
+        return BaseResponse.of(
+                userCommandHandler.handleKick(userId), "用户id:" + userId + "踢下线, 操作失败");
+    }
+
     // ==================== 用户状态管理 ====================
 
     @PutMapping("/{userId}/status")

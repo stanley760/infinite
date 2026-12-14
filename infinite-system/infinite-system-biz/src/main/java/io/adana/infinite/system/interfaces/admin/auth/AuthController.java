@@ -3,6 +3,7 @@ package io.adana.infinite.system.interfaces.admin.auth;
 import io.adana.infinite.framework.common.exception.BaseResponse;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.web.annotation.Idempotent;
+import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.framework.web.resolver.impl.IdempotentSpringELResolver;
 import io.adana.infinite.security.config.security.SecurityProperties;
 import io.adana.infinite.security.util.SecurityFrameworkUtil;
@@ -158,6 +159,7 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     @PermitAll
+    @TenantIgnore
     @Operation(summary = "刷新访问令牌")
     @Idempotent(
             argument = "#refreshToken",

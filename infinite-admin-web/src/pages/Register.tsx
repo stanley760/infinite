@@ -12,6 +12,7 @@ import {
   Title,
 } from 'animal-island-ui';
 import CaptchaModal from '@/components/CaptchaModal';
+import TenantGate from '@/components/TenantGate';
 import { useIslandLoading } from '@/components/IslandLoading';
 import type { CaptchaValue } from '@/components/SliderCaptcha';
 import { register } from '@/api/auth';
@@ -81,52 +82,55 @@ export default function Register() {
         <div style={{ height: 6 }} />
         <Card>
           <div className="auth-card-body auth-card-body--register">
-            <Form layout="vertical" onFinish={(values) => onSubmit(values as unknown as RegisterFormValues)}>
-              <FormItem
-                label="用户名"
-                name="username"
-                rules={[
-                  { required: true, message: '请输入用户名' },
-                  { min: 4, max: 30, message: '账号长度为 4-30 位' },
-                ]}
-              >
-                <Input placeholder="4-30 位，登录时使用" allowClear size="large" />
-              </FormItem>
-              <FormItem label="昵称" name="nickname" rules={[{ required: true, message: '请输入昵称' }]}>
-                <Input placeholder="岛上大家怎么称呼你？" allowClear size="large" />
-              </FormItem>
-              <FormItem
-                label="密码"
-                name="password"
-                rules={[
-                  { required: true, message: '请输入密码' },
-                  { min: 6, message: '密码至少 6 位' },
-                ]}
-              >
-                <Input type="password" placeholder="至少 6 位" size="large" />
-              </FormItem>
-              <FormItem
-                label="确认密码"
-                name="confirmPassword"
-                dependencies={['password']}
-                rules={[
-                  { required: true, message: '请再次输入密码' },
-                  ({ getFieldValue }) => ({
-                    validator: (_, value) => {
-                      if (!value || getFieldValue('password') === value) return Promise.resolve();
-                      return Promise.reject(new Error('两次输入的密码不一致'));
-                    },
-                  }),
-                ]}
-              >
-                <Input type="password" placeholder="再输入一次密码" size="large" />
-              </FormItem>
-              <FormItem>
-                <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
-                  成为岛民
-                </Button>
-              </FormItem>
-            </Form>
+            {/* 注册始终发生在已识别的企业下：未识别时先输入企业代码，企业关闭注册时不展示表单 */}
+            <TenantGate verb="注册到" requireRegister>
+              <Form layout="vertical" onFinish={(values) => onSubmit(values as unknown as RegisterFormValues)}>
+                <FormItem
+                  label="用户名"
+                  name="username"
+                  rules={[
+                    { required: true, message: '请输入用户名' },
+                    { min: 4, max: 30, message: '账号长度为 4-30 位' },
+                  ]}
+                >
+                  <Input placeholder="4-30 位，登录时使用" allowClear size="large" />
+                </FormItem>
+                <FormItem label="昵称" name="nickname" rules={[{ required: true, message: '请输入昵称' }]}>
+                  <Input placeholder="岛上大家怎么称呼你？" allowClear size="large" />
+                </FormItem>
+                <FormItem
+                  label="密码"
+                  name="password"
+                  rules={[
+                    { required: true, message: '请输入密码' },
+                    { min: 6, message: '密码至少 6 位' },
+                  ]}
+                >
+                  <Input type="password" placeholder="至少 6 位" size="large" />
+                </FormItem>
+                <FormItem
+                  label="确认密码"
+                  name="confirmPassword"
+                  dependencies={['password']}
+                  rules={[
+                    { required: true, message: '请再次输入密码' },
+                    ({ getFieldValue }) => ({
+                      validator: (_, value) => {
+                        if (!value || getFieldValue('password') === value) return Promise.resolve();
+                        return Promise.reject(new Error('两次输入的密码不一致'));
+                      },
+                    }),
+                  ]}
+                >
+                  <Input type="password" placeholder="再输入一次密码" size="large" />
+                </FormItem>
+                <FormItem>
+                  <Button type="primary" htmlType="submit" block size="large" loading={submitting}>
+                    成为岛民
+                  </Button>
+                </FormItem>
+              </Form>
+            </TenantGate>
 
             <div className="auth-card-footer">
               <Divider type="dashed-brown" />

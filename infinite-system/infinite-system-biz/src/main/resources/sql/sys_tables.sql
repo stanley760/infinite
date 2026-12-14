@@ -133,12 +133,14 @@ DROP TABLE IF EXISTS `t_tenant`;
 CREATE TABLE `t_tenant` (
   `id`               BIGINT       NOT NULL              COMMENT '租户ID',
   `name`             VARCHAR(30)  NOT NULL              COMMENT '租户名',
+  `code`             VARCHAR(32)  NOT NULL DEFAULT ''    COMMENT '租户编码（登录页识别用；小写字母/数字/中划线，全局唯一，创建后不可修改）',
   `contact_user_id`  BIGINT       DEFAULT NULL          COMMENT '联系人用户编号',
   `contact_name`     VARCHAR(30)  NOT NULL DEFAULT ''   COMMENT '联系人',
   `contact_mobile`   VARCHAR(11)  DEFAULT NULL          COMMENT '联系手机',
   `status`           TINYINT      NOT NULL DEFAULT 1    COMMENT '租户状态：0-禁用，1-启用',
-  `websites`         VARCHAR(500) DEFAULT NULL          COMMENT '绑定域名列表(JSON数组)',
+  `websites`         VARCHAR(500) DEFAULT NULL          COMMENT '绑定域名列表(JSON数组)；已废弃，域名改由 t_tenant_domain 维护',
   `package_id`       BIGINT       NOT NULL DEFAULT 0    COMMENT '租户套餐编号，0=系统内置租户',
+  `register_type`    TINYINT      NOT NULL DEFAULT 0    COMMENT '注册策略：0-开放注册，1-关闭注册（仅管理员创建账号）',
   `expire_time`      DATETIME     NOT NULL              COMMENT '过期时间',
   `account_count`    INT          NOT NULL DEFAULT 0    COMMENT '账号数量上限',
   `create_time`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -147,8 +149,34 @@ CREATE TABLE `t_tenant` (
   `updater_id`       BIGINT       DEFAULT NULL          COMMENT '更新者ID',
   `del_flag`         TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_name` (`name`)
+  UNIQUE KEY `uk_name` (`name`),
+  UNIQUE KEY `uk_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='租户表';
+
+-- 系统内置租户：初始化数据中的用户、角色、菜单的 tenant_id 均为 0，归属该租户
+INSERT IGNORE INTO `t_tenant` (`id`, `name`, `code`, `contact_name`, `status`, `package_id`, `register_type`, `expire_time`, `account_count`)
+VALUES (0, 'Infinite', 'system', '系统管理员', 1, 0, 0, '2099-12-31 23:59:59', 0);
+
+-- ========================================================================
+-- 租户域名表 (t_tenant_domain)
+-- 全局表，不区分租户。一个域名只能绑定一个租户（uk_domain）；
+-- 登录页按访问域名识别租户时查询本表。
+-- ========================================================================
+DROP TABLE IF EXISTS `t_tenant_domain`;
+CREATE TABLE `t_tenant_domain` (
+  `id`          BIGINT       NOT NULL              COMMENT '主键',
+  `tenant_id`   BIGINT       NOT NULL              COMMENT '租户编号',
+  `domain`      VARCHAR(255) NOT NULL              COMMENT '绑定域名（小写，不含协议与端口）',
+  `type`        TINYINT      NOT NULL DEFAULT 1    COMMENT '域名类型：1-自定义域名',
+  `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `creator_id`  BIGINT       DEFAULT NULL          COMMENT '创建者ID',
+  `update_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `updater_id`  BIGINT       DEFAULT NULL          COMMENT '更新者ID',
+  `del_flag`    TINYINT      NOT NULL DEFAULT 0    COMMENT '删除标志：0-未删除，1-已删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_domain` (`domain`),
+  KEY `idx_tenant_id` (`tenant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='租户域名表';
 
 -- ========================================================================
 -- 租户套餐表 (t_tenant_package)
@@ -169,3 +197,8 @@ CREATE TABLE `t_tenant_package` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='租户套餐表';
+
+-- 默认套餐：包含租户可用的菜单（不含菜单管理、租户管理、套餐管理这些平台专属菜单）
+INSERT IGNORE INTO `t_tenant_package` (`id`, `name`, `status`, `remark`, `menu_ids`)
+VALUES (1, '标准版', 1, '租户默认套餐：工作台与系统管理下的用户、角色、部门、岗位及个人中心',
+        '[1, 10, 11, 12, 14, 15, 20, 110, 111, 112]');

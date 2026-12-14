@@ -37,9 +37,6 @@ import org.springframework.util.CollectionUtils;
 @RequiredArgsConstructor
 public class PermissionRpcServiceImpl implements PermissionCommonApi {
 
-    /** 超级管理员角色编码，拥有该角色的用户直接通过所有权限校验 */
-    private static final String SUPER_ADMIN_ROLE_CODE = "SUPER_ADMIN";
-
     private final RoleMenuRepository roleMenuRepository;
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
@@ -132,7 +129,7 @@ public class PermissionRpcServiceImpl implements PermissionCommonApi {
 
     /** 判断用户是否拥有超级管理员角色 */
     private boolean hasSuperAdminRole(Long userId) {
-        return getUserRoleCodes(userId).contains(SUPER_ADMIN_ROLE_CODE);
+        return getUserRoleCodes(userId).contains(Role.SUPER_ADMIN_CODE);
     }
 
     /** 获取用户启用角色的编码集合 */

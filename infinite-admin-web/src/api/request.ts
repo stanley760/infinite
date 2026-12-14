@@ -1,5 +1,6 @@
 import type { BaseResponse } from '@/types/api';
 import { getToken, updateTokens, clearAuth } from '@/store/token';
+import { getTenantId } from '@/store/tenantStorage';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '';
 
@@ -34,6 +35,11 @@ async function rawRequest<T>(
 ): Promise<T> {
   const fullUrl = API_BASE + url;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  // 租户标识：登录 / 注册等匿名请求靠它确定租户；登录态请求由网关按令牌覆盖
+  const tenantId = getTenantId();
+  if (tenantId !== null) {
+    headers['tenant-id'] = String(tenantId);
+  }
   const token = getToken();
   if (token?.accessToken && !config.skipAuth) {
     headers['Authorization'] = `Bearer ${token.accessToken}`;
@@ -89,9 +95,10 @@ async function tryRefreshToken(): Promise<boolean> {
       try {
         const token = getToken();
         if (!token?.refreshToken) return false;
+        const tenantId = getTenantId();
         const resp = await fetch(
           `${API_BASE}/admin-api/system/auth/refresh-token?refreshToken=${encodeURIComponent(token.refreshToken)}`,
-          { method: 'POST' },
+          { method: 'POST', headers: tenantId === null ? {} : { 'tenant-id': String(tenantId) } },
         );
         const payload = (await resp.json()) as BaseResponse<{
           accessToken: string;

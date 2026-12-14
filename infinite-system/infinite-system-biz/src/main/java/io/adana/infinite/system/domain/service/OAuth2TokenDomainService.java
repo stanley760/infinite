@@ -2,6 +2,7 @@ package io.adana.infinite.system.domain.service;
 
 import static io.adana.infinite.framework.common.exception.Asserts.isTrue;
 
+import io.adana.infinite.framework.common.context.TenantContextHolder;
 import io.adana.infinite.framework.common.exception.ServerException;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenClaimsDTO;
 import io.adana.infinite.framework.common.utils.jwt.JwtTokenVerifier;
@@ -22,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +60,7 @@ public class OAuth2TokenDomainService {
      */
     private static final String INFO_KEY_DEPT_ID = "deptId";
 
-    /** 默认租户编号（管理后台单租户场景） */
+    /** 默认租户编号（未开启租户功能、或请求未携带租户时） */
     private static final Long DEFAULT_TENANT_ID = 0L;
 
     private final OAuth2ClientRepository oAuth2ClientRepository;
@@ -94,7 +96,10 @@ public class OAuth2TokenDomainService {
         // 2. 读取用户（ver 来源 + info 快照来源）
         User user = findUser(userId);
 
-        // 3. 创建并保存刷新令牌（新令牌族首令牌）
+        // 3. 令牌绑定当前租户（登录请求由 tenant-id 请求头确定；未开启租户时为系统租户 0）
+        Long tenantId = currentTenantId();
+
+        // 4. 创建并保存刷新令牌（新令牌族首令牌）
         LocalDateTime now = LocalDateTime.now();
         OAuth2RefreshToken refreshToken =
                 OAuth2RefreshToken.create(
@@ -104,11 +109,11 @@ public class OAuth2TokenDomainService {
                         clientId,
                         scopes,
                         now.plusSeconds(client.getRefreshTokenValidity()),
-                        DEFAULT_TENANT_ID,
+                        tenantId,
                         generateToken());
         oAuth2RefreshTokenRepository.save(refreshToken);
 
-        // 4. 签发 JWT 访问令牌（无状态，不落库）+ 写版本快照
+        // 5. 签发 JWT 访问令牌（无状态，不落库）+ 写版本快照
         OAuth2AccessToken accessToken =
                 issueAccessToken(
                         user,
@@ -117,6 +122,7 @@ public class OAuth2TokenDomainService {
                         client,
                         scopes,
                         refreshToken.getRefreshToken(),
+                        tenantId,
                         now);
 
         log.info(
@@ -230,7 +236,7 @@ public class OAuth2TokenDomainService {
                         token.getFamilyId());
         oAuth2RefreshTokenRepository.save(newRefreshToken);
 
-        // 7. 签发新 JWT（ver 取用户当前值）
+        // 7. 签发新 JWT（ver 取用户当前值；租户沿用刷新令牌所属租户，不取当前请求的租户头）
         User user = findUser(token.getUserId());
         OAuth2AccessToken accessToken =
                 issueAccessToken(
@@ -240,6 +246,7 @@ public class OAuth2TokenDomainService {
                         client,
                         token.getScopes(),
                         newRefreshToken.getRefreshToken(),
+                        token.getTenantId(),
                         now);
 
         log.info(
@@ -300,6 +307,7 @@ public class OAuth2TokenDomainService {
             OAuth2Client client,
             List<String> scopes,
             String refreshToken,
+            Long tenantId,
             LocalDateTime now) {
         long tokenVersion = currentTokenVersion(user);
         LocalDateTime expiresTime = now.plusSeconds(client.getAccessTokenValidity());
@@ -308,7 +316,7 @@ public class OAuth2TokenDomainService {
         claims.setIssuer(jwtKeyManager.getIssuer());
         claims.setUserId(userId);
         claims.setUserType(userType);
-        claims.setTenantId(DEFAULT_TENANT_ID);
+        claims.setTenantId(tenantId);
         claims.setClientId(client.getClientId());
         claims.setScopes(scopes);
         claims.setTokenVersion(tokenVersion);
@@ -336,7 +344,7 @@ public class OAuth2TokenDomainService {
                 client.getClientId(),
                 scopes,
                 expiresTime,
-                DEFAULT_TENANT_ID);
+                tenantId);
     }
 
     /** 吊销用户全部令牌：删刷新令牌 + ver+1（DB）+ 重写快照 */
@@ -426,6 +434,23 @@ public class OAuth2TokenDomainService {
             info.put(INFO_KEY_DEPT_ID, String.valueOf(user.getDeptId()));
         }
         return info;
+    }
+
+    /** 当前请求的租户编号：取自 tenant-id 请求头；未开启租户或请求未携带时回落到系统租户 0 */
+    private Long currentTenantId() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        return tenantId != null ? tenantId : DEFAULT_TENANT_ID;
+    }
+
+    /**
+     * 读取刷新令牌所属的租户（不消费令牌）
+     *
+     * @return 租户编号；刷新令牌不存在时为空
+     */
+    public Optional<Long> getRefreshTokenTenantId(String refreshToken) {
+        return oAuth2RefreshTokenRepository
+                .findByRefreshToken(refreshToken)
+                .map(OAuth2RefreshToken::getTenantId);
     }
 
     /** 生成不透明令牌字符串（32位 UUID，无连字符；refreshToken / familyId / jti 复用） */

@@ -61,6 +61,27 @@ public class WebFrameworkUtil {
         httpHeaders.set(HEADER_TENANT_ID, String.valueOf(tenantId));
     }
 
+    /**
+     * 将租户编号写入转发下游的请求头，覆盖客户端自报的 {@code tenant-id}
+     *
+     * <p>仅用于登录态请求：租户取自令牌的 {@code tid}，调用方须已验签。
+     *
+     * @param exchange 请求
+     * @param tenantId 令牌中的租户编号
+     * @return 改写后的请求
+     */
+    public static ServerWebExchange withTenantId(ServerWebExchange exchange, Long tenantId) {
+        if (tenantId == null) {
+            return exchange;
+        }
+        ServerHttpRequest request =
+                exchange.getRequest()
+                        .mutate()
+                        .headers(httpHeaders -> setTenantIdHeader(tenantId, httpHeaders))
+                        .build();
+        return exchange.mutate().request(request).build();
+    }
+
     public static Long getTenantId(ServerWebExchange exchange) {
         String tenantId = exchange.getRequest().getHeaders().getFirst(HEADER_TENANT_ID);
         return NumberUtils.isCreatable(tenantId) ? Long.valueOf(tenantId) : null;

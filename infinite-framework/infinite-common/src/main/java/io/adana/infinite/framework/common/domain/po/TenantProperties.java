@@ -45,4 +45,12 @@ public class TenantProperties {
      * <p>默认所有缓存都开启多租户
      */
     private Set<String> ignoreCaches = Collections.emptySet();
+
+    /**
+     * 子域名识别租户的基域名
+     *
+     * <p>配置后，访问 {@code {租户编码}.{base-domain}}（如 {@code acme.app.example.com}）即识别为对应租户。
+     * 为空则不启用子域名识别，仅按 {@code t_tenant_domain} 的完整域名匹配。
+     */
+    private String baseDomain;
 }
