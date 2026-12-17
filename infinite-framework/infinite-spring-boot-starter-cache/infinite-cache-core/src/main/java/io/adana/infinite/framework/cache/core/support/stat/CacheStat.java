@@ -18,6 +18,7 @@ public class CacheStat implements Serializable, Cloneable {
 
     // 必要的getter/setter方法
     // 基本信息
+    @Setter protected String group;
     @Setter protected String cacheName;
     @Setter protected long statStartTime;
     @Setter protected long statEndTime;
@@ -105,6 +106,11 @@ public class CacheStat implements Serializable, Cloneable {
     // Builder模式
     public static class Builder {
         private final CacheStat stat = new CacheStat();
+
+        public Builder group(String group) {
+            stat.group = group;
+            return this;
+        }
 
         public Builder cacheName(String cacheName) {
             stat.cacheName = cacheName;

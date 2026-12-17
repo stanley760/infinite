@@ -267,7 +267,10 @@ public class RedissonCache<K, V> extends AbstractExternalCache<K, V> {
 
     @Override
     public <T> T unwrap(Class<T> clazz) {
-        throw new UnsupportedOperationException("redisson cache does not support unwrapping.");
+        if (RedissonClient.class.isAssignableFrom(clazz)) {
+            return (T) redisson;
+        }
+        throw new IllegalArgumentException(clazz.getName());
     }
 
     @Override

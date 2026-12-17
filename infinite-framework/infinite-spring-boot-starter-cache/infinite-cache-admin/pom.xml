@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>io.adana</groupId>
+        <artifactId>infinite-spring-boot-starter-cache</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>infinite-cache-admin</artifactId>
+    <packaging>jar</packaging>
+    <name>${project.artifactId}</name>
+    <description>缓存只读可视化：实例枚举、指标上报、key 浏览（P1）</description>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-cache-anno</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-cache-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-common</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+
+        <!-- 客户端浏览器按 classpath 条件装配，optional 不传递给使用方 -->
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-jedis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-lettuce</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-redisson</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.adana</groupId>
+            <artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Dubbo 可选：无 Dubbo 时上报降级为日志，节点查询不导出 -->
+        <dependency>
+            <groupId>org.apache.dubbo</groupId>
+            <artifactId>dubbo-spring-boot-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

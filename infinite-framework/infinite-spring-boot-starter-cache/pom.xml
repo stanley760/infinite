@@ -13,6 +13,7 @@
         <module>infinite-spring-boot-starter-cache-jedis</module>
         <module>infinite-spring-boot-starter-cache-lettuce</module>
         <module>infinite-spring-boot-starter-cache-springdata</module>
+        <module>infinite-cache-admin</module>
     </modules>
     <modelVersion>4.0.0</modelVersion>
 
@@ -64,6 +65,11 @@
             <dependency>
                 <groupId>io.adana</groupId>
                 <artifactId>infinite-spring-boot-starter-cache-springdata</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.adana</groupId>
+                <artifactId>infinite-cache-admin</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>

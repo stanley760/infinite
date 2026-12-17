@@ -3,6 +3,7 @@ package io.adana.infinite.framework.cache.core.manager;
 import io.adana.infinite.framework.cache.core.constant.CacheConstant;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.template.QuickJavaConfig;
+import java.util.Map;
 
 /**
  * @author stanley
@@ -10,6 +11,13 @@ import io.adana.infinite.framework.cache.core.template.QuickJavaConfig;
 public interface CacheManager<K, V> {
 
     Cache<K, V> getCache(String group, String cacheName);
+
+    /**
+     * 返回所有缓存实例的只读快照：group -&gt; (cacheName -&gt; Cache)。
+     *
+     * <p>供管理端枚举实例使用，返回的是不可变拷贝，修改不会影响管理器内部状态。
+     */
+    Map<String, Map<String, Cache<K, V>>> getAllCaches();
 
     void putCache(String group, String cacheName, Cache<K, V> cache);
 

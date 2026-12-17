@@ -12,6 +12,7 @@ import MenuPage from '@/pages/system/MenuPage';
 import DeptPage from '@/pages/system/DeptPage';
 import PostPage from '@/pages/system/PostPage';
 import TenantPage from '@/pages/system/TenantPage';
+import CachePage from '@/pages/system/CachePage';
 import AdminLayout from '@/layouts/AdminLayout';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -26,6 +27,18 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function GuestOnly({ children }: { children: ReactNode }) {
   const { auth } = useAuth();
   if (auth) {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+}
+
+/** 路由级权限守卫：无权限直接访问 URL 时重定向回工作台（菜单隐藏之外的第二层前端拦截） */
+function RequirePermission({ permission, children }: { permission: string; children: ReactNode }) {
+  const { ready, hasPermission } = useAuth();
+  if (!ready) {
+    return null;
+  }
+  if (!hasPermission(permission)) {
     return <Navigate to="/" replace />;
   }
   return <>{children}</>;
@@ -54,6 +67,14 @@ export default function AppRoutes() {
         <Route path="system/dept" element={<DeptPage />} />
         <Route path="system/post" element={<PostPage />} />
         <Route path="system/tenant" element={<TenantPage />} />
+        <Route
+          path="system/cache"
+          element={
+            <RequirePermission permission="system::cache:query">
+              <CachePage />
+            </RequirePermission>
+          }
+        />
         <Route path="profile" element={<Profile />} />
       </Route>
 

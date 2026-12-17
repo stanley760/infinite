@@ -55,6 +55,7 @@ VALUES
   (113, '重置密码', 'system::user:update-pwd', 2, 4, 11, '', '', NULL, NULL, 1, 1, 0, 0),
   -- 租户管理与套餐管理：仅系统租户使用，不包含在租户套餐内
   (16, '租户管理', 'system::tenant:query', 1, 6, 10, '/system/tenant', 'icon-helicopter', 'system/tenant/index', 'TenantManagement', 1, 1, 0, 0),
+  (17, '缓存监控', 'system::cache:query', 1, 7, 10, '/system/cache', 'icon-diy', 'system/cache/index', 'CacheMonitor', 1, 1, 0, 0),
   (114, '租户查询', 'system::tenant:query', 2, 1, 16, '', '', NULL, NULL, 1, 1, 0, 0),
   (115, '租户创建', 'system::tenant:create', 2, 2, 16, '', '', NULL, NULL, 1, 1, 0, 0),
   (116, '租户更新', 'system::tenant:update', 2, 3, 16, '', '', NULL, NULL, 1, 1, 0, 0),

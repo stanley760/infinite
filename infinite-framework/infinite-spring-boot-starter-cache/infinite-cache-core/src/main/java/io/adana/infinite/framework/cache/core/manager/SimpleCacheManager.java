@@ -61,6 +61,13 @@ public class SimpleCacheManager<K, V> implements CacheManager<K, V>, AutoCloseab
     }
 
     @Override
+    public Map<String, Map<String, Cache<K, V>>> getAllCaches() {
+        Map<String, Map<String, Cache<K, V>>> snapshot = new java.util.HashMap<>();
+        caches.forEach((group, groupMap) -> snapshot.put(group, Map.copyOf(groupMap)));
+        return Map.copyOf(snapshot);
+    }
+
+    @Override
     public void putCache(String group, String cacheName, Cache<K, V> cache) {
         ConcurrentHashMap<String, Cache<K, V>> groupMap = getCachesByGroup(group);
         groupMap.put(cacheName, cache);

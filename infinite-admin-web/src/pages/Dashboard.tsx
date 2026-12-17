@@ -28,7 +28,7 @@ interface Stats {
 const ROLE_TAG_COLORS = ['app-teal', 'app-yellow', 'app-pink', 'app-blue', 'app-green', 'purple'] as const;
 
 export default function Dashboard() {
-  const { permissionInfo } = useAuth();
+  const { permissionInfo, hasPermission } = useAuth();
   const [stats, setStats] = useState<Stats | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -112,7 +112,7 @@ export default function Dashboard() {
       </Title>
       <Card>
         <div className="quick-links">
-          {NAV_ITEMS.filter((n) => n.path !== '/').map((item) => (
+          {NAV_ITEMS.filter((n) => n.path !== '/' && hasPermission(n.permission)).map((item) => (
             <Link key={item.path} to={item.path} className="quick-link">
               <Icon name={item.icon} size={22} />
               {item.title}

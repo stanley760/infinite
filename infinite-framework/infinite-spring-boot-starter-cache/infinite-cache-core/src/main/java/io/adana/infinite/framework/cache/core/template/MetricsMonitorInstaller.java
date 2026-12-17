@@ -93,11 +93,13 @@ public class MetricsMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V
             Cache<K, V> remote = multiLevelCache.getCaches()[1];
 
             DefaultCacheMonitor<K, V> localMonitor =
-                    new DefaultCacheMonitor<>(quickConfig.getName() + "_local");
+                    new DefaultCacheMonitor<>(
+                            quickConfig.getGroupName(), quickConfig.getName() + "_local");
             local.config().getMonitors().add(localMonitor);
 
             DefaultCacheMonitor<K, V> remoteMonitor =
-                    new DefaultCacheMonitor<>(quickConfig.getName() + "_remote");
+                    new DefaultCacheMonitor<>(
+                            quickConfig.getGroupName(), quickConfig.getName() + "_remote");
             remote.config().getMonitors().add(remoteMonitor);
 
             metricsManager.add(localMonitor, remoteMonitor);
@@ -105,7 +107,8 @@ public class MetricsMonitorInstaller<K, V> implements CacheMonitorInstaller<K, V
     }
 
     private void addMainCacheMonitor(Cache<K, V> cache, QuickJavaConfig quickConfig) {
-        DefaultCacheMonitor<K, V> monitor = new DefaultCacheMonitor<>(quickConfig.getName());
+        DefaultCacheMonitor<K, V> monitor =
+                new DefaultCacheMonitor<>(quickConfig.getGroupName(), quickConfig.getName());
         cache.config().getMonitors().add(monitor);
         metricsManager.add(monitor);
     }

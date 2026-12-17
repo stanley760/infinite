@@ -31,4 +31,14 @@ public class ConfigMap<K, V> {
     public CacheExtendAnnotationConfig<K, V> getByCacheName(String area, String cacheName) {
         return cacheNameMap.get(area + "_" + cacheName);
     }
+
+    /** 方法级缓存配置的只读快照，供管理端枚举缓存声明使用 */
+    public java.util.Map<String, CacheInvokeConfig<K, V>> getMethodInfoSnapshot() {
+        return java.util.Map.copyOf(methodInfoMap);
+    }
+
+    /** 缓存名级配置的只读快照：key 为 group_cacheName */
+    public java.util.Map<String, CacheExtendAnnotationConfig<K, V>> getCacheNameSnapshot() {
+        return java.util.Map.copyOf(cacheNameMap);
+    }
 }

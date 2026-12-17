@@ -399,3 +399,122 @@ export interface SimpleItem {
   name: string;
   [key: string]: unknown;
 }
+
+// ==================== 缓存监控 ====================
+
+export interface CacheInstanceItem {
+  id: number;
+  appName: string;
+  instanceId: string;
+  tenantId?: number;
+  groupName: string;
+  cacheName: string;
+  cacheType: string;
+  clientType?: string;
+  keyPrefix?: string;
+  expireMs?: number;
+  status: number;
+  lastHeartbeat?: string;
+  createTime?: string;
+}
+
+export interface CacheInstancePageQuery extends Partial<PageParam> {
+  appName?: string;
+  cacheName?: string;
+  cacheType?: string;
+  status?: number;
+}
+
+export interface CacheStatItem {
+  group?: string;
+  cacheName: string;
+  getHitCount: number;
+  getMissCount: number;
+  getExpireCount: number;
+  getFailCount: number;
+  putSuccessCount: number;
+  putFailCount: number;
+  removeSuccessCount: number;
+  removeFailCount: number;
+  loadSuccessCount: number;
+  loadFailCount: number;
+  avgGetTime: number;
+  avgPutTime: number;
+  avgRemoveTime: number;
+  avgLoadTime: number;
+  hitRate: number;
+  qps: number;
+  putTps: number;
+}
+
+export interface CacheMethodDeclare {
+  method: string;
+  keyExpression?: string;
+  condition?: string;
+  expireMs?: number;
+  cacheType?: string;
+  enabled?: boolean;
+  cacheNullValue?: boolean;
+}
+
+export interface CacheInstanceDetail extends CacheInstanceItem {
+  declareMethods: CacheMethodDeclare[];
+  currentStats: CacheStatItem[];
+}
+
+export interface CacheStatHistoryQuery {
+  appName: string;
+  instanceId?: string;
+  groupName?: string;
+  cacheName: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface CacheStatHistoryPoint {
+  instanceId: string;
+  statStart: string;
+  statEnd: string;
+  hitRate: number;
+  qps: number;
+  putTps: number;
+  avgGetTime: number;
+  avgPutTime: number;
+  getHitCount: number;
+  getMissCount: number;
+  getExpireCount: number;
+  getFailCount: number;
+  putSuccessCount: number;
+  putFailCount: number;
+}
+
+export interface CacheKeyBrowseQuery {
+  instanceId: number;
+  pattern?: string;
+  cursor?: string;
+  limit?: number;
+  local?: boolean;
+}
+
+export interface CacheKeyItem {
+  key: string;
+  ttlMillis?: number;
+  sizeBytes?: number;
+}
+
+export interface CacheKeyPage {
+  keys: CacheKeyItem[];
+  nextCursor?: string;
+  hasMore: boolean;
+}
+
+export interface CacheValuePreview {
+  key: string;
+  exists: boolean;
+  previewable: boolean;
+  valueJson?: string;
+  message?: string;
+  truncated: boolean;
+  ttlMillis?: number;
+  sizeBytes?: number;
+}

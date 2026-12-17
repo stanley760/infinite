@@ -251,7 +251,10 @@ public class RedisSpringDataCache<K, V> extends AbstractExternalCache<K, V> {
 
     @Override
     public <T> T unwrap(Class<T> clazz) {
-        throw new UnsupportedOperationException("RedisSpringDataCache does not support unwrap");
+        if (RedisConnectionFactory.class.isAssignableFrom(clazz)) {
+            return (T) connectionFactory;
+        }
+        throw new IllegalArgumentException(clazz.getName());
     }
 
     @Override

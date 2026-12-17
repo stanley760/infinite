@@ -127,6 +127,8 @@ const menus: MockMenu[] = [
   { id: 13, name: '菜单管理', type: 1, sort: 3, parentId: 10, path: '/system/menu', icon: 'icon-design', component: 'system/menu/index', componentName: 'MenuManagement', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 14, name: '部门管理', type: 1, sort: 4, parentId: 10, path: '/system/dept', icon: 'icon-helicopter', component: 'system/dept/index', componentName: 'DeptManagement', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 15, name: '岗位管理', type: 1, sort: 5, parentId: 10, path: '/system/post', icon: 'icon-diy', component: 'system/post/index', componentName: 'PostManagement', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
+  // 缓存监控：mock 权限推导为 `${permission}:query`，故此处填 system::cache
+  { id: 17, name: '缓存监控', permission: 'system::cache', type: 1, sort: 7, parentId: 10, path: '/system/cache', icon: 'icon-diy', component: 'system/cache/index', componentName: 'CacheMonitor', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 20, name: '个人中心', type: 1, sort: 9, parentId: 0, path: '/profile', icon: 'icon-camera', component: 'profile/index', componentName: 'Profile', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   // 按钮权限
   { id: 110, name: '用户新增', permission: 'system::user:create', type: 2, sort: 1, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
@@ -716,6 +718,95 @@ export function mockMiddleware(req: MockReq, res: MockRes, next: Next) {
         if (ids.includes(roles[i].id) && roles[i].type !== 1) roles.splice(i, 1);
       }
       return ok(res, true);
+    }
+
+    // ---------- 缓存监控（P1 只读） ----------
+    if (path.startsWith('/system/cache/query')) {
+      const cacheInstances = [
+        { id: 9001, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'user', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:user:', expireMs: 1800000, status: 1, lastHeartbeat: now(), createTime: now() },
+        { id: 9002, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'oauth2', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:oauth2:', expireMs: 600000, status: 1, lastHeartbeat: now(), createTime: now() },
+        { id: 9003, appName: 'infinite-infrabase', instanceId: '192.168.1.11:8081', tenantId: 0, groupName: 'default', cacheName: 'config', cacheType: 'MIXED', clientType: 'jedis', keyPrefix: 'infra:config:', expireMs: 3600000, status: 1, lastHeartbeat: now(), createTime: now() },
+        { id: 9004, appName: 'infinite-infrabase', instanceId: '192.168.1.12:8081', tenantId: 0, groupName: 'default', cacheName: 'dict', cacheType: 'LOCAL', clientType: 'caffeine', keyPrefix: undefined, expireMs: 600000, status: 0, lastHeartbeat: '2026-12-16 08:00:00', createTime: now() },
+      ];
+
+      if (method === 'GET' && path === '/system/cache/query/apps') {
+        return ok(res, [...new Set(cacheInstances.map((c) => c.appName))]);
+      }
+
+      if (method === 'POST' && path === '/system/cache/query/instance/page') {
+        const { appName, cacheName, cacheType, status, page, size } = body as Record<string, never>;
+        let list = [...cacheInstances];
+        if (appName) list = list.filter((c) => c.appName === appName);
+        if (cacheName) list = list.filter((c) => c.cacheName.includes(String(cacheName)));
+        if (cacheType) list = list.filter((c) => c.cacheType === cacheType);
+        if (status !== undefined && status !== null && status !== '') list = list.filter((c) => c.status === Number(status));
+        return ok(res, paginate(list, Number(page ?? 1), Number(size ?? 10)));
+      }
+
+      m = match(path, '/system/cache/query/instance/:id/detail');
+      if (m && method === 'GET') {
+        const inst = cacheInstances.find((c) => c.id === Number(m![1]));
+        if (!inst) return fail(res, 404, '缓存实例记录不存在');
+        return ok(res, {
+          ...inst,
+          declareMethods: [
+            { method: 'UserService#getUserById', keyExpression: "'user:' + #userId", expireMs: inst.expireMs, cacheType: inst.cacheType, enabled: true, cacheNullValue: false },
+          ],
+          currentStats: [
+            { group: inst.groupName, cacheName: inst.cacheName, getHitCount: 8200, getMissCount: 1300, getExpireCount: 40, getFailCount: 0, putSuccessCount: 1300, putFailCount: 0, removeSuccessCount: 60, removeFailCount: 0, loadSuccessCount: 1260, loadFailCount: 0, avgGetTime: 1.2, avgPutTime: 2.1, avgRemoveTime: 1.0, avgLoadTime: 12.5, hitRate: 0.863, qps: 158.3, putTps: 21.7 },
+          ],
+        });
+      }
+
+      if (method === 'POST' && path === '/system/cache/query/stat/history') {
+        const { startTime, endTime } = body as Record<string, never>;
+        const start = new Date(String(startTime)).getTime();
+        const end = new Date(String(endTime)).getTime();
+        const step = 60_000;
+        const points = [];
+        for (let t = Math.max(start, end - 24 * 3600_000); t <= end; t += step) {
+          const wave = Math.sin(t / 600_000);
+          points.push({
+            instanceId: '192.168.1.10:8080',
+            statStart: new Date(t - step).toISOString(),
+            statEnd: new Date(t).toISOString(),
+            hitRate: 0.85 + 0.08 * wave,
+            qps: 140 + 40 * wave,
+            putTps: 20 + 6 * wave,
+            avgGetTime: 1.2 + 0.3 * wave,
+            avgPutTime: 2.1,
+            getHitCount: 8000, getMissCount: 1200, getExpireCount: 30, getFailCount: 0,
+            putSuccessCount: 1200, putFailCount: 0,
+          });
+        }
+        return ok(res, points);
+      }
+
+      if (method === 'POST' && path === '/system/cache/query/keys/browse') {
+        const { instanceId, pattern, cursor, limit } = body as Record<string, never>;
+        const inst = cacheInstances.find((c) => c.id === Number(instanceId));
+        if (!inst) return fail(res, 404, '缓存实例记录不存在');
+        const prefix = inst.keyPrefix ?? '';
+        const all = Array.from({ length: 120 }, (_, i) => `${prefix}user:${1000 + i}`);
+        const glob = String(pattern ?? '');
+        const re = new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+        const matched = glob ? all.filter((k) => re.test(k.slice(prefix.length))) : all;
+        const offset = Number(cursor ?? 0);
+        const capped = Math.min(Number(limit ?? 50), 500);
+        const keys = matched.slice(offset, offset + capped).map((key) => ({ key, ttlMillis: 1500000, sizeBytes: 256 }));
+        const hasMore = offset + capped < matched.length;
+        return ok(res, { keys, nextCursor: hasMore ? String(offset + capped) : undefined, hasMore });
+      }
+
+      if (method === 'POST' && path === '/system/cache/query/keys/preview') {
+        const { key } = body as Record<string, never>;
+        // mock 同样演示脱敏：敏感字段替换为 ***
+        return ok(res, {
+          key: String(key), exists: true, previewable: true, truncated: false,
+          ttlMillis: 1500000, sizeBytes: 256,
+          valueJson: JSON.stringify({ id: 1001, name: '西施惠', password: '***', phone: '***', remark: '岛屿管理员' }),
+        });
+      }
     }
 
     // ---------- 菜单 ----------

@@ -26,12 +26,18 @@ public class DefaultCacheMonitor<K, V> implements CacheMonitor<K, V> {
 
     protected CacheStat cacheStat;
     @Getter private final String cacheName;
+    @Getter private final String group;
     private volatile CacheEvent<K, V> lastProcessedEvent;
 
     public DefaultCacheMonitor(String cacheName) {
+        this(null, cacheName);
+    }
+
+    public DefaultCacheMonitor(String group, String cacheName) {
         if (cacheName == null) {
             throw new IllegalArgumentException("Cache name cannot be null");
         }
+        this.group = group;
         this.cacheName = cacheName;
         resetStat();
     }
@@ -41,6 +47,7 @@ public class DefaultCacheMonitor<K, V> implements CacheMonitor<K, V> {
         try {
             cacheStat =
                     CacheStat.builder()
+                            .group(group)
                             .cacheName(cacheName)
                             .startTime(System.currentTimeMillis())
                             .build();
