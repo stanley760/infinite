@@ -14,20 +14,8 @@
 For further reference, please consider the following sections:
 
 <p>
-  <a href="https://github.com/feross/standard">
-    <img src="https://img.shields.io/badge/code%20style-standard-green.svg?style=flat-square" alt="standard code">
-  </a>
-  <a href="https://github.com/xiaozhu188/electron-vue-cloud-music/blob/master/LICENSE">
-      <img src="https://img.shields.io/github/license/xiaozhu188/electron-vue-cloud-music.svg" alt="license">
-  </a>
-  <a href="https://github.com/xiaozhu188/electron-vue-cloud-music/releases">
-    <img src="https://img.shields.io/github/v/release/xiaozhu188/electron-vue-cloud-music.svg?style=flat-square" alt="release">
-  </a>
-  <a href="https://github.com/xiaozhu188/electron-vue-cloud-music/releases/latest">
-    <img src="https://img.shields.io/github/downloads/xiaozhu188/electron-vue-cloud-music/total.svg?style=flat-square" alt="">
-  </a>
-  <a href="https://travis-ci.org/xiaozhu188/electron-vue-cloud-music/builds">
-    <img src="https://www.travis-ci.org/xiaozhu188/electron-vue-cloud-music.svg?branch=master" alt="travis">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=flat-square" alt="license: Apache 2.0">
   </a>
 </p>
 
@@ -125,4 +113,14 @@ FunctionUtils.apply(user.getGender() == 1, "lisi").callback((p) -> {
 ~~~
 
 ### 下载 && 运行
+
+## 开源协议
+
+本项目基于 **[Apache License 2.0](LICENSE)** 开源，版权归作者所有（见 [NOTICE](NOTICE)）。
+
+- 可自由使用、修改、分发本项目代码，包括商业用途；
+- 分发时须保留 LICENSE 与 NOTICE 文件，并对修改过的文件附加显著变更说明；
+- 本项目按"原样"提供，作者不承担担保与赔偿责任（协议第 7、8 条）；
+- 向本项目提交贡献即视为同意以 Apache License 2.0 授权该贡献（inbound = outbound）；
+- 单独发布的子模块（如 `infinite-spring-boot-starter-cache`）在其仓库根目录附带相同 LICENSE 文本。
 

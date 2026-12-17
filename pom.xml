@@ -7,7 +7,36 @@
     <version>${revision}</version>
     <name>infinite</name>
     <description>a distributed and microservices project</description>
+    <url>https://github.com/stanley760/infinite</url>
     <packaging>pom</packaging>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+            <comments>A business-friendly OSS license</comments>
+        </license>
+    </licenses>
+
+    <scm>
+        <connection>scm:git:https://github.com/stanley760/infinite.git</connection>
+        <developerConnection>scm:git:git@github.com:stanley760/infinite.git</developerConnection>
+        <url>https://github.com/stanley760/infinite</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <developers>
+        <developer>
+            <id>stanley760</id>
+            <name>stanley</name>
+            <roles>
+                <role>architect</role>
+                <role>developer</role>
+            </roles>
+            <timezone>+0</timezone>
+        </developer>
+    </developers>
 
     <modules>
         <module>infinite-dependencies</module>

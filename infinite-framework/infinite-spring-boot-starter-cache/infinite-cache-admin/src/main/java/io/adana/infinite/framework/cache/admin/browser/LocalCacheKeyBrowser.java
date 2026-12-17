@@ -6,6 +6,7 @@ import io.adana.infinite.framework.cache.core.browser.KeyPatterns;
 import io.adana.infinite.framework.cache.core.browser.KeyValuePreview;
 import io.adana.infinite.framework.cache.core.browser.PreviewSupport;
 import io.adana.infinite.framework.cache.core.domain.response.CacheValueHolder;
+import io.adana.infinite.framework.cache.core.support.AbstractCache;
 import io.adana.infinite.framework.cache.core.support.Cache;
 import io.adana.infinite.framework.cache.core.support.embedded.AbstractEmbeddedCache;
 import io.adana.infinite.framework.cache.core.support.embedded.CaffeineCache;
