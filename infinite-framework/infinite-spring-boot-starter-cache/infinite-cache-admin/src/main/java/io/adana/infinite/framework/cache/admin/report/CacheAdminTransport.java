@@ -16,4 +16,16 @@ public interface CacheAdminTransport {
     void registerInstances(CacheInstanceRegisterDTO dto);
 
     void heartbeat(CacheHeartbeatDTO dto);
+
+    /** 拉取应用级覆盖全量清单；失败返回 null（调用方跳过） */
+    io.adana.infinite.framework.common.system.cache.dto.CacheOverrideListDTO fetchOverrides(
+            String appName);
+
+    /** 命名空间注册上报（P3） */
+    void registerNamespaces(
+            io.adana.infinite.framework.common.system.cache.dto.CacheNamespaceRegisterDTO dto);
+
+    /** 拉取应用级治理策略全量清单；失败返回 null（调用方跳过，fail-open 保留旧快照） */
+    io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO fetchPolicies(
+            String appName);
 }

@@ -10,7 +10,9 @@ import type {
   CacheStatItem,
 } from '@/types/api';
 import StatChart from './StatChart';
+import ConfigModal from './ConfigModal';
 import { formatTtl, toLocalIso } from './format';
+import { useAuth } from '@/store/auth';
 
 interface Props {
   instance: CacheInstanceItem | null;
@@ -25,6 +27,8 @@ const RANGE_MS: Record<Range, number> = { '1h': 3600_000, '24h': 24 * 3600_000 }
 
 /** 实例详情抽屉：配置 + 指标曲线（近1h/24h）+ 当前窗口指标表 + 方法声明 */
 export default function InstanceDetailDrawer({ instance, open, onClose, onBrowseKeys }: Props) {
+  const { hasPermission } = useAuth();
+  const [configOpen, setConfigOpen] = useState(false);
   const [detail, setDetail] = useState<CacheInstanceDetail | null>(null);
   const [history, setHistory] = useState<CacheStatHistoryPoint[]>([]);
   const [range, setRange] = useState<Range>('1h');
@@ -113,6 +117,7 @@ export default function InstanceDetailDrawer({ instance, open, onClose, onBrowse
   const info = detail ?? instance;
 
   return (
+    <>
     <Drawer
       open={open}
       title={instance ? `缓存详情 · ${instance.groupName}/${instance.cacheName}` : '缓存详情'}
@@ -120,9 +125,14 @@ export default function InstanceDetailDrawer({ instance, open, onClose, onBrowse
       onClose={onClose}
       footer={
         instance ? (
-          <Button type="primary" onClick={() => onBrowseKeys(instance)}>
-            浏览 Key
-          </Button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            {hasPermission('system::cache:update') ? (
+              <Button onClick={() => setConfigOpen(true)}>参数配置</Button>
+            ) : null}
+            <Button type="primary" onClick={() => onBrowseKeys(instance)}>
+              浏览 Key
+            </Button>
+          </div>
         ) : null
       }
     >
@@ -181,5 +191,7 @@ export default function InstanceDetailDrawer({ instance, open, onClose, onBrowse
         />
       </div>
     </Drawer>
+    <ConfigModal instance={instance} open={configOpen} onClose={() => setConfigOpen(false)} />
+    </>
   );
 }

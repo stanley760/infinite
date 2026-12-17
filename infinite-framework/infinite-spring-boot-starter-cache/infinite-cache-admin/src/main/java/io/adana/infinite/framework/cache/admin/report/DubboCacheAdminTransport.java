@@ -49,4 +49,36 @@ public class DubboCacheAdminTransport implements CacheAdminTransport {
             log.warn("[cache-admin] heartbeat fail: {}", e.getMessage());
         }
     }
+
+    @Override
+    public io.adana.infinite.framework.common.system.cache.dto.CacheOverrideListDTO fetchOverrides(
+            String appName) {
+        try {
+            return cacheAdminApi.fetchOverrides(appName).getData();
+        } catch (Throwable e) {
+            log.warn("[cache-admin] fetch overrides fail: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    @Override
+    public void registerNamespaces(
+            io.adana.infinite.framework.common.system.cache.dto.CacheNamespaceRegisterDTO dto) {
+        try {
+            cacheAdminApi.registerNamespaces(dto);
+        } catch (Throwable e) {
+            log.warn("[cache-admin] register namespaces fail: {}", e.getMessage());
+        }
+    }
+
+    @Override
+    public io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO fetchPolicies(
+            String appName) {
+        try {
+            return cacheAdminApi.fetchPolicies(appName).getData();
+        } catch (Throwable e) {
+            log.warn("[cache-admin] fetch policies fail: {}", e.getMessage());
+            return null;
+        }
+    }
 }

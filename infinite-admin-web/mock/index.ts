@@ -129,6 +129,8 @@ const menus: MockMenu[] = [
   { id: 15, name: '岗位管理', type: 1, sort: 5, parentId: 10, path: '/system/post', icon: 'icon-diy', component: 'system/post/index', componentName: 'PostManagement', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   // 缓存监控：mock 权限推导为 `${permission}:query`，故此处填 system::cache
   { id: 17, name: '缓存监控', permission: 'system::cache', type: 1, sort: 7, parentId: 10, path: '/system/cache', icon: 'icon-diy', component: 'system/cache/index', componentName: 'CacheMonitor', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
+  { id: 123, name: '缓存参数设置', permission: 'system::cache:update', type: 2, sort: 1, parentId: 17, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
+  { id: 124, name: '缓存审批', permission: 'system::cache:approve', type: 2, sort: 2, parentId: 17, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   { id: 20, name: '个人中心', type: 1, sort: 9, parentId: 0, path: '/profile', icon: 'icon-camera', component: 'profile/index', componentName: 'Profile', status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
   // 按钮权限
   { id: 110, name: '用户新增', permission: 'system::user:create', type: 2, sort: 1, parentId: 11, status: 1, visible: true, keepAlive: false, alwaysShow: false, createTime: '2024-01-01 09:00:00' },
@@ -237,6 +239,50 @@ function makeCaptcha() {
 
   return { captchaKey: key, backgroundImage: toBase64Svg(bg), sliderImage: toBase64Svg(piece), type: 'SLIDER' };
 }
+
+// ==================== 缓存监控数据 ====================
+
+const cacheInstances = [
+  { id: 9001, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'user', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:user:', expireMs: 1800000, status: 1, lastHeartbeat: now(), createTime: now() },
+  { id: 9002, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'oauth2', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:oauth2:', expireMs: 600000, status: 1, lastHeartbeat: now(), createTime: now() },
+  { id: 9003, appName: 'infinite-infrabase', instanceId: '192.168.1.11:8081', tenantId: 0, groupName: 'default', cacheName: 'config', cacheType: 'MIXED', clientType: 'jedis', keyPrefix: 'infra:config:', expireMs: 3600000, status: 1, lastHeartbeat: now(), createTime: now() },
+  { id: 9004, appName: 'infinite-infrabase', instanceId: '192.168.1.12:8081', tenantId: 0, groupName: 'default', cacheName: 'dict', cacheType: 'LOCAL', clientType: 'caffeine', keyPrefix: undefined, expireMs: 600000, status: 0, lastHeartbeat: '2026-12-16 08:00:00', createTime: now() },
+];
+
+interface MockCacheOverride {
+  appName: string;
+  group: string;
+  cacheName: string;
+  expireMs?: number;
+  cacheNullValue?: boolean;
+  penetrationProtect?: boolean;
+  penetrationProtectTimeoutMs?: number;
+  enabled?: boolean;
+}
+
+const cacheOverrides: MockCacheOverride[] = [];
+
+interface MockNamespace {
+  id: number;
+  appName: string;
+  groupName: string;
+  cacheName: string;
+  status: number;
+  remark?: string;
+  approveTime?: string;
+  createTime: string;
+}
+
+const cacheNamespaces: MockNamespace[] = cacheInstances.map((c, i) => ({
+  id: 9101 + i,
+  appName: c.appName,
+  groupName: c.groupName,
+  cacheName: c.cacheName,
+  status: 0,
+  createTime: now(),
+}));
+
+const governanceModes: Record<string, string> = {};
 
 // ==================== 权限信息 ====================
 
@@ -720,14 +766,69 @@ export function mockMiddleware(req: MockReq, res: MockRes, next: Next) {
       return ok(res, true);
     }
 
-    // ---------- 缓存监控（P1 只读） ----------
+    // ---------- 缓存治理（P3 审批） ----------
+    if (path.startsWith('/system/cache/governance')) {
+      if (method === 'GET' && path === '/system/cache/governance/namespaces') {
+        const appName = query.get('appName');
+        return ok(res, appName ? cacheNamespaces.filter((n) => n.appName === appName) : cacheNamespaces);
+      }
+      if (method === 'GET' && path === '/system/cache/governance/mode') {
+        return ok(res, governanceModes[query.get('appName') ?? ''] ?? 'OBSERVE');
+      }
+      if (method === 'POST' && ['/system/cache/governance/approve', '/system/cache/governance/reject', '/system/cache/governance/disable', '/system/cache/governance/enable'].includes(path)) {
+        const { id, remark } = body as Record<string, never>;
+        const ns = cacheNamespaces.find((n) => n.id === Number(id));
+        if (!ns) return fail(res, 404, '命名空间记录不存在');
+        if (path.endsWith('/approve') || path.endsWith('/enable')) ns.status = 1;
+        else if (path.endsWith('/reject')) ns.status = 2;
+        else ns.status = 3;
+        if (remark !== undefined && remark !== null) ns.remark = String(remark);
+        ns.approveTime = now();
+        return ok(res, true);
+      }
+      if (method === 'POST' && path === '/system/cache/governance/mode') {
+        const { appName, mode } = body as Record<string, never>;
+        if (mode !== 'OBSERVE' && mode !== 'ENFORCE') return fail(res, 400, '治理模式仅支持 OBSERVE / ENFORCE');
+        governanceModes[String(appName)] = String(mode);
+        return ok(res, true);
+      }
+    }
+
+    // ---------- 缓存监控（P1 只读 + P2 参数覆盖） ----------
+    if (path.startsWith('/system/cache/config')) {
+      if (method === 'GET' && path === '/system/cache/config/list') {
+        const appName = query.get('appName');
+        return ok(res, cacheOverrides.filter((o) => o.appName === appName));
+      }
+      if (method === 'POST' && path === '/system/cache/config/update') {
+        const { instanceId, expireMs, cacheNullValue, penetrationProtect, penetrationProtectTimeoutMs, enabled } = body as Record<string, never>;
+        const inst = cacheInstances.find((c) => c.id === Number(instanceId));
+        if (!inst) return fail(res, 404, '缓存实例记录不存在');
+        let ov = cacheOverrides.find((o) => o.appName === inst.appName && o.group === inst.groupName && o.cacheName === inst.cacheName);
+        if (!ov) {
+          ov = { appName: inst.appName, group: inst.groupName, cacheName: inst.cacheName };
+          cacheOverrides.push(ov);
+        }
+        if (expireMs !== undefined && expireMs !== null) ov.expireMs = Number(expireMs);
+        if (cacheNullValue !== undefined && cacheNullValue !== null) ov.cacheNullValue = Boolean(cacheNullValue);
+        if (penetrationProtect !== undefined && penetrationProtect !== null) ov.penetrationProtect = Boolean(penetrationProtect);
+        if (penetrationProtectTimeoutMs !== undefined && penetrationProtectTimeoutMs !== null) ov.penetrationProtectTimeoutMs = Number(penetrationProtectTimeoutMs);
+        if (enabled !== undefined && enabled !== null) ov.enabled = Boolean(enabled);
+        // demo：让列表 TTL 反映覆盖
+        if (ov.expireMs !== undefined) inst.expireMs = ov.expireMs;
+        return ok(res, true);
+      }
+      if (method === 'POST' && path === '/system/cache/config/reset') {
+        const { instanceId } = body as Record<string, never>;
+        const inst = cacheInstances.find((c) => c.id === Number(instanceId));
+        if (!inst) return fail(res, 404, '缓存实例记录不存在');
+        const idx = cacheOverrides.findIndex((o) => o.appName === inst.appName && o.group === inst.groupName && o.cacheName === inst.cacheName);
+        if (idx >= 0) cacheOverrides.splice(idx, 1);
+        return ok(res, true);
+      }
+    }
+
     if (path.startsWith('/system/cache/query')) {
-      const cacheInstances = [
-        { id: 9001, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'user', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:user:', expireMs: 1800000, status: 1, lastHeartbeat: now(), createTime: now() },
-        { id: 9002, appName: 'infinite-system', instanceId: '192.168.1.10:8080', tenantId: 0, groupName: 'default', cacheName: 'oauth2', cacheType: 'REMOTE', clientType: 'lettuce', keyPrefix: 'system:oauth2:', expireMs: 600000, status: 1, lastHeartbeat: now(), createTime: now() },
-        { id: 9003, appName: 'infinite-infrabase', instanceId: '192.168.1.11:8081', tenantId: 0, groupName: 'default', cacheName: 'config', cacheType: 'MIXED', clientType: 'jedis', keyPrefix: 'infra:config:', expireMs: 3600000, status: 1, lastHeartbeat: now(), createTime: now() },
-        { id: 9004, appName: 'infinite-infrabase', instanceId: '192.168.1.12:8081', tenantId: 0, groupName: 'default', cacheName: 'dict', cacheType: 'LOCAL', clientType: 'caffeine', keyPrefix: undefined, expireMs: 600000, status: 0, lastHeartbeat: '2026-12-16 08:00:00', createTime: now() },
-      ];
 
       if (method === 'GET' && path === '/system/cache/query/apps') {
         return ok(res, [...new Set(cacheInstances.map((c) => c.appName))]);

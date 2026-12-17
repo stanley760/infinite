@@ -64,7 +64,9 @@ VALUES
   (119, '套餐创建', 'system::package:create', 2, 6, 16, '', '', NULL, NULL, 1, 1, 0, 0),
   (120, '套餐更新', 'system::package:update', 2, 7, 16, '', '', NULL, NULL, 1, 1, 0, 0),
   (121, '套餐删除', 'system::package:delete', 2, 8, 16, '', '', NULL, NULL, 1, 1, 0, 0),
-  (122, '踢下线', 'system::user:kick', 2, 5, 11, '', '', NULL, NULL, 1, 1, 0, 0);
+  (122, '踢下线', 'system::user:kick', 2, 5, 11, '', '', NULL, NULL, 1, 1, 0, 0),
+  (123, '缓存参数设置', 'system::cache:update', 2, 1, 17, '', '', NULL, NULL, 1, 1, 0, 0),
+  (124, '缓存审批', 'system::cache:approve', 2, 2, 17, '', '', NULL, NULL, 1, 1, 0, 0);
 
 -- ===================== 用户 =====================
 -- 下列演示账号共用 admin123；BCrypt 哈希沿用后端已验证的管理员种子哈希。

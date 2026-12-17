@@ -122,5 +122,3 @@ FunctionUtils.apply(user.getGender() == 1, "lisi").callback((p) -> {
 - 分发时须保留 LICENSE 与 NOTICE 文件，并对修改过的文件附加显著变更说明；
 - 本项目按"原样"提供，作者不承担担保与赔偿责任（协议第 7、8 条）；
 - 向本项目提交贡献即视为同意以 Apache License 2.0 授权该贡献（inbound = outbound）；
-- 单独发布的子模块（如 `infinite-spring-boot-starter-cache`）在其仓库根目录附带相同 LICENSE 文本。
-

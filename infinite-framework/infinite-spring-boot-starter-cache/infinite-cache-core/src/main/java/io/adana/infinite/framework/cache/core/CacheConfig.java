@@ -21,7 +21,8 @@ import lombok.Setter;
 @Getter
 public class CacheConfig<K, V> implements Cloneable {
 
-    private Long expireAfterWriteIn = CacheConstant.DEFAULT_EXPIRE * 1000L;
+    // volatile：P2 运行时参数覆盖由管理线程写入、业务线程读取，保证可见性
+    private volatile Long expireAfterWriteIn = CacheConstant.DEFAULT_EXPIRE * 1000L;
 
     private Long expireAfterAccessIn = 0L;
 
@@ -31,7 +32,7 @@ public class CacheConfig<K, V> implements Cloneable {
 
     private List<CacheMonitor<K, V>> monitors = new ArrayList<>();
 
-    private Boolean cacheNullValue = false;
+    private volatile Boolean cacheNullValue = false;
 
     private RefreshPolicy refreshPolicy;
     // 释放锁重试次数
@@ -43,9 +44,9 @@ public class CacheConfig<K, V> implements Cloneable {
     // milliseconds
     private long tryLockBackoffTime = 3000;
 
-    private boolean cachePenetrationProtect = false;
+    private volatile boolean cachePenetrationProtect = false;
 
-    private Duration penetrationProtectTimeout = null;
+    private volatile Duration penetrationProtectTimeout = null;
 
     public boolean isExpireAfterWrite() {
         return expireAfterWriteIn > 0;

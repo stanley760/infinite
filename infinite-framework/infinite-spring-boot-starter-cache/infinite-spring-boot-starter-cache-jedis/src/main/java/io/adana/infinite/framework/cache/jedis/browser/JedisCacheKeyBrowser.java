@@ -18,6 +18,7 @@ import redis.clients.jedis.ConnectionPool;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisCluster;
 import redis.clients.jedis.UnifiedJedis;
+import redis.clients.jedis.commands.JedisBinaryCommands;
 import redis.clients.jedis.params.ScanParams;
 import redis.clients.jedis.resps.ScanResult;
 
@@ -55,7 +56,7 @@ public class JedisCacheKeyBrowser<K, V> implements CacheKeyBrowser<K, V> {
     }
 
     private KeyPageResult scanWith(
-            UnifiedJedis jedis, String fullPattern, String cursor, int limit) {
+            JedisBinaryCommands jedis, String fullPattern, String cursor, int limit) {
         ScanResult<byte[]> result = scanRaw(jedis, fullPattern, cursor, limit);
         List<KeyPageResult.KeyItem> items = toItems(result.getResult());
         boolean finished = result.isCompleteIteration();
@@ -63,8 +64,9 @@ public class JedisCacheKeyBrowser<K, V> implements CacheKeyBrowser<K, V> {
         return KeyPageResult.of(items, next, !finished);
     }
 
+    /** Jedis 与 UnifiedJedis 的公共命令接口（Jedis 并不继承 UnifiedJedis） */
     private ScanResult<byte[]> scanRaw(
-            UnifiedJedis jedis, String fullPattern, String cursor, int limit) {
+            JedisBinaryCommands jedis, String fullPattern, String cursor, int limit) {
         ScanParams params =
                 new ScanParams().match(fullPattern.getBytes(StandardCharsets.UTF_8)).count(limit);
         byte[] cursorBytes =

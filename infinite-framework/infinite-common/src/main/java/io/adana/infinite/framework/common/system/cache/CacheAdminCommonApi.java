@@ -23,4 +23,18 @@ public interface CacheAdminCommonApi {
 
     /** 心跳（携带最新实例清单） */
     BaseResponse<Boolean> heartbeat(@Valid CacheHeartbeatDTO dto);
+
+    /** 拉取应用级参数覆盖全量清单（节点启动与心跳自愈） */
+    BaseResponse<io.adana.infinite.framework.common.system.cache.dto.CacheOverrideListDTO>
+            fetchOverrides(String appName);
+
+    /** 命名空间注册上报（P3）：新命名空间待审批，已存在保留状态 */
+    BaseResponse<Boolean> registerNamespaces(
+            @Valid
+                    io.adana.infinite.framework.common.system.cache.dto.CacheNamespaceRegisterDTO
+                            dto);
+
+    /** 拉取应用级治理策略全量清单（P3，节点启动与心跳自愈） */
+    BaseResponse<io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO>
+            fetchPolicies(String appName);
 }

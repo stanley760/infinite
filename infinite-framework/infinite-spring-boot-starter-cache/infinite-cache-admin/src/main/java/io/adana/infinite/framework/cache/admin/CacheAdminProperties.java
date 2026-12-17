@@ -17,6 +17,9 @@ public class CacheAdminProperties {
     /** 是否启用缓存管理端（实例上报 + 节点查询导出） */
     private boolean enabled = false;
 
+    /** 是否启用治理（P3 审批拦截）；默认关闭，开启后按 system 下发的模式/策略判定 */
+    private boolean governanceEnabled = false;
+
     /** 心跳间隔秒 */
     private int heartbeatSeconds = 300;
 

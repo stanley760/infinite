@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, Input, Notification, Pagination, Select, Table, Tag, Title, type TableColumn } from 'animal-island-ui';
+import { Button, Card, Input, Notification, Pagination, Select, Table, Tabs, Tag, Title, type TableColumn } from 'animal-island-ui';
 import { ApiError } from '@/api/request';
-import { queryCacheApps, queryCacheInstancePage } from '@/api/cache';
-import type { CacheInstanceItem } from '@/types/api';
+import { queryCacheApps, queryCacheInstancePage, queryCacheNamespaces } from '@/api/cache';
+import type { CacheInstanceItem, CacheNamespaceItem } from '@/types/api';
+import ApprovalPanel from './cache/ApprovalPanel';
 import { formatDateTime } from '@/utils/format';
 import InstanceDetailDrawer from './cache/InstanceDetailDrawer';
 import KeyBrowserModal from './cache/KeyBrowserModal';
+import ConfigModal from './cache/ConfigModal';
 import { formatTtl } from './cache/format';
+import { useAuth } from '@/store/auth';
 
 const PAGE_SIZE = 10;
 
@@ -29,6 +32,7 @@ const TYPE_COLOR: Record<string, 'app-blue' | 'app-teal' | 'app-orange'> = {
 
 /** 缓存监控（P1 只读）：实例列表 + 详情抽屉 + Key 浏览。页面由路由级 system::cache:query 权限守卫。 */
 export default function CachePage() {
+  const { hasPermission } = useAuth();
   const [apps, setApps] = useState<string[]>([]);
   const [search, setSearch] = useState<SearchValues>(DEFAULT_SEARCH);
   const [appName, setAppName] = useState(ALL);
@@ -45,6 +49,9 @@ export default function CachePage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [keyInstance, setKeyInstance] = useState<CacheInstanceItem | null>(null);
   const [keyOpen, setKeyOpen] = useState(false);
+  const [configInstance, setConfigInstance] = useState<CacheInstanceItem | null>(null);
+  const [configOpen, setConfigOpen] = useState(false);
+  const [namespaceStatus, setNamespaceStatus] = useState<Record<string, number>>({});
 
   const fetchPage = useCallback(
     async (p: number, query: SearchValues = search) => {
@@ -78,6 +85,15 @@ export default function CachePage() {
     queryCacheApps()
       .then(setApps)
       .catch(() => setApps([]));
+    queryCacheNamespaces()
+      .then((list: CacheNamespaceItem[]) => {
+        const map: Record<string, number> = {};
+        for (const ns of list ?? []) {
+          map[`${ns.appName}/${ns.groupName}/${ns.cacheName}`] = ns.status;
+        }
+        setNamespaceStatus(map);
+      })
+      .catch(() => setNamespaceStatus({}));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -122,6 +138,25 @@ export default function CachePage() {
         </Tag>
       ),
     },
+    {
+      title: '审批',
+      width: 90,
+      render: (_: unknown, record: CacheInstanceItem) => {
+        const status = namespaceStatus[`${record.appName}/${record.groupName}/${record.cacheName}`];
+        if (status === undefined) return <Tag size="small">未注册</Tag>;
+        const meta: Record<number, { label: string; color: 'app-yellow' | 'app-green' | 'app-red' | 'default' }> = {
+          0: { label: '待审批', color: 'app-yellow' },
+          1: { label: '已批准', color: 'app-green' },
+          2: { label: '已拒绝', color: 'app-red' },
+          3: { label: '已禁用', color: 'default' },
+        };
+        return (
+          <Tag size="small" color={meta[status]?.color ?? 'default'}>
+            {meta[status]?.label ?? status}
+          </Tag>
+        );
+      },
+    },
     { title: '客户端', dataIndex: 'clientType', width: 100 },
     {
       title: 'TTL',
@@ -146,7 +181,7 @@ export default function CachePage() {
     },
     {
       title: '操作',
-      width: 150,
+      width: 200,
       render: (_: unknown, record: CacheInstanceItem) => (
         <div style={{ display: 'flex', gap: 6 }}>
           <Button size="small" onClick={() => openDetail(record)}>
@@ -155,6 +190,17 @@ export default function CachePage() {
           <Button size="small" onClick={() => openKeys(record)}>
             浏览Key
           </Button>
+          {hasPermission('system::cache:update') ? (
+            <Button
+              size="small"
+              onClick={() => {
+                setConfigInstance(record);
+                setConfigOpen(true);
+              }}
+            >
+              配置
+            </Button>
+          ) : null}
         </div>
       ),
     },
@@ -164,6 +210,13 @@ export default function CachePage() {
     <div>
       <Title>缓存监控</Title>
 
+      <Tabs
+        items={[
+          {
+            key: 'instances',
+            label: '实例监控',
+            children: (
+              <>
       <Card style={{ marginBottom: 12 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <Select
@@ -225,6 +278,16 @@ export default function CachePage() {
           />
         </div>
       </Card>
+              </>
+            ),
+          },
+          {
+            key: 'approval',
+            label: '审批工作台',
+            children: <ApprovalPanel apps={apps} />,
+          },
+        ]}
+      />
 
       <InstanceDetailDrawer
         instance={detailInstance}
@@ -236,6 +299,7 @@ export default function CachePage() {
         }}
       />
       <KeyBrowserModal instance={keyInstance} open={keyOpen} onClose={() => setKeyOpen(false)} />
+      <ConfigModal instance={configInstance} open={configOpen} onClose={() => setConfigOpen(false)} />
     </div>
   );
 }

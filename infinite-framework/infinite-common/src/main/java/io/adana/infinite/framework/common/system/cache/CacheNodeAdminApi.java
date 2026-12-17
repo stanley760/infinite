@@ -34,4 +34,14 @@ public interface CacheNodeAdminApi {
 
     /** 值预览（解码 + JSON + 截断） */
     BaseResponse<CacheValuePreviewDTO> previewValue(String group, String cacheName, String key);
+
+    /** 应用参数覆盖全量清单；broadcast=true 时经广播通道同步同应用其余节点（P2） */
+    BaseResponse<Boolean> applyOverrides(
+            @Valid
+                    io.adana.infinite.framework.common.system.cache.dto.CacheOverrideApplyReqDTO
+                            req);
+
+    /** 应用治理策略全量清单；broadcast=true 时经广播通道同步同应用其余节点（P3） */
+    BaseResponse<Boolean> applyPolicies(
+            @Valid io.adana.infinite.framework.common.system.cache.dto.CachePolicyApplyReqDTO req);
 }

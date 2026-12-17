@@ -31,8 +31,19 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
 
     private final CacheManager<K, V> cacheManager;
 
+    /** 配置刷新消息监听器（P2）：管理端覆盖应用器注册 */
+    private final java.util.List<java.util.function.Consumer<CacheMessage>> configRefreshListeners =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public BroadcastManager(CacheManager<K, V> cacheManager) {
         this.cacheManager = cacheManager;
+    }
+
+    /** 注册配置刷新监听器（幂等由调用方保证） */
+    public void addConfigRefreshListener(java.util.function.Consumer<CacheMessage> listener) {
+        if (listener != null) {
+            configRefreshListeners.add(listener);
+        }
     }
 
     protected void checkConfig(ExternalCacheConfig<K, V> config) {
@@ -75,6 +86,17 @@ public abstract class BroadcastManager<K, V> implements AutoCloseable {
 
     private void processCacheMessage(CacheMessage cacheMessage) {
         if (sourceId.equals(cacheMessage.getSourceId())) {
+            return;
+        }
+        if (cacheMessage.getType() == CacheMessage.TYPE_CONFIG_REFRESH
+                || cacheMessage.getType() == CacheMessage.TYPE_POLICY_REFRESH) {
+            for (java.util.function.Consumer<CacheMessage> listener : configRefreshListeners) {
+                try {
+                    listener.accept(cacheMessage);
+                } catch (Throwable e) {
+                    log.error("config refresh listener error", e);
+                }
+            }
             return;
         }
         Cache<K, V> cache =

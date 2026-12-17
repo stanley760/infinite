@@ -518,3 +518,37 @@ export interface CacheValuePreview {
   ttlMillis?: number;
   sizeBytes?: number;
 }
+
+/** 缓存参数覆盖（P2）：null 字段表示不覆盖 */
+export interface CacheConfigOverride {
+  group: string;
+  cacheName: string;
+  expireMs?: number;
+  cacheNullValue?: boolean;
+  penetrationProtect?: boolean;
+  penetrationProtectTimeoutMs?: number;
+  enabled?: boolean;
+}
+
+export interface CacheConfigUpdateReq {
+  instanceId: number;
+  expireMs?: number;
+  cacheNullValue?: boolean;
+  penetrationProtect?: boolean;
+  penetrationProtectTimeoutMs?: number;
+  enabled?: boolean;
+}
+
+/** 缓存命名空间审批（P3）：0待审批 1已批准 2已拒绝 3已禁用 */
+export interface CacheNamespaceItem {
+  id: number;
+  appName: string;
+  groupName: string;
+  cacheName: string;
+  status: number;
+  applyReason?: string;
+  approverId?: number;
+  approveTime?: string;
+  remark?: string;
+  createTime?: string;
+}

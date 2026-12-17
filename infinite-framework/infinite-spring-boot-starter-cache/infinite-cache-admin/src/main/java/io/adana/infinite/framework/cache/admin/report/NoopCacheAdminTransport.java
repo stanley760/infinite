@@ -27,4 +27,23 @@ public class NoopCacheAdminTransport implements CacheAdminTransport {
     public void heartbeat(CacheHeartbeatDTO dto) {
         log.debug("[cache-admin] no transport, heartbeat skipped: app={}", dto.getAppName());
     }
+
+    @Override
+    public io.adana.infinite.framework.common.system.cache.dto.CacheOverrideListDTO fetchOverrides(
+            String appName) {
+        return null;
+    }
+
+    @Override
+    public void registerNamespaces(
+            io.adana.infinite.framework.common.system.cache.dto.CacheNamespaceRegisterDTO dto) {
+        log.debug(
+                "[cache-admin] no transport, namespace register skipped: app={}", dto.getAppName());
+    }
+
+    @Override
+    public io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO fetchPolicies(
+            String appName) {
+        return null;
+    }
 }

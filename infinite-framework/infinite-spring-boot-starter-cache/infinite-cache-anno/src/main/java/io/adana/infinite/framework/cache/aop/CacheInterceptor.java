@@ -71,11 +71,13 @@ public class CacheInterceptor<K, V> implements MethodInterceptor, ApplicationCon
             CacheResolver<K, V> cacheResolver =
                     new DefaultCacheResolver<>(cacheManager, configProvider);
 
-            List<CacheHandleStrategy<K, V>> strategies =
-                    List.of(
-                            new CacheInvalidateHandleStrategy<>(cacheResolver),
-                            new CacheUpdateHandleStrategy<>(cacheResolver),
-                            new CacheInvokeHandleStrategy<>(cacheResolver));
+            // P3 开孔：Spring 容器中的自定义策略（如治理策略）与内置策略合并，按 priority 排序
+            List<CacheHandleStrategy<K, V>> strategies = new java.util.ArrayList<>();
+            applicationContext.getBeanProvider(CacheHandleStrategy.class).stream()
+                    .forEach(s -> strategies.add((CacheHandleStrategy<K, V>) s));
+            strategies.add(new CacheInvalidateHandleStrategy<>(cacheResolver));
+            strategies.add(new CacheUpdateHandleStrategy<>(cacheResolver));
+            strategies.add(new CacheInvokeHandleStrategy<>(cacheResolver));
 
             // 初始化缓存操作执行器
             cacheHandleExecutor = new CacheHandleExecutor<>(strategies);

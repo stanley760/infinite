@@ -38,6 +38,20 @@ public class CacheNodeProxy {
         return call(appName, () -> api(appName).previewValue(group, cacheName, key));
     }
 
+    /** 推送覆盖全量清单（P2）；节点接收后按需广播其余节点 */
+    public Boolean applyOverrides(
+            String appName,
+            io.adana.infinite.framework.common.system.cache.dto.CacheOverrideApplyReqDTO req) {
+        return call(appName, () -> api(appName).applyOverrides(req));
+    }
+
+    /** 推送治理策略全量清单（P3）；节点接收后按需广播其余节点 */
+    public Boolean applyPolicies(
+            String appName,
+            io.adana.infinite.framework.common.system.cache.dto.CachePolicyApplyReqDTO req) {
+        return call(appName, () -> api(appName).applyPolicies(req));
+    }
+
     private <T> T call(String appName, NodeCall<T> callable) {
         try {
             BaseResponse<T> response = callable.invoke();

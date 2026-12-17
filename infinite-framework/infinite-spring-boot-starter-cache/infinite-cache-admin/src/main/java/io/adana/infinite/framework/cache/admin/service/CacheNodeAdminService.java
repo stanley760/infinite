@@ -47,12 +47,62 @@ public class CacheNodeAdminService implements CacheNodeAdminApi {
     private final CacheManager cacheManager;
     private final ConfigMap configMap;
     private final List<CacheKeyBrowser> browsers;
+    private final io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier
+            overrideApplier;
+    private final io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder
+            governanceHolder;
 
     public CacheNodeAdminService(
-            CacheManager cacheManager, ConfigMap configMap, List<CacheKeyBrowser> browsers) {
+            CacheManager cacheManager,
+            ConfigMap configMap,
+            List<CacheKeyBrowser> browsers,
+            io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier
+                    overrideApplier,
+            io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder
+                    governanceHolder) {
         this.cacheManager = cacheManager;
         this.configMap = configMap;
         this.browsers = browsers == null ? List.of() : browsers;
+        this.overrideApplier = overrideApplier;
+        this.governanceHolder = governanceHolder;
+    }
+
+    @Override
+    public BaseResponse<Boolean> applyPolicies(
+            io.adana.infinite.framework.common.system.cache.dto.CachePolicyApplyReqDTO req) {
+        if (governanceHolder == null) {
+            return BaseResponse.error("节点未启用治理（infinite.cache.admin.governance-enabled=false）");
+        }
+        try {
+            io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO dto =
+                    new io.adana.infinite.framework.common.system.cache.dto.CachePolicyListDTO();
+            dto.setAppName(req.getAppName());
+            dto.setMode(req.getMode());
+            dto.setPolicies(req.getPolicies());
+            governanceHolder.applyFullState(dto);
+            if (req.isBroadcast()) {
+                governanceHolder.broadcast(dto);
+            }
+            return BaseResponse.success(true);
+        } catch (Exception e) {
+            log.error("[cache-admin] applyPolicies error", e);
+            return BaseResponse.error("治理策略应用失败: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public BaseResponse<Boolean> applyOverrides(
+            io.adana.infinite.framework.common.system.cache.dto.CacheOverrideApplyReqDTO req) {
+        try {
+            overrideApplier.applyFullState(req.getOverrides());
+            if (req.isBroadcast()) {
+                overrideApplier.broadcast(req.getOverrides());
+            }
+            return BaseResponse.success(true);
+        } catch (Exception e) {
+            log.error("[cache-admin] applyOverrides error", e);
+            return BaseResponse.error("参数覆盖应用失败: " + e.getMessage());
+        }
     }
 
     @Override

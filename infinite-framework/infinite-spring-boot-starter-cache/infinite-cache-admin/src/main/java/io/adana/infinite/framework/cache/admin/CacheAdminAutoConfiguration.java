@@ -22,6 +22,7 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -76,12 +77,55 @@ public class CacheAdminAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    public io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier
+            cacheConfigOverrideApplier(
+                    CacheManager cacheManager, ObjectProvider<ConfigMap> configMapProvider) {
+        return new io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier(
+                cacheManager, configMapProvider.getIfAvailable());
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
     public CacheNodeAdminService cacheNodeAdminService(
             CacheManager cacheManager,
             ObjectProvider<ConfigMap> configMapProvider,
-            ObjectProvider<CacheKeyBrowser> browsers) {
+            ObjectProvider<CacheKeyBrowser> browsers,
+            io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier
+                    overrideApplier,
+            ObjectProvider<
+                            io.adana.infinite.framework.cache.admin.governance
+                                    .CacheGovernancePolicyHolder>
+                    governanceHolderProvider) {
         return new CacheNodeAdminService(
-                cacheManager, configMapProvider.getIfAvailable(), browsers.stream().toList());
+                cacheManager,
+                configMapProvider.getIfAvailable(),
+                browsers.stream().toList(),
+                overrideApplier,
+                governanceHolderProvider.getIfAvailable());
+    }
+
+    // ---------- 治理（P3）：默认关闭 ----------
+
+    @Bean
+    @ConditionalOnProperty(
+            prefix = "infinite.cache.admin",
+            name = "governance-enabled",
+            havingValue = "true")
+    public io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder
+            cacheGovernancePolicyHolder(CacheManager cacheManager, CacheAdminProperties props) {
+        return new io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder(
+                props.isGovernanceEnabled(), cacheManager);
+    }
+
+    @Bean
+    @ConditionalOnBean(
+            io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder.class)
+    public io.adana.infinite.framework.cache.admin.governance.CacheGovernanceHandleStrategy
+            cacheGovernanceHandleStrategy(
+                    io.adana.infinite.framework.cache.admin.governance.CacheGovernancePolicyHolder
+                            holder) {
+        return new io.adana.infinite.framework.cache.admin.governance.CacheGovernanceHandleStrategy(
+                holder);
     }
 
     // ---------- key 浏览器：按 classpath 条件装配 ----------
@@ -144,9 +188,24 @@ public class CacheAdminAutoConfiguration {
             CacheNodeAdminService nodeAdminService,
             CacheAdminTransport transport,
             CacheInstanceIdentity identity,
+            io.adana.infinite.framework.cache.admin.config.CacheConfigOverrideApplier
+                    overrideApplier,
+            ObjectProvider<
+                            io.adana.infinite.framework.cache.admin.governance
+                                    .CacheGovernancePolicyHolder>
+                    governanceHolderProvider,
+            CacheManager cacheManager,
+            ObjectProvider<ConfigMap> configMapProvider,
             CacheAdminProperties props) {
         return new CacheInstanceRegistrar(
-                nodeAdminService, transport, identity, props.getHeartbeatSeconds());
+                nodeAdminService,
+                transport,
+                identity,
+                overrideApplier,
+                governanceHolderProvider.getIfAvailable(),
+                cacheManager,
+                configMapProvider.getIfAvailable(),
+                props.getHeartbeatSeconds());
     }
 
     // ---------- 节点查询导出 ----------

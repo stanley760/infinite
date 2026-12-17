@@ -17,7 +17,8 @@ import lombok.Setter;
 @Setter
 public class CacheExtendAnnotationConfig<K, V> extends CacheAnnotationConfig<K, V> {
 
-    private boolean enabled;
+    // volatile：P2 运行时启用/禁用覆盖由管理线程写入、业务线程读取
+    private volatile boolean enabled;
 
     private TimeUnit timeUnit;
 
