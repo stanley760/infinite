@@ -1,94 +1,112 @@
 package io.adana.infinite.infrabase.biz.domain.service.sms;
 
+import io.adana.infinite.framework.cache.core.domain.enums.CacheType;
+import io.adana.infinite.framework.cache.core.manager.CacheManager;
+import io.adana.infinite.framework.cache.core.support.Cache;
+import io.adana.infinite.framework.cache.core.template.QuickJavaConfig;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.SmsChannel;
 import io.adana.infinite.infrabase.biz.domain.model.aggregate.SmsTemplate;
 import io.adana.infinite.infrabase.biz.domain.repository.SmsChannelRepository;
 import io.adana.infinite.infrabase.biz.domain.repository.SmsTemplateRepository;
 import jakarta.annotation.PostConstruct;
 import java.time.Duration;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RTopic;
-import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 
 /**
- * 短信渠道/模板配置本地缓存
+ * 短信渠道/模板配置缓存（统一缓存框架 MIXED 两级缓存）
  *
- * <p>TTL 60s 兜底 + Redis 广播主动失效（管理端 CRUD 后即时生效，多节点同步）。
+ * <p>本地 Caffeine + 远程 Redis，按 key 懒加载（CacheLoader 回源 DB）。管理端 CRUD 后调用 {@link #evictChannel} /
+ * {@link #evictTemplate} 精确失效：框架经 Redis Pub/Sub 广播（syncLocal），所有节点本地缓存即时作废。
+ *
+ * <p>一致性兜底：本地 TTL 60s —— 广播丢失（节点重启/网络抖动）时脏窗口不超过 60s；远程 TTL 30min 兜底回源。 缓存 null 值防穿透；新建渠道/模板在 save
+ * 后精确失效对应 key，不会被 null 缓存挡住。
+ *
+ * <p>Sender 侧无需额外失效：{@link SmsSenderFactory} 按配置指纹自愈，渠道配置刷新后自动重建。
  *
  * @author stanley
  */
-@Slf4j
 @Component
+@SuppressWarnings("rawtypes")
 public class SmsConfigCache {
 
-    /** 配置变更广播主题（管理端 CRUD 后发布） */
-    public static final String INVALIDATE_TOPIC = "infinite:sms:config:invalidate";
+    /** 远程缓存 TTL（写路径精确失效，TTL 仅兜底） */
+    private static final Duration REMOTE_EXPIRE = Duration.ofMinutes(30);
 
-    private static final Duration TTL = Duration.ofSeconds(60);
+    /** 本地缓存 TTL：广播丢失时的脏窗口上限 */
+    private static final Duration LOCAL_EXPIRE = Duration.ofSeconds(60);
 
     private final SmsChannelRepository smsChannelRepository;
     private final SmsTemplateRepository smsTemplateRepository;
-    private final RedissonClient redissonClient;
+    private final CacheManager cacheManager;
 
-    private final Map<Long, SmsChannel> channelCache = new ConcurrentHashMap<>();
-    private final Map<String, SmsTemplate> templateCache = new ConcurrentHashMap<>();
-    private volatile long loadedAt = 0;
+    private Cache<Object, Object> channelCache;
+    private Cache<Object, Object> templateCache;
 
     public SmsConfigCache(
             SmsChannelRepository smsChannelRepository,
             SmsTemplateRepository smsTemplateRepository,
-            RedissonClient redissonClient) {
+            CacheManager cacheManager) {
         this.smsChannelRepository = smsChannelRepository;
         this.smsTemplateRepository = smsTemplateRepository;
-        this.redissonClient = redissonClient;
+        this.cacheManager = cacheManager;
     }
 
-    /** 订阅配置变更广播：收到即清空本地缓存 */
+    /** 启动即注册缓存实例：广播接收端按 group+name 查找实例，必须先于失效消息存在 */
     @PostConstruct
-    void subscribeInvalidate() {
-        RTopic topic = redissonClient.getTopic(INVALIDATE_TOPIC);
-        topic.addListener(String.class, (channel, msg) -> invalidate());
+    @SuppressWarnings("unchecked")
+    void initCaches() {
+        channelCache =
+                cacheManager.getOrCreateCache(
+                        QuickJavaConfig.newBuilder("smsChannel:")
+                                .cacheType(CacheType.MIXED)
+                                .expire(REMOTE_EXPIRE)
+                                .localExpire(LOCAL_EXPIRE)
+                                .localLimit(200)
+                                .syncLocal(true)
+                                .cacheNullValue(true)
+                                .loader(
+                                        key ->
+                                                smsChannelRepository
+                                                        .findById((Long) key)
+                                                        .orElse(null))
+                                .build());
+        templateCache =
+                cacheManager.getOrCreateCache(
+                        QuickJavaConfig.newBuilder("smsTemplate:")
+                                .cacheType(CacheType.MIXED)
+                                .expire(REMOTE_EXPIRE)
+                                .localExpire(LOCAL_EXPIRE)
+                                .localLimit(500)
+                                .syncLocal(true)
+                                .cacheNullValue(true)
+                                .loader(
+                                        key ->
+                                                smsTemplateRepository
+                                                        .findByCode((String) key)
+                                                        .orElse(null))
+                                .build());
     }
 
     public Optional<SmsTemplate> getTemplate(String code) {
-        refreshIfStale();
-        return Optional.ofNullable(templateCache.get(code));
+        return Optional.ofNullable((SmsTemplate) templateCache.get(code));
     }
 
     public Optional<SmsChannel> getChannel(Long id) {
-        refreshIfStale();
-        return Optional.ofNullable(channelCache.get(id));
+        return Optional.ofNullable((SmsChannel) channelCache.get(id));
     }
 
-    /** 管理端 CRUD 后调用：清本地缓存并广播其他节点 */
-    public void invalidateAndBroadcast() {
-        invalidate();
-        try {
-            redissonClient.getTopic(INVALIDATE_TOPIC).publish("sms-config-changed");
-        } catch (Exception e) {
-            log.warn("[SmsConfigCache] 配置变更广播失败（各节点将由 TTL 兜底刷新）: {}", e.getMessage());
+    /** 渠道变更/删除后调用：失效本地+远程缓存，并广播其他节点本地缓存失效 */
+    public void evictChannel(Long id) {
+        if (id != null) {
+            channelCache.evict(id);
         }
     }
 
-    private void invalidate() {
-        channelCache.clear();
-        templateCache.clear();
-        loadedAt = 0;
-    }
-
-    /** TTL 过期时整表重载（渠道/模板均为小表，全量加载成本可忽略） */
-    private synchronized void refreshIfStale() {
-        if (System.currentTimeMillis() - loadedAt < TTL.toMillis()) {
-            return;
+    /** 模板变更/删除后调用：失效本地+远程缓存，并广播其他节点本地缓存失效 */
+    public void evictTemplate(String code) {
+        if (code != null) {
+            templateCache.evict(code);
         }
-        channelCache.clear();
-        templateCache.clear();
-        smsChannelRepository.findAll().forEach(c -> channelCache.put(c.getId(), c));
-        smsTemplateRepository.findAll().forEach(t -> templateCache.put(t.getCode(), t));
-        loadedAt = System.currentTimeMillis();
     }
 }

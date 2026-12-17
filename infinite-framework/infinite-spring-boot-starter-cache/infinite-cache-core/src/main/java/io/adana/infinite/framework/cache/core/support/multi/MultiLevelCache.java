@@ -167,11 +167,20 @@ public class MultiLevelCache<K, V> extends AbstractCache<K, V> {
 
     @Override
     protected CacheResp operatePut(K key, V value, long expireAfterWrite, TimeUnit timeUnit) {
-        if (config.isUseExpireOfSubCache()) {
-            return putWrapper(key, value, 0, null);
-        } else {
-            return putWrapper(key, value, config().getExpireAfterWriteIn(), TimeUnit.MILLISECONDS);
+        // 逐级写入子缓存（与 operatePutAll 一致）。
+        // 注意：此处不能回调自身的 putWrapper —— AbstractCache.putWrapper 会再次分派到
+        // operatePut，形成无限递归（StackOverflowError）。
+        CompletableFuture<DataResp> future = CompletableFuture.completedFuture(null);
+        for (Cache c : caches) {
+            CacheResp r;
+            if (config.isUseExpireOfSubCache()) {
+                r = c.putWrapper(key, value);
+            } else {
+                r = c.putWrapper(key, value, expireAfterWrite, timeUnit);
+            }
+            future = combine(future, r);
         }
+        return new CacheResp(future);
     }
 
     @Override

@@ -12,8 +12,11 @@ import org.springframework.stereotype.Component;
  * 短信发送者工厂
  *
  * <p>按渠道行实例化 Sender 并缓存（底层 SDK Client 线程安全可复用）。凭据为 {@code ENC(...)} 密文时经 Jasypt {@link
- * StringEncryptor} 解密；未配置 jasypt.encryptor.password 时 ENC() 密文会抛出明确错误（明文直通，便于开发）。 渠道配置变更后由管理端调用
- * {@link #evict} 失效缓存（Redis 广播多节点同步）。
+ * StringEncryptor} 解密；未配置 jasypt.encryptor.password 时 ENC() 密文会抛出明确错误（明文直通，便于开发）。
+ *
+ * <p>缓存自愈：缓存项记录构建时的配置指纹（provider/凭据/SdkAppId/签名），{@link #getSender} 发现指纹与当前渠道配置不一致时自动重建。
+ * 因此渠道配置变更后无需显式失效广播——只要渠道缓存（{@link SmsConfigCache}）刷新出新配置，Sender 即随之重建； 广播丢失也不会导致 Sender
+ * 永久持有旧凭据。Sender 为含 SDK Client 的活对象，不可序列化，故只能留在本地，不进远程缓存。
  *
  * @author stanley
  */
@@ -24,30 +27,40 @@ public class SmsSenderFactory {
     private static final String ENC_PREFIX = "ENC(";
     private static final String ENC_SUFFIX = ")";
 
+    /** 指纹字段分隔符：NUL 不会出现在任何配置字段值中，保证指纹无歧义 */
+    private static final String FIELD_SEP = String.valueOf((char) 0);
+
     private final ObjectProvider<StringEncryptor> encryptorProvider;
 
-    /** 渠道ID → Sender（含底层 SDK Client） */
-    private final Map<Long, SmsSender> senderCache = new ConcurrentHashMap<>();
+    /** 渠道ID → (配置指纹, Sender)。指纹不一致即重建，避免旧凭据构建的 Client 被永久复用 */
+    private final Map<Long, CachedSender> senderCache = new ConcurrentHashMap<>();
 
     public SmsSenderFactory(ObjectProvider<StringEncryptor> encryptorProvider) {
         this.encryptorProvider = encryptorProvider;
     }
 
-    /** 按渠道取 Sender（缓存；渠道配置变更需先 evict） */
+    /** 按渠道取 Sender（配置变更时自动重建，无需显式失效） */
     public SmsSender getSender(SmsChannel channel) {
-        return senderCache.computeIfAbsent(channel.getId(), id -> build(channel));
+        String fingerprint = fingerprint(channel);
+        return senderCache
+                .compute(
+                        channel.getId(),
+                        (id, cached) ->
+                                cached != null && cached.fingerprint().equals(fingerprint)
+                                        ? cached
+                                        : new CachedSender(fingerprint, build(channel)))
+                .sender();
     }
 
-    /** 失效指定渠道缓存（渠道变更/删除时调用） */
-    public void evict(Long channelId) {
-        if (channelId != null) {
-            senderCache.remove(channelId);
-        }
-    }
-
-    /** 失效全部缓存（模板变更不影响 Sender，仅渠道变更需要） */
-    public void evictAll() {
-        senderCache.clear();
+    /** 构建 Sender 所用的全部配置字段（与 {@link #build} 的输入保持一致） */
+    private static String fingerprint(SmsChannel channel) {
+        return String.join(
+                FIELD_SEP,
+                String.valueOf(channel.getProvider()),
+                String.valueOf(channel.getApiKey()),
+                String.valueOf(channel.getApiSecret()),
+                String.valueOf(channel.getSdkAppId()),
+                String.valueOf(channel.getSignName()));
     }
 
     private SmsSender build(SmsChannel channel) {
@@ -82,4 +95,7 @@ public class SmsSenderFactory {
         return encryptor.decrypt(
                 value.substring(ENC_PREFIX.length(), value.length() - ENC_SUFFIX.length()));
     }
+
+    /** 缓存项：构建时的配置指纹 + Sender 实例 */
+    private record CachedSender(String fingerprint, SmsSender sender) {}
 }

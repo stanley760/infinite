@@ -5,6 +5,7 @@ import io.adana.infinite.framework.cache.core.exception.CacheConfigException;
 import io.adana.infinite.framework.cache.core.function.EncoderParser;
 import io.adana.infinite.framework.cache.core.support.encoder.ValueEncoderFactory;
 import io.adana.infinite.framework.cache.core.support.java.JavaValueDecoder;
+import io.adana.infinite.framework.cache.core.support.json.Fastjson2ValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo.KryoValueDecoder;
 import io.adana.infinite.framework.cache.core.support.kryo5.Kryo5ValueDecoder;
 import java.net.URI;
@@ -75,7 +76,7 @@ public class DefaultEncoderParser implements EncoderParser {
         } else if (SerialPolicy.KRYO5.equalsIgnoreCase(valueDecoder)) {
             return new Kryo5ValueDecoder(useIdentityNumber);
         } else if (SerialPolicy.FASTJSON2.equalsIgnoreCase(valueDecoder)) {
-            return new Kryo5ValueDecoder(useIdentityNumber);
+            return new Fastjson2ValueDecoder(useIdentityNumber);
         } else {
             throw new CacheConfigException("not supported:" + valueDecoder);
         }

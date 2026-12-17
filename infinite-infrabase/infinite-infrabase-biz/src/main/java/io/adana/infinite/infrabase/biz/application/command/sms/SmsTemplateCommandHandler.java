@@ -62,21 +62,31 @@ public class SmsTemplateCommandHandler {
                         params,
                         cmd.getStatus() == null ? 1 : cmd.getStatus(),
                         cmd.getRemark());
+        String oldCode = null;
         if (cmd.getId() != null) {
             // 更新：确认存在后以新值重建并回填ID（聚合核心字段无 setter）
-            smsTemplateRepository
-                    .findById(cmd.getId())
-                    .orElseThrow(() -> new IllegalStateException("短信模板不存在: " + cmd.getId()));
+            SmsTemplate existing =
+                    smsTemplateRepository
+                            .findById(cmd.getId())
+                            .orElseThrow(
+                                    () -> new IllegalStateException("短信模板不存在: " + cmd.getId()));
+            oldCode = existing.getCode();
             template.assignId(cmd.getId());
         }
         smsTemplateRepository.save(template);
-        smsConfigCache.invalidateAndBroadcast();
+        smsConfigCache.evictTemplate(template.getCode());
+        // 更新时改过业务编码：旧编码的缓存条目也要失效，否则旧编码在 TTL 内仍可命中
+        if (oldCode != null && !oldCode.equals(template.getCode())) {
+            smsConfigCache.evictTemplate(oldCode);
+        }
         return template.getId();
     }
 
     public Boolean handleDelete(Long id) {
+        // 缓存按业务编码索引：删除前先取编码，删除后精确失效
+        String code = smsTemplateRepository.findById(id).map(SmsTemplate::getCode).orElse(null);
         boolean deleted = smsTemplateRepository.deleteById(id);
-        smsConfigCache.invalidateAndBroadcast();
+        smsConfigCache.evictTemplate(code);
         return deleted;
     }
 

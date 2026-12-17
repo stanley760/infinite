@@ -69,7 +69,7 @@ public class DeptQueryHandler {
     @Cached(
             name = "sysDept:",
             key = "#deptId",
-            expire = 3600,
+            expire = 30,
             cacheType = CacheType.MIXED,
             syncLocal = true)
     public Set<Long> getChildDeptIdListFromCache(Long deptId) {

@@ -30,11 +30,9 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
 
     @Override
     protected void writeIdentityNumber(EncoderContext context, int identityNumber) {
-        JsonEncoderContext jsonContext = (JsonEncoderContext) context;
-        byte[] buffer = jsonContext.getBuffer();
-        int index = jsonContext.getIndex();
-        calculateBuffer(buffer, index, identityNumber);
-        jsonContext.setIndex(index + 4);
+        // 模板方法在 doEncode 之前调用本方法，而缓冲区在 doEncode 中才分配。
+        // 此处仅记录身份标识，由 doEncode 分配缓冲区后写入前 4 字节。
+        ((JsonEncoderContext) context).setIdentityNumber(identityNumber);
     }
 
     @Override
@@ -45,6 +43,9 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
         byte[] buffer = useIdentityNumber ? new byte[len + 4] : new byte[len];
         jsonContext.setBuffer(buffer);
         jsonContext.setIndex(useIdentityNumber ? 4 : 0);
+        if (useIdentityNumber) {
+            calculateBuffer(buffer, 0, jsonContext.getIdentityNumber());
+        }
 
         if (data == null) {
             writeShort(buffer, jsonContext.getIndex(), -1);
@@ -168,6 +169,7 @@ public abstract class AbstractJsonValueEncoder extends AbstractValueEncoder {
     private static class JsonEncoderContext implements EncoderContext {
         private byte[] buffer;
         private int index;
+        private int identityNumber;
 
         @Override
         public <T> T getResource(Class<T> resourceType) {

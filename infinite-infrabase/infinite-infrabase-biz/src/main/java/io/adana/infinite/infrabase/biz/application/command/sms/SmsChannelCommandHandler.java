@@ -59,13 +59,13 @@ public class SmsChannelCommandHandler {
             channel.setRemark(cmd.getRemark());
         }
         smsChannelRepository.save(channel);
-        smsConfigCache.invalidateAndBroadcast();
+        smsConfigCache.evictChannel(channel.getId());
         return channel.getId();
     }
 
     public Boolean handleDelete(Long id) {
         boolean deleted = smsChannelRepository.deleteById(id);
-        smsConfigCache.invalidateAndBroadcast();
+        smsConfigCache.evictChannel(id);
         return deleted;
     }
 
