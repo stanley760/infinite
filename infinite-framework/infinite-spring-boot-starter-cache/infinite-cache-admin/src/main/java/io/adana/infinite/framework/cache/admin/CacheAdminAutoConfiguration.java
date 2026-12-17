@@ -104,7 +104,7 @@ public class CacheAdminAutoConfiguration {
                 governanceHolderProvider.getIfAvailable());
     }
 
-    // ---------- 治理（P3）：默认关闭 ----------
+    // ---------- 治理：默认关闭 ----------
 
     @Bean
     @ConditionalOnProperty(
