@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS `t_infra_sms_channel` (
     `updater`      VARCHAR(64)  DEFAULT NULL,
     `deleted`      TINYINT      NOT NULL DEFAULT 0      COMMENT '删除标志：0-未删除，1-已删除',
     PRIMARY KEY (`id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短信渠道';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='短信渠道';
 
 CREATE TABLE IF NOT EXISTS `t_infra_sms_template` (
     `id`                   BIGINT       NOT NULL AUTO_INCREMENT COMMENT '模板ID',
@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS `t_infra_sms_template` (
     `deleted`              TINYINT      NOT NULL DEFAULT 0      COMMENT '删除标志：0-未删除，1-已删除',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_code` (`code`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短信模板';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='短信模板';
 
 CREATE TABLE IF NOT EXISTS `t_infra_sms_log` (
     `id`          BIGINT       NOT NULL                   COMMENT '日志ID',
@@ -154,7 +154,7 @@ CREATE TABLE IF NOT EXISTS `t_infra_sms_log` (
     PRIMARY KEY (`id`),
     KEY `idx_mobile` (`mobile`),
     KEY `idx_template` (`template_id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='短信发送日志';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='短信发送日志';
 
 -- =====================================================
 -- 种子数据：mock 渠道 + 四个场景模板（开发环境零配置；生产替换为真实渠道与厂商模板ID）
@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS `t_infra_social_user` (
     UNIQUE KEY `uk_type_openid` (`type`, `openid`),
     -- code + state 二次查询
     KEY `idx_type_code_state` (`type`, `code`, `state`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='社交用户表';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='社交用户表';
 
 -- =====================================================
 -- 社交用户绑定表（infinite-infrabase）
@@ -216,7 +216,7 @@ CREATE TABLE IF NOT EXISTS `t_infra_social_user_bind` (
     UNIQUE KEY `uk_user_type_social` (`user_id`, `user_type`, `social_type`),
     -- 通过社交用户反查本地用户
     KEY `idx_social_user` (`user_type`, `social_user_id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='社交用户绑定表';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='社交用户绑定表';
 
 -- =====================================================
 -- 登录日志表（infinite-infrabase）
@@ -238,4 +238,4 @@ CREATE TABLE IF NOT EXISTS `t_infra_login_log` (
     KEY `idx_user` (`user_id`, `user_type`),
     KEY `idx_username` (`username`),
     KEY `idx_login_time` (`login_time`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='登录日志表';
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='登录日志表';

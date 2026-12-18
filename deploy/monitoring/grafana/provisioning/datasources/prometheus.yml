@@ -5,5 +5,8 @@ datasources:
     type: prometheus
     access: proxy
     url: http://prometheus:9090
+    # 固定 uid：面板 JSON 显式绑定 {"type":"prometheus","uid":"prometheus"}，
+    # 不写 uid 时 Grafana 自动生成的值在重建数据源后会变，导致面板静默换源
+    uid: prometheus
     isDefault: true
     editable: false

@@ -1,5 +1,6 @@
 package io.adana.infinite.system.rpc.oauth2;
 
+import io.adana.infinite.framework.web.annotation.TenantIgnore;
 import io.adana.infinite.system.infrastructure.security.JwtKeyManager;
 import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
@@ -21,9 +22,16 @@ public class OAuth2JwksController {
 
     private final JwtKeyManager jwtKeyManager;
 
-    /** {@code GET /rpc-api/system/oauth2/jwks} — 公钥集合（仅公钥，无私钥信息） */
+    /**
+     * {@code GET /rpc-api/system/oauth2/jwks} — 公钥集合（仅公钥，无私钥信息）
+     *
+     * <p>必须 {@link TenantIgnore}：校验方（网关/下游服务）拉取公钥时不带租户头， 缺了它会被 TenantSecurityWebFilter 拦成 HTTP 200
+     * + 错误 JSON（ServletUtil.writeJSON 不设状态码）， 校验方 JWKSet.parse 持续报 Missing required "keys"
+     * member，验签永远不可用。 公钥本身无租户属性，放行无越权风险。
+     */
     @GetMapping(value = "/rpc-api/system/oauth2/jwks", produces = MediaType.APPLICATION_JSON_VALUE)
     @PermitAll
+    @TenantIgnore
     public String jwks() {
         return jwtKeyManager.jwkSet().toString();
     }

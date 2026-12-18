@@ -1,6 +1,9 @@
 # Sentinel Dashboard：直接使用项目本地构建好的 jar，避免构建时联网下载
-# 国内网络：BuildKit 不走 Kiri 的 registry-mirrors，基础镜像直接用加速前缀
-FROM docker.m.daocloud.io/library/eclipse-temurin:17-jre
+# 国内网络：BuildKit 不走 Kiri 的 registry-mirrors，基础镜像默认用加速前缀。
+# 前缀提成 ARG，由 docker-compose.yml 的 sentinel.build.args 传入（与 deploy/.env 联动）：
+# 置空即 docker.io 官方直连（library/eclipse-temurin 就是官方镜像的完整路径）
+ARG REGISTRY_PREFIX=docker.m.daocloud.io/
+FROM ${REGISTRY_PREFIX}library/eclipse-temurin:17-jre
 
 ENV TZ=Asia/Shanghai
 COPY sentinel-dashboard.jar /opt/sentinel-dashboard.jar

@@ -5,6 +5,8 @@ datasources:
     type: tempo
     access: proxy
     url: http://tempo:3200
+    # 固定 uid，供后续面板做 exemplar/traceID 跳转引用
+    uid: tempo
     isDefault: false
     editable: false
     jsonData:

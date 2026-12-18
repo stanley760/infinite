@@ -1,0 +1,32 @@
+# ============================================================
+# 行尾与二进制属性：固定跨平台检出结果，不依赖每台机器的 core.autocrlf
+# Windows 开发者默认 core.autocrlf=true，检出出的 CRLF 会让容器内的 shell
+# 脚本以 "not found" 失败（deploy/init-nacos.sh 被 nacos-init 镜像直接执行），
+# 因此脚本类文件强制 LF。
+# ============================================================
+
+# 容器/Linux 侧执行：必须 LF
+*.sh text eol=lf
+
+# Windows 批处理：保持 CRLF
+*.bat text eol=crlf
+
+# Dockerfile 与其变体（RUN 里的续行、被 COPY 进镜像的脚本）：LF
+Dockerfile* text eol=lf
+
+# SQL 脚本（MySQL 容器 bind-mount 后直接 source）：LF
+*.sql text eol=lf
+
+# 二进制产物不做任何行尾/文本处理
+*.jar binary
+
+# deploy/ 下被容器直接读取的配置（bind-mount 进容器后由 Linux 侧进程解析）：钉死 LF。
+# 已实测 core.autocrlf=true 的新克隆会把它们检出成 CRLF（prometheus.yml 51 个 CR、
+# nacos/application.properties 311 个），虽然 Prometheus 的 promtool 与 Java Properties
+# 都能容忍 CRLF（本机实测 promtool check config 对 CRLF 版本同样通过），但这类文件
+# 的读者在容器里，行尾不该随宿主机 git 配置变化 —— 与上面 *.sh / *.sql 同一个理由。
+deploy/**/*.yml text eol=lf
+deploy/**/*.yaml text eol=lf
+deploy/**/*.properties text eol=lf
+deploy/**/*.json text eol=lf
+deploy/**/*.tpl text eol=lf

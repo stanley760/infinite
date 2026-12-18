@@ -17,22 +17,34 @@ scrape_configs:
     static_configs:
       - targets: ["127.0.0.1:9090"]
 
-  # 业务应用跑在宿主机（Windows），经 WSL vEthernet 网关抓取。
-  # Kiri 的 host.docker.internal 指向 WSL 网桥 172.18.0.1，无法访问 Windows 端口，
-  # 因此使用 Windows 侧 vEthernet (WSL) 地址，可用 .env 覆盖。
+  # 业务应用跑在宿主机（Windows），Prometheus 经 compose 为该服务配置的
+  # extra_hosts: host.docker.internal:host-gateway 反向抓取宿主机端口。
+  # 三个 target 拆成三条 static_configs 各带 application 静态标签：up{} 这类由
+  # Prometheus 合成的指标不带任何应用信息，只能靠抓取标签补上——AppDown 的
+  # summary 与 alertmanager 的 group_by: ['application'] 都依赖该标签
+  # （值与三个应用各自的 spring.application.name 保持一致）。
   - job_name: business-apps
     metrics_path: /actuator/prometheus
     static_configs:
-      - targets:
-          - 192.168.80.1:9000   # gateway
-          - 192.168.80.1:9001   # system
-          - 192.168.80.1:9999   # infrabase
+      - targets: ["host.docker.internal:9000"]
+        labels:
+          application: infinite-gateway
+      - targets: ["host.docker.internal:9001"]
+        labels:
+          application: infinite-system
+      - targets: ["host.docker.internal:9999"]
+        labels:
+          application: infinite-infrabase
 
   # Sentinel fork 桥接（pom 增加 actuator+micrometer 后生效）
+  # 同样补 application 标签：Sentinel 容器自身没有 application 标签，
+  # JvmHeapHigh 等规则否则只能显示空应用名。
   - job_name: sentinel-dashboard
     metrics_path: /actuator/prometheus
     static_configs:
       - targets: ["sentinel:8080"]
+        labels:
+          application: infinite-sentinel
 
   - job_name: node-exporter
     static_configs:
@@ -49,3 +61,33 @@ scrape_configs:
   - job_name: alertmanager
     static_configs:
       - targets: ["alertmanager:9093"]
+
+  # 中间件自身指标：容器网内直连，无需 host.docker.internal。
+  # Nacos 3.1.1 的 deploy/nacos/application.properties:49 已把
+  # management.endpoints.web.exposure.include 设为 prometheus，且 NACOS_AUTH_ENABLE=false，
+  # 端点在 server contextPath（/nacos）之下，实测无需凭据即可抓取。
+  - job_name: nacos
+    metrics_path: /nacos/actuator/prometheus
+    static_configs:
+      - targets: ["nacos:8848"]
+        labels:
+          application: nacos
+
+  # etcd 的指标端口由 compose 侧 --listen-metrics-urls=http://0.0.0.0:2378 打开
+  # （与 client 端口 2379 分离），未起该参数时该 target 会一直 down。
+  - job_name: etcd
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["etcd:2378"]
+        labels:
+          application: etcd
+
+  # Collector 0.114 起不再默认暴露自身 telemetry（实测 :8888 connection refused），
+  # 需 collector-config.yml 的 service.telemetry.metrics.readers 显式开 prometheus pull 导出。
+  # 该端口未在 compose 发布，只在容器网内可抓。
+  - job_name: otel-collector
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["otel-collector:8888"]
+        labels:
+          application: otel-collector

@@ -1,0 +1,167 @@
+{
+  "uid": "infinite-middleware",
+  "title": "Infinite / Middleware",
+  "tags": ["infinite", "middleware"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "description": "中间件面板：mysql/redis/kafka exporter 的真实采集状态（up==1 只代表 exporter 进程活着，mysql_up/redis_up 才代表真的采到数），以及 Docker VM 的 CPU/内存/磁盘。",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "抓取状态 (up)",
+      "description": "监控栈自身与新纳入的 nacos/etcd/otel-collector 抓取目标。etcd 需要 compose 侧 --listen-metrics-urls=http://0.0.0.0:2378 才会转 up。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "up{job=~\"prometheus|alertmanager|nacos|etcd|otel-collector|mysqld-exporter|redis-exporter|kafka-exporter|node-exporter|sentinel-dashboard\"}",
+          "legendFormat": "{{job}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "MySQL 采集状态 / 连接数",
+      "description": "mysql_up 由 mysqld-exporter v0.16 暴露：0 表示连不上 MySQL（口令错/实例挂），与 exporter 的 up 是两回事；threads_connected 为当前连接数。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mysql_up",
+          "legendFormat": "mysql_up"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mysql_global_status_threads_connected",
+          "legendFormat": "threads_connected"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mysql_global_variables_max_connections",
+          "legendFormat": "max_connections"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "MySQL QPS / 运行线程",
+      "description": "questions 是累计语句数，取 rate 即 QPS；threads_running 反映瞬时并发压力。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "rate(mysql_global_status_questions[5m])",
+          "legendFormat": "questions/s"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "mysql_global_status_threads_running",
+          "legendFormat": "threads_running"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis 采集状态 / 内存",
+      "description": "redis_up 由 oliver006/redis_exporter 暴露；used_memory 为实例实际占用。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "redis_up",
+          "legendFormat": "redis_up"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "redis_memory_used_bytes",
+          "legendFormat": "used_memory"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "redis_connected_clients",
+          "legendFormat": "connected_clients"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis 命中率",
+      "description": "hits/(hits+misses)，分母为 0 时结果被 clamp_min 兜住，不会渲染成 No data。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "rate(redis_keyspace_hits_total[5m]) / clamp_min(rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]), 0.001)",
+          "legendFormat": "hit rate"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Kafka broker / 消费延迟",
+      "description": "kafka_broker_info 与 kafka_consumergroup_lag 由 danielqsj/kafka-exporter v1.7.0 暴露；lag 按 consumergroup+topic 汇总，超过 1000 且持续 5m 会触发 KafkaConsumerLagHigh。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "count(kafka_broker_info)",
+          "legendFormat": "brokers"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (consumergroup, topic) (kafka_consumergroup_lag)",
+          "legendFormat": "{{consumergroup}} / {{topic}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Node CPU 使用率",
+      "description": "注意：容器里的 node-exporter 采的是 Docker Desktop 那台 Linux VM（即 mysql/redis/kafka/nacos 的真实宿主），不是 Windows 宿主。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+          "legendFormat": "cpu usage"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Node 内存使用率",
+      "description": "1 - MemAvailable/MemTotal；这套本地栈的 Docker VM 内存约 7.8GB，是最容易先紧张的一层。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+          "legendFormat": "memory usage"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Node 磁盘使用率",
+      "description": "只看真实文件系统（ext4/xfs/btrfs 等），过滤 tmpfs 与容器 overlay 层。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "1 - node_filesystem_avail_bytes{fstype=~\"ext[234]|xfs|btrfs\"} / node_filesystem_size_bytes{fstype=~\"ext[234]|xfs|btrfs\"}",
+          "legendFormat": "{{mountpoint}}"
+        }
+      ]
+    }
+  ]
+}

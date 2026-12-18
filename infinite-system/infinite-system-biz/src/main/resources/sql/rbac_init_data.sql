@@ -4,8 +4,6 @@
 -- 演示账号统一使用 admin123；数据库中只保存 BCrypt 哈希。
 -- ========================================================================
 
-USE infinite;
-
 -- ===================== 部门 =====================
 INSERT IGNORE INTO `t_dept`
   (`id`, `name`, `parent_id`, `sort`, `leader_user_id`, `phone`, `email`, `status`, `tenant_id`)

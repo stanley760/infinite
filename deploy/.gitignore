@@ -1,2 +1,10 @@
 logs/
 otel/*.jar
+# 全容器化模式（compose --profile apps）的镜像构建上下文产物：
+# 由 bash deploy/apps/prepare-jars.sh 从各模块 target/ 拷入，每个 100~230MB，禁止入库
+apps/*.jar
+# 本机凭据：由 deploy/.env.example 复制生成，含真实密钥，禁止入库
+.env
+# start-local.sh 用 envsubst 渲染的产物（含明文口令/回调地址），模板才是仓库里的真相
+monitoring/alertmanager/alertmanager.yml
+monitoring/mysqld-exporter/my.cnf

@@ -165,10 +165,10 @@ public class JasyptUtil {
         System.out.println("Encrypted:  " + encrypted);
         System.out.println("YAML usage: ENC(" + encrypted + ")");
 
-        // 验证解密
-        String encrypted1 =
-                "bxTssV5YjSPrhuKbXBEEREfFHdOjGzfdam9HKe/rJeTBjmqgCgKyJ82eJBvh7+Rcd3OhM1HqvhifmYAP9LRUwiPmSIFNMH5PD8UUuHbBUfgNU5O83Yiz50cAy64nHVZF3YgfYTX3MPqTDvNyRk/OCwVW2djYBe5kVMsq94dbgf/JKOFK/0kPk+QaVwmu/Rrj";
-        String decrypted = decrypt(encrypted1, password, 600000);
+        // 验证解密：只对上面刚生成的密文做往返自检。
+        // 这里原先写死了一段历史密文常量，密钥一轮换它就解不开（main 直接抛异常），
+        // 而往返自检本来也不需要依赖任何固定密文。
+        String decrypted = decrypt(encrypted, password, 600000);
         System.out.println("Decrypted:  " + decrypted);
         System.out.println("Verify:     " + (plainText.equals(decrypted) ? "PASS" : "FAIL"));
     }

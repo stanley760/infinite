@@ -16,7 +16,9 @@ import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -32,8 +34,10 @@ import org.springframework.core.io.ResourceLoader;
  * {@code environment.getProperty("spring.cloud.nacos.username")} 读不到值。因此本处理器自行使用 {@link
  * YamlPropertySourceLoader} 手动加载 classpath 上的 YAML 文件，从中提取 ENC() 密文并解密。
  *
- * <p>解密后的值通过 {@link MapPropertySource} 注入到 Environment 头部（最高优先级），确保后续所有读取者
- * （spring.config.import、spring-cloud-alibaba、nacos-client 的 HttpLoginProcessor）拿到的都是明文。
+ * <p>解密后的值通过 {@link MapPropertySource} 注入到 {@code systemProperties} / {@code systemEnvironment}
+ * 之后、其余所有属性源之前，确保后续读取者（spring.config.import、spring-cloud-alibaba、nacos-client 的
+ * HttpLoginProcessor）从 jar 内配置里拿到的是明文，同时保留使用者用 {@code -D} 或环境变量显式覆盖的能力 （早期实现用 {@code addFirst}，会把
+ * {@code -Dspring.cloud.nacos.username=} 这类显式覆盖一起盖掉， 例如本地部署想把凭据置空以避免向未建用户的 Nacos 登录时怎么配都无效）。
  *
  * @author sakura
  * @see NacosExtraConfigEnvironmentPreparedEvent
@@ -139,16 +143,30 @@ public class NacosEncryptPropertyEnvironmentPostProcessor
             }
         }
 
-        // 6. 将解密后的属性注入到 Environment 头部（最高优先级）
+        // 6. 注入解密后的属性：排在 OS 级属性源之后、其余属性源之前
         if (!decryptedProperties.isEmpty()) {
             MapPropertySource decryptedSource =
                     new MapPropertySource(DECRYPTED_PROPERTY_SOURCE_NAME, decryptedProperties);
 
-            if (environment.getPropertySources().contains(DECRYPTED_PROPERTY_SOURCE_NAME)) {
-                environment.getPropertySources().remove(DECRYPTED_PROPERTY_SOURCE_NAME);
-            }
+            MutablePropertySources sources = environment.getPropertySources();
+            sources.remove(DECRYPTED_PROPERTY_SOURCE_NAME);
 
-            environment.getPropertySources().addFirst(decryptedSource);
+            // 用 StandardEnvironment 的常量名定位 OS 级属性源：命令行 -D 与环境变量应当仍然赢过
+            // jar 里的密文默认值，所以只能插在它们后面，不能用 addFirst 压在最顶层。
+            String anchor = null;
+            if (sources.contains(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME)) {
+                anchor = StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME;
+            }
+            if (sources.contains(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME)) {
+                anchor = StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME;
+            }
+            if (anchor != null) {
+                sources.addAfter(anchor, decryptedSource);
+            } else {
+                // 极端情况下（非 StandardEnvironment 实现）找不到锚点，退回原来的头部注入，
+                // 保证解密值仍然生效。
+                sources.addFirst(decryptedSource);
+            }
             log.info(
                     "[NacosEncryptDecrypt] Decrypted {} Nacos properties and added to Environment",
                     decryptedProperties.size());

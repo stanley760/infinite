@@ -39,3 +39,15 @@ service:
   telemetry:
     logs:
       level: info
+    # 自身运行指标（收包/发送失败/批处理队列等）必须显式声明 readers 才有：
+    # 0.114 已不再默认监听 :8888（实测该端口 connection refused，prometheus 的
+    # otel-collector job 因此恒 down），旧的 "默认在 8888 暴露" 说法已过期。
+    # 只监听容器网（compose 未发布 8888），供 prometheus 抓取。
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888

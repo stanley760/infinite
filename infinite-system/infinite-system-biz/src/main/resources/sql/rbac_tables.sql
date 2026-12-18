@@ -1,9 +1,11 @@
 -- ========================================================================
 -- RBAC 数据库表结构设计
 -- 基于 yudao-cloud 项目的表结构，结合 infinite 项目架构
+--
+-- 说明：本脚本不含 USE 语句，改由 MySQL 的 docker-entrypoint-initdb.d 在
+-- MYSQL_DATABASE 指定的库下执行。但库名事实上已固定为 infinite（实体
+-- @Table(schema = "infinite") 亦硬编码该名），MYSQL_DATABASE 请勿改名。
 -- ========================================================================
-
-USE infinite;
 
 -- ========================================================================
 -- 部门表 (t_dept)
@@ -135,10 +137,10 @@ CREATE TABLE `t_sys_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户信息表';
 
 -- ----------------------------
--- Table structure for system_user_post
+-- Table structure for t_sys_user_post
 -- ----------------------------
 DROP TABLE IF EXISTS `t_sys_user_post`;
-CREATE TABLE `system_user_post`  (
+CREATE TABLE `t_sys_user_post`  (
   `id`             BIGINT         NOT NULL AUTO_INCREMENT                                           COMMENT 'id',
   `user_id`        BIGINT         NOT NULL DEFAULT 0                                                COMMENT '用户ID',
   `post_id`        BIGINT         NOT NULL DEFAULT 0                                                COMMENT '岗位ID',

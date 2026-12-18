@@ -3,8 +3,11 @@ package io.adana.infinite.framework.common.utils.jwt;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
+import java.net.ConnectException;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.security.interfaces.RSAPublicKey;
@@ -14,6 +17,7 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,6 +64,12 @@ public class RemoteJwksPublicKeyProvider implements JwtPublicKeyProvider, AutoCl
 
     /** 强制刷新串行化锁（同时充当在途刷新的汇合点） */
     private final Object refreshLock = new Object();
+
+    /** 连续失败次数：用于恢复日志；仅在 refresh() 内读写，竞争无害 */
+    private volatile int consecutiveFailures = 0;
+
+    /** 冷启动详细指引只打一次，避免 system 未启动期间每 5 秒刷一份长报告 */
+    private final AtomicBoolean coldStartHintLogged = new AtomicBoolean(false);
 
     public RemoteJwksPublicKeyProvider(String jwksUri, Duration refreshInterval) {
         this.jwksUri = URI.create(jwksUri);
@@ -117,7 +127,9 @@ public class RemoteJwksPublicKeyProvider implements JwtPublicKeyProvider, AutoCl
             HttpResponse<String> response =
                     httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
+                consecutiveFailures++;
                 log.warn("[refresh] JWKS 拉取失败，uri({}) 返回状态码({})", jwksUri, response.statusCode());
+                logColdStartHintIfFirstFailure("HTTP " + response.statusCode(), false);
                 return;
             }
             Map<String, RSAPublicKey> newKeys = new HashMap<>();
@@ -127,12 +139,68 @@ public class RemoteJwksPublicKeyProvider implements JwtPublicKeyProvider, AutoCl
                 }
             }
             this.keys = Map.copyOf(newKeys);
-            log.info("[refresh] JWKS 拉取成功，uri({}) key 数量({})", jwksUri, newKeys.size());
+            if (consecutiveFailures > 0) {
+                log.info(
+                        "[refresh] JWKS 拉取已恢复，uri({}) key 数量({})（此前连续失败 {} 次）",
+                        jwksUri,
+                        newKeys.size(),
+                        consecutiveFailures);
+            } else {
+                log.info("[refresh] JWKS 拉取成功，uri({}) key 数量({})", jwksUri, newKeys.size());
+            }
+            consecutiveFailures = 0;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (Exception e) {
-            // 保留旧公钥，等下一轮刷新
-            log.warn("[refresh] JWKS 拉取异常，uri({}) 原因({})", jwksUri, e.getMessage());
+            consecutiveFailures++;
+            // 保留旧公钥，等下一轮刷新。打 e.toString() 而非 getMessage()：
+            // ConnectException（连接被拒）的 message 为 null，原先只打 message 会得到"原因(null)"，无法排障
+            log.warn("[refresh] JWKS 拉取异常，uri({}) 原因({})", jwksUri, e.toString());
+            // 连接类异常 = 端点不可达（多为 system 未启动）；其余（如 200 但响应体非 JWKS
+            // 的 ParseException）= 端点在线、响应异常，两者的排障方向完全不同，提示必须区分
+            boolean unreachable =
+                    e instanceof ConnectException
+                            || e instanceof UnknownHostException
+                            || e instanceof HttpConnectTimeoutException;
+            logColdStartHintIfFirstFailure(e.toString(), unreachable);
+        }
+    }
+
+    /**
+     * 冷启动（缓存为空）首次拉取失败时打一次性详细指引，按失败类型区分文案：
+     *
+     * <ul>
+     *   <li>不可达（连接被拒/DNS 失败/连接超时）→ 最常见是 system 未启动，就绪后可自愈
+     *   <li>在线但响应异常（非 200，或 200 但响应体不是 JWKS）→ 响应被包装/拦截或路径错误， 重启 system 不会修复，不能承诺"就绪后自动恢复"
+     * </ul>
+     *
+     * <p>缓存已有公钥时的刷新失败不打（旧 key 仍可验签，影响有限，常规 warn 已足够）。
+     */
+    private void logColdStartHintIfFirstFailure(String cause, boolean unreachable) {
+        if (!keys.isEmpty() || !coldStartHintLogged.compareAndSet(false, true)) {
+            return;
+        }
+        if (unreachable) {
+            log.warn(
+                    "[refresh] JWKS 端点不可达（{}），最常见原因是 infinite-system 尚未启动：\n"
+                            + "  端点: {}\n"
+                            + "  影响: 缓存中没有公钥，JWT 验签不可用（需要登录的请求返回 401）\n"
+                            + "  建议: 先启动 infinite-system，或执行 bash deploy/start-local.sh 拉起全部应用\n"
+                            + "  自愈: 本组件每 {} 秒自动重试，system 就绪后自动恢复，无需重启本应用",
+                    cause,
+                    jwksUri,
+                    RETRY_INTERVAL_SECONDS);
+        } else {
+            log.warn(
+                    "[refresh] JWKS 端点在线但响应异常（{}）：\n"
+                            + "  端点: {}\n"
+                            + "  影响: 缓存中没有公钥，JWT 验签不可用（需要登录的请求返回 401）\n"
+                            + "  常见原因: 响应被全局响应体包装、被租户/鉴权过滤器拦截（HTTP 200 + 错误 JSON），或端点路径配置错误\n"
+                            + "  建议: 用 curl 直接访问端点，确认返回标准 JWKS（含 keys 数组）；此问题不会因 system 重启/就绪而自愈\n"
+                            + "  重试: 本组件每 {} 秒仍会自动重试",
+                    cause,
+                    jwksUri,
+                    RETRY_INTERVAL_SECONDS);
         }
     }
 

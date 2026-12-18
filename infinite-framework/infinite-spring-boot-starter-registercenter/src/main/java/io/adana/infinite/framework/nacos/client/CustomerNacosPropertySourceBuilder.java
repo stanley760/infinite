@@ -8,6 +8,7 @@ import io.adana.infinite.framework.nacos.service.CustomerNacosConfigService;
 import io.adana.infinite.framework.nacos.util.DocumentUtil;
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -108,7 +109,12 @@ public class CustomerNacosPropertySourceBuilder {
                 if (ConfigFilePatternEnum.YAML.getVal().equalsIgnoreCase(fileExtension)
                         || ConfigFilePatternEnum.YML.getVal().equalsIgnoreCase(fileExtension)) {
                     YamlMapFactoryBean yamlFactory = new YamlMapFactoryBean();
-                    yamlFactory.setResources(new ByteArrayResource(data.getBytes()));
+                    // 必须显式按 UTF-8 取字节：Nacos 下发的内容本身是 UTF-8，而 data.getBytes()
+                    // 用的是平台默认字符集（本机 JDK 17 + zh-CN Windows 实测 file.encoding=GBK），
+                    // 中文会被编成 GBK 字节，SnakeYAML 的 UnicodeReader 再按 UTF-8 严格解码就直接抛
+                    // MalformedInputException，整份 YAML 配置静默丢失（表现为下游 Bean 缺配置起不来）。
+                    yamlFactory.setResources(
+                            new ByteArrayResource(data.getBytes(StandardCharsets.UTF_8)));
                     DocumentUtil.flattenedMap(
                             dataMap,
                             Objects.requireNonNull(yamlFactory.getObject()),

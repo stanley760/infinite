@@ -114,6 +114,17 @@ FunctionUtils.apply(user.getGender() == 1, "lisi").callback((p) -> {
 
 ### 下载 && 运行
 
+```bash
+git clone <你的仓库地址> infinite && cd infinite
+cp deploy/.env.example deploy/.env   # 填 NACOS_AUTH_TOKEN（openssl rand -base64 48）与 INFINITE_ENCRYPT_PASSWORD
+bash deploy/start-local.sh           # Windows 可直接双击 deploy/start-local.bat
+```
+
+前置：Docker（含 compose v2）、JDK 17、Maven，前端另需 pnpm 或 corepack。脚本会拉起中间件
+（MySQL / Redis / Kafka / Nacos / etcd / Sentinel）与监控栈，并在宿主机启动 gateway / system /
+infrabase / admin-web；停止用 `bash deploy/stop-local.sh`。端口清单、全容器化模式（`--profile apps`）
+与已知坑见 **[deploy/README.md](deploy/README.md)**。
+
 ## 开源协议
 
 本项目基于 **[Apache License 2.0](LICENSE)** 开源，版权归作者所有（见 [NOTICE](NOTICE)）。

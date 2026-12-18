@@ -7,6 +7,7 @@ import io.adana.infinite.framework.web.service.tenant.TenantFrameworkService;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -23,6 +24,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  *
  * @author stanley
  */
+@Slf4j
 @AutoConfiguration
 @ConditionalOnProperty(prefix = "infinite.tenant", value = "enable", matchIfMissing = true)
 public class TenantSecurityAutoConfiguration {
@@ -45,7 +47,13 @@ public class TenantSecurityAutoConfiguration {
     private Set<String> getTenantIgnoreUrls(ApplicationContext ctx) {
         Set<String> ignoreUrls = new HashSet<>();
         try {
-            RequestMappingHandlerMapping mapping = ctx.getBean(RequestMappingHandlerMapping.class);
+            // 必须按 bean 名取：Boot 4 同管理端口下 controllerEndpointHandlerMapping 也继承
+            // RequestMappingHandlerMapping 且无条件注册，按类型 getBean 会抛
+            // NoUniqueBeanDefinitionException（实测），被下面的 catch 吞掉后整个 @TenantIgnore
+            // 机制（含 JWKS 端点放行）静默失效。InfiniteWebSecurityConfigurerAdapter 收集
+            // @PermitAll 时同样按名取，两处保持一致。
+            RequestMappingHandlerMapping mapping =
+                    ctx.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
             Map<RequestMappingInfo, HandlerMethod> handlerMethods = mapping.getHandlerMethods();
             for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMethods.entrySet()) {
                 HandlerMethod handlerMethod = entry.getValue();
@@ -60,8 +68,10 @@ public class TenantSecurityAutoConfiguration {
                             .forEach(p -> ignoreUrls.add(p.getPatternString()));
                 }
             }
-        } catch (Exception ignored) {
-            // ApplicationContext 可能尚未就绪
+        } catch (Exception e) {
+            // 扫描失败 = 忽略清单为空 = 所有 @TenantIgnore 接口都会被租户过滤器拦截，
+            // 必须留痕；静默吞掉会让这类故障无从排障（JWKS 端点曾因此持续返回包装错误 JSON）
+            log.warn("[TenantSecurity] 扫描 @TenantIgnore 接口失败，租户忽略清单为空: {}", e.toString());
         }
         return ignoreUrls;
     }

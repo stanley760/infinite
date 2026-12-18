@@ -35,6 +35,10 @@ pnpm dev:server   # VITE_ENABLE_MOCK=false，请求代理到 127.0.0.1:9000
 首次初始化 MySQL 数据卷时会执行 `infinite-system/infinite-system-biz/src/main/resources/sql/rbac_init_data.sql`；
 该脚本包含前端 Mock 的静态演示数据，演示账号密码统一为 `admin123`。已有 MySQL 数据卷不会自动重放初始化脚本。
 
+> 交付边界：`deploy/` 只覆盖 PC/H5 这一套（混合模式 = 宿主机 vite dev server `:5173`；
+> 全容器化 `docker compose --profile apps` = nginx 托管构建产物，入口 `http://127.0.0.1:8081/`）。
+> 下面「三端适配」里的小程序壳工程与 Capacitor App 打包都不在部署范围内，见 [deploy/README.md](../deploy/README.md)。
+
 # 构建
 pnpm build
 ```

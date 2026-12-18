@@ -7,7 +7,9 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "应用不可达: {{ $labels.instance }}"
+          # application 由 prometheus.yml 的 business-apps 三条 static_configs 静态注入；
+          # 万一标签缺失则退回 job/instance，避免 summary 渲染成空字符串
+          summary: "应用不可达: {{ if $labels.application }}{{ $labels.application }}{{ else }}{{ $labels.job }}/{{ $labels.instance }}{{ end }}"
 
       - alert: High5xxRate
         expr: |
@@ -19,29 +21,26 @@ groups:
         annotations:
           summary: "5xx 率超 5%: {{ $labels.application }}"
 
+      # 显式限定 job：本次新增 nacos 抓取后，Nacos 自身的 jvm_* 也会落进这条规则
+      # （它的堆只有 512m，G1 常态高占用会长期刷 warning），所以只保留三个业务应用
+      # 与 Sentinel 容器这两个真正由我们负责、且已带 application 标签的 JVM
       - alert: JvmHeapHigh
-        expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.85
+        expr: |
+          jvm_memory_used_bytes{job=~"business-apps|sentinel-dashboard",area="heap"}
+          / jvm_memory_max_bytes{job=~"business-apps|sentinel-dashboard",area="heap"} > 0.85
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "JVM 堆使用率 >85%: {{ $labels.application }}"
+          summary: "JVM 堆使用率 >85%: {{ if $labels.application }}{{ $labels.application }}{{ else }}{{ $labels.job }}/{{ $labels.instance }}{{ end }}"
 
-      - alert: DtpQueueHigh
-        expr: dtp_queue_size / clamp_min(dtp_queue_capacity, 1) > 0.8
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "线程池队列积压: {{ $labels.thread_pool_name }}"
-
-      - alert: DtpRejectSpike
-        expr: delta(dtp_reject_count[5m]) > 0
-        for: 2m
-        labels:
-          severity: warning
-        annotations:
-          summary: "线程池拒绝任务: {{ $labels.thread_pool_name }}"
+      # 本部署没有任何线程池被 DynamicTp 纳管（无 @DynamicTp 注解、无 -Dinfinite.dtp.executors
+      # JVM 参数，TomcatAdapter 也直接 return null），dtp_* 序列永不产生，
+      # 因此原先的 DtpQueueHigh / DtpRejectSpike 两条规则长期空转、只会误导排障，已移除。
+      # 恢复条件：在 Nacos 种子配置或 start-local.sh 的 JVM_OPTS 里配置
+      # infinite.dtp.executors 纳管至少一个线程池、确认 /actuator/prometheus 能采到
+      # dtp_queue_size / dtp_queue_capacity / dtp_reject_count 后，再把这两条规则
+      # 与 apps-overview.json 的线程池面板一并加回。
 
       - alert: EtcdDisconnected
         expr: etcd_client_connected == 0
@@ -58,6 +57,42 @@ groups:
           severity: warning
         annotations:
           summary: "中间件 exporter 下线: {{ $labels.job }}"
+
+      # 以下三条补"exporter 活着但采不到数"的盲区：up==1 只代表进程在，
+      # 不代表它成功连上了 MySQL / Redis / Kafka。
+      - alert: MySQLDown
+        expr: mysql_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "mysqld-exporter 连不上 MySQL（采集失败，非进程下线）: {{ $labels.instance }}"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "redis-exporter 连不上 Redis（采集失败，非进程下线）: {{ $labels.instance }}"
+
+      - alert: KafkaConsumerLagHigh
+        expr: kafka_consumergroup_lag > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka 消费延迟 >1000: {{ $labels.consumergroup }} / {{ $labels.topic }} / partition {{ $labels.partition }}"
+
+      # 告警投递自监控：本部署的 webhook 是占位地址（见 alertmanager.yml 注释），
+      # 没有这条规则时"告警全都没送出去"是完全静默的
+      - alert: AlertmanagerNotificationFailing
+        expr: sum by (receiver) (rate(alertmanager_notifications_failed_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alertmanager 通知投递失败: receiver {{ $labels.receiver }}"
 
       # 以下两条依赖 Sentinel Prometheus 桥接
       - alert: SentinelBlockSurge

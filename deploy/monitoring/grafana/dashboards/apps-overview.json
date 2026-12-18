@@ -9,40 +9,41 @@
     {
       "type": "timeseries",
       "title": "Up",
+      "description": "三个宿主机应用的抓取状态；application 标签由 prometheus.yml 的 business-apps static_configs 注入。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "targets": [
-        { "expr": "up{job=\"business-apps\"}", "legendFormat": "{{instance}}" }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "HTTP 5xx rate",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
-      "targets": [
         {
-          "expr": "sum by (application) (rate(http_server_requests_seconds_count{status=~\"5..\"}[5m]))",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "up{job=\"business-apps\"}",
           "legendFormat": "{{application}}"
         }
       ]
     },
     {
       "type": "timeseries",
-      "title": "DTP queue usage",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "title": "HTTP 5xx rate",
+      "description": "限定 job=business-apps：Nacos 同样是 Spring Boot 应用、也会暴露 http_server_requests_*，不加过滤会混进本盘。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "targets": [
         {
-          "expr": "dtp_queue_size / clamp_min(dtp_queue_capacity, 1)",
-          "legendFormat": "{{application}} / {{thread_pool_name}}"
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (application) (rate(http_server_requests_seconds_count{job=\"business-apps\",status=~\"5..\"}[5m]))",
+          "legendFormat": "{{application}}"
         }
       ]
     },
     {
       "type": "timeseries",
       "title": "JVM heap",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "description": "与 JvmHeapHigh 规则同范围（business-apps + sentinel-dashboard）。原 DTP queue usage 面板已随规则一并移除：本部署无线程池被 DynamicTp 纳管，dtp_* 永不产生，纳管 infinite.dtp.executors 后再加回。",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "targets": [
         {
-          "expr": "jvm_memory_used_bytes{area=\"heap\"} / jvm_memory_max_bytes{area=\"heap\"}",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "jvm_memory_used_bytes{job=~\"business-apps|sentinel-dashboard\",area=\"heap\"} / jvm_memory_max_bytes{job=~\"business-apps|sentinel-dashboard\",area=\"heap\"}",
           "legendFormat": "{{application}}"
         }
       ]

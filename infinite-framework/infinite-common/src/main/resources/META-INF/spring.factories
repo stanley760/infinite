@@ -1,0 +1,2 @@
+org.springframework.context.ApplicationListener=\
+  io.adana.infinite.framework.common.startup.StartupDependencyCheck

@@ -49,6 +49,33 @@ else
   fi
 fi
 
+# 发布前校验种子文件是合法 UTF-8。
+# 本容器是精简的 curl 镜像（没有 iconv/file），所以用 od 取字节 + awk 做最小结构校验：
+# 只判断"首字节 + 续字节数目"，足以识别 GBK/ANSI 文本（如 0xD6 0xD0：0xD6 是合法二字节首字节，
+# 但 0xD0 不在 0x80-0xBF 续字节区间 → 判为非法）。工具缺失时跳过校验，绝不阻断发布。
+is_utf8() {
+  file="$1"
+  command -v od >/dev/null 2>&1 || return 0
+  command -v awk >/dev/null 2>&1 || return 0
+  od -An -v -tu1 "$file" | awk '
+    {
+      for (i = 1; i <= NF; i++) {
+        b = $i + 0
+        if (need > 0) {                       # 正在等续字节（0x80-0xBF）
+          if (b < 128 || b > 191) { bad = 1; exit }
+          need--
+          continue
+        }
+        if (b < 128) continue                 # ASCII
+        if (b >= 194 && b <= 223) need = 1    # 二字节首字节（192/193 是 overlong，视为非法）
+        else if (b >= 224 && b <= 239) need = 2
+        else if (b >= 240 && b <= 244) need = 3
+        else { bad = 1; exit }                # 0x80-0xC1 游离续字节 / 0xF5-0xFF 非法首字节
+      }
+    }
+    END { if (bad || need > 0) exit 1; exit 0 }'
+}
+
 # 首次启动把项目内模板发布到 Nacos，避免应用因缺少共享配置而启动失败。
 # 已存在则不覆盖，保留使用者在 Nacos 控制台的修改。
 publish_config() {
@@ -56,13 +83,25 @@ publish_config() {
   group="$2"
   type="$3"
   file="$4"
-  [ -f "$file" ] || return 0
+  # 种子文件缺失（通常是 compose 里的挂载漏写或路径改了）必须可见，不能静默跳过
+  if [ ! -f "$file" ]; then
+    echo "[nacos-init] [warn] seed file $file not found, skip publishing $data_id (group=$group)" >&2
+    return 0
+  fi
   # 不存在的配置返回 "config data not exist"（v1/cs/configs 在 3.x 兼容模式下仍可用）
   if curl -s "$NACOS_ADDR/nacos/v1/cs/configs?dataId=$data_id&group=$group&tenant=$NAMESPACE_ID" 2>/dev/null | grep -q 'config data not exist'; then
     echo "[nacos-init] publishing $data_id (group=$group)"
-    # 项目内 Nacos 客户端用 data.getBytes()（平台默认编码）再交给 SnakeYAML，
-    # 中文注释在 GBK 环境下会变成非法 UTF-8；发布时剥离非 ASCII 字节规避。
-    tr -d '\200-\377' < "$file" > /tmp/nacos-seed-content
+    # 原样发布种子内容。
+    # 这里以前写的是 tr -d '\200-\377' < "$file"，意图是"规避 GBK 检出导致的非法 UTF-8"，
+    # 代价是把仓库里合法的 UTF-8 也一起毁掉：实测 Nacos 上的 infinite-system.yml 比源文件少
+    # 47 个中文字符（注释只剩 "# : (3s) 30s-60s" 这种骨架），配置值里一旦写中文会被静默截断。
+    # 编码是否合法改由下面的 is_utf8 只做检查、不做改写：非法时打 warn 提醒去修源文件，
+    # 但仍然按原样发布（宁可有乱码注释，也不要悄悄丢内容 —— 内容差异比注释乱码更难排查）。
+    if ! is_utf8 "$file"; then
+      echo "[nacos-init] [warn] $file 不是合法 UTF-8（多为 git core.autocrlf 之外被 GBK 工具改写过），" >&2
+      echo "                   仍按原样发布，请到 Nacos 控制台确认中文是否需要修源文件" >&2
+    fi
+    cp -f "$file" /tmp/nacos-seed-content
     # 本地补充：雪花 ID 用 etcd、启用 Kafka 消息 Bean。
     # 直接 append 到 infinite 块末尾（同缩进、不新增顶层 key），避免 YAML 重复键。
     if [ "$data_id" = "infinite-microservice.yml" ]; then
@@ -94,7 +133,9 @@ publish_config infinite-microservice.yml DEFAULT_GROUP yaml /seed/infinite-micro
 publish_config infinite-gateway-gw-flow-rules SENTINEL_GROUP json /seed/infinite-gateway-gw-flow-rules.json
 publish_config infinite-gateway-gw-api-rules SENTINEL_GROUP json /seed/infinite-gateway-gw-api-rules.json
 publish_config infinite-system-degrade-rules SENTINEL_GROUP json /seed/infinite-system-degrade-rules.json
-publish_config infinite-system-flow-rules SENTINEL_GROUP json /seed/infinite-system-degrade-rules.json
+# 不发布 infinite-system-flow-rules：仓库里没有真实的 system 限流种子。
+# 此前这里误用降级规则文件充当 flow-rules（降级 JSON 会被 Sentinel 按 FlowRule 解析，
+# 变成 count=0.5 的限流规则）；宁缺毋错，等真有新种子时再补文件 + compose 挂载 + 一行 publish_config。
 # 应用级配置（dev profile 通过 optional:nacos:${spring.application.name}.yml 导入，含网关路由）
 publish_config infinite-gateway.yml DEFAULT_GROUP yaml /seed/infinite-gateway.yml
 publish_config infinite-system.yml DEFAULT_GROUP yaml /seed/infinite-system.yml

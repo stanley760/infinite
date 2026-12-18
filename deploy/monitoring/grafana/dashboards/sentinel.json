@@ -9,33 +9,53 @@
     {
       "type": "timeseries",
       "title": "Pass QPS",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "targets": [
-        { "expr": "sum by (app, resource) (sentinel_pass_qps)", "legendFormat": "{{app}} / {{resource}}" }
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (app, resource) (sentinel_pass_qps)",
+          "legendFormat": "{{app}} / {{resource}}"
+        }
       ]
     },
     {
       "type": "timeseries",
       "title": "Block QPS",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "targets": [
-        { "expr": "sum by (app, resource) (sentinel_block_qps)", "legendFormat": "{{app}} / {{resource}}" }
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (app, resource) (sentinel_block_qps)",
+          "legendFormat": "{{app}} / {{resource}}"
+        }
       ]
     },
     {
       "type": "timeseries",
       "title": "Exception QPS",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "targets": [
-        { "expr": "sum by (app, resource) (sentinel_exception_qps)", "legendFormat": "{{app}} / {{resource}}" }
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (app, resource) (sentinel_exception_qps)",
+          "legendFormat": "{{app}} / {{resource}}"
+        }
       ]
     },
     {
       "type": "timeseries",
       "title": "Avg RT (ms)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "targets": [
-        { "expr": "sum by (app, resource) (sentinel_avg_rt_ms)", "legendFormat": "{{app}} / {{resource}}" }
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "sum by (app, resource) (sentinel_avg_rt_ms)",
+          "legendFormat": "{{app}} / {{resource}}"
+        }
       ]
     }
   ]

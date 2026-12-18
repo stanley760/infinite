@@ -1,0 +1,7 @@
+# 本目录的文件会被 Linux 侧的容器直接读取，行尾必须是 LF：
+# Windows 开发者默认 core.autocrlf=true，检出成 CRLF 后
+# - nginx.conf 的指令会带上尾部 \r（nginx 容忍，但 proxy_pass/add_header 的值可能被污染）
+# - 拷进镜像的脚本会报 "bad interpreter"
+# 根 .gitattributes 已覆盖 *.sh / Dockerfile*，这里补上它没有的 *.conf。
+# 注意不要写 `* text=auto`：那会盖掉根目录的 `*.jar binary`（jar 由 prepare-jars.sh 拷入，已 gitignore）。
+*.conf text eol=lf

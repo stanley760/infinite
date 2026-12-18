@@ -4,7 +4,6 @@ spring:
     import:
       - optional:classpath:application-${spring.profiles.active}.yml # 加载【本地】配置
       - optional:nacos:${spring.application.name}.yml
-      - optional:nacos:${spring.application.name}.yml?refresh-enabled=true&group=DEFAULT_GROUP&namespace=dev
 
   cloud:
     nacos:

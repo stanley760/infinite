@@ -1,24 +1,184 @@
 # ============================================================
 # infinite 本地开发中间件编排
 # 仅运行中间件；业务应用（gateway / system / infrabase / web）在宿主机本地启动
-# 用法：docker compose -f dev-env/docker-compose.yml up -d
-# 所有端口均映射到 127.0.0.1，应用配置保持 127.0.0.1 即可连接
+# 用法：推荐 bash deploy/start-local.sh（会构建 sentinel 镜像、渲染监控配置并拉起宿主机应用）；
+#      仅起中间件：docker compose -f deploy/docker-compose.yml up -d
+# 前置：先 cp deploy/.env.example deploy/.env 并填写 NACOS_AUTH_TOKEN（缺失时 compose 直接报错，
+#      不会静默起一个不健康的 nacos）
+# 所有端口都只绑定 127.0.0.1（不暴露到局域网），应用配置保持 127.0.0.1 即可连接；
+# 跨容器互访走 compose 内部网络，不受此绑定影响
+#
+# 全容器化模式（业务应用也进容器，profile: apps；默认混合形态完全不受影响）：
+#      1) mvn -DskipTests package
+#      2) bash deploy/apps/prepare-jars.sh     # 把三个可运行 jar 拷进 deploy/apps/（已被 gitignore）
+#      3) docker compose -f deploy/docker-compose.yml --profile apps up -d --build
+#      4) 前端 http://127.0.0.1:8081/（nginx 托管 dist 并把 /admin-api 反代到 gateway:9000）
+#      互斥警告：apps 服务会把宿主机 9000/9001/9999 绑走，与 start-local.sh 在宿主机起的
+#      gateway/system/infrabase 是同一批端口，两种形态不能同时跑；切换前先 bash deploy/stop-local.sh。
+#      内存：三个应用各 mem_limit 1g，叠加中间件（kafka/nacos/sentinel 自身就要 3G 上下），
+#      apps 模式整机约需 6~7G；Docker VM 只有 ~8G 时不要再同时开 monitoring profile。
+#      监控已知限制：prometheus 的 business-apps job 目标是 host.docker.internal:9000/9001/9999
+#      （为宿主机模式设计），apps 模式下容器里的应用不保证被该 job 抓到；因此这里不新增指向
+#      容器服务名的抓取 job（apps 模式未启用时会变成恒 down 的目标并触发 AppDown 误报）。
+#      apps 模式下若看到 business-apps 目标 down / Apps Overview 缺图，属已知限制而非应用故障。
+#
+# 运行边界（本文件里所有服务统一加了三层约束，改动前先看说明）：
+#      1) 日志轮转：x-logging 锚点 → json-file 10m x 3 份。默认配置下 json-file 不限大小，
+#         而 nacos/kafka/prometheus 都往 stdout 刷，Docker VM 磁盘是最先被吃满的一块。
+#      2) 内存上限：每个服务按实测用量给 mem_limit（见下面 x-logging/x-tz 段的表格注释）。
+#         Docker VM 只有 ~8G，此前 15 个服务一个上限都没有，JVM 还按"容器可见内存的 1/4"
+#         默认取堆（kafka 默认 -Xmx1g、sentinel 无 -Xmx ≈1.9G），内存吃紧就 OOMKill，
+#         又因 restart: unless-stopped 反复重启，表现为"容器时好时坏"。
+#      3) 时区：x-tz 锚点 → TZ: ${TZ:-Asia/Shanghai}，所有服务共用，改 deploy/.env 即可整体切 UTC。
+#
+# 镜像源：所有第三方 image 写成 ${REGISTRY_PREFIX-docker.m.daocloud.io/}<路径>，
+#      换内网仓库或换加速站只改 deploy/.env 一处；两个 Dockerfile 的 FROM 同样吃这个值
+#      （compose 的 build.args 传进去）。留空 = 官方直连：此时官方镜像写作 library/xxx
+#      （已实测：空值时 BuildKit 把 library/eclipse-temurin:17-jre 规范化成
+#      docker.io/library/eclipse-temurin:17-jre，与裸名 mysql:8.0 的解析结果同一条路径，
+#      能不能真拉到取决于机器可否直连 registry-1.docker.io，本机是超时的），其余写作 org/xxx。
+#      默认前缀下的可用性已实测：docker.m.daocloud.io/library/mysql:8.0、/library/redis:7-alpine、
+#      /apache/kafka:3.9.0 均能取到 manifest。
+#      apps/web 四个服务的 build 定义属 P2 范围，这里没替它们传 REGISTRY_PREFIX
+#      （deploy/apps/Dockerfile 与 infinite-admin-web/Dockerfile 各自有同名 ARG 默认值），
+#      换源时按各自 Dockerfile 的说明用 --build-arg 传即可。
+#      注意写的是 ${REGISTRY_PREFIX-default}（冒号版 ${VAR:-default} 把"空值"也算没设）：
+#      这样 .env 里 REGISTRY_PREFIX= 才是"留空=官方直连"，实测空值时 image 变 library/mysql:8.0、
+#      build arg 传空串；别顺手改成 :-，那会让"留空"回退成加速站、与上面的说明相反。
+#      相应地，.env.example 里这一项要写成注释掉的 #REGISTRY_PREFIX=（或显式给值），
+#      直接写 REGISTRY_PREFIX= 会让新克隆的用户默认走官方直连、在国内基本拉不动。
+#      etcd 是唯一例外：docker.m.daocloud.io 只代理 docker.io，实测 docker.m.daocloud.io/quay.io/...
+#      会被拒绝（denied: invalid repository），所以 etcd 单独用 ETCD_REGISTRY_PREFIX，默认保持
+#      quay.io/ 直连（镜像引用与改动前完全一致，不会迫使已建好的环境重新拉镜像）；
+#      quay 系的加速前缀是独立域名，需要时设 ETCD_REGISTRY_PREFIX=quay.m.daocloud.io/（实测该路径可用）。
+#
+# 改了 SQL / 口令 / 命名空间之后：bash deploy/reset-local.sh（交互确认后 down -v 清掉全部本地数据卷）。
+#      docker-entrypoint-initdb.d 只在空卷执行，改了建表脚本老卷不会补表；改了 .env 里的口令，
+#      老卷仍是旧密码，mysql 会永久 unhealthy 而端口照常监听——这两条坑都靠它一次性解决。
 # ============================================================
 name: infinite-dev
+
+# ============================================================
+# x- 开头是 compose 的扩展字段，compose 会忽略，这里只用来放 YAML 锚点：
+# 三个后端应用的环境变量高度重复（地址改写 + JVM 开关），抽成锚点避免改一处漏两处。
+# 日志/时区两个锚点被全部服务引用（服务里写 <<: *log 与 environment 里写 <<: *tz），
+# 所以新增服务时照抄这两行就够了，不必再抄一遍轮转参数。
+# ============================================================
+
+# 容器日志轮转：单文件 10m、最多 3 份，每服务封顶约 30m。
+# 不写这段时 docker 用的是 json-file 且不限大小，日志会一直涨到 VM 磁盘满。
+x-logging: &log
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+# 容器时区。nacos 镜像不带 tzdata（实测容器内 /usr/share/zoneinfo 不存在），设了 TZ 之后
+# OS 层 date 仍显示 UTC，这属预期：JVM 自带 tzdb，所以 nacos 的应用日志本来就是 +08，
+# 差的只是容器内 shell/工具的时间，排障时别把它当成"时区没生效"。
+x-tz: &tz
+  TZ: ${TZ:-Asia/Shanghai}
+
+# ---- mem_limit 取值依据（审计在本机实测的用量，留了余量）----
+# mysql 1g / kafka 1536m(堆 1g) / nacos 1g(堆 512m) / sentinel 768m(堆 512m) / prometheus 1g(再限 4GB 库大小)
+# grafana 512m / tempo 512m / redis 256m / etcd 256m / alertmanager 256m / otel-collector 256m
+# node-exporter 与三个 exporter 各 128m；apps 三个应用由 P2 给的 ${APP_MEM_LIMIT:-1g}，这里不覆盖。
+# 中间件全套约 4.5G，apps 模式再加 3G，Docker VM 只有 ~8G 时两者不要同时开（见文件头互斥警告）。
+# nacos-init 是一次性 curl 容器，跑完就退出，不设上限。
+
+x-app-environment: &app-environment
+  # 时区走全局锚点（apps 服务只 merge 本锚点，TZ 随它一起带过去）
+  <<: *tz
+  # 日志根目录：logback-spring.xml 读 LOG_PATH（默认 ${user.home}/logs/csp），镜像里已建好属主正确的目录
+  LOG_PATH: /opt/app/logs
+  # ENC(...) 密文的解密密钥。pom.xml dev profile 把 nacos/mysql 账号密码过滤成了 ENC 密文，
+  # InfiniteEncryptProperties 原生读取这个环境变量（优先级：JDK 安全属性 > 环境变量 > -D），
+  # 容器里没有本机 JDK 的 java.security 配置，不注入就解不开 → 数据源绑定失败、应用起不来。
+  INFINITE_ENCRYPT_PASSWORD: ${INFINITE_ENCRYPT_PASSWORD:-}
+  # ---- 地址改写：宿主机模式由 start-local.sh 的 -D 传 127.0.0.1，容器内一律换成服务名 ----
+  # Nacos：jar 里 @nacos.server-addr@ 已过滤成 127.0.0.1:8848。config/dubbo registry 引用的是
+  # 顶层 spring.cloud.nacos.server-addr，discovery 侧再显式给一遍，两处都不依赖 SCA 版本差异。
+  SPRING_CLOUD_NACOS_SERVER_ADDR: nacos:8848
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: nacos:8848
+  SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
+  # 命名空间跟随 deploy/.env，避免与 nacos-init 创建出来的空间分叉（jar 内是 pom 过滤的固定 UUID）
+  SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: ${NACOS_NAMESPACE_ID:-4944eedd-09a9-44a0-afcb-d94dc67991cc}
+  SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: ${NACOS_NAMESPACE_ID:-4944eedd-09a9-44a0-afcb-d94dc67991cc}
+  # 本地 Nacos 无用户且鉴权关闭：显式置空，别让 jar 里的 ENC 密文参与登录（同 sentinel 服务的做法）。
+  # 顶层 + config. + discovery. 三组键都给：SCA 与 nacos-client 各读各的键，且 config./discovery.
+  # 为空时会回退到顶层共享键，只置空一处压不住全部客户端（宿主机模式同理，见 start-local.sh）。
+  SPRING_CLOUD_NACOS_USERNAME: ""
+  SPRING_CLOUD_NACOS_PASSWORD: ""
+  SPRING_CLOUD_NACOS_CONFIG_USERNAME: ""
+  SPRING_CLOUD_NACOS_CONFIG_PASSWORD: ""
+  SPRING_CLOUD_NACOS_DISCOVERY_USERNAME: ""
+  SPRING_CLOUD_NACOS_DISCOVERY_PASSWORD: ""
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
+  # Kafka 的 PLAINTEXT listener 通告 127.0.0.1:9092（宿主机用），容器内必须走 INTERNAL 的 kafka:9094
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9094
+  INFINITE_ETCD_ENDPOINTS: http://etcd:2379
+  # Nacos 下发的 infinite-microservice.yml 里是 localhost:8080，容器内改成服务名
+  SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD: sentinel:8080
+  # MySQL：spring.datasource.url 是整条 ENC 密文，解出来指向 127.0.0.1:3306，容器内必须整条覆盖。
+  # 只换主机与库名（库名跟随 .env），连接参数沿用 dev 配置里的写法；
+  # 账号密码仍走 jar 里的 ENC 值（由上面的 INFINITE_ENCRYPT_PASSWORD 解密），不在这里写明文。
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-infinite}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true"
+  # ---- 与 start-local.sh 的 JVM_OPTS 等价的开关（容器侧同样必须给，因为 Nacos 里没有这些值）----
+  # 索引属性 infinite.tenant.ignore-urls[n] 用环境变量表达很别扭，统一走 -D 最稳。
+  # -XX:MaxRAMPercentage=60 配合下面的 mem_limit: 1g => 堆上限约 600M（宿主机模式是 -Xmx1g，
+  # 容器里连堆外/Metaspace 一起受 cgroup 限制，给满 1g 堆会被 OOMKilled）。
+  # 字符集：eclipse-temurin 镜像没有 locale（native.encoding 退化成 US-ASCII/ANSI_X3.4-1968），
+  # JDK 17 的 file.encoding 会跟着非 UTF-8，SCA 的 NacosDataParserHandler 用平台默认字符集
+  # 转字节后再按 UTF-8 解析 Nacos 下发的 YAML → 含中文的配置整份丢属性（宿主机模式同理，
+  # 见 start-local.sh 的 -Dfile.encoding）。
+  JAVA_TOOL_OPTIONS: >-
+    -XX:MaxRAMPercentage=60
+    -Dfile.encoding=UTF-8
+    -Dinfinite.etcd.enable=true
+    -Dinfinite.id.coordinator.type=etcd
+    -Dinfinite.kafka.enabled=true
+    -Dinfinite.file.enable=false
+    -Dmanagement.endpoints.web.exposure.include=health,info,prometheus,metrics,gateway
+    -Dmanagement.prometheus.metrics.export.enabled=true
+    -Dmanagement.endpoint.prometheus.access=unrestricted
+    -Dmanagement.endpoint.health.show-details=always
+    -Dinfinite.tenant.ignore-urls[0]=/actuator/prometheus
+    -Dinfinite.tenant.ignore-urls[1]=/actuator/health
+
+# 三个后端应用对中间件的依赖完全一致，同样抽成锚点
+x-app-depends-on: &app-depends-on
+  mysql:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  kafka:
+    condition: service_healthy
+  etcd:
+    condition: service_healthy
+  nacos:
+    condition: service_healthy
+  # 一次性容器：建 dev 命名空间并发布 infinite-common/infinite-microservice/应用级配置，
+  # 应用导入的是 optional:nacos:...，命名空间不存在时会静默降级成"读不到配置也不报错"
+  nacos-init:
+    condition: service_completed_successfully
 
 services:
   # -------------------- MySQL 8.0 --------------------
   mysql:
-    image: mysql:8.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}library/mysql:8.0
     container_name: infinite-mysql
     restart: unless-stopped
+    mem_limit: 1g
     environment:
-      TZ: Asia/Shanghai
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+      <<: *tz
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-infinite}
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       # 首次初始化（仅空数据卷执行）；按依赖顺序编号
@@ -26,6 +186,11 @@ services:
       - ../infinite-system/infinite-system-biz/src/main/resources/sql/rbac_init_data.sql:/docker-entrypoint-initdb.d/02_rbac_init_data.sql:ro
       - ../infinite-system/infinite-system-biz/src/main/resources/sql/sys_tables.sql:/docker-entrypoint-initdb.d/03_sys_tables.sql:ro
       - ../infinite-infrabase/infinite-infrabase-biz/src/main/resources/sql/infra_script.sql:/docker-entrypoint-initdb.d/04_infra_script.sql:ro
+      # 缓存监控建表脚本。必须排在 01 之后：它还 INSERT IGNORE 了 t_menu 里的缓存菜单/按钮。
+      # 该脚本同时位于 db/schema/ 下，会被应用启动时的自动建表（infinite.mybatis.sql.schema-locations）
+      # 再执行一次（全部 CREATE TABLE IF NOT EXISTS + INSERT IGNORE，幂等），
+      # 因此已有 mysql-data 卷的开发者不必重建卷，起一次应用即可补表。
+      - ../infinite-system/infinite-system-biz/src/main/resources/db/schema/cache_tables.sql:/docker-entrypoint-initdb.d/05_cache_tables.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
@@ -34,14 +199,17 @@ services:
 
   # -------------------- Redis --------------------
   redis:
-    image: redis:7-alpine
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}library/redis:7-alpine
     container_name: infinite-redis
     restart: unless-stopped
+    mem_limit: 256m
     command: ["sh", "-c", "redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
     environment:
+      <<: *tz
       REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis-data:/data
     healthcheck:
@@ -52,10 +220,16 @@ services:
 
   # -------------------- Kafka（KRaft 单节点，无需 Zookeeper） --------------------
   kafka:
-    image: apache/kafka:3.9.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}apache/kafka:3.9.0
     container_name: infinite-kafka
     restart: unless-stopped
+    mem_limit: 1536m
     environment:
+      <<: *tz
+      # 镜像没有内置 KAFKA_HEAP_OPTS，走的是 kafka 启动脚本默认的 -Xms1g -Xmx1g（再加约 512m 堆外），
+      # 不显式压堆的话 mem_limit 1536m 会被 OOMKill，所以堆与上限一起给。
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx1g"
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,INTERNAL://:9094
@@ -70,7 +244,7 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     ports:
-      - "9092:9092"
+      - "127.0.0.1:9092:9092"
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
@@ -81,16 +255,25 @@ services:
 
   # -------------------- Nacos 3.x（注册中心 + 配置中心） --------------------
   nacos:
+    <<: *log
     # 与项目 nacos-client:3.1.1（SCA 2025.1.0.0）匹配；3.x 需要 JDK 17（镜像自带）
-    image: docker.m.daocloud.io/nacos/nacos-server:v3.1.1
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}nacos/nacos-server:v3.1.1
     container_name: infinite-nacos
     restart: unless-stopped
+    # 堆已由 JVM_XMX 压到 512m，加上元空间/堆外/JRaft 段文件缓存，1g 够用
+    mem_limit: 1g
     environment:
+      # 本镜像不带 tzdata：容器内 date 仍显示 UTC 属预期（JVM 自带 tzdb，日志是 +08），见 x-tz 注释
+      <<: *tz
       MODE: standalone
       # dev 环境关闭鉴权：pom.xml 中 Nacos 账号密码是 ENC 密文，关闭后不影响本地启动
       NACOS_AUTH_ENABLE: "false"
-      # Nacos 3.x 强制要求设置 token 与 server identity，即使关闭鉴权
-      NACOS_AUTH_TOKEN: "${NACOS_AUTH_TOKEN:-XkAhcnFopnom54da9GjkoC4fu4AYg8mfGFf056xuuQ/zx82JyMtsGpzdPH4T8j7S}"
+      # Nacos 3.x 强制要求设置 token 与 server identity，即使关闭鉴权。
+      # 这是签名密钥，绝不能写死在仓库里：值放本机 deploy/.env（已 gitignore），
+      # 缺失时必须 fail-fast——镜像 docker-startup.sh 遇到空值会直接 exit 255，
+      # 静默失败比报错更难查，所以用 ${VAR:?} 让 compose 在启动前给出可读提示。
+      # 生成方式：openssl rand -base64 48
+      NACOS_AUTH_TOKEN: "${NACOS_AUTH_TOKEN:?请在 deploy/.env 设置 NACOS_AUTH_TOKEN（生成：openssl rand -base64 48）}"
       NACOS_AUTH_IDENTITY_KEY: dev
       NACOS_AUTH_IDENTITY_VALUE: dev
       # 3.x console/admin 独立鉴权，本地关闭以便 init 脚本调用 v3 admin API
@@ -99,13 +282,17 @@ services:
       # 开启 v1/v2 API 兼容（旧客户端 + init 脚本的 config 接口），见挂载的 application.properties
       JVM_XMS: 256m
       JVM_XMX: 512m
-      TZ: Asia/Shanghai
     ports:
-      - "8848:8848"   # Nacos HTTP API
-      - "8088:8080"   # Nacos 3.x Console（宿主机 8080 留给 Sentinel）
-      - "9848:9848"   # gRPC client
-      - "9849:9849"   # gRPC server
+      - "127.0.0.1:8848:8848"   # Nacos HTTP API
+      - "127.0.0.1:8088:8080"   # Nacos 3.x Console（宿主机 8080 留给 Sentinel）
+      - "127.0.0.1:9848:9848"   # gRPC client
+      - "127.0.0.1:9849:9849"   # gRPC server
     volumes:
+      # 内嵌 Derby 与命名/配置数据都落在 /home/nacos/data，必须挂卷持久化：
+      # 否则单独重建 nacos（改本段配置、升级镜像、up -d nacos）会静默丢掉 dev 命名空间与全部种子配置。
+      # 注意：nacos-init 是一次性容器，只在完整 `docker compose up -d` 时才会重跑；
+      #      改动 nacos 段或升级镜像后请执行完整 up -d（或 up -d --force-recreate nacos nacos-init）。
+      - nacos-data:/home/nacos/data
       - nacos-logs:/home/nacos/logs
       - ./nacos/application.properties:/home/nacos/conf/application.properties:ro
     healthcheck:
@@ -116,19 +303,31 @@ services:
 
   # -------------------- etcd --------------------
   etcd:
-    image: quay.io/coreos/etcd:v3.5.15
+    <<: *log
+    # quay 系镜像没有走 REGISTRY_PREFIX：docker.m.daocloud.io 只代理 docker.io，
+    # 拼成 docker.m.daocloud.io/quay.io/... 会被拒（实测 denied: invalid repository）。
+    # 默认保持原有的 quay.io 直连（引用不变，老环境不必重拉），国内网络慢时设
+    # ETCD_REGISTRY_PREFIX=quay.m.daocloud.io/（实测该域名下 coreos/etcd:v3.5.15 可用）。
+    image: ${ETCD_REGISTRY_PREFIX-quay.io/}coreos/etcd:v3.5.15
     container_name: infinite-etcd
     restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      <<: *tz
     command:
       - /usr/local/bin/etcd
       - --listen-client-urls=http://0.0.0.0:2379
-      - --advertise-client-urls=http://127.0.0.1:2379
+      # 通告两个地址：只写 127.0.0.1 时容器网络里的服务按成员通告会连到自己，
+      # 宿主机应用（id starter 的雪花协调器）则靠端口映射的 127.0.0.1:2379，两边都要能用。
+      - --advertise-client-urls=http://etcd:2379,http://127.0.0.1:2379
       - --listen-peer-urls=http://0.0.0.0:2380
       - --initial-advertise-peer-urls=http://127.0.0.1:2380
       - --initial-cluster=default=http://127.0.0.1:2380
+      # 服务端自身指标（etcd_server_has_leader / grpc 请求量等）：仅 compose 内网可抓，不发布端口
+      - --listen-metrics-urls=http://0.0.0.0:2378
       - --data-dir=/etcd-data
     ports:
-      - "2379:2379"
+      - "127.0.0.1:2379:2379"
     volumes:
       - etcd-data:/etcd-data
     healthcheck:
@@ -140,20 +339,36 @@ services:
   # -------------------- Sentinel Dashboard --------------------
   # 使用项目已构建的 jar（start-local.sh 会自动拷贝/构建）
   sentinel:
+    <<: *log
     build:
       context: ./sentinel
       dockerfile: Dockerfile
+      args:
+        # 基础镜像前缀与 compose 的 image 同源，换镜像仓库时 .env 里一处生效
+        REGISTRY_PREFIX: ${REGISTRY_PREFIX-docker.m.daocloud.io/}
     image: infinite/sentinel-dashboard:local
     container_name: infinite-sentinel
     restart: unless-stopped
+    mem_limit: 768m
     environment:
-      TZ: Asia/Shanghai
+      <<: *tz
+      # 镜像 ENTRYPOINT 是裸 java -jar 没有 -Xmx，JVM 会按容器可见内存的 1/4 取堆
+      # （Docker VM ~8G → 约 1.9G），配合上面的 768m 上限必须显式压到 512m，否则必被 OOMKill。
+      # JAVA_TOOL_OPTIONS 是 JVM 原生识别的环境变量，无需改镜像里的启动命令。
+      JAVA_TOOL_OPTIONS: -Xmx512m
       # 覆盖 Maven dev profile 过滤写入的 127.0.0.1:8848（容器内指向自己，不可用）
       NACOS_SERVER_ADDR: nacos:8848
       # 解密 application.yml 中 Nacos 账号密码的 ENC(...) 密文
       INFINITE_ENCRYPT_PASSWORD: ${INFINITE_ENCRYPT_PASSWORD:-}
+      # 显式置空 Nacos 凭据：镜像内 jar 的 application.yml 里 username/password 被 Maven dev
+      # profile 过滤成了 ENC(...) 密文，容器内没有本机 JDK 的解密密钥，解密结果是一段无效字符串；
+      # 而本地 Nacos 从未创建过任何用户（auth_enabled=false），带着这段"伪凭据"每 5 秒登录一次
+      # 就被拒 403，config.log 无限刷 ERROR。空值经 Spring 宽松绑定覆盖后不再发起登录，403 消失，
+      # 规则的读写本来就走免鉴权通道，功能不受影响。
+      NACOS_USERNAME: ""
+      NACOS_PASSWORD: ""
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       nacos:
         condition: service_healthy
@@ -163,15 +378,19 @@ services:
   # -------------------- 一次性初始化：创建 Nacos dev 命名空间 --------------------
   # Dockerfile 在本目录；脚本见 init-nacos.sh
   nacos-init:
+    <<: *log
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        REGISTRY_PREFIX: ${REGISTRY_PREFIX-docker.m.daocloud.io/}
     container_name: infinite-nacos-init
     restart: "no"
     depends_on:
       nacos:
         condition: service_healthy
     environment:
+      <<: *tz
       NACOS_ADDR: http://nacos:8848
       NACOS_NAMESPACE_ID: ${NACOS_NAMESPACE_ID:-4944eedd-09a9-44a0-afcb-d94dc67991cc}
       NACOS_NAMESPACE_NAME: ${NACOS_NAMESPACE_NAME:-dev}
@@ -189,18 +408,25 @@ services:
   # ==================== 监控告警（profiles: monitoring） ====================
   # 仅 docker compose --profile monitoring up 或 start-local.sh 默认启用
   prometheus:
-    image: docker.m.daocloud.io/prom/prometheus:v3.2.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}prom/prometheus:v3.2.0
     container_name: infinite-prometheus
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 1g
     user: "0:0"
+    environment:
+      <<: *tz
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # 只按 15d 保留的话，抓取量一上来 TSDB 就能把内存/磁盘顶穿（HEAD 全在内存里）；
+      # 再加一道 4GB 上限，超了就从最旧块开始删，比 OOMKill 后反复重启好排查。
+      - --storage.tsdb.retention.size=4GB
       - --web.enable-lifecycle
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/prometheus/rules:/etc/prometheus/rules:ro
@@ -215,16 +441,26 @@ services:
       retries: 10
 
   alertmanager:
-    image: docker.m.daocloud.io/prom/alertmanager:v0.28.1
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}prom/alertmanager:v0.28.1
     container_name: infinite-alertmanager
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 256m
+    environment:
+      <<: *tz
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
     ports:
-      - "9093:9093"
+      - "127.0.0.1:9093:9093"
+    # webhook 目标是 host.docker.internal（宿主机上的告警接收端）。本机 Kiri/Docker Desktop
+    # 会自动注入这条 hosts，但标准 Docker Engine 上不会——缺了它告警会静默投递失败，
+    # 而 healthcheck 只探 /-/ready 看不出来，所以与 prometheus 显式对齐。
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
+      # 由 start-local.sh 用 envsubst 从 alertmanager.yml.tpl 渲染，含回调地址，不入库
       - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     healthcheck:
@@ -234,16 +470,19 @@ services:
       retries: 10
 
   grafana:
-    image: docker.m.daocloud.io/grafana/grafana:11.5.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}grafana/grafana:11.5.0
     container_name: infinite-grafana
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 512m
     environment:
+      <<: *tz
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin123456}
       GF_USERS_ALLOW_SIGN_UP: "false"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
       - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
@@ -257,15 +496,19 @@ services:
 
   # -------------------- 链路追踪：OTel Collector + Tempo --------------------
   otel-collector:
-    image: docker.m.daocloud.io/otel/opentelemetry-collector-contrib:0.114.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}otel/opentelemetry-collector-contrib:0.114.0
     container_name: infinite-otel-collector
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 256m
+    environment:
+      <<: *tz
     command: ["--config=/etc/otel/collector-config.yml"]
     ports:
-      - "4317:4317"     # OTLP gRPC <- 宿主机 JVM 应用
-      - "4318:4318"     # OTLP HTTP
-      - "13133:13133"   # health_check
+      - "127.0.0.1:4317:4317"     # OTLP gRPC <- 宿主机 JVM 应用
+      - "127.0.0.1:4318:4318"     # OTLP HTTP
+      - "127.0.0.1:13133:13133"   # health_check
     volumes:
       - ./monitoring/otel/collector-config.yml:/etc/otel/collector-config.yml:ro
     depends_on:
@@ -274,13 +517,17 @@ services:
     # 镜像为 distroless，无 shell/wget，不做容器级健康检查（start-local.sh 做端口等待）
 
   tempo:
-    image: docker.m.daocloud.io/grafana/tempo:2.5.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}grafana/tempo:2.5.0
     container_name: infinite-tempo
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 512m
+    environment:
+      <<: *tz
     command: ["-config.file=/etc/tempo/tempo.yml"]
     ports:
-      - "3200:3200"     # HTTP API / Grafana datasource；4317/4318 仅在 compose 内网
+      - "127.0.0.1:3200:3200"     # HTTP API / Grafana datasource；4317/4318 仅在 compose 内网
     volumes:
       - ./monitoring/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
       - tempo-data:/var/tempo
@@ -290,67 +537,242 @@ services:
       timeout: 5s
       retries: 15
 
+  # 注意语义：容器里只能看到 Docker VM（WSL2/Kiri 那台 Linux 虚拟机），node-exporter 报的
+  # 是这台 VM 的 CPU/内存/磁盘，不是 Windows 宿主本身。好消息是这台 VM 正是 mysql/redis/kafka/nacos
+  # 的真实宿主，指标对"中间件宿主是否被压满"依然有用；要看 Windows 宿主得另装 wmi-exporter。
   node-exporter:
-    image: docker.m.daocloud.io/prom/node-exporter:v1.8.2
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}prom/node-exporter:v1.8.2
     container_name: infinite-node-exporter
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 128m
+    environment:
+      <<: *tz
     command:
       - --path.procfs=/host/proc
       - --path.sysfs=/host/sys
-      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+      # 必须指 rootfs，否则 filesystem collector 按容器自身挂载视图报告，下面 /:/host 这条卷白挂
+      - --path.rootfs=/host
+      # 只过滤伪文件系统与容器运行时目录：原正则里的 host 会把 /host、/host/* 一并排除，
+      # 正好把挂进来的宿主根目录滤干净（$$ 是 compose 转义，生效正则里是单个 $）
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($$|/)
     ports:
-      - "9100:9100"
+      - "127.0.0.1:9100:9100"
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host:ro,rslave
+    healthcheck:
+      # 与 prometheus/alertmanager 共用同一层 busybox 基础镜像（实测 docker history 的 ADD 层哈希一致），
+      # 那两个服务的 wget -q --spider 已在跑，故本镜像里 wget 可用
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9100/metrics || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   mysqld-exporter:
-    image: docker.m.daocloud.io/prom/mysqld-exporter:v0.16.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}prom/mysqld-exporter:v0.16.0
     container_name: infinite-mysqld-exporter
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 128m
+    environment:
+      <<: *tz
     # v0.16 起不再读取 DATA_SOURCE_NAME，改用 --config.my-cnf
     command: ["--config.my-cnf=/etc/mysqld-exporter/my.cnf"]
     volumes:
+      # 由 start-local.sh 用 envsubst 从 my.cnf.tpl 渲染，含明文口令，不入库
       - ./monitoring/mysqld-exporter/my.cnf:/etc/mysqld-exporter/my.cnf:ro
     ports:
-      - "9104:9104"
+      - "127.0.0.1:9104:9104"
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      # 之前只有 depends_on service_healthy，容器 Up 但连不上库时观察不到（审计实测：
+      # 绕过 start-local.sh 直接用仓库里的旧 my.cnf 时 up 恒 1、mysql_up 恒 0 却全绿）。
+      # mysqld-exporter 抓库失败时 /metrics 预期返回 5xx（本次不许起容器，未能实测该返回码，
+      # 若实测下来仍是 200，则本检查只保证进程在监听，凭据错配仍看 mysql_up 规则）。
+      # 镜像与 prometheus 共用同一层 busybox 基础镜像（实测 ADD 层哈希一致），wget 可用。
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9104/metrics || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
 
   redis-exporter:
-    image: docker.m.daocloud.io/oliver006/redis_exporter:v1.67.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}oliver006/redis_exporter:v1.67.0
     container_name: infinite-redis-exporter
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 128m
     environment:
+      <<: *tz
       REDIS_ADDR: redis://redis:6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-123456}
     ports:
-      - "9121:9121"
+      - "127.0.0.1:9121:9121"
     depends_on:
       redis:
         condition: service_healthy
+    # 不加容器级 healthcheck：实测 docker history 显示本镜像是 distroless 风格
+    # （只有 COPY /redis_exporter + USER 59000，没有 shell 也没有 wget）。
+    # "活着但采不到数"由 prometheus 侧的 up{job="redis-exporter"} / redis_up 规则覆盖。
 
   kafka-exporter:
-    image: docker.m.daocloud.io/danielqsj/kafka-exporter:v1.7.0
+    <<: *log
+    image: ${REGISTRY_PREFIX-docker.m.daocloud.io/}danielqsj/kafka-exporter:v1.7.0
     container_name: infinite-kafka-exporter
     restart: unless-stopped
     profiles: ["monitoring"]
+    mem_limit: 128m
+    environment:
+      <<: *tz
     command: ["--kafka.server=kafka:9094", "--log.level=warn"]
     ports:
-      - "9308:9308"
+      - "127.0.0.1:9308:9308"
     depends_on:
       kafka:
         condition: service_healthy
+    # 不加容器级 healthcheck：本镜像基础层带 sh（docker history 可见 CMD ["sh"]），
+    # 但 wget 是否存在未实测（受本次不得起容器的限制），留待 Verify 实机确认后再补；
+    # 现阶段同样靠 prometheus 的 up{kafka-exporter} / kafka_broker_info 规则发现故障。
+
+  # ==================== 全容器化业务应用（profiles: apps） ====================
+  # 不带 --profile apps 时这一组服务被整体忽略，默认的混合形态（中间件在容器、应用在宿主机）不受影响。
+  # 地址改写全部走 environment：Spring 属性源优先级是 OS 环境变量 / JVM 系统属性 > Nacos 导入 > jar 内
+  # application.yml，因此无需改 Nacos 里已发布的种子配置，也无需改各应用的 application-dev.yml。
+  # 三个后端镜像共用 deploy/apps/Dockerfile（build.args 的 JAR 决定装哪个包），
+  # jar 必须先由 bash deploy/apps/prepare-jars.sh 拷进 deploy/apps/，否则 COPY 阶段直接报错。
+  # 镜像构建要换基础镜像源：docker build --build-arg REGISTRY_PREFIX= 见对应 Dockerfile。
+  gateway:
+    # 日志轮转走全局锚点；TZ 随 *app-environment 带过来（该锚点内部已 <<: *tz）
+    <<: *log
+    build:
+      context: ./apps
+      dockerfile: Dockerfile
+      args:
+        JAR: gateway.jar
+    image: infinite/gateway:local
+    container_name: infinite-gateway-app
+    profiles: ["apps"]
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      # JWT 验签要拉 system 的 JWKS 公钥：infinite-gateway/src/main/resources/application-dev.yml:26
+      # 写死 http://127.0.0.1:9001/...，容器内 127.0.0.1 是网关自己，必须换成服务名
+      INFINITE_SECURITY_JWT_JWKS_URI: http://system:9001/rpc-api/system/oauth2/jwks
+    ports:
+      - "127.0.0.1:9000:9000"
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    depends_on:
+      <<: *app-depends-on
+      # gateway 的 StartupDependencyCheck 启动早期探测 system 的 JWKS（9001）：
+      # system 不健康就起 gateway 会被阻塞退出、靠 restart 反复 crash-loop，直接依赖其健康
+      system:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      # 首次启动要跑 db/schema 建表脚本 + Dubbo 暴露 + Nacos 拉配置，低配 Docker VM 上常超 1 分钟
+      start_period: 180s
+
+  system:
+    <<: *log
+    build:
+      context: ./apps
+      dockerfile: Dockerfile
+      args:
+        JAR: system.jar
+    image: infinite/system:local
+    container_name: infinite-system-app
+    profiles: ["apps"]
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+    ports:
+      - "127.0.0.1:9001:9001"
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    depends_on: *app-depends-on
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9001/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+  infrabase:
+    <<: *log
+    build:
+      context: ./apps
+      dockerfile: Dockerfile
+      args:
+        JAR: infrabase.jar
+    image: infinite/infrabase:local
+    container_name: infinite-infrabase-app
+    profiles: ["apps"]
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      # Dubbo tri 协议端口：宿主机模式下 system 与 infrabase 共用网络命名空间才需要错开到 20881
+      # （start-local.sh 用 -Ddubbo.protocol.port=20881），容器里各自独立命名空间其实不冲突，
+      # 这里保持与宿主机模式一致，便于 host 网络/端口透出等极端场景下行为不变。
+      # 该属性是单值标量，Spring Boot 宽松绑定可直接用环境变量给，不必挤进 JAVA_TOOL_OPTIONS。
+      DUBBO_PROTOCOL_PORT: "20881"
+      # 已知差异（不影响启动）：justauth 的社交登录回调默认值仍指向 vite 的 5173
+      # （application-dev.yml 里是 ${GITHUB_REDIRECT_URI:http://127.0.0.1:5173/social-login/xx}），
+      # apps 模式前端在 8081。真要联调第三方登录时按平台补 *_REDIRECT_URI 环境变量即可。
+    ports:
+      - "127.0.0.1:9999:9999"
+    mem_limit: ${APP_MEM_LIMIT:-1g}
+    depends_on: *app-depends-on
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9999/actuator/health >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+  # 前端：nginx 托管 dist + 反代 /admin-api 到 gateway（不再有 vite dev server）
+  web:
+    <<: *log
+    build:
+      context: ../infinite-admin-web
+      dockerfile: Dockerfile
+    image: infinite/admin-web:local
+    container_name: infinite-admin-web
+    profiles: ["apps"]
+    restart: unless-stopped
+    environment:
+      # 与其它服务统一时区。nginx 镜像若不带你选的时区数据，日志时间仍按 UTC，
+      # 这与 nacos 那条已知限制同性质，不影响功能（apps 服务不覆盖 P2 已定的业务配置）
+      <<: *tz
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      # SPA 回退与 /admin-api 反代配置。前端镜像的构建上下文是 infinite-admin-web，
+      # COPY 不到 deploy/，因此与 prometheus/tempo 等一样用运行时挂载（改这份配置只需 restart，不必 rebuild）。
+      # 镜像内已删掉自带站点，漏挂本文件时 80 端口不会应答（而不是回 nginx 欢迎页）。
+      - ./apps/nginx.conf:/etc/nginx/conf.d/infinite-admin.conf:ro
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   mysql-data:
   redis-data:
   kafka-data:
+  nacos-data:
   nacos-logs:
   etcd-data:
   prometheus-data:
